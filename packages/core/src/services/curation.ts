@@ -66,10 +66,12 @@ async function checkVocabulary(q: Queryable, p: { category?: string; primary_wor
 
 export const queueQuery = z.object({
   type: z.enum(['reference', 'component']).optional(),
-  status: z.array(z.enum(REVIEW_STATUSES)).default(['pending_review', 'needs_revision', 'reverification_required']),
+  // A query string sends one status, or several separated by commas.
+  status: z.preprocess((v) => (typeof v === 'string' ? v.split(',').map((x) => x.trim()).filter(Boolean) : v),
+    z.array(z.enum(REVIEW_STATUSES)).default(['pending_review', 'needs_revision', 'reverification_required'])),
   category: slug.optional(),
-  limit: z.number().int().min(1).max(100).default(25),
-  offset: z.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  offset: z.coerce.number().int().min(0).default(0),
 });
 
 /**

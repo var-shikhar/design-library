@@ -2,7 +2,7 @@ import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 import multipart from '@fastify/multipart';
 import { ZodError } from 'zod';
 import type { Runtime } from '#core/bootstrap.ts';
-import { ANONYMOUS, canSeeUnapproved, type Actor, type Ctx } from '#core/context.ts';
+import { ANONYMOUS, canSeeUnapproved, requireRole, type Actor, type Ctx } from '#core/context.ts';
 import { DilError, notFound } from '#core/errors.ts';
 import { one } from '#core/db/index.ts';
 import { RateLimiter } from '#core/security/net.ts';
@@ -11,7 +11,14 @@ import * as auth from '#core/services/auth.ts';
 import * as retrieval from '#core/services/retrieval.ts';
 import * as curation from '#core/services/curation.ts';
 import * as imports from '#core/services/imports.ts';
-import { listTerms, listWorlds } from '#core/services/taxonomy.ts';
+import { listTerms, listWorlds, getWorld, upsertWorld, deleteWorld, upsertTerm, deleteTerm } from '#core/services/taxonomy.ts';
+import { listKnowledge, upsertKnowledge } from '#core/services/knowledge.ts';
+import { aiStatus, reanalyseReference } from '#core/services/analysis.ts';
+import { queueStats } from '#core/queue/index.ts';
+import fastifyStatic from '@fastify/static';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createMcpServer } from '../../mcp/src/tools.ts';
 import { rebuildComponents } from '#core/services/components.ts';
@@ -49,6 +56,8 @@ export interface ServerOptions {
   /** Sign-in attempts per minute per address. */
   loginRateLimit?: number;
   logger?: boolean;
+  /** Folder of the built portal; defaults to apps/web/dist. */
+  webDist?: string;
 }
 
 export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promise<FastifyInstance> {
@@ -67,7 +76,10 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('Referrer-Policy', 'no-referrer');
     reply.header('X-Frame-Options', 'DENY');
-    reply.header('Content-Security-Policy', "default-src 'none'; img-src 'self'; frame-ancestors 'none'");
+    const html = String(reply.getHeader('content-type') ?? '').startsWith('text/html');
+    reply.header('Content-Security-Policy', html
+      ? "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+      : "default-src 'none'; img-src 'self'; frame-ancestors 'none'");
     reply.header('Cross-Origin-Resource-Policy', 'same-site');
   });
 
@@ -99,7 +111,8 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     }
     const key = req.actor.kind === 'anonymous' ? `ip:${req.ip}` : `actor:${req.actor.id}`;
     if (!limiter.take(key)) throw new DilError('rate_limited', 'Too many requests; wait a moment and try again', 429);
-    const isPublicPath = req.url.startsWith('/api/v1/auth/') || req.url === '/api/v1/health';
+    // The portal's own files are public (they hold no data); its data still comes through the API.
+    const isPublicPath = req.url.startsWith('/api/v1/auth/') || req.url === '/api/v1/health' || !/^\/(api|media|mcp)(\/|$)/.test(req.url);
     if (req.actor.kind === 'anonymous' && !rt.config.publicRead && !isPublicPath) {
       throw new DilError('unauthorized', 'Sign in or send an API key', 401);
     }
@@ -115,7 +128,15 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     req.log.error(err);
     return reply.status(500).send({ error: { code: 'internal', message: 'Something went wrong on the server' } });
   });
-  app.setNotFoundHandler((req, reply) => reply.status(404).send({ error: { code: 'not_found', message: `No route for ${req.method} ${req.url.split('?')[0]}` } }));
+  let indexHtml: Buffer | null = null;
+  const sendIndex = async (_req: FastifyRequest, reply: any) => reply.type('text/html; charset=utf-8').header('Cache-Control', 'no-cache').send(indexHtml);
+  app.setNotFoundHandler((req, reply) => {
+    // Portal routes are handled in the browser, so unknown non-API pages get the portal's index.html.
+    // A missing file (an old /assets/*.js after a rebuild, say) stays a 404 rather than turning into HTML.
+    const path = req.url.split('?')[0];
+    if (indexHtml && req.method === 'GET' && !/^\/(api|media|mcp|assets)(\/|$)/.test(path) && !/\.[a-z0-9]{1,8}$/i.test(path)) return sendIndex(req, reply);
+    return reply.status(404).send({ error: { code: 'not_found', message: `No route for ${req.method} ${req.url.split('?')[0]}` } });
+  });
 
   const q = (req: FastifyRequest) => (req.query ?? {}) as Record<string, unknown>;
   const body = (req: FastifyRequest) => (req.body ?? {}) as Record<string, unknown>;
@@ -174,6 +195,13 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.get('/api/v1/anti-patterns', async (req) => retrieval.searchDesign(ctxOf(req), searchArgs(req, 'anti_pattern')));
   app.get('/api/v1/knowledge/:id', async (req) => retrieval.getDesignReference(ctxOf(req), p(req).id, q(req).detail_level ?? 2));
   app.get('/api/v1/taxonomy', async (req) => ({ items: await listTerms(ctxOf(req), q(req).kind as any) }));
+  app.post('/api/v1/taxonomy', async (req) => upsertTerm(ctxOf(req), req.body));
+  app.delete('/api/v1/taxonomy/:kind/:slug', async (req) => deleteTerm(ctxOf(req), p(req).kind as any, p(req).slug));
+  app.get('/api/v1/worlds/:id/profile', async (req) => getWorld(ctxOf(req), p(req).id));
+  app.put('/api/v1/worlds/:id', async (req) => upsertWorld(ctxOf(req), { ...body(req), slug: p(req).id }));
+  app.delete('/api/v1/worlds/:id', async (req) => deleteWorld(ctxOf(req), p(req).id));
+  app.get('/api/v1/knowledge', async (req) => ({ items: await listKnowledge(ctxOf(req), q(req) as any) }));
+  app.put('/api/v1/knowledge', async (req) => upsertKnowledge(ctxOf(req), req.body));
 
   // ------------------------------------------------------------ imports
   app.post('/api/v1/imports/url', async (req, reply) => reply.status(202).send(await imports.createUrlImport(ctxOf(req), req.body)));
@@ -190,6 +218,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     if (raw) { try { options = JSON.parse(raw); } catch { throw new DilError('bad_request', 'options must be JSON', 400); } }
     return reply.status(202).send(await imports.createUploadImport(ctxOf(req), { filename: file.filename, body: buf }, options));
   });
+  app.get('/api/v1/imports/methods', async () => ({ items: imports.importMethods() }));
   app.get('/api/v1/imports', async (req) => imports.listImports(ctxOf(req), q(req)));
   app.get('/api/v1/imports/:id', async (req) => imports.getImport(ctxOf(req), p(req).id));
   app.post('/api/v1/imports/:id/cancel', async (req) => imports.cancelImport(ctxOf(req), p(req).id));
@@ -209,6 +238,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.post('/api/v1/components', async (req, reply) => reply.status(201).send(await curation.createManualComponent(ctxOf(req), req.body)));
   app.get('/api/v1/references/:id/segments', async (req) => ({ items: await curation.listSegments(ctxOf(req), p(req).id, { includeInactive: q(req).all === 'true' }) }));
   app.post('/api/v1/references/:id/segments', async (req) => curation.editSegments(ctxOf(req), p(req).id, req.body));
+  app.post('/api/v1/references/:id/reanalyse', async (req, reply) => reply.status(202).send(await reanalyseReference(ctxOf(req), p(req).id, { review: body(req).review !== false })));
   app.post('/api/v1/references/:id/rebuild-components', async (req, reply) => reply.status(202).send(await rebuildComponents(ctxOf(req), p(req).id)));
   const imageUpload = (type: 'reference' | 'component') => async (req: FastifyRequest, reply: any) => {
     if (!req.isMultipart()) throw new DilError('bad_request', 'Send the image as multipart/form-data in a field named file', 400);
@@ -231,6 +261,8 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.get('/api/v1/admin/api-keys', async (req) => ({ items: await auth.listApiKeys(ctxOf(req)) }));
   app.post('/api/v1/admin/api-keys', async (req, reply) => reply.status(201).send(await auth.createApiKey(ctxOf(req), req.body)));
   app.delete('/api/v1/admin/api-keys/:id', async (req) => auth.revokeApiKey(ctxOf(req), p(req).id));
+  app.get('/api/v1/admin/ai', async (req) => aiStatus(ctxOf(req)));
+  app.get('/api/v1/admin/jobs', async (req) => { requireRole(req.actor, 'curator'); return queueStats(rt.db); });
   app.get('/api/v1/admin/audit', async (req) => ({ items: await auth.listAudit(ctxOf(req), q(req)) }));
 
   // ------------------------------------------------------------ MCP over HTTP
@@ -265,6 +297,15 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     reply.header('Content-Disposition', 'inline');
     return reply.send(buf);
   });
+
+  // ------------------------------------------------------------ portal
+  // The built web portal (apps/web/dist), when present. Unknown non-API paths fall back to index.html.
+  const webDist = opts.webDist ?? fileURLToPath(new URL('../../web/dist/', import.meta.url));
+  if (existsSync(`${webDist}/index.html`)) {
+    await app.register(fastifyStatic, { root: webDist, prefix: '/', wildcard: false, index: false });
+    indexHtml = await readFile(`${webDist}/index.html`);
+    app.get('/', sendIndex);
+  }
 
   return app;
 }

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Design Intelligence Library: references, components, tokens and a composer for humans and coding agents.",
+  "description": "Agent Design Library: human-reviewed design references, components and tokens for coding agents, served over REST and MCP.",
   "engines": {
     "node": ">=22.18"
   },
@@ -13,7 +13,9 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.ts\"",
     "test:unit": "node --test \"tests/unit/*.test.ts\"",
-    "typecheck": "tsc -p . --noEmit",
+    "typecheck": "tsc -p . --noEmit && tsc -p apps/web --noEmit",
+    "web:dev": "vite --config apps/web/vite.config.ts",
+    "web:build": "vite build --config apps/web/vite.config.ts",
     "api": "node apps/api/src/index.ts",
     "mcp": "node apps/mcp/src/index.ts",
     "worker": "node apps/worker/src/index.ts",

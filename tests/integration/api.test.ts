@@ -159,6 +159,8 @@ test('import over REST, review as a curator, then read it back', async () => {
   // Not approved yet: hidden from anonymous readers and agents, visible to curators.
   assert.equal((await app.inject({ method: 'GET', url: `/api/v1/references/${referenceId}` })).statusCode, 404);
   const queue = await app.inject({ method: 'GET', url: '/api/v1/reviews?type=reference', headers: { cookie: curatorCookie } });
+  const filtered = await app.inject({ method: 'GET', url: '/api/v1/reviews?status=pending_review,needs_revision&limit=5&offset=0', headers: { cookie: curatorCookie } });
+  assert.equal(filtered.statusCode, 200, filtered.body);
   assert.ok(queue.json().items.some((i: any) => i.id === referenceId));
   assert.equal((await app.inject({ method: 'GET', url: '/api/v1/reviews', headers: bearer(agentKey) })).statusCode, 403);
 
@@ -217,7 +219,12 @@ test('manual component with an uploaded image; media follows the item\'s visibil
   // Page snapshots and anything outside the stored images never leave through /media.
   const snap = await db.query(`SELECT storage_key FROM artifacts WHERE owner_id=$1 AND media_type NOT LIKE 'image/%' LIMIT 1`, [referenceId]);
   if (snap.rows[0]) assert.equal((await app.inject({ method: 'GET', url: `/media/${snap.rows[0].storage_key}`, headers: { cookie: curatorCookie } })).statusCode, 404);
-  assert.equal((await app.inject({ method: 'GET', url: '/media/../../etc/passwd' })).statusCode, 404);
+  // "/media/../../etc/passwd" normalises to /etc/passwd, which is a portal route, never the file.
+  for (const url of ['/media/../../etc/passwd', '/media/%2e%2e/%2e%2e/etc/passwd', '/media/..%2f..%2fetc%2fpasswd']) {
+    const res = await app.inject({ method: 'GET', url });
+    assert.ok(!res.body.includes('root:'), `${url} leaks no file`);
+    assert.ok(res.statusCode === 404 || /text\/html/.test(String(res.headers['content-type'])), `${url} → ${res.statusCode}`);
+  }
 });
 
 test('relations, segments and audit over REST', async () => {
@@ -244,4 +251,32 @@ test('private mode and rate limits', async () => {
     assert.deepEqual(codes.slice(0, 3), [200, 200, 200]);
     assert.equal(codes[4], 429);
   } finally { await priv.close(); }
+});
+
+test('serves the portal with its own page policy, and keeps API and missing files as JSON 404s', async () => {
+  const { writeFile, mkdir } = await import('node:fs/promises');
+  const dist = await mkdtemp(path.join(tmpdir(), 'adl-web-'));
+  await mkdir(path.join(dist, 'assets'));
+  await writeFile(path.join(dist, 'index.html'), '<!doctype html><div id="root"></div><script type="module" src="/assets/app.js"></script>');
+  await writeFile(path.join(dist, 'assets', 'app.js'), 'console.log(1)');
+  const portal = await buildServer(rt, { webDist: dist, logger: false });
+  try {
+    for (const url of ['/', '/curation', '/item/REF-0001']) {
+      const res = await portal.inject({ method: 'GET', url });
+      assert.equal(res.statusCode, 200, url);
+      assert.match(String(res.headers['content-type']), /text\/html/);
+      assert.match(String(res.headers['content-security-policy']), /script-src 'self'/);
+      assert.match(String(res.headers['content-security-policy']), /frame-ancestors 'none'/);
+    }
+    const js = await portal.inject({ method: 'GET', url: '/assets/app.js' });
+    assert.equal(js.statusCode, 200);
+    assert.match(String(js.headers['content-type']), /javascript/);
+    for (const url of ['/assets/old-build.js', '/favicon.ico', '/api/v1/nope', '/media/nope.png']) {
+      const res = await portal.inject({ method: 'GET', url });
+      assert.equal(res.statusCode === 404 || res.statusCode === 401, true, `${url} → ${res.statusCode}`);
+      assert.doesNotMatch(String(res.headers['content-type']), /text\/html/, url);
+    }
+    const api = await portal.inject({ method: 'GET', url: '/api/v1/health' });
+    assert.match(String(api.headers['content-security-policy']), /default-src 'none'/);
+  } finally { await portal.close(); }
 });
