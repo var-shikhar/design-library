@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Backs up the database and the stored screenshots into one new folder. Changes nothing it reads.
+#   DATABASE_URL=postgres://... DIL_STORAGE_DIR=data/storage scripts/backup.sh [backups]
+set -euo pipefail
+: "${DATABASE_URL:?Set DATABASE_URL}"
+STORAGE_DIR="${DIL_STORAGE_DIR:-data/storage}"
+OUT_ROOT="${1:-backups}"
+STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+OUT="$OUT_ROOT/adl-$STAMP"
+if [ -e "$OUT" ]; then echo "$OUT already exists; not overwriting" >&2; exit 1; fi
+mkdir -p "$OUT"
+pg_dump --format=custom --no-owner --no-privileges --file "$OUT/database.dump" "$DATABASE_URL"
+if [ -d "$STORAGE_DIR" ]; then
+  tar -C "$STORAGE_DIR" -czf "$OUT/storage.tar.gz" .
+else
+  echo "No storage folder at $STORAGE_DIR (S3 storage is backed up by the bucket's own tools)" > "$OUT/storage.txt"
+fi
+( cd "$OUT" && sha256sum database.dump storage.tar.gz 2>/dev/null > SHA256SUMS || sha256sum database.dump > SHA256SUMS )
+echo "Backup written to $OUT"

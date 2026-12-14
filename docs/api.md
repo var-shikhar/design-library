@@ -1,0 +1,83 @@
+# REST API
+
+Base path `/api/v1`. JSON in, JSON out. Errors look like
+`{ "error": { "code": "not_found", "message": "…", "details": … } }` with a matching HTTP status
+(400 bad input, 401 no or bad credentials, 403 role or CSRF, 404 not found or not visible, 413 too large,
+429 rate limit).
+
+## Who can call what
+
+| How | Header |
+|---|---|
+| API key (agents, scripts) | `Authorization: Bearer adl_…` or `x-api-key: adl_…` |
+| Portal session | `adl_session` cookie from `/auth/login`; changes also need `x-csrf-token` |
+| Nobody | Allowed for reads of approved items only when `DIL_PUBLIC_READ=true` |
+
+Roles: `reader` (read approved items), `agent` (read, submit imports), `curator` (review, edit, see
+unreviewed items), `admin` (people, keys, worlds, taxonomy, audit). Agents can never approve.
+
+## Reading (approved items, compact by default)
+
+| Method and path | Notes |
+|---|---|
+| `GET /search` | `query, reference_type (component, reference, pattern, interaction, anti_pattern, token_set, world, any), category, design_world, industry, discipline, interaction, device, tags (comma list), min_quality, limit ≤ 50, offset, compact, max_tokens`. Returns `{ items, level, total, next_offset, approved_only }` |
+| `GET /references`, `GET /references/:id?detail_level=1-3` | Page-level references |
+| `GET /references/:id/related`, `GET /components/:id/related` | `relationship_type, limit` |
+| `GET /components`, `GET /components/:id?detail_level=1-3` | Component references; `category, device` filters |
+| `GET /worlds`, `GET /worlds/:id`, `GET /worlds/:id/profile` | The 16 design worlds |
+| `GET /tokens`, `GET /tokens/:id` | Token sets observed on references; `token_type, compact` |
+| `GET /patterns`, `GET /interactions`, `GET /anti-patterns`, `GET /knowledge/:id` | Knowledge entries |
+| `GET /taxonomy?kind=…` | Term lists (industries, component categories, …) |
+| `GET /media/<key>` | Screenshots and crops (PNG, JPEG, WebP only) |
+
+Detail levels: 1 = a few lines (id, name, summary, thumbnail link); 2 = adds structure, tokens summary and
+guidance; 3 = the full record with observed, inferred and recommended analysis, visuals and provenance.
+Pictures are always links.
+
+## Importing (agent and above)
+
+| Method and path | Body |
+|---|---|
+| `GET /imports/methods` | What each method does and its limits |
+| `POST /imports/url` | `{ url, options }` |
+| `POST /imports/bulk` | `{ urls? , csv?, json?, options }`, at most 200 |
+| `POST /imports/sitemap` | `{ url, limit, options }`, same host only |
+| `POST /imports/repository` | `{ url, ref, paths, options }`, public repositories, nothing is run |
+| `POST /imports/files` | multipart `file` (HTML, ZIP, PNG, JPEG, WebP, PDF) and optional `options` JSON field |
+| `GET /imports`, `GET /imports/:id` | Status, stages and the reference it produced |
+| `POST /imports/:id/cancel`, `POST /imports/:id/retry` | |
+
+`options`: `viewports, engine (auto, static, browser), maxPages, analyse, components, rights, title,
+is_sample, allow_duplicate`. Imports return 202; the worker does the work.
+
+## Curation (curator and above)
+
+| Method and path | Notes |
+|---|---|
+| `GET /reviews` | Queue: `type, status (comma list), category, limit, offset` |
+| `POST /reviews/:id/:action` | `approve, reject, revise, archive, restore, reverify`; `{ note }` (needed to reject or send back) |
+| `GET /reviews/:id/history` | Every status change with who and why |
+| `PATCH /references/:id`, `PATCH /components/:id` | Curated fields: title or name, summary, worlds, industries, disciplines, tags, category, variation; `restricted` is admin-only |
+| `POST /references`, `POST /components` | Manual entries |
+| `POST /references/:id/images`, `POST /components/:id/images` | Add screenshots or state images (multipart) |
+| `GET/POST /references/:id/segments` | View and correct how a page was cut: rename, recategorise, split, merge, delete, restore |
+| `POST /references/:id/reanalyse`, `POST /references/:id/rebuild-components` | Run analysis or the component cut again |
+| `GET/POST /relations`, `DELETE /relations/:id` | Links between items |
+| `PUT /knowledge` | Add or edit patterns, interactions and anti-patterns |
+
+## Administration (admin)
+
+`GET/POST/PATCH /admin/users`, `GET/POST/DELETE /admin/api-keys` (a new key is shown once),
+`GET /admin/audit`, `GET /admin/ai`, `GET /admin/jobs`, `PUT/DELETE /worlds/:id`,
+`POST /taxonomy`, `DELETE /taxonomy/:kind/:slug`.
+
+## Sign-in
+
+`POST /auth/login { email, password }` → `{ csrf_token, user, expires_in }` and the session cookie.
+`GET /auth/me`, `POST /auth/logout`.
+
+## MCP over HTTP
+
+`POST /mcp` speaks the MCP streamable HTTP transport (stateless, JSON responses) with the same keys and
+visibility rules. Tools: `search_design`, `get_design_reference`, `get_component_reference`,
+`get_design_tokens`, `get_related_references`. All are read-only.

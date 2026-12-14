@@ -187,17 +187,6 @@ export const segmentEdit = z.discriminatedUnion('op', [
 ]);
 export type SegmentEdit = z.infer<typeof segmentEdit>;
 
-export const compositionRequest = z.object({
-  brief: z.string().min(3).max(2000),
-  worlds: z.array(slug).max(4).optional(),
-  industry: slug.optional(),
-  page_type: z.enum(['landing', 'marketing', 'portfolio', 'pricing', 'dashboard', 'article', 'product']).optional(),
-  component_ids: z.array(z.string()).max(12).optional(),
-  sections: z.array(slug).max(12).optional(),
-  include_unapproved: z.boolean().default(false),
-});
-export type CompositionRequest = z.infer<typeof compositionRequest>;
-
 export const searchQuery = z.object({
   q: z.string().max(500).optional(),
   type: z.enum(['component', 'reference', 'world', 'pattern', 'interaction', 'anti_pattern', 'any']).default('any'),

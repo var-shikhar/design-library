@@ -1,0 +1,146 @@
+# Agent Design Library (ADL)
+
+A small, human-reviewed library of design references for coding agents. People import web pages and
+pictures, the library captures screenshots, cuts pages into components, measures design tokens and writes
+an analysis, and a curator approves what is good. Agents then ask for **the smallest amount of relevant
+design intelligence** through a REST API or five read-only MCP tools.
+
+It is a reference library. It is not a website builder, component marketplace, design editor, code
+runner or website cloner. Nothing imported is executed for anyone, and pictures are links, never inline data.
+
+## What is in the box
+
+| Part | Where | What it does |
+|---|---|---|
+| Core | `packages/core` | Database, import adapters, capture (Playwright + Cheerio), analysis, curation, retrieval, auth |
+| API | `apps/api` | Fastify REST API under `/api/v1`, media under `/media`, MCP over HTTP at `/mcp`, and the portal |
+| Worker | `apps/worker` | Runs import, analysis and component jobs from a PostgreSQL-backed queue |
+| MCP (stdio) | `apps/mcp` | The same five tools for agents that start a local process |
+| Portal | `apps/web` | React + Vite, 12 pages: Discover, Components, Design patterns, Interactions, Design worlds, Reference detail, Design systems and tokens, Anti-patterns, Import centre, Curation studio, Agent integration, Administration |
+| CLI | `apps/cli` | Migrate, seed, import, run the worker once, create users and API keys |
+| Taxonomy | `knowledge/taxonomy` | 16 design worlds and the term lists, editable without code changes |
+| Fixtures | `knowledge/fixtures/sites` | Three fictional websites used by tests and the demo. They are sample data |
+
+Stack: Node 22 (TypeScript run directly), Fastify, Zod, PostgreSQL 16 full-text search, Playwright with
+Chromium, Cheerio, local or S3 storage, the official MCP TypeScript SDK. No vector database, Redis,
+Kubernetes or microservices.
+
+## Quick start (local)
+
+Needs Node 22.18+, PostgreSQL 16 and, for screenshots, a Chromium or Chrome binary.
+
+```bash
+npm ci
+cp .env.example .env          # then edit; at minimum DATABASE_URL
+export $(grep -v '^#' .env | xargs)
+npm run cli -- migrate
+npm run cli -- seed           # design worlds and term lists
+DIL_NEW_PASSWORD='a long password' npm run cli -- create-user you@example.com --name "Your name" --role admin
+npm run web:build
+npm run api                   # http://127.0.0.1:8080 (portal and API)
+npm run worker                # in a second terminal
+```
+
+To see the library with something in it, load the fictional fixture sites as labelled sample data:
+
+```bash
+DIL_ALLOW_PRIVATE_HOSTS=127.0.0.1 node scripts/demo.ts halden-rowe ledgerline ashcombe-chambers --approve
+```
+
+## Docker
+
+```bash
+cp .env.example .env          # set POSTGRES_PASSWORD
+docker compose -f infra/docker/compose.yaml --env-file .env up -d --build
+docker compose -f infra/docker/compose.yaml exec api node apps/cli/src/index.ts seed
+docker compose -f infra/docker/compose.yaml exec -e DIL_NEW_PASSWORD='a long password' api \
+  node apps/cli/src/index.ts create-user you@example.com --role admin
+```
+
+The API publishes on `127.0.0.1:8080` only. Put a TLS reverse proxy in front of it and set `DIL_PUBLIC_URL`
+to the public address.
+
+## How an item moves
+
+```
+add (URL, several URLs, CSV/JSON, sitemap, HTML, ZIP, image, PDF, public Git repo, manual)
+  → capture screenshots (desktop, tablet, mobile) → cut into components → measure tokens → analyse
+  → pending_review → a curator approves, sends back or rejects → approved → search, REST, MCP
+```
+
+Statuses: `discovered`, `queued`, `analysing`, `pending_review`, `needs_revision`, `approved`, `rejected`,
+`archived`, `reverification_required`. Only `approved` items reach agents. Agents can submit imports but
+can never approve.
+
+Analysis keeps three things apart: **observed** (measured on the page), **inferred** (the library's reading
+of it) and **recommended** (guidance for using it). AI is optional: by default a rule-based review is used;
+`DIL_AI_PROVIDER=anthropic` or `openai-compatible` adds a model review that only suggests. See
+[docs/analysis-and-ai.md](docs/analysis-and-ai.md).
+
+## For agents
+
+Progressive detail keeps context small: level 1 is a few lines per item, level 2 adds structure and
+guidance, level 3 is the full record. Ranking: exact category, then design world, industry, quality,
+responsiveness and completeness.
+
+MCP tools (all read-only):
+
+| Tool | Arguments |
+|---|---|
+| `search_design` | `query, reference_type, category, design_world, industry, tags, limit, compact` |
+| `get_design_reference` | `reference_id, detail_level` |
+| `get_component_reference` | `component_id, viewport, include_behaviour, include_guidance` |
+| `get_design_tokens` | `reference_id, token_type, compact` |
+| `get_related_references` | `reference_id, relationship_type, limit` |
+
+Connect over HTTP (any MCP client that supports streamable HTTP):
+
+```json
+{ "mcpServers": { "agent-design-library": { "type": "http", "url": "https://adl.example.com/mcp",
+  "headers": { "Authorization": "Bearer adl_…" } } } }
+```
+
+Or over stdio: `node apps/mcp/src/index.ts` with `DATABASE_URL` and `DIL_MCP_API_KEY` set.
+The portal's Agent integration page shows both with your server's address. Full REST reference:
+[docs/api.md](docs/api.md).
+
+## Security
+
+- Outbound fetches refuse private, loopback and link-local addresses (checked again after every redirect
+  and DNS answer), follow robots.txt, and have size, time, page and redirect limits.
+- Nothing behind sign-in, paywalls, CAPTCHA or bot checks is captured. No credentials reach imported pages.
+- Live captures run page JavaScript in an isolated Chromium with no stored state; uploaded HTML and
+  repositories render with JavaScript off. Imported code is never run, built or installed.
+- Uploads are checked by content, not only by name, and have size limits. ZIP entries are checked for
+  path tricks and size.
+- Passwords are hashed with scrypt; API keys are stored as hashes and shown once; sessions use HttpOnly,
+  SameSite=Strict cookies with a CSRF token; roles are reader, agent, curator, admin.
+- Rate limits per key or address (300 a minute; 10 sign-in attempts a minute). Every change is in the audit log.
+- Strict security headers on every response; media is served only for approved items unless you are a curator.
+
+## Operations
+
+```bash
+DATABASE_URL=… DIL_STORAGE_DIR=data/storage scripts/backup.sh backups      # writes backups/adl-<time>/
+DATABASE_URL=…/empty_db DIL_STORAGE_DIR=data/restored scripts/restore.sh backups/adl-<time>
+```
+
+`restore.sh` checks the checksums and refuses to write into a database or storage folder that already
+holds data.
+
+## Tests
+
+```bash
+npm run typecheck
+npm test           # unit, integration and end-to-end; needs PostgreSQL (dil_test database)
+```
+
+Tests use only the local fixture sites; none depend on outside websites. The end-to-end test
+(`tests/e2e/flow.test.ts`) runs the whole flow over real HTTP: import, screenshots, components, analysis,
+approval, search, REST and MCP.
+
+## Rights
+
+Imported material keeps its owner's rights. Each item records its licence, permission status and
+attribution; restricted items are shown only to curators, never to agents. The fixture sites in `knowledge/fixtures` are fictional
+and marked as sample data wherever they appear.
