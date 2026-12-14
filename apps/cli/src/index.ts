@@ -9,6 +9,7 @@ import { createUrlImport, createUploadImport, createSitemapImport, getImport, li
 import { queueStats } from '#core/queue/index.ts';
 import { aiStatus, reanalyseReference } from '#core/services/analysis.ts';
 import { Worker } from '#core/worker.ts';
+import { createApiKey, createUser } from '#core/services/auth.ts';
 
 function flag(rest: string[], name: string): string | undefined {
   const i = rest.indexOf(name);
@@ -36,6 +37,8 @@ const HELP = `Design Intelligence Library CLI
   jobs                    Show queue counts
   analyse <REF> [--no-review]  Queue analysis again for a reference
   ai-status               Show the AI provider settings in effect (never the key)
+  create-user <email> --name N --role reader|curator|admin   Create a sign-in (reads the password from DIL_NEW_PASSWORD)
+  create-key <name> --role reader|agent|curator|admin   Create an API key (printed once)
   help                    Show this help
 `;
 
@@ -111,6 +114,18 @@ async function main(argv: string[]) {
       case 'ai-status':
         console.log(JSON.stringify(aiStatus(rt.ctx()), null, 2));
         break;
+      case 'create-user': {
+        const password = process.env.DIL_NEW_PASSWORD;
+        if (!password) throw new Error('Set DIL_NEW_PASSWORD for this one command; the password is never taken as an argument');
+        const u = await createUser(rt.ctx(), { email: rest[0], name: flag(rest, '--name') ?? rest[0], role: flag(rest, '--role') ?? 'admin', password });
+        console.log(`Created ${u.role} ${u.email} (${u.id})`);
+        break;
+      }
+      case 'create-key': {
+        const k = await createApiKey(rt.ctx(), { name: rest[0], role: flag(rest, '--role') ?? 'agent' });
+        console.log(`Created ${k.role} key ${k.prefix} for "${k.name}". It is shown only once:\n${k.key}`);
+        break;
+      }
       default:
         process.stderr.write(`Unknown command: ${cmd}\n\n${HELP}`);
         process.exitCode = 2;

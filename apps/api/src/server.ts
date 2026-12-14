@@ -1,0 +1,276 @@
+import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
+import multipart from '@fastify/multipart';
+import { ZodError } from 'zod';
+import type { Runtime } from '#core/bootstrap.ts';
+import { ANONYMOUS, canSeeUnapproved, type Actor, type Ctx } from '#core/context.ts';
+import { DilError, notFound } from '#core/errors.ts';
+import { one } from '#core/db/index.ts';
+import { RateLimiter } from '#core/security/net.ts';
+import { UPLOAD_MAX_BYTES } from '#core/adapters/upload.ts';
+import * as auth from '#core/services/auth.ts';
+import * as retrieval from '#core/services/retrieval.ts';
+import * as curation from '#core/services/curation.ts';
+import * as imports from '#core/services/imports.ts';
+import { listTerms, listWorlds } from '#core/services/taxonomy.ts';
+import { rebuildComponents } from '#core/services/components.ts';
+
+/**
+ * The REST API. Reads follow the same rules as the MCP tools: approved, unrestricted items only,
+ * unless a curator asks. Writes need an API key or a signed-in session; a session's writes also need
+ * its CSRF token. Media is served from storage only for images whose owner the caller may see.
+ */
+
+export const SESSION_COOKIE = 'adl_session';
+const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const MEDIA_TYPES_SERVED = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+declare module 'fastify' {
+  interface FastifyRequest { actor: Actor; sessionToken?: string }
+}
+
+function cookies(req: FastifyRequest): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of (req.headers.cookie ?? '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+
+function sessionCookie(value: string, maxAgeSec: number, secure: boolean) {
+  return `${SESSION_COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSec}${secure ? '; Secure' : ''}`;
+}
+
+export interface ServerOptions {
+  /** Requests per minute per caller for ordinary calls. */
+  rateLimit?: number;
+  /** Sign-in attempts per minute per address. */
+  loginRateLimit?: number;
+  logger?: boolean;
+}
+
+export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promise<FastifyInstance> {
+  const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 2_000_000, trustProxy: true });
+  await app.register(multipart, { limits: { fileSize: UPLOAD_MAX_BYTES, files: 1, fields: 10 } });
+  const perMinute = opts.rateLimit ?? 300;
+  const limiter = new RateLimiter(perMinute, perMinute / 60);
+  const loginLimiter = new RateLimiter(opts.loginRateLimit ?? 10, (opts.loginRateLimit ?? 10) / 60);
+  const secureCookies = rt.config.publicBaseUrl.startsWith('https://');
+  const ctxOf = (req: FastifyRequest): Ctx => rt.ctx(req.actor);
+
+  app.decorateRequest('actor', null as unknown as Actor);
+
+  // Security headers for every answer. The API serves no HTML, so the policy can be strict.
+  app.addHook('onSend', async (_req, reply) => {
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('Referrer-Policy', 'no-referrer');
+    reply.header('X-Frame-Options', 'DENY');
+    reply.header('Content-Security-Policy', "default-src 'none'; img-src 'self'; frame-ancestors 'none'");
+    reply.header('Cross-Origin-Resource-Policy', 'same-site');
+  });
+
+  // Who is calling: an API key, then a session cookie, then nobody.
+  app.addHook('onRequest', async (req, reply) => {
+    req.actor = ANONYMOUS;
+    const header = req.headers.authorization ?? '';
+    const bearer = /^Bearer\s+(.+)$/i.exec(header)?.[1]?.trim() ?? (typeof req.headers['x-api-key'] === 'string' ? req.headers['x-api-key'] : '');
+    const ctx = rt.ctx();
+    if (bearer) {
+      const a = await auth.apiKeyActor(ctx, bearer);
+      if (!a) throw new DilError('unauthorized', 'This API key is not valid or was revoked', 401);
+      req.actor = a;
+    } else {
+      const tok = cookies(req)[SESSION_COOKIE];
+      if (tok) {
+        const s = await auth.sessionActor(ctx, tok);
+        if (s) {
+          // A cookie travels with any request the browser makes, so writes must also carry the CSRF token.
+          if (UNSAFE.has(req.method) && req.headers['x-csrf-token'] !== s.csrf && !req.url.startsWith('/api/v1/auth/login')) {
+            throw new DilError('csrf', 'This change needs the CSRF token from sign-in in the X-CSRF-Token header', 403);
+          }
+          req.actor = s.actor;
+          req.sessionToken = tok;
+        } else {
+          reply.header('Set-Cookie', sessionCookie('', 0, secureCookies));
+        }
+      }
+    }
+    const key = req.actor.kind === 'anonymous' ? `ip:${req.ip}` : `actor:${req.actor.id}`;
+    if (!limiter.take(key)) throw new DilError('rate_limited', 'Too many requests; wait a moment and try again', 429);
+    const isPublicPath = req.url.startsWith('/api/v1/auth/') || req.url === '/api/v1/health';
+    if (req.actor.kind === 'anonymous' && !rt.config.publicRead && !isPublicPath) {
+      throw new DilError('unauthorized', 'Sign in or send an API key', 401);
+    }
+  });
+
+  app.setErrorHandler((err: any, req, reply) => {
+    if (err instanceof DilError) return reply.status(err.status).send({ error: { code: err.code, message: err.message, details: err.details } });
+    if (err instanceof ZodError) {
+      return reply.status(400).send({ error: { code: 'bad_request', message: 'Some fields are not valid', details: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) } });
+    }
+    if (err.code === 'FST_REQ_FILE_TOO_LARGE' || err.statusCode === 413) return reply.status(413).send({ error: { code: 'too_large', message: 'The request or file is too large' } });
+    if (err.statusCode && err.statusCode < 500) return reply.status(err.statusCode).send({ error: { code: 'bad_request', message: err.message } });
+    req.log.error(err);
+    return reply.status(500).send({ error: { code: 'internal', message: 'Something went wrong on the server' } });
+  });
+  app.setNotFoundHandler((req, reply) => reply.status(404).send({ error: { code: 'not_found', message: `No route for ${req.method} ${req.url.split('?')[0]}` } }));
+
+  const q = (req: FastifyRequest) => (req.query ?? {}) as Record<string, unknown>;
+  const body = (req: FastifyRequest) => (req.body ?? {}) as Record<string, unknown>;
+  const p = (req: FastifyRequest) => req.params as Record<string, string>;
+
+  // ------------------------------------------------------------ health and sign-in
+  app.get('/api/v1/health', async () => {
+    await rt.db.query('SELECT 1');
+    return { ok: true };
+  });
+
+  app.post('/api/v1/auth/login', async (req, reply) => {
+    if (!loginLimiter.take(`login:${req.ip}`)) throw new DilError('rate_limited', 'Too many sign-in attempts; wait a minute', 429);
+    const r = await auth.login(rt.ctx(), req.body, { userAgent: req.headers['user-agent'], ip: req.ip });
+    reply.header('Set-Cookie', sessionCookie(r.token, r.expires_in, secureCookies));
+    return { user: r.user, csrf_token: r.csrf, expires_in: r.expires_in };
+  });
+  app.post('/api/v1/auth/logout', async (req, reply) => {
+    if (req.sessionToken) await auth.logout(ctxOf(req), req.sessionToken);
+    reply.header('Set-Cookie', sessionCookie('', 0, secureCookies));
+    return { signed_out: true };
+  });
+  app.get('/api/v1/auth/me', async (req) => {
+    if (req.actor.kind === 'anonymous') throw new DilError('unauthorized', 'Not signed in', 401);
+    const out: Record<string, unknown> = await auth.me(ctxOf(req));
+    if (req.sessionToken) out.csrf_token = (await auth.sessionActor(rt.ctx(), req.sessionToken))?.csrf;
+    return out;
+  });
+
+  // ------------------------------------------------------------ retrieval (read-only)
+  const searchArgs = (req: FastifyRequest, type?: string) => {
+    const { q: text, query, type: _t, world, ...rest } = q(req);
+    return { ...rest, query: query ?? text, design_world: rest.design_world ?? world, ...(type ? { reference_type: type } : {}) };
+  };
+  app.get('/api/v1/search', async (req) => {
+    const a = searchArgs(req);
+    const t = q(req).type;
+    return retrieval.searchDesign(ctxOf(req), t && !a.reference_type ? { ...a, reference_type: t } : a);
+  });
+  app.get('/api/v1/references', async (req) => retrieval.searchDesign(ctxOf(req), searchArgs(req, 'reference')));
+  app.get('/api/v1/references/:id', async (req) => retrieval.getDesignReference(ctxOf(req), p(req).id, q(req).detail_level ?? 2));
+  app.get('/api/v1/references/:id/related', async (req) => retrieval.getRelatedReferences(ctxOf(req), { reference_id: p(req).id, ...q(req) }));
+  app.get('/api/v1/components', async (req) => retrieval.searchDesign(ctxOf(req), searchArgs(req, 'component')));
+  app.get('/api/v1/components/:id', async (req) => {
+    const { detail_level, ...rest } = q(req);
+    if (detail_level && Number(detail_level) === 1) return retrieval.getDesignReference(ctxOf(req), p(req).id, 1);
+    return retrieval.getComponentReference(ctxOf(req), { component_id: p(req).id, ...rest, ...(detail_level ? { detail_level } : {}) });
+  });
+  app.get('/api/v1/components/:id/related', async (req) => retrieval.getRelatedReferences(ctxOf(req), { reference_id: p(req).id, ...q(req) }));
+  app.get('/api/v1/worlds', async (req) => ({ items: await listWorlds(ctxOf(req)) }));
+  app.get('/api/v1/worlds/:id', async (req) => retrieval.getDesignReference(ctxOf(req), p(req).id, q(req).detail_level ?? 3));
+  app.get('/api/v1/tokens', async (req) => retrieval.searchDesign(ctxOf(req), searchArgs(req, 'token_set')));
+  app.get('/api/v1/tokens/:id', async (req) => retrieval.getDesignTokens(ctxOf(req), { reference_id: p(req).id, ...q(req) }));
+  app.get('/api/v1/patterns', async (req) => retrieval.searchDesign(ctxOf(req), searchArgs(req, 'pattern')));
+  app.get('/api/v1/interactions', async (req) => retrieval.searchDesign(ctxOf(req), searchArgs(req, 'interaction')));
+  app.get('/api/v1/anti-patterns', async (req) => retrieval.searchDesign(ctxOf(req), searchArgs(req, 'anti_pattern')));
+  app.get('/api/v1/knowledge/:id', async (req) => retrieval.getDesignReference(ctxOf(req), p(req).id, q(req).detail_level ?? 2));
+  app.get('/api/v1/taxonomy', async (req) => ({ items: await listTerms(ctxOf(req), q(req).kind as any) }));
+
+  // ------------------------------------------------------------ imports
+  app.post('/api/v1/imports/url', async (req, reply) => reply.status(202).send(await imports.createUrlImport(ctxOf(req), req.body)));
+  app.post('/api/v1/imports/bulk', async (req, reply) => reply.status(202).send(await imports.createBulkImport(ctxOf(req), req.body)));
+  app.post('/api/v1/imports/sitemap', async (req, reply) => reply.status(202).send(await imports.createSitemapImport(ctxOf(req), req.body)));
+  app.post('/api/v1/imports/repository', async (req, reply) => reply.status(202).send(await imports.createRepositoryImport(ctxOf(req), req.body)));
+  app.post('/api/v1/imports/files', async (req, reply) => {
+    if (!req.isMultipart()) throw new DilError('bad_request', 'Send the file as multipart/form-data in a field named file', 400);
+    const file = await req.file();
+    if (!file) throw new DilError('bad_request', 'No file was sent', 400);
+    const buf = await file.toBuffer();
+    let options: unknown = {};
+    const raw = (file.fields.options as any)?.value;
+    if (raw) { try { options = JSON.parse(raw); } catch { throw new DilError('bad_request', 'options must be JSON', 400); } }
+    return reply.status(202).send(await imports.createUploadImport(ctxOf(req), { filename: file.filename, body: buf }, options));
+  });
+  app.get('/api/v1/imports', async (req) => imports.listImports(ctxOf(req), q(req)));
+  app.get('/api/v1/imports/:id', async (req) => imports.getImport(ctxOf(req), p(req).id));
+  app.post('/api/v1/imports/:id/cancel', async (req) => imports.cancelImport(ctxOf(req), p(req).id));
+  app.post('/api/v1/imports/:id/retry', async (req) => imports.retryImport(ctxOf(req), p(req).id));
+
+  // ------------------------------------------------------------ review and curation (curators)
+  const typeOf = (id: string) => (/^CMP-/i.test(id) ? 'component' : /^REF-/i.test(id) ? 'reference' : 'unknown');
+  app.get('/api/v1/reviews', async (req) => curation.reviewQueue(ctxOf(req), q(req)));
+  app.get('/api/v1/reviews/:id/history', async (req) => ({ items: await curation.reviewHistory(ctxOf(req), typeOf(p(req).id), p(req).id) }));
+  app.post('/api/v1/reviews/:id/:action', async (req) => {
+    const { id, action } = p(req);
+    return curation.review(ctxOf(req), typeOf(id), id, action, body(req).note as string | undefined);
+  });
+  app.patch('/api/v1/references/:id', async (req) => curation.updateReference(ctxOf(req), p(req).id, req.body));
+  app.patch('/api/v1/components/:id', async (req) => curation.updateComponent(ctxOf(req), p(req).id, req.body));
+  app.post('/api/v1/references', async (req, reply) => reply.status(201).send(await curation.createManualReference(ctxOf(req), req.body)));
+  app.post('/api/v1/components', async (req, reply) => reply.status(201).send(await curation.createManualComponent(ctxOf(req), req.body)));
+  app.get('/api/v1/references/:id/segments', async (req) => ({ items: await curation.listSegments(ctxOf(req), p(req).id, { includeInactive: q(req).all === 'true' }) }));
+  app.post('/api/v1/references/:id/segments', async (req) => curation.editSegments(ctxOf(req), p(req).id, req.body));
+  app.post('/api/v1/references/:id/rebuild-components', async (req, reply) => reply.status(202).send(await rebuildComponents(ctxOf(req), p(req).id)));
+  const imageUpload = (type: 'reference' | 'component') => async (req: FastifyRequest, reply: any) => {
+    if (!req.isMultipart()) throw new DilError('bad_request', 'Send the image as multipart/form-data in a field named file', 400);
+    const file = await req.file({ limits: { fileSize: curation.IMAGE_MAX_BYTES } });
+    if (!file) throw new DilError('bad_request', 'No file was sent', 400);
+    const buf = await file.toBuffer();
+    const fields = Object.fromEntries(Object.entries(file.fields).filter(([k]) => k !== 'file').map(([k, v]: [string, any]) => [k, v?.value]));
+    return reply.status(201).send(await curation.attachImage(ctxOf(req), type, p(req).id, { filename: file.filename, body: buf }, fields));
+  };
+  app.post('/api/v1/references/:id/images', imageUpload('reference'));
+  app.post('/api/v1/components/:id/images', imageUpload('component'));
+  app.get('/api/v1/relations', async (req) => ({ items: await curation.listRelations(ctxOf(req), String(q(req).type ?? ''), String(q(req).id ?? '')) }));
+  app.post('/api/v1/relations', async (req, reply) => reply.status(201).send(await curation.addRelation(ctxOf(req), req.body)));
+  app.delete('/api/v1/relations/:id', async (req) => curation.removeRelation(ctxOf(req), Number(p(req).id)));
+
+  // ------------------------------------------------------------ administration
+  app.get('/api/v1/admin/users', async (req) => ({ items: await auth.listUsers(ctxOf(req)) }));
+  app.post('/api/v1/admin/users', async (req, reply) => reply.status(201).send(await auth.createUser(ctxOf(req), req.body)));
+  app.patch('/api/v1/admin/users/:id', async (req) => auth.updateUser(ctxOf(req), p(req).id, req.body));
+  app.get('/api/v1/admin/api-keys', async (req) => ({ items: await auth.listApiKeys(ctxOf(req)) }));
+  app.post('/api/v1/admin/api-keys', async (req, reply) => reply.status(201).send(await auth.createApiKey(ctxOf(req), req.body)));
+  app.delete('/api/v1/admin/api-keys/:id', async (req) => auth.revokeApiKey(ctxOf(req), p(req).id));
+  app.get('/api/v1/admin/audit', async (req) => ({ items: await auth.listAudit(ctxOf(req), q(req)) }));
+
+  // ------------------------------------------------------------ media
+  // Only stored images are served, and only when the caller may see the item they belong to.
+  // Page snapshots, styles and inspections never leave through this route.
+  app.get('/media/*', async (req, reply) => {
+    const key = (p(req)['*'] ?? '').toString();
+    if (!key || key.includes('..') || key.startsWith('/') || key.includes('\\')) throw notFound('Media', key);
+    const owner = await mediaOwner(rt, key);
+    if (!owner) throw notFound('Media', key);
+    const visible = owner.status === 'approved' && !owner.restricted;
+    if (!visible && !canSeeUnapproved(req.actor)) throw notFound('Media', key);
+    if (!(await rt.storage.exists(key))) throw notFound('Media', key);
+    const buf = await rt.storage.get(key);
+    reply.header('Content-Type', owner.mediaType);
+    reply.header('Cache-Control', visible ? 'public, max-age=3600' : 'private, no-store');
+    reply.header('Content-Disposition', 'inline');
+    return reply.send(buf);
+  });
+
+  return app;
+}
+
+const EXT_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+
+/**
+ * Finds what a stored file belongs to, so the media route can apply that item's visibility.
+ * Only image files are ever resolved; HTML snapshots, CSS and inspection JSON stay private.
+ */
+async function mediaOwner(rt: Runtime, key: string): Promise<{ status: string; restricted: boolean; mediaType: string } | null> {
+  const ext = /\.([a-z0-9]+)$/i.exec(key)?.[1]?.toLowerCase() ?? '';
+  const art = await one(rt.db, `SELECT owner_type, owner_id, media_type FROM artifacts WHERE storage_key=$1 LIMIT 1`, [key]);
+  const mediaType = art?.media_type ?? EXT_TYPES[ext];
+  if (!mediaType || !MEDIA_TYPES_SERVED.has(mediaType)) return null;
+  let row: any = null;
+  if (art?.owner_type === 'component') row = await one(rt.db, 'SELECT status, restricted FROM components WHERE id=$1', [art.owner_id]);
+  else if (art?.owner_type === 'reference') row = await one(rt.db, 'SELECT status, restricted FROM "references" WHERE id=$1', [art.owner_id]);
+  if (!row && !art) {
+    row = await one(rt.db, 'SELECT status, restricted FROM components WHERE thumbnail_key=$1 LIMIT 1', [key])
+      ?? await one(rt.db, 'SELECT status, restricted FROM "references" WHERE thumbnail_key=$1 LIMIT 1', [key])
+      ?? await one(rt.db, `SELECT r.status, r.restricted FROM captures c JOIN pages pg ON pg.id=c.page_id JOIN "references" r ON r.id=pg.reference_id WHERE c.screenshot_key=$1 LIMIT 1`, [key]);
+  }
+  if (!row) return null;
+  return { status: row.status, restricted: !!row.restricted, mediaType };
+}
