@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ashcombe Chambers — Barristers since 1887</title>
+  <style>
+    :root { --ivory: #f7f3ea; --navy: #14213d; --oxblood: #6d1f1f; --gold: #a48437; --rule: #d6cdb8; --body: "Libre Baskerville", Baskerville, "Times New Roman", serif; --caps: "Cormorant SC", Garamond, serif; }
+    html { background: var(--ivory); color: var(--navy); font-family: var(--body); font-size: 17px; line-height: 1.7; }
+    body { margin: 0; }
+    .masthead { text-align: center; padding: 32px 24px 16px; border-bottom: 3px double var(--navy); }
+    .crest { font-family: var(--caps); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: var(--oxblood); margin: 0; }
+    .masthead .name { font-size: 40px; font-weight: 400; margin: 8px 0; letter-spacing: .04em; }
+    .masthead nav ul { list-style: none; display: flex; justify-content: center; gap: 32px; padding: 0; margin: 16px 0 0; }
+    .masthead nav a { color: var(--navy); text-decoration: none; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
+    .masthead nav a:hover, .masthead nav a:focus-visible { color: var(--oxblood); text-decoration: underline; }
+    .hero { max-width: 760px; margin: 0 auto; padding: 96px 24px; text-align: center; }
+    .hero h1 { font-size: 48px; font-weight: 400; line-height: 1.2; margin: 0 0 24px; }
+    .hero p { font-size: 19px; margin: 0 0 32px; }
+    .hero .button { display: inline-block; padding: 14px 32px; border: 1px solid var(--navy); color: var(--navy); text-decoration: none; letter-spacing: .1em; text-transform: uppercase; font-size: 13px; transition: background-color 250ms ease, color 250ms ease; }
+    .hero .button:hover { background-color: var(--navy); color: var(--ivory); }
+    .practice { border-top: 1px solid var(--rule); padding: 72px 48px; }
+    .practice h2, .faq h2 { text-align: center; font-weight: 400; font-size: 32px; margin: 0 0 48px; }
+    .practice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; max-width: 1080px; margin: 0 auto; }
+    .practice-grid h3 { font-weight: 400; font-size: 21px; border-top: 1px solid var(--gold); padding-top: 16px; margin: 0 0 8px; }
+    .practice-grid p { margin: 0; font-size: 16px; }
+    .faq { padding: 72px 24px; background: #efe8d8; }
+    .faq-list { max-width: 760px; margin: 0 auto; }
+    .faq details { border-bottom: 1px solid var(--rule); padding: 16px 0; }
+    .faq summary { cursor: pointer; font-size: 19px; }
+    .faq summary:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 4px; }
+    .faq details p { margin: 12px 0 0; }
+    .colophon { text-align: center; padding: 48px 24px; font-size: 14px; border-top: 3px double var(--navy); }
+    .colophon p { margin: 4px 0; }
+    @media (max-width: 800px) {
+      .masthead .name { font-size: 30px; }
+      .masthead nav ul { flex-wrap: wrap; gap: 16px; }
+      .hero { padding: 56px 20px; }
+      .hero h1 { font-size: 34px; }
+      .practice { padding: 48px 20px; }
+      .practice-grid { grid-template-columns: 1fr; gap: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <p class="crest">Est. 1887 · Inner Temple</p>
+    <p class="name">Ashcombe Chambers</p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/barristers">Barristers</a></li>
+        <li><a href="/practice-areas">Practice areas</a></li>
+        <li><a href="/clerks">Clerks</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Advocacy and counsel in commercial and property disputes</h1>
+      <p>Forty-two barristers advising companies, public bodies and individuals before every court in England and Wales.</p>
+      <a class="button" href="/contact">Instruct chambers</a>
+    </section>
+    <section class="practice">
+      <h2>Practice areas</h2>
+      <div class="practice-grid">
+        <article><h3>Commercial litigation</h3><p>Contract, banking and shareholder disputes, from first advice to the Court of Appeal.</p></article>
+        <article><h3>Property and planning</h3><p>Landlord and tenant, development, compulsory purchase and planning inquiries.</p></article>
+        <article><h3>Professional negligence</h3><p>Claims against solicitors, surveyors, accountants and financial advisers.</p></article>
+      </div>
+    </section>
+    <section class="faq">
+      <h2>Instructing chambers</h2>
+      <div class="faq-list">
+        <details><summary>Can members of the public instruct a barrister directly?</summary><p>Several of our barristers are registered for public access work. Our clerks will tell you whether your matter is suitable.</p></details>
+        <details><summary>How are fees agreed?</summary><p>Fees are agreed in advance with the clerks, either as a fixed fee for a piece of work or an hourly rate.</p></details>
+        <details><summary>How quickly can you respond?</summary><p>The clerks reply to every enquiry within one working day.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="colophon">
+    <p>Ashcombe Chambers · 3 Temple Court · London EC4Y 0AA</p>
+    <p>A fictional chambers created as sample data. Barristers regulated by the Bar Standards Board.</p>
+  </footer>
+</body>
+</html>

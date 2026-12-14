@@ -1,0 +1,42 @@
+{
+  "name": "design-intelligence-library",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Design Intelligence Library: references, components, tokens and a composer for humans and coding agents.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "imports": {
+    "#core/*": "./packages/core/src/*"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.ts\"",
+    "test:unit": "node --test \"tests/unit/*.test.ts\"",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "dependencies": {
+    "@fastify/multipart": "^10.1.10",
+    "@fastify/static": "^11.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "cheerio": "^1.2.0",
+    "fastify": "^5.12.9",
+    "pg": "^8.23.1",
+    "playwright-core": "^1.63.0",
+    "postcss": "^8.5.35",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3"
+  }
+}

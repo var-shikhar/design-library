@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerline — Accounts payable without the inbox</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="logo">Ledgerline</a>
+    <nav aria-label="Main"><a href="/product">Product</a><a href="/pricing" aria-current="page">Pricing</a><a href="/docs">Docs</a></nav>
+    <a href="/signin" class="signin">Sign in</a>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Pricing</h1>
+      <p>Pay per approved invoice. No setup fees. Cancel at the end of any month.</p>
+    </section>
+    <section class="pricing" aria-label="Plans">
+      <table class="plans">
+        <thead>
+          <tr><th scope="col"><span class="visually-hidden">Feature</span></th><th scope="col">Starter<span class="price">€0.80 per invoice</span></th><th scope="col" class="recommended">Team<span class="price">€0.55 per invoice</span><span class="note">Most teams choose this</span></th><th scope="col">Enterprise<span class="price">Custom</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Approval steps</th><td>1</td><td>Up to 5</td><td>Unlimited</td></tr>
+          <tr><th scope="row">ERP sync</th><td>CSV export</td><td>Xero, Exact, NetSuite</td><td>Any, via API</td></tr>
+          <tr><th scope="row">Audit trail</th><td>90 days</td><td>7 years</td><td>7 years</td></tr>
+          <tr><th scope="row">Support</th><td>Email</td><td>Email and chat</td><td>Named manager</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="signin-panel" aria-labelledby="signin-title">
+      <h2 id="signin-title">Already a customer?</h2>
+      <form class="auth-form">
+        <label for="work-email">Work email</label>
+        <input id="work-email" type="email" name="email" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+        <button type="submit">Sign in</button>
+      </form>
+    </section>
+  </main>
+  <footer class="footer"><p>Ledgerline is a fictional product used as sample data.</p><nav aria-label="Legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav></footer>
+</body>
+</html>

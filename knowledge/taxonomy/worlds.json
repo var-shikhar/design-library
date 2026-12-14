@@ -1,0 +1,290 @@
+[
+  {
+    "slug": "bohemian-organic", "name": "Bohemian / Organic",
+    "description": "Warm, handmade and loosely structured. Layouts breathe like a sketchbook: irregular crops, earthy colour, textured surfaces and type that feels written rather than set.",
+    "characteristics": {
+      "visual": ["Irregular image crops and overlapping elements", "Paper, linen or grain textures used sparingly", "Hand-drawn marks as accents, not decoration everywhere"],
+      "typography": ["Soft serifs or humanist sans", "Occasional script or hand-lettered display", "Generous line height for long reading"],
+      "colour": ["Terracotta, ochre, sage, clay and cream", "Low saturation, warm neutrals", "Ink colours rather than pure black"],
+      "composition": ["Asymmetric, collage-like groupings", "Images break the grid deliberately"],
+      "spacing": ["Loose, uneven rhythm with consistent outer margins"],
+      "imagery": ["Natural light photography", "Craft, materials, hands and process"],
+      "motion": ["Slow fades and gentle drifts", "No snappy or mechanical easing"],
+      "signals": { "fonts": ["cormorant", "fraunces", "recoleta", "lora", "caveat"], "keywords": ["handmade", "craft", "ceramic", "botanical", "natural", "earth", "studio"], "radius": "large", "saturation": "muted", "density": "airy" }
+    },
+    "typical_industries": ["hospitality", "fashion-luxury", "creative-agencies", "e-commerce"],
+    "applications": ["Boutique hotels and cafes", "Craft brands and makers", "Wellness retreats"],
+    "anti_patterns": ["Stock boho clip-art", "Texture on every surface", "Script type for body copy"],
+    "related": ["natural-sustainable", "editorial", "playful"], "sort": 1
+  },
+  {
+    "slug": "modern-contemporary", "name": "Modern / Contemporary",
+    "description": "Clean and current without being cold. Clear hierarchy, confident sans-serif type, purposeful colour and layouts that favour clarity over ornament.",
+    "characteristics": {
+      "visual": ["Crisp edges, flat surfaces, a few precise accents", "Product or architectural imagery at large scale"],
+      "typography": ["Neo-grotesque or geometric sans", "Tight display tracking, comfortable body measure"],
+      "colour": ["Neutral base with one or two confident accents"],
+      "composition": ["12-column grid, clear sections, strong alignment"],
+      "spacing": ["Consistent 4 or 8 point scale", "Generous section padding"],
+      "imagery": ["High-quality photography or clean renders"],
+      "motion": ["Short, functional transitions (150 to 300 ms)"],
+      "signals": { "fonts": ["inter", "helvetica", "neue", "manrope", "dm sans", "satoshi"], "keywords": ["platform", "product", "team", "solutions"], "radius": "small", "saturation": "balanced", "density": "balanced" }
+    },
+    "typical_industries": ["technology-saas", "architecture-interior", "real-estate", "automotive"],
+    "applications": ["Product marketing", "Corporate sites", "Studio portfolios"],
+    "anti_patterns": ["Generic gradient hero", "Icon grids with no content", "Three identical feature cards"],
+    "related": ["minimalist", "swiss-international", "futurist-technological"], "sort": 2
+  },
+  {
+    "slug": "legacy-heritage", "name": "Legacy / Heritage",
+    "description": "Authority earned over time. Classical serifs, restrained colour, careful rules and ornament used with discipline signal continuity, trust and institutional memory.",
+    "characteristics": {
+      "visual": ["Fine rules and borders", "Monograms, seals or crests used once", "Archival photography"],
+      "typography": ["Old-style or transitional serifs", "Small caps for labels", "Clear typographic hierarchy"],
+      "colour": ["Deep navy, oxblood, forest green, gold accents on ivory"],
+      "composition": ["Centred or classical symmetrical layouts", "Columns like printed documents"],
+      "spacing": ["Measured, formal spacing", "Wide margins"],
+      "imagery": ["Portraits, buildings, documents"],
+      "motion": ["Minimal; fades only"],
+      "signals": { "fonts": ["garamond", "baskerville", "caslon", "times", "libre baskerville", "playfair"], "keywords": ["since", "established", "heritage", "firm", "counsel", "tradition", "founded"], "radius": "none", "saturation": "muted", "density": "balanced" }
+    },
+    "typical_industries": ["legal-professional", "finance-fintech", "education", "fashion-luxury"],
+    "applications": ["Law firms", "Private banks", "Universities", "Heritage brands"],
+    "anti_patterns": ["Fake parchment textures", "Too many ornaments", "Blackletter for body text"],
+    "related": ["editorial", "luxury-premium", "neo-classical"], "sort": 3
+  },
+  {
+    "slug": "editorial", "name": "Editorial",
+    "description": "Design led by reading. Strong typographic contrast, columns, pull quotes and images with captions make the interface feel like a well-edited publication.",
+    "characteristics": {
+      "visual": ["Large display headlines", "Captions and bylines", "Hairline rules between sections"],
+      "typography": ["High contrast serif display with readable text face", "Clear reading measure (60 to 75 characters)"],
+      "colour": ["Paper and ink, one accent colour"],
+      "composition": ["Multi-column grids", "Asymmetric image and text pairings"],
+      "spacing": ["Typographic rhythm based on line height"],
+      "imagery": ["Full-bleed photography with captions"],
+      "motion": ["Subtle reveals tied to reading"],
+      "signals": { "fonts": ["playfair", "tiempos", "georgia", "freight", "canela", "source serif"], "keywords": ["journal", "stories", "issue", "read", "essay", "notes", "studio"], "radius": "none", "saturation": "muted", "density": "balanced" }
+    },
+    "typical_industries": ["media-publishing", "architecture-interior", "fashion-luxury", "creative-agencies"],
+    "applications": ["Magazines", "Studio journals", "Case studies", "Long-form storytelling"],
+    "anti_patterns": ["Card grids for articles", "Tiny body text", "Centred long paragraphs"],
+    "related": ["legacy-heritage", "minimalist", "swiss-international"], "sort": 4
+  },
+  {
+    "slug": "brutalist-experimental", "name": "Brutalist / Experimental",
+    "description": "Raw structure on display. System fonts, visible borders, harsh contrast and unconventional layouts reject polish on purpose.",
+    "characteristics": {
+      "visual": ["Thick borders, raw boxes, exposed grid"],
+      "typography": ["Monospace or default system type", "Oversized, clashing scales"],
+      "colour": ["Black, white, one loud colour"],
+      "composition": ["Broken or unconventional layouts", "Dense stacking"],
+      "spacing": ["Tight or zero spacing"],
+      "imagery": ["Unprocessed, cropped hard"],
+      "motion": ["Abrupt, no easing"],
+      "signals": { "fonts": ["courier", "mono", "arial", "times new roman", "space mono"], "keywords": ["index", "archive", "manifesto", "lab"], "radius": "none", "saturation": "vivid", "density": "dense" }
+    },
+    "typical_industries": ["creative-agencies", "media-publishing"],
+    "applications": ["Art projects", "Independent publishers", "Developer portfolios"],
+    "anti_patterns": ["Brutalism that breaks usability", "Unreadable contrast"],
+    "related": ["swiss-international", "maximalist"], "sort": 5
+  },
+  {
+    "slug": "swiss-international", "name": "Swiss / International",
+    "description": "Objective, gridded and precise. Sans-serif type, flush-left text, strict modular grids and generous white space communicate clarity.",
+    "characteristics": {
+      "visual": ["Modular grids", "Strong left alignment", "Geometric shapes as structure"],
+      "typography": ["Grotesque sans (Helvetica, Akzidenz)", "Flush-left, ragged-right", "Scale contrast for hierarchy"],
+      "colour": ["Black, white, red or one primary accent"],
+      "composition": ["Asymmetric balance on a strict grid"],
+      "spacing": ["Modular, mathematical spacing"],
+      "imagery": ["Objective photography, diagrams"],
+      "motion": ["Precise, linear transitions"],
+      "signals": { "fonts": ["helvetica", "akzidenz", "inter", "suisse", "neue haas", "arial"], "keywords": ["system", "grid", "index", "data"], "radius": "none", "saturation": "balanced", "density": "balanced" }
+    },
+    "typical_industries": ["technology-saas", "architecture-interior", "manufacturing-industrial", "finance-fintech"],
+    "applications": ["Information-heavy products", "Design systems", "Exhibition sites"],
+    "anti_patterns": ["Centred everything", "Decorative gradients"],
+    "related": ["modern-contemporary", "minimalist", "brutalist-experimental"], "sort": 6
+  },
+  {
+    "slug": "luxury-premium", "name": "Luxury / Premium",
+    "description": "Restraint as a signal of value. Lots of space, slow pacing, refined type and exceptional imagery; every element is deliberate.",
+    "characteristics": {
+      "visual": ["Large imagery, little copy", "Thin rules, no clutter"],
+      "typography": ["Elegant high-contrast serif or refined light sans", "Wide letter spacing for small caps labels"],
+      "colour": ["Black, ivory, champagne, deep neutrals"],
+      "composition": ["Centred focal points", "One idea per screen"],
+      "spacing": ["Very generous whitespace"],
+      "imagery": ["Editorial product and lifestyle photography"],
+      "motion": ["Slow, smooth easing (400 ms and up)"],
+      "signals": { "fonts": ["didot", "bodoni", "canela", "cormorant", "optima"], "keywords": ["collection", "atelier", "bespoke", "maison", "private", "suite"], "radius": "none", "saturation": "muted", "density": "airy" }
+    },
+    "typical_industries": ["fashion-luxury", "hospitality", "real-estate", "automotive"],
+    "applications": ["Fashion houses", "Hotels", "Premium real estate"],
+    "anti_patterns": ["Discount badges", "Busy layouts", "Gold gradients"],
+    "related": ["minimalist", "editorial", "art-deco"], "sort": 7
+  },
+  {
+    "slug": "retro-futuristic", "name": "Retro / Futuristic",
+    "description": "The future as imagined in the past. Chrome, neon, scanlines and period typography blend nostalgia with speculative technology.",
+    "characteristics": {
+      "visual": ["Neon glows, chrome, grids receding to a horizon"],
+      "typography": ["Wide display faces, period sci-fi type"],
+      "colour": ["Magenta, cyan, purple on dark"],
+      "composition": ["Centred, poster-like"],
+      "spacing": ["Balanced"],
+      "imagery": ["Synthwave renders, retro photography"],
+      "motion": ["Glitches, flicker, scan effects used sparingly"],
+      "signals": { "fonts": ["orbitron", "eurostile", "monoton", "audiowide"], "keywords": ["retro", "arcade", "neon", "synth"], "radius": "any", "saturation": "vivid", "density": "balanced" }
+    },
+    "typical_industries": ["media-publishing", "creative-agencies"],
+    "applications": ["Games", "Music", "Events"],
+    "anti_patterns": ["Glow on everything", "Unreadable neon text"],
+    "related": ["futurist-technological", "playful", "maximalist"], "sort": 8
+  },
+  {
+    "slug": "minimalist", "name": "Minimalist",
+    "description": "Only what is necessary. Reduced palette, few elements and lots of space put full attention on content and function.",
+    "characteristics": {
+      "visual": ["Few elements per view", "No decoration"],
+      "typography": ["One or two families, limited weights"],
+      "colour": ["Monochrome with a single accent, or none"],
+      "composition": ["Clear focal point, strong alignment"],
+      "spacing": ["Generous and consistent"],
+      "imagery": ["Single strong images"],
+      "motion": ["Barely noticeable"],
+      "signals": { "fonts": ["inter", "helvetica", "neue", "graphik", "untitled"], "keywords": ["studio", "simple", "essentials"], "radius": "none", "saturation": "muted", "density": "airy" }
+    },
+    "typical_industries": ["architecture-interior", "fashion-luxury", "technology-saas"],
+    "applications": ["Portfolios", "Product pages", "Studios"],
+    "anti_patterns": ["Empty pages with no information", "Hidden navigation for its own sake"],
+    "related": ["swiss-international", "luxury-premium", "modern-contemporary"], "sort": 9
+  },
+  {
+    "slug": "maximalist", "name": "Maximalist",
+    "description": "More is more, by design. Bold colour, layered pattern, big type and dense compositions create energy and personality.",
+    "characteristics": {
+      "visual": ["Layered patterns and images", "Bold colour blocks"],
+      "typography": ["Multiple expressive display faces", "Huge scale contrast"],
+      "colour": ["Saturated, clashing palettes"],
+      "composition": ["Dense, overlapping, collage"],
+      "spacing": ["Tight with deliberate breathers"],
+      "imagery": ["Illustration, collage, saturated photos"],
+      "motion": ["Expressive, bouncy"],
+      "signals": { "fonts": ["druk", "bebas", "anton", "abril"], "keywords": ["bold", "loud", "festival", "pop"], "radius": "any", "saturation": "vivid", "density": "dense" }
+    },
+    "typical_industries": ["media-publishing", "creative-agencies", "e-commerce"],
+    "applications": ["Festivals", "Fashion drops", "Youth brands"],
+    "anti_patterns": ["Chaos without hierarchy", "Inaccessible contrast"],
+    "related": ["playful", "brutalist-experimental", "retro-futuristic"], "sort": 10
+  },
+  {
+    "slug": "industrial", "name": "Industrial",
+    "description": "Function, material and engineering. Utilitarian type, technical labelling, steel-grey palettes and data presented with precision.",
+    "characteristics": {
+      "visual": ["Technical drawings, spec tables, labels"],
+      "typography": ["Condensed sans, monospace for specs"],
+      "colour": ["Steel grey, safety yellow or orange accents"],
+      "composition": ["Grid of specs, sturdy blocks"],
+      "spacing": ["Compact and regular"],
+      "imagery": ["Machinery, factories, materials"],
+      "motion": ["Mechanical, linear"],
+      "signals": { "fonts": ["din", "roboto condensed", "barlow", "mono", "oswald"], "keywords": ["engineering", "manufacturing", "spec", "capacity", "plant", "machinery"], "radius": "small", "saturation": "balanced", "density": "dense" }
+    },
+    "typical_industries": ["manufacturing-industrial", "automotive"],
+    "applications": ["Manufacturers", "Engineering firms", "Logistics"],
+    "anti_patterns": ["Stock factory photos with no data"],
+    "related": ["swiss-international", "futurist-technological"], "sort": 11
+  },
+  {
+    "slug": "art-deco", "name": "Art Deco",
+    "description": "Geometry, glamour and symmetry from the 1920s and 30s. Stepped forms, metallic accents and stylised display type.",
+    "characteristics": {
+      "visual": ["Geometric ornament, sunbursts, stepped frames"],
+      "typography": ["Stylised geometric display faces, all caps"],
+      "colour": ["Black, gold, emerald, cream"],
+      "composition": ["Strong symmetry, framed content"],
+      "spacing": ["Formal and even"],
+      "imagery": ["Architecture, glamour"],
+      "motion": ["Elegant reveals"],
+      "signals": { "fonts": ["poiret", "limelight", "broadway", "josefin"], "keywords": ["deco", "gatsby", "lounge", "cocktail"], "radius": "none", "saturation": "balanced", "density": "balanced" }
+    },
+    "typical_industries": ["hospitality", "fashion-luxury"],
+    "applications": ["Bars", "Hotels", "Events"],
+    "anti_patterns": ["Ornament without structure"],
+    "related": ["luxury-premium", "legacy-heritage"], "sort": 12
+  },
+  {
+    "slug": "neo-classical", "name": "Neo-classical",
+    "description": "Classical proportion reinterpreted. Columns of text, symmetry, Roman capitals and calm, ordered layouts.",
+    "characteristics": {
+      "visual": ["Symmetry, columns, classical proportions"],
+      "typography": ["Roman inscriptional capitals, classic serifs"],
+      "colour": ["Stone, marble whites, deep accents"],
+      "composition": ["Centred axes, golden ratio"],
+      "spacing": ["Calm and proportional"],
+      "imagery": ["Sculpture, architecture"],
+      "motion": ["Minimal"],
+      "signals": { "fonts": ["trajan", "cinzel", "cormorant", "garamond"], "keywords": ["classical", "museum", "academy", "institute"], "radius": "none", "saturation": "muted", "density": "airy" }
+    },
+    "typical_industries": ["education", "legal-professional", "architecture-interior"],
+    "applications": ["Museums", "Institutions", "Architecture practices"],
+    "anti_patterns": ["Marble textures everywhere"],
+    "related": ["legacy-heritage", "luxury-premium"], "sort": 13
+  },
+  {
+    "slug": "playful", "name": "Playful",
+    "description": "Friendly, energetic and approachable. Rounded forms, bright colour, illustration and bouncy motion make products feel human.",
+    "characteristics": {
+      "visual": ["Rounded shapes, illustration, stickers used with purpose"],
+      "typography": ["Rounded or quirky display faces, friendly sans for text"],
+      "colour": ["Bright, warm palettes"],
+      "composition": ["Loose and lively, still on a grid"],
+      "spacing": ["Comfortable"],
+      "imagery": ["Illustration, characters"],
+      "motion": ["Springy, bouncy micro-interactions"],
+      "signals": { "fonts": ["nunito", "quicksand", "poppins", "fredoka", "baloo"], "keywords": ["fun", "kids", "play", "friendly", "learn"], "radius": "large", "saturation": "vivid", "density": "balanced" }
+    },
+    "typical_industries": ["education", "e-commerce", "technology-saas"],
+    "applications": ["Consumer apps", "Education", "Food and drink"],
+    "anti_patterns": ["Childish design for serious services", "Too many colours"],
+    "related": ["maximalist", "bohemian-organic"], "sort": 14
+  },
+  {
+    "slug": "natural-sustainable", "name": "Natural / Sustainable",
+    "description": "Calm, honest and grounded. Natural palettes, real materials and transparent information communicate care for people and planet.",
+    "characteristics": {
+      "visual": ["Natural textures, honest photography"],
+      "typography": ["Humanist sans, friendly serifs"],
+      "colour": ["Greens, sand, stone, sky"],
+      "composition": ["Calm, open layouts"],
+      "spacing": ["Generous"],
+      "imagery": ["Landscapes, materials, people"],
+      "motion": ["Gentle"],
+      "signals": { "fonts": ["source sans", "lato", "work sans", "lora"], "keywords": ["sustainable", "organic", "climate", "nature", "eco", "renewable"], "radius": "medium", "saturation": "muted", "density": "airy" }
+    },
+    "typical_industries": ["e-commerce", "hospitality", "manufacturing-industrial"],
+    "applications": ["Sustainable brands", "Energy", "Food"],
+    "anti_patterns": ["Greenwashing leaf icons", "Unproven claims"],
+    "related": ["bohemian-organic", "minimalist"], "sort": 15
+  },
+  {
+    "slug": "futurist-technological", "name": "Futurist / Technological",
+    "description": "Precision and forward motion. Dark interfaces, technical type, data, and motion suggest capability and advanced technology.",
+    "characteristics": {
+      "visual": ["Dark surfaces, fine lines, data visualisation"],
+      "typography": ["Geometric or technical sans, monospace details"],
+      "colour": ["Near-black with electric accents"],
+      "composition": ["Grid-based with layered depth"],
+      "spacing": ["Balanced to dense"],
+      "imagery": ["Renders, product UI, abstract data"],
+      "motion": ["Smooth, purposeful, physics-based"],
+      "signals": { "fonts": ["space grotesk", "jetbrains", "mono", "inter", "geist"], "keywords": ["ai", "data", "infrastructure", "developer", "api", "cloud"], "radius": "small", "saturation": "balanced", "density": "balanced" }
+    },
+    "typical_industries": ["technology-saas", "automotive", "finance-fintech"],
+    "applications": ["AI products", "Developer tools", "Deep tech"],
+    "anti_patterns": ["Purple-blue AI gradients", "Glowing orbs", "Meaningless 3D blobs"],
+    "related": ["modern-contemporary", "retro-futuristic", "industrial"], "sort": 16
+  }
+]

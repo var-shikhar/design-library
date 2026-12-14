@@ -1,0 +1,42 @@
+:root { --bg: #ffffff; --fg: #0e0e0e; --grey: #6f6f6f; --line: #e1e1e1; --red: #e2231a; --font: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+html { font-family: var(--font); color: var(--fg); background: var(--bg); font-size: 16px; line-height: 1.5; }
+body { margin: 0; }
+.topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 16px 32px; border-bottom: 1px solid var(--fg); }
+.logo { font-weight: 700; text-decoration: none; color: var(--fg); letter-spacing: -0.02em; font-size: 20px; }
+.topbar nav { display: flex; gap: 32px; }
+.topbar nav a { color: var(--fg); text-decoration: none; font-size: 14px; }
+.topbar nav a[aria-current="page"] { border-bottom: 2px solid var(--red); }
+.topbar nav a:hover, .topbar nav a:focus-visible { color: var(--red); }
+.signin { justify-self: end; color: var(--fg); font-size: 14px; }
+.intro { padding: 96px 32px 48px; max-width: 1200px; margin: 0 auto; }
+.intro h1 { font-size: 96px; letter-spacing: -0.04em; line-height: 0.95; margin: 0 0 24px; font-weight: 700; }
+.intro p { font-size: 20px; color: var(--grey); max-width: 36ch; margin: 0; }
+.pricing { padding: 0 32px 96px; max-width: 1200px; margin: 0 auto; }
+.plans { width: 100%; border-collapse: collapse; font-size: 15px; }
+.plans th, .plans td { text-align: left; padding: 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.plans thead th { border-bottom: 2px solid var(--fg); font-size: 20px; font-weight: 700; }
+.plans .price { display: block; font-family: var(--mono); font-size: 14px; font-weight: 400; color: var(--grey); margin-top: 8px; }
+.plans .recommended { border-top: 4px solid var(--red); }
+.plans .note { display: block; font-size: 12px; color: var(--red); font-weight: 400; margin-top: 4px; }
+.plans tbody th { font-weight: 400; color: var(--grey); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.signin-panel { border-top: 1px solid var(--fg); padding: 64px 32px; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.signin-panel h2 { font-size: 32px; margin: 0; letter-spacing: -0.02em; }
+.auth-form { display: grid; gap: 8px; }
+.auth-form label { font-size: 13px; font-weight: 600; }
+.auth-form input { font: inherit; padding: 12px; border: 1px solid var(--fg); border-radius: 0; }
+.auth-form input:focus-visible { outline: 2px solid var(--red); outline-offset: 0; }
+.auth-form button { margin-top: 16px; padding: 14px; font: inherit; font-weight: 600; background: var(--fg); color: var(--bg); border: 0; cursor: pointer; transition: background-color 120ms linear; }
+.auth-form button:hover { background-color: var(--red); }
+.footer { display: flex; justify-content: space-between; padding: 24px 32px; border-top: 1px solid var(--line); font-size: 13px; color: var(--grey); }
+.footer nav { display: flex; gap: 16px; }
+.footer a { color: var(--grey); }
+@media (max-width: 760px) {
+  .topbar { grid-template-columns: 1fr auto; padding: 12px 16px; }
+  .topbar nav { display: none; }
+  .intro { padding: 48px 16px 32px; }
+  .intro h1 { font-size: 56px; }
+  .pricing { padding: 0 16px 48px; overflow-x: auto; }
+  .signin-panel { grid-template-columns: 1fr; padding: 48px 16px; }
+  .footer { flex-direction: column; gap: 8px; padding: 16px; }
+}
