@@ -40,6 +40,8 @@ function walk(n: InspectedNode, fn: (x: InspectedNode) => void) {
 }
 
 const uniq = <T,>(a: T[]) => [...new Set(a)];
+/** The same behaviour seen on several elements is one fact, not several. */
+const dedupe = <T,>(a: T[]) => [...new Map(a.map((x) => [JSON.stringify(x), x])).values()];
 const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 
 /** Columns of a laid-out container: the most children that sit side by side in one row. */
@@ -150,7 +152,10 @@ export function buildBreakdown(input: {
   for (const n of nodes) walk(n, (x) => {
     for (const [vp, diff] of Object.entries(x.responsive ?? {})) {
       for (const prop of ['font-size', 'display', 'flex-direction', 'grid-template-columns']) {
-        if (diff[prop] && responsiveChanges.length < 8) responsiveChanges.push(`${x.tag} ${prop} changes to ${diff[prop]} at ${vp}`);
+        if (diff[prop] && responsiveChanges.length < 8) {
+          const line = `${x.tag} ${prop} changes to ${diff[prop]} at ${vp}`;
+          if (!responsiveChanges.includes(line)) responsiveChanges.push(line);
+        }
       }
     }
   });
@@ -210,13 +215,13 @@ export function buildBreakdown(input: {
       layout: { display, columns, alignment, size },
       surfaces: { radii_px: radii, shadows, borders: uniq(borders).slice(0, 4) },
       content,
-      interactions: observedInteractions.map((i) => ({ type: i.type, method: i.method, detail: i.detail.slice(0, 200) })),
+      interactions: dedupe(observedInteractions.map((i) => ({ type: i.type, method: i.method, detail: i.detail.slice(0, 200) }))),
       responsive: { viewports: measured, changes: responsiveChanges },
     },
     inferred: {
       category: { slug: input.category, confidence: round(input.confidence), evidence: input.evidence.slice(0, 6) },
       notes,
-      interactions: inferredInteractions.map((i) => ({ type: i.type, detail: i.detail.slice(0, 200) })),
+      interactions: dedupe(inferredInteractions.map((i) => ({ type: i.type, detail: i.detail.slice(0, 200) }))),
     },
     recommended: rec,
     limitations: input.engine !== 'browser' ? ['No screenshots or measured layout: captured with the static engine.'] : [],

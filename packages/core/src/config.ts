@@ -5,6 +5,8 @@ export interface Config {
   databaseUrl: string;
   storage: { driver: 'local' | 's3'; dir: string; s3?: { endpoint: string; bucket: string; region: string; accessKeyId: string; secretAccessKey: string } };
   publicRead: boolean;
+  /** Base address that media links are built on, e.g. https://adl.example.com. Media is never inlined. */
+  publicBaseUrl: string;
   bootstrapAdminKey?: string;
   capture: { engine: 'auto' | 'static' | 'browser'; chromiumPath?: string; timeoutMs: number; maxBytes: number; maxPages: number; maxRedirects: number; politenessMs: number; respectRobots: boolean };
   worker: { concurrency: number; pollMs: number; staleMs: number };
@@ -30,6 +32,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
         }
       : { driver: 'local', dir: resolve(env.DIL_STORAGE_DIR ?? 'data/storage') },
     publicRead: (env.DIL_PUBLIC_READ ?? 'true') === 'true',
+    publicBaseUrl: (env.DIL_PUBLIC_URL ?? 'http://localhost:8080').replace(/\/+$/, ''),
     bootstrapAdminKey: env.DIL_BOOTSTRAP_ADMIN_KEY || undefined,
     capture: {
       engine,
