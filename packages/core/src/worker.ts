@@ -4,6 +4,7 @@ import type { Ctx } from './context.ts';
 import { claim, complete, fail, releaseStale, type Job } from './queue/index.ts';
 import { IMPORT_JOB, runImport } from './pipeline/imports.ts';
 import { closeBrowser } from './capture/browser.ts';
+import { ANALYSIS_JOB, runAnalysisJob } from './pipeline/analyse.ts';
 
 export type JobHandler = (ctx: Ctx, job: Job) => Promise<void>;
 
@@ -12,6 +13,9 @@ export const HANDLERS: Record<string, JobHandler> = {
   [IMPORT_JOB]: async (ctx, job) => {
     const r = await runImport(ctx, job.payload.import_id, { finalAttempt: job.attempts >= job.max_attempts });
     if (r.status === 'failed') throw Object.assign(new Error((r.error as any)?.message ?? 'Import failed'), { retryable: false });
+  },
+  [ANALYSIS_JOB]: async (ctx, job) => {
+    await runAnalysisJob(ctx, job.payload.reference_id, { review: job.payload.review !== false });
   },
 };
 

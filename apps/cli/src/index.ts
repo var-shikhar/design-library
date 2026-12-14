@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { createUrlImport, createUploadImport, createSitemapImport, getImport, listImports } from '#core/services/imports.ts';
 import { queueStats } from '#core/queue/index.ts';
+import { aiStatus, reanalyseReference } from '#core/services/analysis.ts';
 import { Worker } from '#core/worker.ts';
 
 function flag(rest: string[], name: string): string | undefined {
@@ -33,6 +34,8 @@ const HELP = `Design Intelligence Library CLI
   import-status <id>      Show an import's stages
   work [--once]           Run the worker (--once: run ready jobs, then exit)
   jobs                    Show queue counts
+  analyse <REF> [--no-review]  Queue analysis again for a reference
+  ai-status               Show the AI provider settings in effect (never the key)
   help                    Show this help
 `;
 
@@ -99,6 +102,14 @@ async function main(argv: string[]) {
       }
       case 'jobs':
         console.log(await queueStats(rt.db));
+        break;
+      case 'analyse': {
+        const r = await reanalyseReference(rt.ctx(), rest[0], { review: !rest.includes('--no-review') });
+        console.log(`Queued analysis for ${r.reference_id} (job ${r.job_id})`);
+        break;
+      }
+      case 'ai-status':
+        console.log(JSON.stringify(aiStatus(rt.ctx()), null, 2));
         break;
       default:
         process.stderr.write(`Unknown command: ${cmd}\n\n${HELP}`);

@@ -9,7 +9,7 @@ export interface Config {
   capture: { engine: 'auto' | 'static' | 'browser'; chromiumPath?: string; timeoutMs: number; maxBytes: number; maxPages: number; maxRedirects: number; politenessMs: number; respectRobots: boolean };
   worker: { concurrency: number; pollMs: number; staleMs: number };
   security: { allowPrivateHosts: string[] };
-  ai: { provider: string; model?: string; endpoint?: string; apiKey?: string; timeoutMs: number; maxRetries: number; temperature?: number; vision: boolean; maxTokens: number };
+  ai: { provider: string; model?: string; endpoint?: string; apiKey?: string; timeoutMs: number; maxRetries: number; temperature?: number; vision: boolean; maxTokens: number; effort?: string; maxImages: number };
 }
 
 function list(v: string | undefined): string[] {
@@ -52,11 +52,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       model: env.DIL_AI_MODEL || undefined,
       endpoint: env.DIL_AI_ENDPOINT || undefined,
       apiKey: env.DIL_AI_API_KEY || undefined,
-      timeoutMs: Number(env.DIL_AI_TIMEOUT_MS ?? 60000),
+      timeoutMs: Number(env.DIL_AI_TIMEOUT_MS ?? 180000),
       maxRetries: Number(env.DIL_AI_MAX_RETRIES ?? 2),
       temperature: env.DIL_AI_TEMPERATURE ? Number(env.DIL_AI_TEMPERATURE) : undefined,
       vision: (env.DIL_AI_VISION ?? 'false') === 'true',
-      maxTokens: Number(env.DIL_AI_MAX_TOKENS ?? 2000),
+      maxTokens: Number(env.DIL_AI_MAX_TOKENS ?? 16000),
+      effort: env.DIL_AI_EFFORT || undefined,
+      maxImages: Number(env.DIL_AI_MAX_IMAGES ?? 2),
     },
   };
 }

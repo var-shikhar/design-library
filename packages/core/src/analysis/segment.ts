@@ -37,10 +37,10 @@ function find(n: InspectedNode, pred: (x: InspectedNode) => boolean, max = 999):
   walk(n);
   return out;
 }
-function count(n: InspectedNode, tag: string | RegExp): number {
+export function count(n: InspectedNode, tag: string | RegExp): number {
   return find(n, (x) => (typeof tag === 'string' ? x.tag === tag : tag.test(x.tag))).length;
 }
-function signature(n: InspectedNode): string {
+export function signature(n: InspectedNode): string {
   return n.tag + '(' + n.children.map((c) => c.tag).join(',') + ')';
 }
 function firstHeading(n: InspectedNode): string | undefined {

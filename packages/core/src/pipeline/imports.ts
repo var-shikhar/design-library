@@ -11,6 +11,7 @@ import { adapterFor } from '../adapters/index.ts';
 import { pageTypeOf } from '../adapters/discovery.ts';
 import type { InspectResult, PageTarget, SourceAdapter } from '../adapters/types.ts';
 import { enqueue } from '../queue/index.ts';
+import { analyseReference, reviewReference, type Prepared } from './analyse.ts';
 
 /**
  * The staged import pipeline. Each stage writes a row in import_stages, so the portal and API can
@@ -18,7 +19,7 @@ import { enqueue } from '../queue/index.ts';
  * every stage is written to be safe to repeat (it reuses the source and reference, and replaces pages).
  */
 
-export const CAPTURE_STAGES = ['validate', 'inspect', 'identify_pages', 'capture', 'rights', 'ready_for_review'] as const;
+export const CAPTURE_STAGES = ['validate', 'inspect', 'identify_pages', 'capture', 'analyse', 'ai_review', 'rights', 'ready_for_review'] as const;
 export const LIST_STAGES = ['validate', 'inspect', 'discover', 'fan_out'] as const;
 export const IMPORT_JOB = 'import.run';
 
@@ -51,6 +52,7 @@ interface RunState {
   referenceId?: string;
   partial: boolean;
   createdBy: string;
+  prepared?: Prepared | null;
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -318,8 +320,21 @@ async function stageFanOut(s: RunState) {
   return { children };
 }
 
+async function stageAnalyse(s: RunState) {
+  if (!s.options.analyse) return { skipped: true, reason: 'analysis turned off for this import' };
+  const r = await analyseReference(s.ctx, s.referenceId!);
+  s.prepared = r.prepared;
+  return r.detail;
+}
+
+async function stageAiReview(s: RunState) {
+  if (!s.options.analyse) return { skipped: true, reason: 'analysis turned off for this import' };
+  return (await reviewReference(s.ctx, s.referenceId!, s.prepared)).detail;
+}
+
 const HANDLERS: Record<string, (s: RunState) => Promise<unknown>> = {
   validate: stageValidate, inspect: stageInspect, identify_pages: stageIdentify, capture: stageCapture,
+  analyse: stageAnalyse, ai_review: stageAiReview,
   rights: stageRights, ready_for_review: stageReady, discover: stageDiscover, fan_out: stageFanOut,
 };
 
@@ -362,8 +377,8 @@ export async function runImport(ctx: Ctx, importId: string, opts: { finalAttempt
       await assertNotCancelled(ctx, importId);
       current = st;
       await setStage(ctx, importId, st, 'running');
-      const detail = await HANDLERS[st](s);
-      await setStage(ctx, importId, st, 'completed', detail ?? {});
+      const detail = await HANDLERS[st](s) as any;
+      await setStage(ctx, importId, st, detail?.skipped ? 'skipped' : 'completed', detail ?? {});
     }
     const status = s.partial ? 'partial' : 'completed';
     await ctx.db.query('UPDATE imports SET status=$2, updated_at=now() WHERE id=$1', [importId, status]);

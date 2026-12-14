@@ -39,7 +39,7 @@ after(async () => { await site.close(); await closeBrowser(); await db.end(); })
 test('a fixture site imports end to end: stage records, pages, screenshots, provenance', async () => {
   const created = await createUrlImport(ctx, { url: `${site.url}/`, options: { viewports: VIEWPORTS, maxPages: 3, is_sample: true } });
   assert.equal(created.status, 'queued');
-  assert.deepEqual(created.stages.map((s: any) => s.stage), ['validate', 'inspect', 'identify_pages', 'capture', 'rights', 'ready_for_review']);
+  assert.deepEqual(created.stages.map((s: any) => s.stage), ['validate', 'inspect', 'identify_pages', 'capture', 'analyse', 'ai_review', 'rights', 'ready_for_review']);
   await worker.drain();
   const imp = await getImport(ctx, created.id);
   assert.equal(imp.status, 'completed', JSON.stringify(imp.error));
@@ -101,7 +101,7 @@ test('the same site is not imported twice unless asked', async () => {
   assert.match(imp.error.details.reference_id, /^REF-/);
   assert.equal(imp.job.status, 'failed');
   assert.equal(imp.job.attempts, 1, 'not retried');
-  assert.deepEqual(imp.stages.map((s: any) => s.status), ['failed', 'skipped', 'skipped', 'skipped', 'skipped', 'skipped']);
+  assert.deepEqual(imp.stages.map((s: any) => s.status), ['failed', ...Array(7).fill('skipped')]);
 });
 
 test('robots.txt and the address guard are respected', async () => {
