@@ -12,6 +12,7 @@ export interface PageTarget {
   imageOnly?: { key: string; mediaType: string; width?: number; height?: number }; // a screenshot upload: nothing to inspect but the picture
   documentOnly?: { key: string; mediaType: string }; // a PDF: stored, not rendered
   missingAssets?: string[]; // local files an uploaded page referred to that were not in the archive
+  sourcePath?: string;   // the page's path inside an uploaded archive or repository
 }
 
 export interface ExpandedItem { url: string; title?: string; worlds?: string[]; tags?: string[] }
@@ -26,6 +27,8 @@ export interface InspectResult {
   links?: string[];
   /** robots.txt body, when one was read, so later pages can be checked against it. */
   robotsTxt?: string;
+  /** Rights the source itself states (a repository's licence file). Merged over getProvenance. */
+  provenance?: Partial<ProvenanceInfo>;
 }
 
 export interface ProvenanceInfo {
@@ -52,7 +55,7 @@ export interface SourceAdapter<I = any> {
   identifyPages(ctx: Ctx, input: I, options: ImportOptions, inspected: InspectResult): Promise<PageTarget[]>;
   capture(ctx: Ctx, target: PageTarget, inspector: Inspector, options: ImportOptions): Promise<PageInspection>;
   /** Raw files for authorised extraction. Only called when rights allow reuse. */
-  extract(ctx: Ctx, target: PageTarget): Promise<Record<string, Buffer>>;
+  extract(ctx: Ctx, target: PageTarget, input: I): Promise<Record<string, Buffer>>;
   /**
    * Sources that list other sources (bulk lists, sitemaps) expand into child URL imports
    * instead of capturing pages themselves.

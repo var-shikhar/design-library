@@ -2,7 +2,8 @@ import { DilError } from '../errors.ts';
 import type { SourceAdapter } from './types.ts';
 import { urlAdapter } from './url.ts';
 import { uploadAdapter } from './upload.ts';
-import { bulkAdapter, sitemapAdapter, repositoryAdapter, apiAdapter } from './lists.ts';
+import { bulkAdapter, sitemapAdapter, apiAdapter } from './lists.ts';
+import { repositoryAdapter } from './repository.ts';
 
 export const IMPORT_METHODS = ['url', 'bulk', 'sitemap', 'upload', 'repository', 'api'] as const;
 export type ImportMethod = (typeof IMPORT_METHODS)[number];

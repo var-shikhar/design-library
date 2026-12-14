@@ -407,3 +407,28 @@ export async function compareImages(a: Buffer, b: Buffer, chromiumPath?: string)
     await context.close().catch(() => {});
   }
 }
+
+/** Cuts a region out of a PNG (CSS pixels of the captured page), in the browser's canvas. */
+export async function cropImage(png: Buffer, box: { x: number; y: number; w: number; h: number }, chromiumPath?: string): Promise<Buffer | null> {
+  if (!(box.w > 0 && box.h > 0)) return null;
+  const browser = await getBrowser(chromiumPath);
+  const context = await browser.newContext({ javaScriptEnabled: true });
+  try {
+    const page = await context.newPage();
+    await page.route('**/*', (r) => r.abort());
+    const b64 = await page.evaluate(async ({ src, box }) => {
+      const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+      const x = Math.max(0, Math.round(box.x)), y = Math.max(0, Math.round(box.y));
+      const w = Math.min(img.width - x, Math.round(box.w)), h = Math.min(img.height - y, Math.round(box.h));
+      if (w <= 0 || h <= 0) return null;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d')!.drawImage(img, x, y, w, h, 0, 0, w, h);
+      return c.toDataURL('image/png').split(',')[1];
+    }, { src: 'data:image/png;base64,' + png.toString('base64'), box });
+    return b64 ? Buffer.from(b64, 'base64') : null;
+  } finally {
+    await context.close().catch(() => {});
+  }
+}

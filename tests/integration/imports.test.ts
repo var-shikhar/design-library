@@ -250,7 +250,7 @@ test('a queued import can be cancelled, and unsupported sources say so', async (
   await worker.drain();
   assert.equal((await getImport(ctx, imp.id)).status, 'cancelled');
   await assert.rejects(cancelImport(ctx, imp.id), (e: any) => e.code === 'conflict');
-  await assert.rejects(createRepositoryImport(ctx, { url: 'https://example.com/repo.git' }), (e: any) => e.code === 'not_supported');
+  await assert.rejects(createRepositoryImport(ctx, { url: 'http://example.com/repo.git' }), (e: any) => e.code === 'bad_request');
 });
 
 test('the long-running worker picks up jobs from notifications', async () => {

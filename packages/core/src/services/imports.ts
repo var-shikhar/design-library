@@ -10,6 +10,7 @@ import { netPolicy } from '../capture/factory.ts';
 import { sniffUpload, MEDIA_TYPES, UPLOAD_MAX_BYTES } from '../adapters/upload.ts';
 import { parseBulkCsv, parseBulkJson } from '../adapters/discovery.ts';
 import { describeAdapters } from '../adapters/index.ts';
+import { repositoryAdapter } from '../adapters/repository.ts';
 import { createImportRow, IMPORT_JOB } from '../pipeline/imports.ts';
 import { cancelJobs, enqueue } from '../queue/index.ts';
 
@@ -55,8 +56,10 @@ export async function createSitemapImport(ctx: Ctx, raw: unknown) {
 
 export async function createRepositoryImport(ctx: Ctx, raw: unknown) {
   requireRole(ctx.actor, 'agent');
-  parse(repositoryImportInput, raw);
-  throw new DilError('not_supported', 'Repository imports are not available yet (planned for milestone 5, component extraction)', 501);
+  const input = parse(repositoryImportInput, raw);
+  const { normalized } = await repositoryAdapter.validate(ctx, { url: input.url, ref: input.ref, paths: input.paths });
+  const id = await createImportRow(ctx, 'repository', normalized, input.options, ctx.actor.id);
+  return created(ctx, id, 'repository', { url: normalized.url, ref: normalized.ref });
 }
 
 /** Stores an uploaded file privately, checks its type from its bytes, and queues the import. */

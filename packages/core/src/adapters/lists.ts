@@ -140,5 +140,4 @@ function notYet(name: string, milestone: string): SourceAdapter<any> {
   };
 }
 
-export const repositoryAdapter = notYet('repository', 'milestone 5, component extraction');
 export const apiAdapter = notYet('api', 'a later release: needs an official, authorised API per provider');

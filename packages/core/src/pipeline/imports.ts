@@ -106,7 +106,7 @@ async function ensureReference(s: RunState) {
   } else {
     const src = await one(ctx.db,
       `INSERT INTO sources (kind, url, normalized_url, title, import_method, rights) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
-      [s.method === 'upload' ? 'file' : 'url', s.input.url ?? null, s.normalizedUrl ?? null, title, s.method, rightsJson]);
+      [s.method === 'upload' ? 'file' : s.method === 'repository' ? 'repository' : 'url', s.input.url ?? null, s.normalizedUrl ?? null, title, s.method, rightsJson]);
     s.sourceId = src.id;
   }
   if (imp.reference_id) {
@@ -256,7 +256,7 @@ const REUSE_OK = new Set(['granted', 'owned', 'public_licence', 'sample']);
 
 async function stageRights(s: RunState) {
   const ctx = s.ctx;
-  const p = s.adapter.getProvenance(s.input, s.options);
+  const p = { ...s.adapter.getProvenance(s.input, s.options), ...(s.inspected?.provenance ?? {}) };
   const canReuse = s.options.rights.authorised_reuse && REUSE_OK.has(p.permission_status);
   const kept: string[] = [];
   if (s.method === 'upload') {
@@ -266,11 +266,16 @@ async function stageRights(s: RunState) {
   }
   if (canReuse && s.method !== 'upload') {
     for (const t of s.targets ?? []) {
-      if (!t.url) continue;
-      const files = await s.adapter.extract(ctx, t);
-      const slug = new URL(t.url).pathname.replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '') || 'home';
-      for (const [path, body] of Object.entries(files)) await putArtifact(s, 'original_source', `${path.replace(/index\.html$/, `${slug}.html`)}`, body, 'text/html');
-      kept.push(t.url);
+      if (!t.url && !t.sourcePath) continue;
+      const files = await s.adapter.extract(ctx, t, s.input);
+      if (t.url) {
+        const slug = new URL(t.url).pathname.replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '') || 'home';
+        for (const [path, body] of Object.entries(files)) await putArtifact(s, 'original_source', `${path.replace(/index\.html$/, `${slug}.html`)}`, body, 'text/html');
+        kept.push(t.url);
+      } else {
+        for (const [path, body] of Object.entries(files)) await putArtifact(s, 'original_source', `repo/${path}`, body, /\.css$/i.test(path) ? 'text/css' : 'text/html');
+        if (Object.keys(files).length) kept.push(t.sourcePath!);
+      }
     }
   }
   const reconstruction = canReuse ? 'original_authorised' : 'reference_only';
