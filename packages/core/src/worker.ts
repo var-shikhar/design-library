@@ -5,10 +5,11 @@ import { claim, complete, fail, releaseStale, type Job } from './queue/index.ts'
 import { IMPORT_JOB, runImport } from './pipeline/imports.ts';
 import { closeBrowser } from './capture/browser.ts';
 import { ANALYSIS_JOB, runAnalysisJob } from './pipeline/analyse.ts';
+import { COMPONENTS_JOB, buildComponents } from './pipeline/components.ts';
 
 export type JobHandler = (ctx: Ctx, job: Job) => Promise<void>;
 
-/** Job types and what runs them. Later milestones add analysis and reconstruction jobs here. */
+/** Job types and what runs them. */
 export const HANDLERS: Record<string, JobHandler> = {
   [IMPORT_JOB]: async (ctx, job) => {
     const r = await runImport(ctx, job.payload.import_id, { finalAttempt: job.attempts >= job.max_attempts });
@@ -16,6 +17,9 @@ export const HANDLERS: Record<string, JobHandler> = {
   },
   [ANALYSIS_JOB]: async (ctx, job) => {
     await runAnalysisJob(ctx, job.payload.reference_id, { review: job.payload.review !== false });
+  },
+  [COMPONENTS_JOB]: async (ctx, job) => {
+    await buildComponents(ctx, job.payload.reference_id, { maxComponents: job.payload.max_components, minConfidence: job.payload.min_confidence });
   },
 };
 

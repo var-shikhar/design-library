@@ -11,7 +11,7 @@ test('migrations apply once and are idempotent', async () => {
   const again = await migrate(db, () => {});
   assert.deepEqual(again, []);
   const rows = await many(db, 'select name from schema_migrations order by name');
-  assert.deepEqual(rows.map((r) => r.name), ['001_foundation.sql', '002_auth.sql']);
+  assert.deepEqual(rows.map((r) => r.name), ['001_foundation.sql', '002_auth.sql', '003_components.sql']);
 });
 
 test('next_id gives readable, increasing ids per prefix', async () => {

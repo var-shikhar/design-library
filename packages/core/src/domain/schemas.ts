@@ -75,7 +75,8 @@ export const importOptions = z.object({
   engine: z.enum(['auto', 'static', 'browser']).default('auto'),
   maxPages: z.number().int().min(1).max(50).default(5),
   analyse: z.boolean().default(true),
-  reconstruct: z.boolean().default(true),
+  /** Cut the detected sections into component references (screenshots and a design breakdown). */
+  components: z.boolean().default(true),
   rights: rights.default({}),
   title: z.string().max(200).optional(),
   is_sample: z.boolean().default(false),

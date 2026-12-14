@@ -408,27 +408,44 @@ export async function compareImages(a: Buffer, b: Buffer, chromiumPath?: string)
   }
 }
 
-/** Cuts a region out of a PNG (CSS pixels of the captured page), in the browser's canvas. */
-export async function cropImage(png: Buffer, box: { x: number; y: number; w: number; h: number }, chromiumPath?: string): Promise<Buffer | null> {
-  if (!(box.w > 0 && box.h > 0)) return null;
+export interface ImageOp { box?: { x: number; y: number; w: number; h: number }; maxWidth?: number; maxHeight?: number; format?: 'webp' | 'png'; quality?: number }
+
+/**
+ * Crops and scales a screenshot inside the browser's canvas, and encodes it as WebP (or PNG).
+ * Only our own screenshots go in; the page has no network access. Returns null when the box is
+ * outside the picture (for example below a cut-off full-page screenshot).
+ */
+export async function processImage(png: Buffer, op: ImageOp, chromiumPath?: string): Promise<{ data: Buffer; width: number; height: number; mediaType: string } | null> {
+  if (op.box && !(op.box.w > 0 && op.box.h > 0)) return null;
   const browser = await getBrowser(chromiumPath);
   const context = await browser.newContext({ javaScriptEnabled: true });
   try {
     const page = await context.newPage();
     await page.route('**/*', (r) => r.abort());
-    const b64 = await page.evaluate(async ({ src, box }) => {
+    const out = await page.evaluate(async ({ src, op }) => {
       const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+      const box = op.box ?? { x: 0, y: 0, w: img.width, h: img.height };
       const x = Math.max(0, Math.round(box.x)), y = Math.max(0, Math.round(box.y));
-      const w = Math.min(img.width - x, Math.round(box.w)), h = Math.min(img.height - y, Math.round(box.h));
+      const w = Math.min(img.width - x, Math.round(box.w)), h = Math.min(img.height - y, Math.round(box.h), op.maxHeight ?? Infinity);
       if (w <= 0 || h <= 0) return null;
+      const scale = Math.min(1, (op.maxWidth ?? w) / w);
       const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      c.getContext('2d')!.drawImage(img, x, y, w, h, 0, 0, w, h);
-      return c.toDataURL('image/png').split(',')[1];
-    }, { src: 'data:image/png;base64,' + png.toString('base64'), box });
-    return b64 ? Buffer.from(b64, 'base64') : null;
+      c.width = Math.max(1, Math.round(w * scale));
+      c.height = Math.max(1, Math.round(h * scale));
+      const g = c.getContext('2d')!;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, x, y, w, h, 0, 0, c.width, c.height);
+      const type = op.format === 'png' ? 'image/png' : 'image/webp';
+      const url = c.toDataURL(type, op.quality ?? 0.82);
+      return { b64: url.split(',')[1], type: url.slice(5, url.indexOf(';')), width: c.width, height: c.height };
+    }, { src: 'data:image/png;base64,' + png.toString('base64'), op });
+    return out ? { data: Buffer.from(out.b64, 'base64'), width: out.width, height: out.height, mediaType: out.type } : null;
   } finally {
     await context.close().catch(() => {});
   }
+}
+
+/** Crops a screenshot to a box, as PNG. */
+export async function cropImage(png: Buffer, box: { x: number; y: number; w: number; h: number }, chromiumPath?: string): Promise<Buffer | null> {
+  return (await processImage(png, { box, format: 'png' }, chromiumPath))?.data ?? null;
 }

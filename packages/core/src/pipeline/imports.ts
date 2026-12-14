@@ -11,6 +11,7 @@ import { adapterFor } from '../adapters/index.ts';
 import { pageTypeOf } from '../adapters/discovery.ts';
 import type { InspectResult, PageTarget, SourceAdapter } from '../adapters/types.ts';
 import { enqueue } from '../queue/index.ts';
+import { buildComponents, sourceTypeFor } from './components.ts';
 import { analyseReference, reviewReference, type Prepared } from './analyse.ts';
 
 /**
@@ -19,7 +20,7 @@ import { analyseReference, reviewReference, type Prepared } from './analyse.ts';
  * every stage is written to be safe to repeat (it reuses the source and reference, and replaces pages).
  */
 
-export const CAPTURE_STAGES = ['validate', 'inspect', 'identify_pages', 'capture', 'analyse', 'ai_review', 'rights', 'ready_for_review'] as const;
+export const CAPTURE_STAGES = ['validate', 'inspect', 'identify_pages', 'capture', 'analyse', 'ai_review', 'rights', 'components', 'ready_for_review'] as const;
 export const LIST_STAGES = ['validate', 'inspect', 'discover', 'fan_out'] as const;
 export const IMPORT_JOB = 'import.run';
 
@@ -280,7 +281,7 @@ async function stageRights(s: RunState) {
   }
   const reconstruction = canReuse ? 'original_authorised' : 'reference_only';
   const restrictions = [...p.restrictions];
-  if (!canReuse) restrictions.push('Original code and assets are not kept or reused; components must be reconstructed independently.');
+  if (!canReuse) restrictions.push('Original code and assets are not kept or reused; only screenshots and a written design breakdown are kept as visual references.');
   if (s.inspected?.notes.some((n) => /noarchive/.test(n))) restrictions.push('The site asks not to be archived; screenshots stay private to curators.');
   await ctx.db.query(
     `INSERT INTO provenance_records (owner_type, owner_id, source_url, capture_date, import_method, original_author, licence, permission_status,
@@ -332,6 +333,20 @@ async function stageAnalyse(s: RunState) {
   return r.detail;
 }
 
+async function stageComponents(s: RunState) {
+  if (!s.options.analyse) return { skipped: true, reason: 'analysis turned off for this import' };
+  if (!s.options.components) return { skipped: true, reason: 'component extraction turned off for this import' };
+  try {
+    const r = await buildComponents(s.ctx, s.referenceId!, { sourceType: sourceTypeFor(s.method) });
+    return { created: r.created, skipped_sections: r.skipped.length, removed_stale: r.removed_stale, reference_thumbnail: r.reference_thumbnail, limitations: r.limitations };
+  } catch (e) {
+    if (e instanceof ImportCancelled) throw e;
+    // The reference is still worth reviewing without components; a curator can rebuild them later.
+    s.partial = true;
+    return { created: [], error: errorJson(e) };
+  }
+}
+
 async function stageAiReview(s: RunState) {
   if (!s.options.analyse) return { skipped: true, reason: 'analysis turned off for this import' };
   return (await reviewReference(s.ctx, s.referenceId!, s.prepared)).detail;
@@ -340,7 +355,7 @@ async function stageAiReview(s: RunState) {
 const HANDLERS: Record<string, (s: RunState) => Promise<unknown>> = {
   validate: stageValidate, inspect: stageInspect, identify_pages: stageIdentify, capture: stageCapture,
   analyse: stageAnalyse, ai_review: stageAiReview,
-  rights: stageRights, ready_for_review: stageReady, discover: stageDiscover, fan_out: stageFanOut,
+  rights: stageRights, components: stageComponents, ready_for_review: stageReady, discover: stageDiscover, fan_out: stageFanOut,
 };
 
 // ---------------------------------------------------------------- rows and running
