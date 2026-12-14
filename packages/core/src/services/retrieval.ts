@@ -312,15 +312,15 @@ export async function searchDesign(ctx: Ctx, input: unknown = {}) {
     while (items.length > 1 && estimateTokens(items) + 60 > f.max_tokens) { items = items.slice(0, -1); truncated = true; }
   }
   const nextOffset = f.offset + items.length < ranked.length ? f.offset + items.length : null;
-  return prune({
+  // `items` stays even when empty, so callers can always read it.
+  return { items, ...prune({
     level: 1,
     total: ranked.length,
-    items,
     next_offset: nextOffset,
     truncated: truncated || undefined,
     approved_only: !f.include_unapproved,
     hint: f.compact ? undefined : 'Ask for detail_level 2 (visuals and design summary) or 3 (measurements and guidance) only for the items you will use.',
-  });
+  }) };
 }
 
 // ---------------------------------------------------------------- one item at a chosen depth

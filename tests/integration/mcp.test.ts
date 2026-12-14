@@ -1,0 +1,141 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { freshDb, TEST_DB_URL } from '../helpers/db.ts';
+import type { Db } from '#core/db/index.ts';
+import { loadConfig, type Config } from '#core/config.ts';
+import { createStorage } from '#core/storage/index.ts';
+import { ANONYMOUS, SYSTEM, type Actor, type Ctx } from '#core/context.ts';
+import type { Runtime } from '#core/bootstrap.ts';
+import { seedTaxonomy } from '#core/seed.ts';
+import { createManualReference, createManualComponent, review, addRelation } from '#core/services/curation.ts';
+import { createApiKey } from '#core/services/auth.ts';
+import { createMcpServer } from '../../apps/mcp/src/tools.ts';
+import { buildServer } from '../../apps/api/src/server.ts';
+
+let db: Db;
+let config: Config;
+let ctx: Ctx;
+let client: Client;
+let refId = '';
+let heroId = '';
+let altId = '';
+let pendingId = '';
+const curator: Actor = { id: 'curator-1', kind: 'user', role: 'curator' } as Actor;
+
+async function connect(actor: Actor) {
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const server = createMcpServer({ ...ctx, actor });
+  await server.connect(a);
+  const c = new Client({ name: 'test-agent', version: '1.0.0' });
+  await c.connect(b);
+  return c;
+}
+async function call(c: Client, name: string, args: Record<string, unknown>) {
+  const r: any = await c.callTool({ name, arguments: args });
+  return { error: !!r.isError, text: r.content[0].text as string, json: r.isError ? null : JSON.parse(r.content[0].text) };
+}
+
+before(async () => {
+  db = await freshDb();
+  const dir = await mkdtemp(path.join(tmpdir(), 'dil-mcp-'));
+  config = loadConfig({ ...process.env, DATABASE_URL: TEST_DB_URL, DIL_STORAGE_DIR: dir, DIL_PUBLIC_URL: 'https://adl.test', DIL_PUBLIC_READ: 'true' });
+  ctx = { db, storage: createStorage(config.storage), config, actor: SYSTEM };
+  await seedTaxonomy(ctx);
+  const cur = { ...ctx, actor: curator };
+  refId = (await createManualReference(cur, { title: 'Sample studio site', summary: 'Sample data for tests: a quiet editorial studio site.', primary_world: 'editorial', industries: ['architecture-interior'], is_sample: true })).id;
+  await review(cur, 'reference', refId, 'approve');
+  const make = (name: string, category: string, extra: Record<string, unknown> = {}) =>
+    createManualComponent(cur, { name, category, reference_id: refId, primary_world: 'editorial', industries: ['architecture-interior'], is_sample: true,
+      guidance: { structure: ['Large serif headline over a full-width image'], accessibility: ['Headline is the page h1'] }, ...extra });
+  heroId = (await make('Editorial hero', 'hero', { description: 'Sample: oversized serif headline with a project photograph' })).id;
+  altId = (await make('Split hero', 'hero', { variation: 'split', description: 'Sample: text left, image right' })).id;
+  pendingId = (await make('Unreviewed footer', 'footer')).id;
+  for (const id of [heroId, altId]) await review(cur, 'component', id, 'approve');
+  await addRelation(cur, { from_type: 'component', from_id: heroId, to_type: 'component', to_id: altId, relation: 'alternative' });
+  client = await connect(ANONYMOUS);
+});
+after(async () => { await client.close(); await db.end(); });
+
+test('lists exactly the five read-only tools, with instructions', async () => {
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'search_design']);
+  for (const t of tools) {
+    assert.equal(t.annotations?.readOnlyHint, true, t.name);
+    assert.equal(t.annotations?.destructiveHint, false, t.name);
+    assert.ok(t.description && t.description.length > 20);
+  }
+  const search = tools.find((t) => t.name === 'search_design')!;
+  for (const p of ['query', 'reference_type', 'category', 'design_world', 'industry', 'tags', 'limit', 'compact']) assert.ok(p in (search.inputSchema.properties ?? {}), p);
+  assert.match(client.getInstructions() ?? '', /search_design first/);
+});
+
+test('search_design returns compact approved cards only', async () => {
+  const r = await call(client, 'search_design', { query: 'editorial hero for an architecture studio', limit: 5 });
+  assert.equal(r.error, false, r.text);
+  const ids = r.json.items.map((i: any) => i.id);
+  assert.equal(ids[0] === heroId || ids[0] === altId, true, r.text);
+  assert.ok(!ids.includes(pendingId), 'unreviewed items never reach agents');
+  assert.ok(!/base64|data:image/.test(r.text));
+  assert.equal(r.json.approved_only, true);
+  const filtered = await call(client, 'search_design', { reference_type: 'component', category: 'footer' });
+  assert.equal(filtered.json.items.length, 0);
+});
+
+test('get_design_reference and get_component_reference open one item', async () => {
+  const l1 = await call(client, 'get_design_reference', { reference_id: heroId, detail_level: 1 });
+  const l3 = await call(client, 'get_design_reference', { reference_id: heroId, detail_level: 3 });
+  assert.equal(l1.json.id, heroId);
+  assert.ok(l3.text.length > l1.text.length, 'deeper levels carry more');
+  const comp = await call(client, 'get_component_reference', { component_id: heroId, include_guidance: true });
+  assert.equal(comp.error, false, comp.text);
+  assert.ok(comp.text.includes('Large serif headline'));
+  const hidden = await call(client, 'get_design_reference', { reference_id: pendingId });
+  assert.equal(hidden.error, true);
+  assert.match(hidden.text, /^not_found/);
+  const world = await call(client, 'get_design_reference', { reference_id: 'editorial', detail_level: 2 });
+  assert.equal(world.error, false, world.text);
+});
+
+test('get_design_tokens and get_related_references', async () => {
+  const tokens = await call(client, 'get_design_tokens', { reference_id: refId, token_type: 'colour' });
+  assert.ok(tokens.error === false || /not_found/.test(tokens.text), tokens.text);
+  const rel = await call(client, 'get_related_references', { reference_id: heroId, relationship_type: 'alternative' });
+  assert.equal(rel.error, false, rel.text);
+  assert.ok(rel.json.items.some((i: any) => i.id === altId), rel.text);
+  const bad = await call(client, 'get_related_references', { reference_id: heroId, relationship_type: 'nonsense' });
+  assert.equal(bad.error, true);
+});
+
+test('a curator connection may ask for unapproved items; an anonymous one may not', async () => {
+  const anon = await call(client, 'search_design', { query: 'footer' });
+  assert.ok(!anon.json.items.some((i: any) => i.id === pendingId));
+  const cur = await connect(curator);
+  const hidden = await call(cur, 'get_design_reference', { reference_id: pendingId, detail_level: 1 });
+  assert.equal(hidden.error, false, hidden.text);
+  await cur.close();
+});
+
+test('MCP over HTTP uses the caller\'s API key', async () => {
+  const rt: Runtime = { config: { ...config, publicRead: false }, db, storage: ctx.storage, ctx: (actor: Actor = SYSTEM) => ({ ...ctx, config: { ...config, publicRead: false }, actor }), close: async () => {} };
+  const app = await buildServer(rt);
+  try {
+    const key = (await createApiKey(ctx, { name: 'mcp agent', role: 'agent' })).key;
+    const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
+    const init = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } };
+    assert.equal((await app.inject({ method: 'POST', url: '/mcp', headers, payload: init })).statusCode, 401, 'private library needs a key');
+    const ok = await app.inject({ method: 'POST', url: '/mcp', headers: { ...headers, authorization: `Bearer ${key}` }, payload: init });
+    assert.equal(ok.statusCode, 200, ok.body);
+    assert.equal(ok.json().result.serverInfo.name, 'agent-design-library');
+    const callRes = await app.inject({ method: 'POST', url: '/mcp', headers: { ...headers, authorization: `Bearer ${key}` },
+      payload: { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'search_design', arguments: { query: 'hero', limit: 3 } } } });
+    assert.equal(callRes.statusCode, 200, callRes.body);
+    const items = JSON.parse(callRes.json().result.content[0].text).items;
+    assert.ok(items.some((i: any) => i.id === heroId), callRes.body);
+    assert.equal((await app.inject({ method: 'GET', url: '/mcp', headers: { authorization: `Bearer ${key}` } })).statusCode, 405);
+  } finally { await app.close(); }
+});

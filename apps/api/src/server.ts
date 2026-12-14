@@ -12,6 +12,8 @@ import * as retrieval from '#core/services/retrieval.ts';
 import * as curation from '#core/services/curation.ts';
 import * as imports from '#core/services/imports.ts';
 import { listTerms, listWorlds } from '#core/services/taxonomy.ts';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { createMcpServer } from '../../mcp/src/tools.ts';
 import { rebuildComponents } from '#core/services/components.ts';
 
 /**
@@ -230,6 +232,21 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.post('/api/v1/admin/api-keys', async (req, reply) => reply.status(201).send(await auth.createApiKey(ctxOf(req), req.body)));
   app.delete('/api/v1/admin/api-keys/:id', async (req) => auth.revokeApiKey(ctxOf(req), p(req).id));
   app.get('/api/v1/admin/audit', async (req) => ({ items: await auth.listAudit(ctxOf(req), q(req)) }));
+
+  // ------------------------------------------------------------ MCP over HTTP
+  // Stateless Streamable HTTP: one short-lived MCP server per request, with the caller's own role.
+  app.post('/mcp', async (req, reply) => {
+    const server = createMcpServer(ctxOf(req));
+    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+    reply.raw.on('close', () => { void transport.close(); void server.close(); });
+    await server.connect(transport);
+    reply.hijack();
+    await transport.handleRequest(req.raw, reply.raw, req.body);
+  });
+  const mcpMethodNotAllowed = async (_req: FastifyRequest, reply: any) =>
+    reply.status(405).header('Allow', 'POST').send({ jsonrpc: '2.0', error: { code: -32000, message: 'Use POST; this MCP endpoint keeps no sessions' }, id: null });
+  app.get('/mcp', mcpMethodNotAllowed);
+  app.delete('/mcp', mcpMethodNotAllowed);
 
   // ------------------------------------------------------------ media
   // Only stored images are served, and only when the caller may see the item they belong to.
