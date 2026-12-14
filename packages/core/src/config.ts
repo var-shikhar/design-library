@@ -6,7 +6,8 @@ export interface Config {
   storage: { driver: 'local' | 's3'; dir: string; s3?: { endpoint: string; bucket: string; region: string; accessKeyId: string; secretAccessKey: string } };
   publicRead: boolean;
   bootstrapAdminKey?: string;
-  capture: { engine: 'auto' | 'static' | 'browser'; chromiumPath?: string; timeoutMs: number; maxBytes: number; maxPages: number; maxRedirects: number };
+  capture: { engine: 'auto' | 'static' | 'browser'; chromiumPath?: string; timeoutMs: number; maxBytes: number; maxPages: number; maxRedirects: number; politenessMs: number; respectRobots: boolean };
+  worker: { concurrency: number; pollMs: number; staleMs: number };
   security: { allowPrivateHosts: string[] };
   ai: { provider: string; model?: string; endpoint?: string; apiKey?: string; timeoutMs: number; maxRetries: number; temperature?: number; vision: boolean; maxTokens: number };
 }
@@ -37,6 +38,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       maxBytes: Number(env.DIL_CAPTURE_MAX_BYTES ?? 5_000_000),
       maxPages: Number(env.DIL_CAPTURE_MAX_PAGES ?? 10),
       maxRedirects: Number(env.DIL_CAPTURE_MAX_REDIRECTS ?? 5),
+      politenessMs: Number(env.DIL_CAPTURE_POLITENESS_MS ?? 1000),
+      respectRobots: (env.DIL_CAPTURE_RESPECT_ROBOTS ?? 'true') === 'true',
+    },
+    worker: {
+      concurrency: Number(env.DIL_WORKER_CONCURRENCY ?? 2),
+      pollMs: Number(env.DIL_WORKER_POLL_MS ?? 5000),
+      staleMs: Number(env.DIL_WORKER_STALE_MS ?? 15 * 60_000),
     },
     security: { allowPrivateHosts: list(env.DIL_ALLOW_PRIVATE_HOSTS) },
     ai: {

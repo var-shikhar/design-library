@@ -3,11 +3,36 @@
 import { createRuntime } from '#core/bootstrap.ts';
 import { migrate } from '#core/db/index.ts';
 import { seedTaxonomy } from '#core/seed.ts';
+import { readFile } from 'node:fs/promises';
+import { basename } from 'node:path';
+import { createUrlImport, createUploadImport, createSitemapImport, getImport, listImports } from '#core/services/imports.ts';
+import { queueStats } from '#core/queue/index.ts';
+import { Worker } from '#core/worker.ts';
+
+function flag(rest: string[], name: string): string | undefined {
+  const i = rest.indexOf(name);
+  return i >= 0 ? rest[i + 1] : undefined;
+}
+function importOpts(rest: string[]) {
+  return {
+    engine: rest.includes('--static') ? 'static' : rest.includes('--browser') ? 'browser' : 'auto',
+    maxPages: Number(flag(rest, '--pages') ?? 5),
+    is_sample: rest.includes('--sample'),
+    allow_duplicate: rest.includes('--allow-duplicate'),
+  };
+}
 
 const HELP = `Design Intelligence Library CLI
 
   migrate                 Apply database migrations
   seed [--overwrite]      Load the starter taxonomy (inserts missing rows; --overwrite resets them)
+  import <url>            Queue a URL import  [--static|--browser] [--pages N] [--sample] [--allow-duplicate]
+  import-sitemap <url>    Queue a sitemap import (same options, plus --limit N)
+  upload <file>           Queue an upload: HTML, ZIP of a static site, PNG/JPEG/WebP screenshot or PDF
+  imports                 List recent imports
+  import-status <id>      Show an import's stages
+  work [--once]           Run the worker (--once: run ready jobs, then exit)
+  jobs                    Show queue counts
   help                    Show this help
 `;
 
@@ -27,6 +52,54 @@ async function main(argv: string[]) {
         console.log(`Seeded ${r.worlds} worlds, ${r.terms} terms, ${r.knowledge} knowledge entries (${r.skipped} already present, mode ${r.mode})`);
         break;
       }
+      case 'import': {
+        const r = await createUrlImport(rt.ctx(), { url: rest[0], options: importOpts(rest) });
+        console.log(`Queued import ${r.id}`);
+        break;
+      }
+      case 'import-sitemap': {
+        const r = await createSitemapImport(rt.ctx(), { url: rest[0], limit: Number(flag(rest, '--limit') ?? 20), options: importOpts(rest) });
+        console.log(`Queued sitemap import ${r.id}`);
+        break;
+      }
+      case 'upload': {
+        const body = await readFile(rest[0]);
+        const r = await createUploadImport(rt.ctx(), { filename: basename(rest[0]), body }, importOpts(rest));
+        console.log(`Queued upload ${r.id}`);
+        break;
+      }
+      case 'imports': {
+        const r = await listImports(rt.ctx(), { limit: 20 });
+        for (const i of r.items) console.log(`${i.id}  ${i.method.padEnd(8)} ${i.status.padEnd(10)} ${i.reference_id ?? '-'}  ${i.input?.url ?? i.input?.filename ?? ''}`);
+        console.log(`${r.total} top-level imports`);
+        break;
+      }
+      case 'import-status': {
+        const r = await getImport(rt.ctx(), rest[0]);
+        console.log(`${r.id} ${r.method} ${r.status}${r.error ? ` (${r.error.code}: ${r.error.message})` : ''}`);
+        for (const st of r.stages) console.log(`  ${String(st.ordinal + 1).padStart(2)}. ${st.stage.padEnd(18)} ${st.status}${st.error ? `  ${st.error.message}` : ''}`);
+        if (r.reference) console.log(`Reference ${r.reference.id}: ${r.reference.title} (${r.reference.status})`);
+        if (r.children.length) console.log(`Children: ${JSON.stringify(r.child_summary)}`);
+        break;
+      }
+      case 'work': {
+        const w = new Worker(rt.ctx());
+        if (rest.includes('--once')) {
+          console.log(`Ran ${await w.drain()} job(s)`);
+          await w.stop();
+          break;
+        }
+        await w.start();
+        await new Promise<void>((resolve) => {
+          const stop = () => { void w.stop().then(resolve); };
+          process.once('SIGINT', stop);
+          process.once('SIGTERM', stop);
+        });
+        break;
+      }
+      case 'jobs':
+        console.log(await queueStats(rt.db));
+        break;
       default:
         process.stderr.write(`Unknown command: ${cmd}\n\n${HELP}`);
         process.exitCode = 2;

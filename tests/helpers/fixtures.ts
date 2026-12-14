@@ -1,6 +1,6 @@
 // Serves the fictional fixture sites from knowledge/fixtures/sites on 127.0.0.1 only.
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { NetPolicy } from '#core/security/net.ts';
 
@@ -9,14 +9,21 @@ const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.c
 
 export interface FixtureServer { url: string; port: number; close(): Promise<void> }
 
-export async function startFixtureServer(): Promise<FixtureServer> {
+/** Serves all fixture sites under /<site>/, or one site at the root when `site` is given (so its root-relative links work). */
+export async function startFixtureServer(site?: string): Promise<FixtureServer> {
+  const root = site ? path.resolve(ROOT, site) : ROOT;
+  let origin = '';
   const srv = http.createServer(async (req, res) => {
     let p = decodeURIComponent((req.url ?? '/').split('?')[0]);
     if (p.endsWith('/')) p += 'index.html';
-    const file = path.resolve(ROOT, '.' + p);
-    if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
+    let file = path.resolve(root, '.' + p);
+    if (!file.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
     try {
-      const body = await readFile(file);
+      if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html');
+    } catch { /* falls through to 404 below */ }
+    try {
+      let body: Buffer | string = await readFile(file);
+      if (file.endsWith('.xml')) body = body.toString('utf8').replaceAll('{{origin}}', origin);
       res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
       res.end(body);
     } catch {
@@ -26,6 +33,7 @@ export async function startFixtureServer(): Promise<FixtureServer> {
   });
   await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
   const port = (srv.address() as any).port as number;
+  origin = `http://127.0.0.1:${port}`;
   return { url: `http://127.0.0.1:${port}`, port, close: () => new Promise((r) => srv.close(() => r())) };
 }
 

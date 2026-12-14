@@ -79,6 +79,8 @@ export const importOptions = z.object({
   rights: rights.default({}),
   title: z.string().max(200).optional(),
   is_sample: z.boolean().default(false),
+  /** Import even when a reference for the same address already exists. */
+  allow_duplicate: z.boolean().default(false),
 });
 export type ImportOptions = z.infer<typeof importOptions>;
 
