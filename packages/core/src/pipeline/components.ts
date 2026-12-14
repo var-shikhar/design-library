@@ -27,6 +27,8 @@ export interface BuildComponentsOptions {
   maxComponents?: number;
   minConfidence?: number;
   sourceType?: 'website' | 'upload' | 'repository' | 'manual' | 'agent';
+  /** Build only these sections, whatever their confidence and the per-reference limit: a curator chose them. */
+  segmentIds?: string[];
 }
 
 export interface BuildComponentsResult {
@@ -117,7 +119,7 @@ async function loadInspection(ctx: Ctx, referenceId: string, pageId: string): Pr
 }
 
 /** Removes a component that nobody has reviewed: its row, media, links and relations. */
-async function removeUnreviewed(ctx: Ctx, id: string) {
+export async function removeUnreviewed(ctx: Ctx, id: string) {
   const arts = await many(ctx.db, `SELECT storage_key FROM artifacts WHERE owner_type='component' AND owner_id=$1`, [id]);
   for (const a of arts) await ctx.storage.remove(a.storage_key).catch(() => {});
   await ctx.db.query(`DELETE FROM artifacts WHERE owner_type='component' AND owner_id=$1`, [id]);
@@ -220,9 +222,11 @@ export async function buildComponents(ctx: Ctx, referenceId: string, opts: Build
     const nodes = ins ? String(seg.dom_path).split(',').map((p) => nodeByPath(ins.root, p)).filter((n): n is InspectedNode => !!n) : [];
     if (nodes.length) seen.add(repeatKey(seg.category, nodes));
   }
+  const chosen = opts.segmentIds ? new Set(opts.segmentIds) : null;
   for (const seg of segments) {
+    if (chosen && !chosen.has(seg.id)) continue;
     if (seg.component_id) { result.skipped.push({ segment_id: seg.id, reason: `already has component ${seg.component_id}` }); continue; }
-    if (Number(seg.confidence) < minConfidence) { result.skipped.push({ segment_id: seg.id, reason: `confidence ${seg.confidence} below ${minConfidence}` }); continue; }
+    if (!chosen && Number(seg.confidence) < minConfidence) { result.skipped.push({ segment_id: seg.id, reason: `confidence ${seg.confidence} below ${minConfidence}` }); continue; }
     const ins = inspections.get(seg.page_id);
     if (!ins) { result.skipped.push({ segment_id: seg.id, reason: 'page has no inspected DOM' }); continue; }
     const paths: string[] = String(seg.dom_path).split(',').filter(Boolean);
@@ -232,8 +236,8 @@ export async function buildComponents(ctx: Ctx, referenceId: string, opts: Build
     // item, a shorter footer): they are one component, keyed by element and class. Other sections
     // count as repeats only when their structure is the same.
     const dedupKey = repeatKey(seg.category, nodes);
-    if (seen.has(dedupKey)) { result.skipped.push({ segment_id: seg.id, reason: 'repeats a section already taken from another page' }); continue; }
-    if (existing + createdIds.length >= max) { result.skipped.push({ segment_id: seg.id, reason: `limit of ${max} components per reference reached` }); continue; }
+    if (!chosen && seen.has(dedupKey)) { result.skipped.push({ segment_id: seg.id, reason: 'repeats a section already taken from another page' }); continue; }
+    if (!chosen && existing + createdIds.length >= max) { result.skipped.push({ segment_id: seg.id, reason: `limit of ${max} components per reference reached` }); continue; }
     seen.add(dedupKey);
 
     const interactions: InteractionEvidence[] = ins.interactions.filter((i) => paths.some((p) => i.target === p || i.target.startsWith(p + '>')));
