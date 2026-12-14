@@ -6,7 +6,7 @@ import path from 'node:path';
 import { LocalStorage, assertSafeKey, sha256 } from '#core/storage/index.ts';
 
 test('assertSafeKey rejects traversal and absolute keys', () => {
-  for (const k of ['../x', 'a/../../b', '/etc/passwd', 'a//b', 'a\\b', '']) assert.throws(() => assertSafeKey(k), undefined, k);
+  for (const k of ['../x', 'a/../../b', '/etc/passwd', 'a//b', 'a\\b', '']) assert.throws(() => assertSafeKey(k), Error, k);
   assert.equal(assertSafeKey('refs/REF-0001/desktop.png'), 'refs/REF-0001/desktop.png');
 });
 
