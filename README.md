@@ -3,7 +3,12 @@
 A small, human-reviewed library of design references for coding agents. People import web pages and
 pictures, the library captures screenshots, cuts pages into components, measures design tokens and writes
 an analysis, and a curator approves what is good. Agents then ask for **the smallest amount of relevant
-design intelligence** through a REST API or five read-only MCP tools.
+design intelligence** through a REST API or seven read-only MCP tools.
+
+**Parts first.** An agent first gets a set of references, each with a one-line look, a picture link and
+a list of its sections (hero, form, footer, colours, type…) with their sizes in tokens. It then asks for
+only the sections it wants, from one or many references, inside a token budget. See
+[How agents take only the parts they need](#how-agents-take-only-the-parts-they-need).
 
 It is a reference library. It is not a website builder, component marketplace, design editor, code
 runner or website cloner. Nothing imported is executed for anyone, and pictures are links, never inline data.
@@ -15,7 +20,7 @@ runner or website cloner. Nothing imported is executed for anyone, and pictures 
 | Core | `packages/core` | Database, import adapters, capture (Playwright + Cheerio), analysis, curation, retrieval, auth |
 | API | `apps/api` | Fastify REST API under `/api/v1`, media under `/media`, MCP over HTTP at `/mcp`, and the portal |
 | Worker | `apps/worker` | Runs import, analysis and component jobs from a PostgreSQL-backed queue |
-| MCP (stdio) | `apps/mcp` | The same five tools for agents that start a local process |
+| MCP (stdio) | `apps/mcp` | The same seven tools for agents that start a local process |
 | Portal | `apps/web` | React + Vite, 12 pages: Discover, Components, Design patterns, Interactions, Design worlds, Reference detail, Design systems and tokens, Anti-patterns, Import centre, Curation studio, Agent integration, Administration |
 | CLI | `apps/cli` | Migrate, seed, import, run the worker once, create users and API keys |
 | Taxonomy | `knowledge/taxonomy` | 16 design worlds and the term lists, editable without code changes |
@@ -24,6 +29,34 @@ runner or website cloner. Nothing imported is executed for anyone, and pictures 
 Stack: Node 22 (TypeScript run directly), Fastify, Zod, PostgreSQL 16 full-text search, Playwright with
 Chromium, Cheerio, local storage or a free hosted bucket (Cloudflare R2, Backblaze B2, Supabase), the official MCP TypeScript SDK. No vector database, Redis,
 Kubernetes or microservices.
+
+## How agents take only the parts they need
+
+```bash
+# 1. A set of references: a light preview and the section list of each (about 220-320 tokens each)
+curl -H "Authorization: Bearer adl_…" "$ADL/api/v1/previews?category=hero&limit=3"
+# 2. Only the parts you like, from any of them
+curl -H "Authorization: Bearer adl_…" "$ADL/api/v1/sections?ids=SEG-0003,REF-0002:colour&max_tokens=1500"
+```
+
+A section is either a **part** of a page (its `SEG-` id: a header, hero, form, footer…) or a **style
+group** of a reference (`REF-0001:colour`, `typography`, `spacing`, `shape`, `motion`, `layout`,
+`interactions`, `accessibility`). `detail=full` adds behaviour, guidance, content and a picture per width.
+Sections that do not fit the budget come back in `left_out` with their size.
+
+Preview formats, measured on the three sample references (`node scripts/measure-previews.ts`; text at
+four characters a token, pictures at about one token per 750 pixels):
+
+| Format | Tokens per reference | What it shows |
+|---|---|---|
+| `outline` (default) | 220–320, of which the look line is about 30 and the section list 110–205 | Colours, fonts, page size, then every part in order with its height and size |
+| `html` | about 60–90 more than the outline | A markup skeleton of page 1 |
+| `svg` | about 130–180 more than the outline | A box wireframe of page 1 |
+| picture (link in every preview) | about 190 more, only if the agent opens it | The real look of the top of page 1 |
+
+The outline is the lightest because the section list already gives the layout. An SVG or HTML wireframe
+repeats it in a longer form, so they are there only for agents that prefer them. The picture is the only
+format that shows the real look, so its link is always given and the agent decides whether to open it.
 
 ## Quick start (local)
 

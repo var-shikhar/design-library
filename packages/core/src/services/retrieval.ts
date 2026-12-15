@@ -54,12 +54,12 @@ export function mediaUrl(ctx: Ctx, key: string | null | undefined): string | nul
 /** A rough token count (four characters a token), used only to keep answers inside a budget. */
 export const estimateTokens = (v: unknown) => Math.ceil(JSON.stringify(v).length / 4);
 
-const short = (s: string | null | undefined, n = 160) => {
+export const short = (s: string | null | undefined, n = 160) => {
   const t = (s ?? '').replace(/\s+/g, ' ').trim();
   return t.length <= n ? t : `${t.slice(0, n - 1).replace(/\s+\S*$/, '')}…`;
 };
 
-function prune<T>(v: T): T {
+export function prune<T>(v: T): T {
   if (Array.isArray(v)) return v.map(prune).filter((x) => x !== undefined) as T;
   if (v && typeof v === 'object') {
     const out: Record<string, unknown> = {};
@@ -83,7 +83,7 @@ function typeOfId(id: string): ItemType | null {
 }
 
 /** Whether the caller may see this item; unapproved or restricted ones are for curators. */
-function assertVisible(ctx: Ctx, row: { status?: string; restricted?: boolean }, what: string, id: string) {
+export function assertVisible(ctx: Ctx, row: { status?: string; restricted?: boolean }, what: string, id: string) {
   const hidden = (row.status && row.status !== 'approved') || row.restricted;
   if (!hidden) return;
   // Hidden items read as missing to callers who may not see them, so ids cannot be probed.
@@ -443,16 +443,18 @@ async function referenceAt(ctx: Ctx, id: string, level: number) {
     ...card,
     worlds: r.worlds, industries: r.industries, disciplines: r.disciplines, page_types: r.page_types, tags: r.tags,
     visuals: { pages: [...pages.values()].slice(0, level >= 3 ? 20 : 3) },
-    observed: o && { tokens: o.tokens, responsive: o.responsive, fonts: o.fonts, interactions: o.interactions },
+    // The full list of observed interactions is long, so it waits for level 3 or the interactions section.
+    observed: o && { tokens: o.tokens, responsive: o.responsive, fonts: o.fonts },
     inferred: a.inferred && { classification: pick(a.inferred.classification ?? {}, ['worlds', 'industries', 'page_type', 'disciplines', 'mood']), interactions: a.inferred.interactions },
     components: comps.map((c) => prune({ id: c.id, name: c.name, category: c.category, variation: c.variation, thumbnail_url: mediaUrl(ctx, c.thumbnail_key) })),
     token_set_id: a.token_set_id,
+    next: `For only some of it, ask /api/v1/references/${r.id}/overview for its sections, then /api/v1/sections?ids=… for the ones you need.`,
   };
   if (level === 2) return prune({ level, ...two });
   return prune({
     level,
     ...two,
-    observed: o && { ...two.observed, accessibility: o.accessibility, signals: o.signals, segments: o.segments, content: o.content, limitations: o.limitations },
+    observed: o && { ...two.observed, interactions: o.interactions, accessibility: o.accessibility, signals: o.signals, segments: o.segments, content: o.content, limitations: o.limitations },
     inferred: a.inferred && { ...two.inferred, anti_patterns: a.inferred.anti_patterns, note: a.inferred.note },
     ai_review: a.ai_review,
     scores: r.scores && { total: r.scores.total, parts: r.scores.parts },

@@ -9,6 +9,7 @@ import { RateLimiter } from '#core/security/net.ts';
 import { UPLOAD_MAX_BYTES } from '#core/adapters/upload.ts';
 import * as auth from '#core/services/auth.ts';
 import * as retrieval from '#core/services/retrieval.ts';
+import * as sections from '#core/services/sections.ts';
 import * as curation from '#core/services/curation.ts';
 import * as imports from '#core/services/imports.ts';
 import { listTerms, listWorlds, getWorld, upsertWorld, deleteWorld, upsertTerm, deleteTerm } from '#core/services/taxonomy.ts';
@@ -177,6 +178,14 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     return retrieval.searchDesign(ctxOf(req), t && !a.reference_type ? { ...a, reference_type: t } : a);
   });
   app.get('/api/v1/references', async (req) => retrieval.searchDesign(ctxOf(req), searchArgs(req, 'reference')));
+  // Parts first: a set of references with light previews and section lists, then only the chosen sections.
+  const previewArgs = (req: FastifyRequest) => {
+    const { q: text, query, world, ...rest } = q(req);
+    return { ...rest, query: query ?? text, design_world: rest.design_world ?? world };
+  };
+  app.get('/api/v1/previews', async (req) => sections.previewReferences(ctxOf(req), previewArgs(req)));
+  app.get('/api/v1/references/:id/overview', async (req) => sections.previewReferences(ctxOf(req), { ...q(req), ids: [p(req).id] }));
+  app.get('/api/v1/sections', async (req) => sections.getSections(ctxOf(req), q(req)));
   app.get('/api/v1/references/:id', async (req) => retrieval.getDesignReference(ctxOf(req), p(req).id, q(req).detail_level ?? 2));
   app.get('/api/v1/references/:id/related', async (req) => retrieval.getRelatedReferences(ctxOf(req), { reference_id: p(req).id, ...q(req) }));
   app.get('/api/v1/components', async (req) => retrieval.searchDesign(ctxOf(req), searchArgs(req, 'component')));

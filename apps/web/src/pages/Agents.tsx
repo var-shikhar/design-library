@@ -4,6 +4,8 @@ import { useSession } from '../session.tsx';
 import { Section } from '../ui.tsx';
 
 const TOOLS = [
+  ['preview_references', 'ids or query, category, design_world, industry, limit, preview, max_tokens', 'A set of references with a light preview and their sections. Start here for parts.'],
+  ['get_sections', 'ids, detail, viewport, max_tokens', 'Only the sections you choose, inside a token budget.'],
   ['search_design', 'query, reference_type, category, design_world, industry, tags, limit, compact', 'Small ranked cards. Start here.'],
   ['get_design_reference', 'reference_id, detail_level (1–3)', 'One item at the depth you need.'],
   ['get_component_reference', 'component_id, viewport, include_behaviour, include_guidance', 'A component to build from.'],
@@ -19,10 +21,12 @@ export function AgentIntegration() {
   return (
     <>
       <h1>Agent integration</h1>
-      <p className="lead">Agents read the library through five read-only MCP tools or the REST API. Both return only approved items, keep answers small, and give pictures as links.</p>
+      <p className="lead">Agents read the library through seven read-only MCP tools or the REST API. Both return only approved items, keep answers small, and give pictures as links.</p>
       <Section title="How agents should use it">
         <ol>
-          <li>Call <code>search_design</code> with a plain description. Results are level 1 cards.</li>
+          <li>Call <code>preview_references</code> for a few references. Each comes with a one-line look, a picture link and its sections with their sizes in tokens.</li>
+          <li>Call <code>get_sections</code> with only the sections you want, for example the hero of one reference and the colours of another.</li>
+          <li>For single items, <code>search_design</code> returns level 1 cards.</li>
           <li>Open only the items you will use, at <code>detail_level</code> 2 for visuals and a summary, or 3 for measurements and guidance.</li>
           <li>Treat “observed” as measured, “inferred” as a best guess, and “recommended” as advice.</li>
         </ol>
@@ -36,7 +40,9 @@ export function AgentIntegration() {
         <Section title="Connect as a local process (stdio)" note="Runs next to the database. Logs go to stderr only."><pre className="code">{stdio}</pre></Section>
       </div>
       <Section title="REST examples">
-        <pre className="code">{`curl -H "Authorization: Bearer adl_…" "${origin}/api/v1/search?query=editorial+hero&limit=5"
+        <pre className="code">{`curl -H "Authorization: Bearer adl_…" "${origin}/api/v1/previews?category=hero&limit=3"
+curl -H "Authorization: Bearer adl_…" "${origin}/api/v1/sections?ids=SEG-0003,REF-0001:colour&max_tokens=1500"
+curl -H "Authorization: Bearer adl_…" "${origin}/api/v1/search?query=editorial+hero&limit=5"
 curl -H "Authorization: Bearer adl_…" "${origin}/api/v1/components/CMP-0001?viewport=mobile"
 curl -H "Authorization: Bearer adl_…" "${origin}/api/v1/tokens/REF-0001?token_type=colour"`}</pre>
       </Section>

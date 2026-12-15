@@ -1,9 +1,9 @@
 # Delivery report: Agent Design Library
 
-Date: 2026-12-14. Brief: the lighter "Agent Design Library" master prompt (code rebuilding and the composer
+Date: 2026-12-15. Brief: the lighter "Agent Design Library" master prompt (code rebuilding and the composer
 are out of scope). State at commit after Milestone 11.
 
-**Checks at this commit:** `npm run typecheck` clean; `npm test` 118 of 118 passing (unit, integration and
+**Checks at this commit:** `npm run typecheck` clean; `npm test` 132 of 132 passing (unit, integration and
 one end-to-end test), all against local fixtures and a local PostgreSQL 16. The portal was opened in
 Chromium page by page with sample data loaded.
 
@@ -26,7 +26,12 @@ Chromium page by page with sample data loaded.
 - **Retrieval:** search with filters and ranking (exact category, world, industry, quality, responsive,
   completeness), detail levels 1 to 3, compact output, related items, links instead of binary data.
 - **REST API:** every endpoint in the brief plus curation and admin routes (see `docs/api.md`).
-- **MCP:** the five read-only tools, over stdio and over HTTP at `/mcp`, with the same access rules.
+- **Parts first (Dec 15):** `GET /previews` and `GET /sections` (MCP `preview_references` and
+  `get_sections`). Each reference is split into parts and style groups with sizes; agents ask for only the
+  parts they want inside a token budget. Preview formats were measured (see the README); the text outline
+  is the default. Size limits are checked in `tests/integration/sections.test.ts`.
+- **MCP:** seven read-only tools (the brief's five plus `preview_references` and `get_sections`), over
+  stdio and over HTTP at `/mcp`, with the same access rules.
 - **Security:** API keys (hashed, shown once), email and password sign-in (scrypt), roles, CSRF, rate
   limits, strict headers, media visibility rules, audit trail.
 - **Taxonomy:** 16 design worlds and term lists, editable from the portal without code changes.

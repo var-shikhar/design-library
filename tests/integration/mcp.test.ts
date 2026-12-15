@@ -61,9 +61,9 @@ before(async () => {
 });
 after(async () => { await client.close(); await db.end(); });
 
-test('lists exactly the five read-only tools, with instructions', async () => {
+test('lists exactly the seven read-only tools, with instructions', async () => {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'search_design']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'get_sections', 'preview_references', 'search_design']);
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, t.name);
     assert.equal(t.annotations?.destructiveHint, false, t.name);
@@ -71,7 +71,21 @@ test('lists exactly the five read-only tools, with instructions', async () => {
   }
   const search = tools.find((t) => t.name === 'search_design')!;
   for (const p of ['query', 'reference_type', 'category', 'design_world', 'industry', 'tags', 'limit', 'compact']) assert.ok(p in (search.inputSchema.properties ?? {}), p);
-  assert.match(client.getInstructions() ?? '', /search_design first/);
+  assert.match(client.getInstructions() ?? '', /preview_references/);
+});
+
+test('preview_references and get_sections give parts first', async () => {
+  const set = await call(client, 'preview_references', { ids: [refId, pendingId.replace('CMP', 'REF')] });
+  assert.equal(set.error, false, set.text);
+  assert.equal(set.json.items[0].id, refId);
+  assert.match(set.json.how, /get_sections/);
+  const none = await call(client, 'get_sections', { ids: [`${refId}:colour`] });
+  assert.equal(none.error, false, none.text);
+  assert.equal(none.json.sections.length, 0);
+  assert.equal(none.json.missing[0].id, `${refId}:colour`);
+  const bad = await call(client, 'get_sections', { ids: ['not a section'] });
+  assert.equal(bad.error, true);
+  assert.match(bad.text, /^bad_request/);
 });
 
 test('search_design returns compact approved cards only', async () => {

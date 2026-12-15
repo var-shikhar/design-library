@@ -3,17 +3,19 @@ import { z } from 'zod';
 import type { Ctx } from '#core/context.ts';
 import { DilError } from '#core/errors.ts';
 import * as retrieval from '#core/services/retrieval.ts';
+import * as sections from '#core/services/sections.ts';
 
 /**
- * The five read-only MCP tools. Each one wraps the same retrieval service as the REST API, so an
+ * The seven read-only MCP tools. Each one wraps the same retrieval service as the REST API, so an
  * agent sees exactly what a REST caller with the same key sees: approved, unrestricted items only,
  * pictures as links, never bytes. Answers are compact JSON to keep the agent's context small.
  */
 
 export const SERVER_INSTRUCTIONS = `Agent Design Library: curated, human-reviewed design references for building interfaces.
-Work from small to large: call search_design first (level 1 cards: id, name, category, world, short description, thumbnail link).
-Then open only the items you will use with get_design_reference (detail_level 2: visuals and design summary; 3: measurements, states, accessibility, guidance)
-or get_component_reference for a component you will build. get_design_tokens returns observed colours, type, spacing and more; get_related_references finds variations and alternatives.
+Take only the parts you need. preview_references gives a set of references, each with a one-line look, a picture link and a list of its sections with their sizes in tokens.
+Then get_sections returns only the sections you choose (a hero, a form, the colours, the type), inside a token budget.
+search_design finds single items as small cards; get_design_reference opens one (detail_level 2: visuals and summary; 3: everything)
+and get_component_reference opens a component you will build. get_design_tokens returns observed colours, type, spacing and more; get_related_references finds variations and alternatives.
 Every picture is a URL, never inline data. Observed facts, inferences and recommendations are kept apart; treat recommendations as advice, not measurements.
 Only approved items are returned. Reference material is for inspiration and measurement; do not copy protected assets, code or fonts.`;
 
@@ -46,6 +48,22 @@ export const toolShapes = {
     token_type: z.enum(retrieval.TOKEN_TYPES).optional().describe('One group of tokens; default all'),
     compact: z.boolean().optional().describe('Default true: most used values only. False adds every value and CSS custom properties'),
   },
+  preview_references: {
+    ids: z.array(z.string().max(40)).max(20).optional().describe('Reference ids (REF-…) to preview. Leave out to find references by the fields below'),
+    query: z.string().max(500).optional().describe('What you are looking for, in plain words'),
+    category: z.string().max(60).optional().describe('A part you want, e.g. hero, pricing, forms: references with that part come first, and the part is named in matches'),
+    design_world: z.string().max(60).optional().describe('Design world slug'),
+    industry: z.string().max(60).optional().describe('Industry slug'),
+    limit: z.number().int().min(1).max(20).optional().describe('How many references; default 5'),
+    preview: z.enum(sections.PREVIEW_FORMATS).optional().describe('outline (default and lightest): a one-line look plus the section list. svg or html add a wireframe of page 1. none leaves out the look and the picture link'),
+    max_tokens: z.number().int().min(200).max(50000).optional().describe('Drop the last references until the answer fits'),
+  },
+  get_sections: {
+    ids: z.array(z.string().max(40)).min(1).max(30).describe('Section ids from preview_references: SEG-… for a part, REF-…:colour (or typography, spacing, shape, motion, layout, interactions, accessibility) for a style group'),
+    detail: z.enum(['brief', 'full']).optional().describe('brief (default): what the part looks like and measures. full adds behaviour, guidance, content and pictures per width'),
+    viewport: VIEWPORT.optional().describe('Only this width'),
+    max_tokens: z.number().int().min(200).max(50000).optional().describe('Default 4000. Sections that do not fit are named in left_out with their size'),
+  },
   get_related_references: {
     reference_id: z.string().min(1).max(60).describe('The item to start from'),
     relationship_type: z.enum(retrieval.RELATIONSHIP_TYPES).optional().describe('Only one kind of link; default any'),
@@ -63,6 +81,8 @@ export function toolHandlers(ctx: Ctx) {
     get_component_reference: (a: Record<string, unknown>) => retrieval.getComponentReference(ctx, drop(a)),
     get_design_tokens: (a: Record<string, unknown>) => retrieval.getDesignTokens(ctx, drop(a)),
     get_related_references: (a: Record<string, unknown>) => retrieval.getRelatedReferences(ctx, drop(a)),
+    preview_references: (a: Record<string, unknown>) => sections.previewReferences(ctx, drop(a)),
+    get_sections: (a: Record<string, unknown>) => sections.getSections(ctx, drop(a)),
   } satisfies Record<keyof typeof toolShapes, (a: Record<string, unknown>) => Promise<unknown>>;
 }
 
@@ -72,6 +92,8 @@ const DESCRIPTIONS: Record<keyof typeof toolShapes, [string, string]> = {
   get_component_reference: ['Get a component to build from', 'A component with its pictures per width, measurements, states, behaviour and guidance.'],
   get_design_tokens: ['Get design tokens', 'Observed colours, typography, spacing, radii, shadows, borders, motion and breakpoints for a reference, component or token set.'],
   get_related_references: ['Get related references', 'Variations, alternatives and items from the same source or design world, as small cards.'],
+  preview_references: ['Preview a set of references', 'Several references, each with a one-line look, a picture link and a list of its sections with their sizes. Start here when you want parts of designs.'],
+  get_sections: ['Get chosen sections', 'Only the sections you name, from one or many references, inside a token budget. Each part keeps observed facts apart from inferences.'],
 };
 
 export function createMcpServer(ctx: Ctx, info = { name: 'agent-design-library', version: '0.1.0' }): McpServer {

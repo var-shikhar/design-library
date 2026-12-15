@@ -134,7 +134,7 @@ test('reference → screenshots → categories → analysis → approval → sea
   const client = new Client({ name: 'e2e-agent', version: '1.0.0' });
   await client.connect(new StreamableHTTPClientTransport(new URL(base + '/mcp'), { requestInit: { headers: { authorization: `Bearer ${agentKey}` } } }));
   const tools = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(tools, ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'search_design']);
+  assert.deepEqual(tools, ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'get_sections', 'preview_references', 'search_design']);
   const call = async (name: string, args: Record<string, unknown>) => {
     const r: any = await client.callTool({ name, arguments: args });
     assert.ok(!r.isError, `${name}: ${r.content?.[0]?.text}`);
@@ -151,6 +151,14 @@ test('reference → screenshots → categories → analysis → approval → sea
   assert.ok(!/base64,|data:image\//.test(c.text));
   const tokens = await call('get_design_tokens', { reference_id: refId, compact: true });
   assert.ok(tokens.text.length > 2);
+  // Parts first: a light set, then only the hero and the colours.
+  const set = await call('preview_references', { category: 'hero', limit: 3 });
+  const item = set.json.items.find((i: any) => i.id === refId);
+  assert.ok(item && item.matches?.length, set.text.slice(0, 300));
+  const parts = await call('get_sections', { ids: [item.matches[0], `${refId}:colour`], max_tokens: 2000 });
+  assert.deepEqual(parts.json.sections.map((x: any) => x.id), [item.matches[0], `${refId}:colour`]);
+  assert.equal(parts.json.sections[0].component, hero.id);
+  assert.ok(parts.text.length < l3.text.length, 'two chosen parts cost less than the whole reference');
   const rel = await call('get_related_references', { reference_id: hero.id, limit: 5 });
   assert.ok(rel.text.includes(refId) || rel.text.includes(footer.id), `related links back to its page or siblings: ${rel.text.slice(0, 300)}`);
   await client.close();

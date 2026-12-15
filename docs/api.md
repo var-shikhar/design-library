@@ -21,7 +21,10 @@ unreviewed items), `admin` (people, keys, worlds, taxonomy, audit). Agents can n
 | Method and path | Notes |
 |---|---|
 | `GET /search` | `query, reference_type (component, reference, pattern, interaction, anti_pattern, token_set, world, any), category, design_world, industry, discipline, interaction, device, tags (comma list), min_quality, limit ≤ 50, offset, compact, max_tokens`. Returns `{ items, level, total, next_offset, approved_only }` |
-| `GET /references`, `GET /references/:id?detail_level=1-3` | Page-level references |
+| `GET /previews` | Parts first. A set of references, each with a light preview and its section list with sizes. `ids` (comma list of REF ids) or `query, category, design_world, industry, include_unapproved, limit ≤ 20`; `preview` (`outline` default, `html`, `svg`, `none`); `max_tokens`. A `category` puts references with that part first and names the parts in `matches`. Returns `{ how, items, left_out?, missing? }` |
+| `GET /references/:id/overview` | The same for one reference |
+| `GET /sections` | Only the chosen sections. `ids` (comma list, ≤ 30): `SEG-…` for a part, `REF-…:colour` (or `typography, spacing, shape, motion, layout, interactions, accessibility`) for a style group; `detail` (`brief` default, `full`); `viewport`; `max_tokens` (default 4000). Returns `{ sections, references, tokens, left_out?, missing? }` in the order asked |
+| `GET /references`, `GET /references/:id?detail_level=1-3` | Page-level references. Level 2 leaves the full interaction list for level 3 and the `interactions` section |
 | `GET /references/:id/related`, `GET /components/:id/related` | `relationship_type, limit` |
 | `GET /components`, `GET /components/:id?detail_level=1-3` | Component references; `category, device` filters |
 | `GET /worlds`, `GET /worlds/:id`, `GET /worlds/:id/profile` | The 16 design worlds |
