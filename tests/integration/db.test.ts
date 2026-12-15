@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { one, many, migrate, type Db } from '#core/db/index.ts';
-import { freshDb } from '../helpers/db.ts';
+import { one, many, migrate, createDb, type Db } from '#core/db/index.ts';
+import { freshDb, TEST_DB_URL } from '../helpers/db.ts';
 
 let db: Db;
 before(async () => { db = await freshDb(); });
@@ -31,4 +31,23 @@ test('constraints reject bad statuses and duplicate emails', async () => {
   await assert.rejects(db.query(`insert into jobs (type, payload, status) values ('x','{}','exploded')`));
   await db.query(`insert into users (email, password_hash) values ('a@example.com','x')`);
   await assert.rejects(db.query(`insert into users (email, password_hash) values ('A@example.com','y')`));
+});
+
+test('three processes migrating at once apply each file exactly once, without a session lock', async () => {
+  // A fresh schema stands in for an empty hosted database. Session locks are not used, so the same
+  // code also runs through a transaction-mode pooler such as Neon's.
+  const schema = `mig_${Date.now()}`;
+  await db.query(`CREATE SCHEMA ${schema}`);
+  const url = new URL(TEST_DB_URL);
+  url.searchParams.set('options', `-c search_path=${schema},public`);
+  const pools = [0, 1, 2].map(() => createDb(url.toString(), 2));
+  try {
+    const results = await Promise.all(pools.map((p) => migrate(p, () => {})));
+    assert.equal(results.flat().length, 3, 'each migration file applied once in total');
+    const rows = await many(pools[0]!, `select name from ${schema}.schema_migrations order by name`);
+    assert.deepEqual(rows.map((r) => r.name), ['001_foundation.sql', '002_auth.sql', '003_components.sql']);
+  } finally {
+    await Promise.all(pools.map((p) => p.end()));
+    await db.query(`DROP SCHEMA ${schema} CASCADE`);
+  }
 });

@@ -1,8 +1,7 @@
 // Loads the fictional fixture sites into the configured database as clearly labelled SAMPLE data,
 // so the portal and agents have something to show. Captures only 127.0.0.1 fixtures, never the web.
 //   DIL_ALLOW_PRIVATE_HOSTS=127.0.0.1 node scripts/demo.ts [--approve]
-import { createRuntime } from '#core/bootstrap.ts';
-import { migrate } from '#core/db/index.ts';
+import { createRuntime, runMigrations } from '#core/bootstrap.ts';
 import { seedTaxonomy } from '#core/seed.ts';
 import { Worker } from '#core/worker.ts';
 import { createUrlImport, getImport } from '#core/services/imports.ts';
@@ -17,7 +16,7 @@ if (!rt.config.security.allowPrivateHosts.includes('127.0.0.1')) {
   console.error('Set DIL_ALLOW_PRIVATE_HOSTS=127.0.0.1 for this command so the local fixture sites can be captured.');
   process.exit(2);
 }
-await migrate(rt.db, () => {});
+await runMigrations(rt, () => {});
 await seedTaxonomy(rt.ctx());
 const ctx = rt.ctx();
 for (const site of SITES.length ? SITES : ['halden-rowe']) {

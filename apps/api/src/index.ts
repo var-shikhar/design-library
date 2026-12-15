@@ -1,10 +1,9 @@
-import { createRuntime } from '#core/bootstrap.ts';
-import { migrate } from '#core/db/index.ts';
+import { createRuntime, runMigrations } from '#core/bootstrap.ts';
 import { buildServer } from './server.ts';
 
 /** Starts the REST API. Settings come from the environment (see .env.example). */
 const rt = createRuntime();
-await migrate(rt.db, (m) => console.log(m));
+await runMigrations(rt, (m) => console.log(m));
 const app = await buildServer(rt, { logger: true });
 const port = Number(process.env.DIL_API_PORT ?? process.env.PORT ?? 8080);
 const host = process.env.DIL_API_HOST ?? '127.0.0.1';

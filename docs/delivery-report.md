@@ -37,6 +37,8 @@ Chromium page by page with sample data loaded.
   search → REST → MCP → related → compact over real HTTP.
 - **Storage:** a local folder by default, or a free hosted bucket on Cloudflare R2, Backblaze B2 or
   Supabase (plus any S3-compatible endpoint), with settings checked at start and `scripts/storage-check.ts`.
+- **Database:** works with a local PostgreSQL or a free Neon project (pooled address for the app, direct
+  address for migrations and backups); migrations are safe to start from several processes at once.
 
 ## Partial
 
@@ -62,6 +64,7 @@ Chromium page by page with sample data loaded.
 ## Needs credentials
 
 - AI review with Anthropic or an OpenAI-compatible server: `DIL_AI_PROVIDER`, `DIL_AI_API_KEY`.
+- A Neon project: `DATABASE_URL` and `DATABASE_DIRECT_URL`.
 - Hosted storage: a free Cloudflare R2, Backblaze B2 or Supabase bucket and its keys (`DIL_STORAGE_DRIVER` and the settings in `.env.example`).
 - Publishing the code to a GitHub repository.
 
@@ -73,5 +76,7 @@ Chromium page by page with sample data loaded.
 - Storage against real Cloudflare R2, Backblaze B2 or Supabase buckets. The signing matches an independent
   reference (botocore) for all three endpoint shapes, and the full import-to-search flow passed against a
   local S3 server that checks signatures, but no real provider account was used.
+- A real Neon database. The pooler-safe migrations were tested on a local PostgreSQL; the connection
+  settings follow Neon's documentation but no Neon project was used.
 - Live AI providers.
 - MCP with agent clients other than the official MCP TypeScript SDK client.

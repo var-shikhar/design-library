@@ -27,11 +27,12 @@ Kubernetes or microservices.
 
 ## Quick start (local)
 
-Needs Node 22.18+, PostgreSQL 16 and, for screenshots, a Chromium or Chrome binary.
+Needs Node 22.18+, a PostgreSQL 16 database (a free [Neon](https://neon.com) project, or a local server)
+and, for screenshots, a Chromium or Chrome binary.
 
 ```bash
 npm ci
-cp .env.example .env          # then edit; at minimum DATABASE_URL
+cp .env.example .env          # then edit; at minimum DATABASE_URL (and DATABASE_DIRECT_URL for Neon)
 export $(grep -v '^#' .env | xargs)
 npm run cli -- migrate
 npm run cli -- seed           # design worlds and term lists
@@ -47,11 +48,26 @@ To see the library with something in it, load the fictional fixture sites as lab
 DIL_ALLOW_PRIVATE_HOSTS=127.0.0.1 node scripts/demo.ts halden-rowe ledgerline ashcombe-chambers --approve
 ```
 
+## Database on Neon
+
+1. Create a free project at neon.com (Free plan: 1 GB per project; the database sleeps after 5 minutes
+   idle and wakes on the next query, which can add a second or two to the first request).
+2. In the console, choose **Connect** and copy the connection string twice: with connection pooling on
+   (host ends in `-pooler`) into `DATABASE_URL`, and with it off into `DATABASE_DIRECT_URL`.
+3. Keep both in your own `.env` only. They contain the database password.
+4. `npm run cli -- migrate` then `npm run cli -- seed`.
+
+The app uses the pooled address. Migrations, `backup.sh` and `restore.sh` use the direct address, as
+Neon advises for anything that needs one continuous session. Migrations take no session-level lock, so
+two processes starting together are safe even through the pooler.
+
 ## Docker
 
 ```bash
-cp .env.example .env          # set POSTGRES_PASSWORD
+cp .env.example .env          # set DATABASE_URL and DATABASE_DIRECT_URL (Neon)
 docker compose -f infra/docker/compose.yaml --env-file .env up -d --build
+# Or with PostgreSQL in a container: set POSTGRES_PASSWORD and
+# DATABASE_URL=postgres://dil:<password>@db:5432/dil, then add --profile local-db to the command above.
 docker compose -f infra/docker/compose.yaml exec api node apps/cli/src/index.ts seed
 docker compose -f infra/docker/compose.yaml exec -e DIL_NEW_PASSWORD='a long password' api \
   node apps/cli/src/index.ts create-user you@example.com --role admin

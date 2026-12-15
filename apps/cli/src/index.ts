@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Admin command line: `node apps/cli/src/index.ts <command> [options]`
-import { createRuntime } from '#core/bootstrap.ts';
-import { migrate } from '#core/db/index.ts';
+import { createRuntime, runMigrations } from '#core/bootstrap.ts';
 import { seedTaxonomy } from '#core/seed.ts';
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
@@ -49,7 +48,7 @@ async function main(argv: string[]) {
   try {
     switch (cmd) {
       case 'migrate': {
-        const applied = await migrate(rt.db, (m) => console.log(m));
+        const applied = await runMigrations(rt, (m) => console.log(m));
         console.log(applied.length ? `Applied ${applied.length} migration(s)` : 'Database is up to date');
         break;
       }

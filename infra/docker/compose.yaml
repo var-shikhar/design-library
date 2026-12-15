@@ -1,14 +1,18 @@
-# Local or single-server deployment: PostgreSQL, the API with the portal, and one worker.
-#   cp .env.example .env   (set POSTGRES_PASSWORD)
-#   docker compose -f infra/docker/compose.yaml --env-file .env up -d --build
+# Single-server deployment: the API with the portal, and one worker.
+# Database, either:
+#   Neon (default): set DATABASE_URL (pooled) and DATABASE_DIRECT_URL in .env, then
+#     docker compose -f infra/docker/compose.yaml --env-file .env up -d --build
+#   PostgreSQL in a container: set POSTGRES_PASSWORD and DATABASE_URL=postgres://dil:<password>@db:5432/dil, then
+#     docker compose -f infra/docker/compose.yaml --env-file .env --profile local-db up -d --build
 name: adl
 services:
   db:
     image: postgres:16
+    profiles: [local-db]
     environment:
       POSTGRES_USER: dil
       POSTGRES_DB: dil
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U dil -d dil"]
@@ -21,12 +25,11 @@ services:
     image: adl:latest
     env_file: ../../.env
     environment:
-      DATABASE_URL: postgres://dil:${POSTGRES_PASSWORD}@db:5432/dil
       DIL_API_HOST: 0.0.0.0
       DIL_STORAGE_DIR: /data/storage
     ports: ["127.0.0.1:8080:8080"]
     volumes: [media:/data]
-    depends_on: { db: { condition: service_healthy } }
+    depends_on: { db: { condition: service_healthy, required: false } }
     restart: unless-stopped
 
   worker:
@@ -34,7 +37,6 @@ services:
     command: ["node", "apps/worker/src/index.ts"]
     env_file: ../../.env
     environment:
-      DATABASE_URL: postgres://dil:${POSTGRES_PASSWORD}@db:5432/dil
       DIL_STORAGE_DIR: /data/storage
     volumes: [media:/data]
     depends_on: { api: { condition: service_started } }

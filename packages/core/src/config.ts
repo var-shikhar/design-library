@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 /** Runtime configuration, read once from the environment. No secrets reach the browser. */
 export interface Config {
   databaseUrl: string;
+  /** Optional direct (non-pooled) URL used only for migrations, e.g. Neon's host without `-pooler`. */
+  databaseDirectUrl?: string;
   storage: { driver: StorageDriver; dir: string; s3?: S3Settings };
   publicRead: boolean;
   /** Base address that media links are built on, e.g. https://adl.example.com. Media is never inlined. */
@@ -106,6 +108,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const engine = (env.DIL_CAPTURE_ENGINE ?? 'auto') as Config['capture']['engine'];
   return {
     databaseUrl: env.DATABASE_URL ?? 'postgres://dil:dil@127.0.0.1:5432/dil',
+    databaseDirectUrl: env.DATABASE_DIRECT_URL?.trim() || undefined,
     storage: storageFromEnv(env),
     publicRead: (env.DIL_PUBLIC_READ ?? 'true') === 'true',
     publicBaseUrl: (env.DIL_PUBLIC_URL ?? 'http://localhost:8080').replace(/\/+$/, ''),
