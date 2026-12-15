@@ -11,6 +11,7 @@ export function OwnerPanel() {
     <>
       <h1>Owner panel</h1>
       <Stats />
+      <Maintenance />
       <Workspaces />
       <People />
       <OwnerAudit />
@@ -29,6 +30,49 @@ function Stats() {
         <Facts data={{ signup: s.data.signup, mail: s.data.mail, plans: Object.fromEntries(s.data.plans.map((p: any) => [p.plan, p.n])) }} />
       </Section>
     </div>
+  );
+}
+
+/**
+ * A fixed list of maintenance actions. Each one asks for its name to be typed before it runs and is
+ * written to the audit log. There is no way to run a script or a command from here, on purpose.
+ */
+function Maintenance() {
+  const s = useLoad(() => api('/owner/ops'), []);
+  const [busy, setBusy] = useState('');
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState<unknown>(null);
+  const run = async (name: string, label: string) => {
+    const typed = window.prompt(`${label}\n\nType "${name}" to confirm.`);
+    if (typed === null) return;
+    setBusy(name); setMsg(''); setError(null);
+    try {
+      const r: any = await api(`/owner/ops/${name}`, { body: { confirm: typed.trim() } });
+      setMsg(r.message ?? 'Done');
+      void s.reload();
+    } catch (err) { setError(err); }
+    setBusy('');
+  };
+  if (s.loading && !s.data) return <Loading />;
+  if (s.error) return <ErrorBox error={s.error} />;
+  const d = s.data;
+  return (
+    <Section title="Maintenance" note="Run these from any browser. Each asks you to type its name, and every run is in the audit log.">
+      <Facts data={{
+        migrations: d.migrations.pending.length ? `${d.migrations.pending.length} waiting: ${d.migrations.pending.join(', ')}` : `all ${d.migrations.applied.length} applied`,
+        library: d.library, queue: d.queue, settings: d.settings,
+      }} />
+      <table>
+        <tbody>{d.actions.map((a: any) => (
+          <tr key={a.name}>
+            <td><strong>{a.label}</strong><div className="muted">{a.detail}</div></td>
+            <td><button className="secondary" disabled={!!busy || !!d.running} onClick={() => run(a.name, a.label)}>{busy === a.name ? 'Running…' : 'Run'}</button></td>
+          </tr>
+        ))}</tbody>
+      </table>
+      {msg && <p className="ok">{msg}</p>}
+      <ErrorBox error={error} />
+    </Section>
   );
 }
 

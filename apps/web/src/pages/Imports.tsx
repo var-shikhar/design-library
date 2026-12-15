@@ -4,11 +4,11 @@ import { api, atLeast } from '../api.ts';
 import { useSession } from '../session.tsx';
 import { Empty, ErrorBox, Facts, Loading, Section, Status, useLoad } from '../ui.tsx';
 
-const METHODS = [['url', 'One URL'], ['bulk', 'Several URLs or CSV/JSON'], ['sitemap', 'Sitemap'], ['files', 'File upload'], ['repository', 'Git repository'], ['manual', 'Manual entry']] as const;
+const METHODS = [['send', 'Send a reference'], ['url', 'One URL'], ['bulk', 'Several URLs or CSV/JSON'], ['sitemap', 'Sitemap'], ['files', 'File upload'], ['repository', 'Git repository'], ['manual', 'Manual entry']] as const;
 
 export function ImportCentre() {
   const { user } = useSession();
-  const [method, setMethod] = useState<(typeof METHODS)[number][0]>('url');
+  const [method, setMethod] = useState<(typeof METHODS)[number][0]>('send');
   const list = useLoad(() => api('/imports', { query: { limit: 50 } }), []);
   const running = (list.data?.items ?? []).some((i: any) => ['queued', 'running'].includes(i.status));
   useEffect(() => { if (!running) return; const t = setInterval(() => void list.reload(), 4000); return () => clearInterval(t); }, [running, list.reload]);
@@ -18,7 +18,7 @@ export function ImportCentre() {
       <h1>Import centre</h1>
       <p className="lead">Every import is checked by a person before it is published. Captures follow robots.txt, skip sign-ins and paywalls, and run imported pages in an isolated browser. Uploaded files never run scripts.</p>
       <div className="tabs" role="tablist">{METHODS.map(([m, l]) => <button key={m} role="tab" aria-selected={method === m} className={method === m ? 'tab on' : 'tab'} onClick={() => setMethod(m)}>{l}</button>)}</div>
-      <section className="panel"><ImportForm method={method} onDone={list.reload} /></section>
+      <section className="panel">{method === 'send' ? <SendReference onDone={list.reload} /> : <ImportForm method={method} onDone={list.reload} />}</section>
       <h2>Recent imports</h2>
       <ErrorBox error={list.error} />
       {list.loading && !list.data ? <Loading /> : list.data?.items?.length ? (
@@ -97,6 +97,68 @@ function ImportForm({ method, onDone }: { method: string; onDone: () => void }) 
       </div>}
       <label className="inline"><input type="checkbox" checked={sample} onChange={(e) => setSample(e.target.checked)} /> Mark as sample data</label>
       <button>{method === 'manual' ? 'Create for review' : 'Start import'}</button>
+      {msg && <p className="ok">{msg}</p>}
+      <ErrorBox error={error} />
+    </form>
+  );
+}
+
+const SHOT_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const SHOT_MAX = 25 * 1024 * 1024;
+
+/**
+ * One form for a design worth keeping: a page address, screenshots of it, or both, plus a note.
+ * The address is captured like any URL import; each screenshot becomes its own entry linked to the
+ * same address. Everything lands in the review queue; nothing is published without a person's approval.
+ */
+export function SendReference({ onDone }: { onDone: () => void }) {
+  const [url, setUrl] = useState('');
+  const [shots, setShots] = useState<File[]>([]);
+  const [note, setNote] = useState('');
+  const [rights, setRights] = useState('unknown');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [msg, setMsg] = useState('');
+  const pick = (list: FileList | null) => {
+    const files = [...(list ?? [])];
+    const bad = files.find((f) => !SHOT_TYPES.includes(f.type) || f.size > SHOT_MAX);
+    if (bad) { setError(new Error(`${bad.name} is not a PNG, JPEG or WebP picture under 25 MB`)); return; }
+    setError(null); setShots(files.slice(0, 10));
+  };
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); setError(null); setMsg('');
+    const u = url.trim();
+    if (!u && !shots.length) { setError(new Error('Add a page address, a screenshot, or both')); return; }
+    const options: Record<string, unknown> = { maxPages: 1, rights: { permission_status: rights } };
+    if (note.trim()) options.note = note.trim();
+    if (u) options.source_url = u;
+    setBusy(true);
+    const made: string[] = [];
+    try {
+      if (u) made.push((await api('/imports/url', { body: { url: u, options } })).id);
+      for (const f of shots) {
+        const fd = new FormData();
+        fd.set('options', JSON.stringify({ ...options, title: u ? `${new URL(u).hostname}: ${f.name}` : f.name }));
+        fd.set('file', f);
+        made.push((await api('/imports/files', { form: fd })).id);
+      }
+      setMsg(`Sent ${made.length} item${made.length === 1 ? '' : 's'} to the review queue.`);
+      setUrl(''); setShots([]); setNote('');
+      onDone();
+    } catch (err) {
+      setError(err);
+      if (made.length) setMsg(`${made.length} item${made.length === 1 ? ' was' : 's were'} sent before the error.`);
+    } finally { setBusy(false); }
+  };
+  return (
+    <form className="form" onSubmit={submit}>
+      <p className="muted">Found a design worth keeping? Send the page, screenshots of it, or both. A person reviews it before it reaches the library.</p>
+      <label>Page address (optional)<input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" /></label>
+      <label>Screenshots (optional, up to 10 PNG, JPEG or WebP)<input type="file" multiple accept=".png,.jpg,.jpeg,.webp" onChange={(e) => pick(e.target.files)} /></label>
+      {shots.length ? <p className="muted">{shots.map((f) => f.name).join(', ')}</p> : null}
+      <label>Note for the reviewer (optional)<textarea rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What is good about it: the pricing table, the navigation, the colours" /></label>
+      <label>Permission<select value={rights} onChange={(e) => setRights(e.target.value)}><option value="unknown">Unknown (reference only)</option><option value="public_licence">Public licence</option><option value="granted">Granted</option><option value="owned">We own it</option></select></label>
+      <button disabled={busy}>{busy ? 'Sending…' : 'Send for review'}</button>
       {msg && <p className="ok">{msg}</p>}
       <ErrorBox error={error} />
     </form>

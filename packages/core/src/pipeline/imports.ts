@@ -118,9 +118,13 @@ async function ensureReference(s: RunState) {
     const ref = await one(ctx.db,
       `INSERT INTO "references" (source_id, import_id, title, url, status, is_sample, worlds, tags)
        VALUES ($1,$2,$3,$4,'analysing',$5,$6,$7) RETURNING id`,
-      [s.sourceId, s.importId, title, s.inspected?.finalUrl ?? s.input.url ?? null, s.options.is_sample, s.hints.worlds ?? [], s.hints.tags ?? []]);
+      [s.sourceId, s.importId, title, s.inspected?.finalUrl ?? s.input.url ?? s.options.source_url ?? null, s.options.is_sample, s.hints.worlds ?? [], s.hints.tags ?? []]);
     s.referenceId = ref.id;
     await audit(ctx.db, ctx.actor, 'reference.created', 'reference', ref.id, { import_id: s.importId, method: s.method });
+    if (s.options.note) {
+      await ctx.db.query('INSERT INTO review_events (target_type, target_id, from_status, to_status, actor, note) VALUES ($1,$2,$3,$4,$5,$6)',
+        ['reference', ref.id, 'discovered', 'analysing', ctx.actor.id, `Note from the sender: ${s.options.note}`]);
+    }
   }
   await ctx.db.query('UPDATE imports SET source_id=$2, reference_id=$3, updated_at=now() WHERE id=$1', [s.importId, s.sourceId, s.referenceId]);
 }

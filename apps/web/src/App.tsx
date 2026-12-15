@@ -15,7 +15,7 @@ import { ImportCentre, ImportDetail } from './pages/Imports.tsx';
 import { Curation } from './pages/Curation.tsx';
 import { AgentIntegration } from './pages/Agents.tsx';
 import { Admin } from './pages/Admin.tsx';
-import { SignIn } from './pages/SignIn.tsx';
+import { SignIn, Setup } from './pages/SignIn.tsx';
 import { WakeBanner } from './ui.tsx';
 
 const LIBRARY = [
@@ -84,6 +84,7 @@ export function App() {
           <Route path="/agents" element={<AgentIntegration />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/signin" element={<SignIn />} />
+          <Route path="/setup" element={<Setup />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/verify" element={<Verify />} />
           <Route path="/reset" element={<Reset />} />

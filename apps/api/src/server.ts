@@ -15,6 +15,8 @@ import * as curation from '#core/services/curation.ts';
 import * as imports from '#core/services/imports.ts';
 import * as accounts from '#core/services/accounts.ts';
 import * as owner from '#core/services/owner.ts';
+import * as ops from '#core/services/ops.ts';
+import { runMigrations } from '#core/bootstrap.ts';
 import { createWorkspace, renameWorkspace, workspaceUsage, meterRequest, flushUsage } from '#core/services/workspaces.ts';
 import { publicPlans } from '#core/plans.ts';
 import { listTerms, listWorlds, getWorld, upsertWorld, deleteWorld, upsertTerm, deleteTerm } from '#core/services/taxonomy.ts';
@@ -184,6 +186,8 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     if (!loginLimiter.take(`account:${req.ip}`)) throw new DilError('rate_limited', 'Too many attempts; wait a minute', 429);
   };
   app.get('/api/v1/auth/config', async () => ({ signup: rt.config.signup, public_read: rt.config.publicRead }));
+  app.get('/api/v1/auth/setup', async () => ops.setupStatus(rt.ctx()));
+  app.post('/api/v1/auth/setup', async (req, reply) => { accountLimit(req); return reply.status(201).send(await ops.setupOwner(rt.ctx(), req.body)); });
   app.post('/api/v1/auth/signup', async (req, reply) => { accountLimit(req); return reply.status(202).send(await accounts.signup(rt.ctx(), req.body)); });
   app.post('/api/v1/auth/verify', async (req) => { accountLimit(req); return accounts.verifyEmail(rt.ctx(), req.body); });
   app.post('/api/v1/auth/verify/resend', async (req) => accounts.resendVerification(ctxOf(req)));
@@ -327,6 +331,8 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.patch('/api/v1/owner/workspaces/:id', async (req) => owner.updateWorkspace(ctxOf(req), p(req).id, req.body));
   app.get('/api/v1/owner/users', async (req) => ({ items: await owner.listAllUsers(ctxOf(req), q(req)) }));
   app.patch('/api/v1/owner/users/:id', async (req) => owner.updateAnyUser(ctxOf(req), p(req).id, req.body));
+  app.get('/api/v1/owner/ops', async (req) => ops.opsStatus(ctxOf(req)));
+  app.post('/api/v1/owner/ops/:name', async (req) => ops.runOp(ctxOf(req), p(req).name, req.body, { migrate: () => runMigrations(rt, (m) => req.log.info(m)) }));
   app.get('/api/v1/owner/audit', async (req) => ({ items: await owner.ownerAudit(ctxOf(req), q(req)) }));
 
   app.get('/api/v1/admin/users', async (req) => ({ items: await auth.listUsers(ctxOf(req)) }));

@@ -82,6 +82,10 @@ export const importOptions = z.object({
   is_sample: z.boolean().default(false),
   /** Import even when a reference for the same address already exists. */
   allow_duplicate: z.boolean().default(false),
+  /** A note from the person who sent the reference, shown to reviewers. */
+  note: z.string().trim().max(2000).optional(),
+  /** Where an uploaded screenshot came from. Stored as data, never fetched. */
+  source_url: z.string().trim().max(2048).regex(/^https?:\/\/[^\s]+$/i, 'Use an http or https address').optional(),
 });
 export type ImportOptions = z.infer<typeof importOptions>;
 

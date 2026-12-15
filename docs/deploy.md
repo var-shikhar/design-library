@@ -49,13 +49,14 @@ Secrets never go in `render.yaml` or any file in the repository.
    pooled and the direct connection strings.
 2. **Render.** New > Web Service (or New > Blueprint, which reads `render.yaml`). Fill in the form and
    the variables above. Each push to `main` deploys again.
-3. **Seed and first admin, from your computer.** Put the Neon strings in your own `.env`, then:
+3. **First owner and seed, from any browser.** With `DIL_BOOTSTRAP_ADMIN_KEY` set on Render, open
+   `/setup` on the live site while it has no accounts, paste that key, and create the owner account.
+   Then open `/owner` > Maintenance and run **Load the starter library**. `/setup` closes for good once
+   one account exists. The same steps also work from your computer:
    ```bash
-   node --env-file=.env apps/cli/src/index.ts migrate
    node --env-file=.env apps/cli/src/index.ts seed
    DIL_NEW_PASSWORD='a long password' node --env-file=.env apps/cli/src/index.ts create-user you@example.com --role admin
    ```
-   With this, you don't need `DIL_BOOTSTRAP_ADMIN_KEY` at all.
 4. **Check.** `https://YOUR-RENDER-ADDRESS/api/v1/health` should answer `{"ok":true,"database":"up",…}`,
    and the address itself should open the portal.
 5. **Email, before opening sign-up.** Create a Resend account and an API key with sending access.
@@ -73,6 +74,12 @@ Secrets never go in `render.yaml` or any file in the repository.
 - Plans are Free and Team, with limits on people, API keys, imports, references and agent requests.
   Billing is off: there are no prices, and the owner moves a workspace between plans.
 - Agent requests are counted per workspace API key; people using the portal are not counted.
+- The owner panel's **Maintenance** section runs a fixed list of actions from any browser: apply
+  migrations, load the starter library, release stuck jobs. Each asks you to type its name and is
+  written to the audit log. There is no way to run a script or a shell command from the portal, on
+  purpose: one stolen session would otherwise control the server.
+- **Send a reference** (first tab of the import centre) takes a page address, up to 10 screenshots
+  and a note for the reviewer. Each item lands in the review queue.
 
 ## When the server is asleep
 

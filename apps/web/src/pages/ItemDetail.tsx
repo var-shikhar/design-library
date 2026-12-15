@@ -77,6 +77,7 @@ export function ItemDetail() {
       </div>
 
       {atLeast(user, 'curator') && (isComponent || isReference) && <CuratorTools id={id} item={d} onChange={item.reload} />}
+      {atLeast(user, 'curator') && (isComponent || isReference) && <ReviewHistory id={id} />}
     </>
   );
 }
@@ -172,5 +173,18 @@ function Segments({ id, onChange }: { id: string; onChange: () => void }) {
       <button className="secondary" disabled={picked.length < 2} onClick={() => edit({ op: 'merge', segment_ids: picked })}>Merge {picked.length || ''} picked sections</button>
       <ErrorBox error={error || segs.error} />
     </div>
+  );
+}
+
+/** Notes from the sender and every review step, oldest first. */
+function ReviewHistory({ id }: { id: string }) {
+  const h = useLoad(() => api(`/reviews/${id}/history`), [id]);
+  if (!h.data?.items?.length) return null;
+  return (
+    <Section title="Notes and review history">
+      <ul className="history">{h.data.items.map((e: any, i: number) => (
+        <li key={i}><span className="muted">{new Date(e.created_at).toLocaleString()} · {e.from_status ? `${e.from_status} → ` : ''}{e.to_status}</span>{e.note ? <p>{e.note}</p> : null}</li>
+      ))}</ul>
+    </Section>
   );
 }

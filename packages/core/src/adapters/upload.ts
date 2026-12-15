@@ -173,6 +173,7 @@ export const uploadAdapter: SourceAdapter<UploadInput> = {
   getProvenance(input, options) {
     return {
       import_method: 'upload',
+      source_url: options.source_url,
       capture_date: new Date().toISOString(),
       licence: options.rights.licence,
       permission_status: options.is_sample ? 'sample' : options.rights.permission_status,
