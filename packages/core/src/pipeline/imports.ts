@@ -1,5 +1,5 @@
 import type { Ctx } from '../context.ts';
-import { audit } from '../context.ts';
+import { audit, actorWorkspace, LIBRARY } from '../context.ts';
 import { one, many } from '../db/index.ts';
 import { DilError } from '../errors.ts';
 import { importOptions, type ImportOptions } from '../domain/schemas.ts';
@@ -89,7 +89,8 @@ async function stageValidate(s: RunState) {
   if (s.normalizedUrl && s.method === 'url' && !s.options.allow_duplicate) {
     const dup = await one(s.ctx.db,
       `SELECT r.id FROM "references" r JOIN sources src ON src.id = r.source_id
-       WHERE src.normalized_url=$1 AND r.status <> 'archived' AND r.import_id IS DISTINCT FROM $2 LIMIT 1`,
+       WHERE src.normalized_url=$1 AND r.status <> 'archived' AND r.import_id IS DISTINCT FROM $2
+         AND r.workspace_id = (SELECT workspace_id FROM imports WHERE id=$2) LIMIT 1`,
       [s.normalizedUrl, s.importId]);
     if (dup) throw new DilError('duplicate', `This site is already in the library as ${dup.id}`, 409, { reference_id: dup.id });
   }
@@ -362,8 +363,9 @@ const HANDLERS: Record<string, (s: RunState) => Promise<unknown>> = {
 
 /** Inserts the import, its stage rows and its job. Used by the service and by list imports for their children. */
 export async function createImportRow(ctx: Ctx, method: string, input: unknown, options: ImportOptions, createdBy: string, parentId?: string): Promise<string> {
-  const row = await one(ctx.db, 'INSERT INTO imports (method, input, options, created_by, parent_id) VALUES ($1,$2,$3,$4,$5) RETURNING id',
-    [method, JSON.stringify(input), JSON.stringify(options), createdBy, parentId ?? null]);
+  // A child import lands in its parent's workspace (a database trigger makes sure of it).
+  const row = await one(ctx.db, 'INSERT INTO imports (method, input, options, created_by, parent_id, workspace_id) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id',
+    [method, JSON.stringify(input), JSON.stringify(options), createdBy, parentId ?? null, actorWorkspace(ctx.actor) ?? LIBRARY]);
   const stages = stagesFor(method);
   for (const [i, st] of stages.entries()) await ctx.db.query('INSERT INTO import_stages (import_id, stage, ordinal) VALUES ($1,$2,$3)', [row.id, st, i]);
   await enqueue(ctx.db, IMPORT_JOB, { import_id: row.id }, { maxAttempts: 3 });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Ctx } from '../context.ts';
-import { canSeeUnapproved, requireRole } from '../context.ts';
+import { canSeeUnapproved, canSeeHiddenIn, inWorkspace, requireRole, visibleSql, LIBRARY } from '../context.ts';
 import { one, many } from '../db/index.ts';
 import { notFound, badRequest } from '../errors.ts';
 import { slug } from '../domain/schemas.ts';
@@ -82,12 +82,25 @@ function typeOfId(id: string): ItemType | null {
   return null;
 }
 
-/** Whether the caller may see this item; unapproved or restricted ones are for curators. */
-export function assertVisible(ctx: Ctx, row: { status?: string; restricted?: boolean }, what: string, id: string) {
+/**
+ * Whether the caller may see this item. The library's approved, unrestricted items are open to all;
+ * anything else needs the caller's own workspace, and unapproved or restricted items need a curator there.
+ * Items the caller may not see read as missing, so ids cannot be probed across workspaces.
+ */
+export function assertVisible(ctx: Ctx, row: { status?: string; restricted?: boolean; workspace_id?: string | null }, what: string, id: string) {
   const hidden = (row.status && row.status !== 'approved') || row.restricted;
-  if (!hidden) return;
-  // Hidden items read as missing to callers who may not see them, so ids cannot be probed.
-  if (!canSeeUnapproved(ctx.actor)) throw notFound(what, id);
+  const ws = row.workspace_id ?? LIBRARY;
+  if (!hidden && ws === LIBRARY) return;
+  if (!inWorkspace(ctx.actor, ws)) throw notFound(what, id);
+  if (hidden && !canSeeUnapproved(ctx.actor)) throw notFound(what, id);
+}
+/** Like assertVisible, as a yes or no, for lists that skip what the caller may not see. */
+export function isVisible(ctx: Ctx, row: { status?: string; restricted?: boolean; workspace_id?: string | null }, allowUnapproved = true) {
+  const hidden = (row.status && row.status !== 'approved') || row.restricted;
+  const ws = row.workspace_id ?? LIBRARY;
+  if (!hidden) return ws === LIBRARY || inWorkspace(ctx.actor, ws);
+  if (['rejected', 'archived'].includes(row.status ?? '')) return false;
+  return allowUnapproved && canSeeHiddenIn(ctx.actor, ws);
 }
 
 // ---------------------------------------------------------------- search
@@ -132,11 +145,11 @@ async function candidates(ctx: Ctx, f: z.infer<typeof searchInput>, allowUnappro
   const words = (f.query ?? '').toLowerCase().match(/[a-z0-9]+/g) ?? [];
   const q = words.length ? words.join(' | ') : null;
   const raw = f.query?.trim() || null;
-  const statusSql = (a: string) => (allowUnapproved ? `${a}.status NOT IN ('rejected','archived')` : `${a}.status='approved' AND NOT ${a}.restricted`);
 
   if (types.includes('component')) {
     const p: unknown[] = [q, raw];
-    const w: string[] = [statusSql('c'), '($1::text IS NULL OR $2::text IS NOT NULL)'];
+    const w: string[] = ['($1::text IS NULL OR $2::text IS NOT NULL)'];
+    w.push(visibleSql('c', ctx.actor, p, allowUnapproved));
     const add = (sql: string, v: unknown) => { p.push(v); w.push(sql.replaceAll('?', `$${p.length}`)); };
     if (q) w.push(`(c.search @@ to_tsquery('english', $1) OR c.name ILIKE '%' || $2 || '%' OR c.category = lower($2))`);
     if (f.category) add('c.category = ?', f.category);
@@ -164,7 +177,8 @@ async function candidates(ctx: Ctx, f: z.infer<typeof searchInput>, allowUnappro
 
   if (types.includes('reference') && !f.category && !f.interaction && !f.device) {
     const p: unknown[] = [q, raw];
-    const w: string[] = [statusSql('r'), '($1::text IS NULL OR $2::text IS NOT NULL)'];
+    const w: string[] = ['($1::text IS NULL OR $2::text IS NOT NULL)'];
+    w.push(visibleSql('r', ctx.actor, p, allowUnapproved));
     const add = (sql: string, v: unknown) => { p.push(v); w.push(sql.replaceAll('?', `$${p.length}`)); };
     if (q) w.push(`(r.search @@ to_tsquery('english', $1) OR r.title ILIKE '%' || $2 || '%')`);
     if (f.design_world) add('(r.primary_world = ? OR ? = ANY(r.worlds))', f.design_world);
@@ -227,7 +241,7 @@ async function candidates(ctx: Ctx, f: z.infer<typeof searchInput>, allowUnappro
 
   if (types.includes('token_set')) {
     const rows = await many(ctx.db,
-      `SELECT t.id, t.name, t.owner_type, t.owner_id, t.is_sample, coalesce(r.primary_world, c.primary_world) AS world,
+      `SELECT t.id, t.name, t.owner_type, t.owner_id, t.is_sample, t.workspace_id, coalesce(r.primary_world, c.primary_world) AS world,
               coalesce(r.status, c.status, 'approved') AS status, coalesce(r.restricted, c.restricted, false) AS restricted
          FROM token_sets t
          LEFT JOIN "references" r ON t.owner_type='reference' AND r.id = t.owner_id
@@ -235,7 +249,7 @@ async function candidates(ctx: Ctx, f: z.infer<typeof searchInput>, allowUnappro
         WHERE ($1::text IS NULL OR t.name ILIKE '%' || $1 || '%') AND ($2::text IS NULL OR coalesce(r.primary_world, c.primary_world) = $2)
         ORDER BY t.id LIMIT 500`, [raw, f.design_world ?? null]);
     for (const r of rows) {
-      if (!allowUnapproved && (r.status !== 'approved' || r.restricted)) continue;
+      if (!isVisible(ctx, r, allowUnapproved)) continue;
       out.push({
         type: 'token_set', id: r.id, name: r.name, category: null, primary_world: r.world, worlds: r.world ? [r.world] : [], industries: [],
         description: `Design tokens observed on ${r.owner_type ?? 'a source'} ${r.owner_id ?? ''}`.trim(), thumbnail_key: null, quality: null,
@@ -438,7 +452,7 @@ async function referenceAt(ctx: Ctx, id: string, level: number) {
     pages.set(s.page_id, pg);
   }
   const comps = await many(ctx.db,
-    `SELECT id, name, category, variation, thumbnail_key FROM components WHERE reference_id=$1 AND status='approved' AND NOT restricted ORDER BY id`, [id]);
+    `SELECT id, name, category, variation, thumbnail_key FROM components WHERE reference_id=$1 AND workspace_id=$2 AND status='approved' AND NOT restricted ORDER BY id`, [id, r.workspace_id ?? LIBRARY]);
   const two = {
     ...card,
     worlds: r.worlds, industries: r.industries, disciplines: r.disciplines, page_types: r.page_types, tags: r.tags,
@@ -480,9 +494,10 @@ async function worldAt(ctx: Ctx, slugId: string, level: number) {
   if (level === 1) return prune({ level, ...card });
   const two = { ...card, description: w.description, characteristics: w.characteristics, typical_industries: w.typical_industries, applications: w.applications };
   if (level === 2) return prune({ level, ...two });
+  const ep: unknown[] = [w.slug];
   const examples = await many(ctx.db,
-    `SELECT id, name, category, thumbnail_key FROM components WHERE status='approved' AND NOT restricted AND (primary_world=$1 OR $1 = ANY(worlds))
-      ORDER BY quality DESC NULLS LAST, id LIMIT 8`, [w.slug]);
+    `SELECT id, name, category, thumbnail_key FROM components c WHERE ${visibleSql('c', ctx.actor, ep, false)} AND (primary_world=$1 OR $1 = ANY(worlds))
+      ORDER BY quality DESC NULLS LAST, id LIMIT 8`, ep);
   return prune({
     level, ...two, anti_patterns: w.anti_patterns,
     examples: examples.map((e) => prune({ id: e.id, name: e.name, category: e.category, thumbnail_url: mediaUrl(ctx, e.thumbnail_key) })),
@@ -533,12 +548,12 @@ export async function getDesignTokens(ctx: Ctx, input: unknown) {
   if (/^TOK-/i.test(id)) {
     set = await one(ctx.db, 'SELECT * FROM token_sets WHERE id=$1', [id]);
   } else if (/^REF-/i.test(id)) {
-    const r = await one(ctx.db, 'SELECT id, status, restricted, analysis->>\'token_set_id\' AS tid FROM "references" WHERE id=$1', [id]);
+    const r = await one(ctx.db, 'SELECT id, status, restricted, workspace_id, analysis->>\'token_set_id\' AS tid FROM "references" WHERE id=$1', [id]);
     if (!r) throw notFound('Reference', id);
     assertVisible(ctx, r, 'Reference', id);
     set = await one(ctx.db, `SELECT * FROM token_sets WHERE id=$1 OR (owner_type='reference' AND owner_id=$2) ORDER BY (id=$1) DESC, created_at DESC LIMIT 1`, [r.tid, id]);
   } else if (/^CMP-/i.test(id)) {
-    const c = await one(ctx.db, 'SELECT id, status, restricted FROM components WHERE id=$1', [id]);
+    const c = await one(ctx.db, 'SELECT id, status, restricted, workspace_id FROM components WHERE id=$1', [id]);
     if (!c) throw notFound('Component', id);
     assertVisible(ctx, c, 'Component', id);
     set = await one(ctx.db, `SELECT t.*, ct.refs FROM component_tokens ct JOIN token_sets t ON t.id=ct.token_set_id WHERE ct.component_id=$1 LIMIT 1`, [id]);
@@ -547,9 +562,10 @@ export async function getDesignTokens(ctx: Ctx, input: unknown) {
   }
   if (!set) throw notFound('Token set for', id);
   if (/^TOK-/i.test(id) && set.owner_type && set.owner_id) {
-    const owner = await one(ctx.db, `SELECT status, restricted FROM ${set.owner_type === 'component' ? 'components' : '"references"'} WHERE id=$1`, [set.owner_id]);
+    const owner = await one(ctx.db, `SELECT status, restricted, workspace_id FROM ${set.owner_type === 'component' ? 'components' : '"references"'} WHERE id=$1`, [set.owner_id]);
     if (owner) assertVisible(ctx, owner, 'Token set', id);
   }
+  if (/^TOK-/i.test(id)) assertVisible(ctx, { workspace_id: set.workspace_id }, 'Token set', id);
   const t = set.tokens as TokenSet;
   const n = v.compact ? 8 : 100;
   const sections: Record<string, unknown> = {
@@ -610,13 +626,11 @@ export async function getRelatedReferences(ctx: Ctx, input: unknown) {
       WHERE ((from_type=$1 AND from_id=$2) OR (to_type=$1 AND to_id=$2)) AND ($3::text = 'any' OR relation = $3::text)
       ORDER BY (origin='curator') DESC, relation, other_id`, [ownerType, v.reference_id, v.relationship_type]);
   const items: unknown[] = [];
-  const seeUnapproved = canSeeUnapproved(ctx.actor);
   for (const r of rels) {
     if (items.length >= v.limit) break;
     const row = await one(ctx.db, `SELECT * FROM ${ownerTable[r.other_type]} WHERE id=$1`, [r.other_id]);
     if (!row) continue;
-    const hidden = (row.status && row.status !== 'approved') || row.restricted;
-    if (hidden && (!seeUnapproved || ['rejected', 'archived'].includes(row.status))) continue;
+    if (!isVisible(ctx, row)) continue;
     items.push(prune({
       id: row.id, type: r.other_type === 'knowledge' ? row.kind : r.other_type, name: row.name ?? row.title, category: row.category,
       variation: row.variation, thumbnail_url: mediaUrl(ctx, row.thumbnail_key), relation: r.relation,

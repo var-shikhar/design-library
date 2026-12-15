@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Ctx } from '../context.ts';
-import { audit, requireRole } from '../context.ts';
+import { audit, requireRole, inWorkspace, ownSql, actorWorkspace, LIBRARY } from '../context.ts';
 import { one, many, tx, type Queryable } from '../db/index.ts';
 import { notFound, badRequest, conflict, DilError } from '../errors.ts';
 import { slug, componentPatch, segmentEdit, REVIEW_STATUSES } from '../domain/schemas.ts';
@@ -18,6 +18,17 @@ import { buildComponents, removeUnreviewed } from '../pipeline/components.ts';
 
 export type ItemType = 'reference' | 'component';
 const TABLE: Record<ItemType, string> = { reference: '"references"', component: 'components' };
+
+/**
+ * A reference or component that the caller's workspace owns, or null. Curators work only on their own
+ * workspace's items; another workspace's items read as missing, so ids cannot be probed.
+ */
+async function ownItem(q: Queryable, ctx: Ctx, type: ItemType | 'knowledge' | 'token_set', id: string, cols = '*', forUpdate = false) {
+  if (type === 'knowledge') return one(q, `SELECT ${cols} FROM knowledge_entries WHERE id=$1`, [id]);
+  const table = type === 'token_set' ? 'token_sets' : TABLE[type];
+  const row = await one(q, `SELECT ${cols === '*' ? '*' : `${cols}, workspace_id`} FROM ${table} WHERE id=$1${forUpdate ? ' FOR UPDATE' : ''}`, [id]);
+  return row && inWorkspace(ctx.actor, row.workspace_id) ? row : null;
+}
 export const REVIEW_ACTIONS = ['approve', 'reject', 'revise', 'archive', 'restore', 'reverify'] as const;
 export type ReviewAction = typeof REVIEW_ACTIONS[number];
 
@@ -83,14 +94,15 @@ export async function reviewQueue(ctx: Ctx, input: unknown = {}) {
   const f = queueQuery.parse(input);
   const parts: string[] = [];
   const params: unknown[] = [f.status];
+  const own = ownSql('x', ctx.actor, params);
   if (f.type !== 'component') {
     parts.push(`SELECT 'reference' AS type, id, title AS name, NULL::text AS category, NULL::text AS variation, status, quality, thumbnail_key, is_sample, restricted, updated_at, id AS reference_id
-      FROM "references" WHERE status = ANY($1) ${f.category ? 'AND false' : ''}`);
+      FROM "references" x WHERE status = ANY($1) AND ${own} ${f.category ? 'AND false' : ''}`);
   }
   if (f.type !== 'reference') {
     if (f.category) params.push(f.category);
     parts.push(`SELECT 'component' AS type, id, name, category, variation, status, quality, thumbnail_key, is_sample, restricted, updated_at, reference_id
-      FROM components WHERE status = ANY($1) ${f.category ? `AND category = $${params.length}` : ''}`);
+      FROM components x WHERE status = ANY($1) AND ${own} ${f.category ? `AND category = $${params.length}` : ''}`);
   }
   const union = parts.join(' UNION ALL ');
   const total = (await one(ctx.db, `SELECT count(*)::int AS n FROM (${union}) q`, params))!.n;
@@ -122,7 +134,7 @@ export async function review(ctx: Ctx, typeIn: string, id: string, action: strin
   const t = TRANSITIONS[action as ReviewAction];
   if ((action === 'revise' || action === 'reject') && !note?.trim()) throw badRequest(`Say why in a note when you ${action === 'revise' ? 'ask for a revision' : 'reject'}`);
   return tx(ctx.db, async (c) => {
-    const row = await one(c, `SELECT * FROM ${TABLE[type]} WHERE id=$1 FOR UPDATE`, [id]);
+    const row = await ownItem(c, ctx, type, id, '*', true);
     if (!row) throw notFound(type === 'reference' ? 'Reference' : 'Component', id);
     if (!t.from.includes(row.status)) throw conflict(`A ${row.status} ${type} cannot be ${action}d`, { status: row.status, allowed_from: t.from });
     if (action === 'approve') await checkApprovable(c, type, row);
@@ -149,7 +161,9 @@ export async function review(ctx: Ctx, typeIn: string, id: string, action: strin
 /** The review history of one item, oldest first. */
 export async function reviewHistory(ctx: Ctx, typeIn: string, id: string) {
   requireRole(ctx.actor, 'curator');
-  return many(ctx.db, 'SELECT from_status, to_status, actor, note, created_at FROM review_events WHERE target_type=$1 AND target_id=$2 ORDER BY id', [itemType(typeIn), id]);
+  const type = itemType(typeIn);
+  if (!(await ownItem(ctx.db, ctx, type, id, 'id'))) throw notFound(type === 'reference' ? 'Reference' : 'Component', id);
+  return many(ctx.db, 'SELECT from_status, to_status, actor, note, created_at FROM review_events WHERE target_type=$1 AND target_id=$2 ORDER BY id', [type, id]);
 }
 
 // ---------------------------------------------------------------- metadata
@@ -183,7 +197,7 @@ export async function updateReference(ctx: Ctx, id: string, input: unknown) {
   if (!Object.keys(patch).length) throw badRequest('Nothing to change');
   await checkVocabulary(ctx.db, patch);
   return tx(ctx.db, async (c) => {
-    const before = await one(c, 'SELECT * FROM "references" WHERE id=$1 FOR UPDATE', [id]);
+    const before = await ownItem(c, ctx, 'reference', id, '*', true);
     if (!before) throw notFound('Reference', id);
     const { sql, values } = setClause(patch, new Set());
     await c.query(`UPDATE "references" SET ${sql}, updated_at=now() WHERE id=$1`, [id, ...values]);
@@ -211,7 +225,7 @@ export async function updateComponent(ctx: Ctx, id: string, input: unknown) {
   }
   await checkVocabulary(ctx.db, patch);
   return tx(ctx.db, async (c) => {
-    const before = await one(c, 'SELECT * FROM components WHERE id=$1 FOR UPDATE', [id]);
+    const before = await ownItem(c, ctx, 'component', id, '*', true);
     if (!before) throw notFound('Component', id);
     const { analysis, ...rest } = patch;
     const fields: Record<string, unknown> = { ...rest };
@@ -265,7 +279,7 @@ async function releaseComponent(ctx: Ctx, seg: any, removed: string[]) {
 export async function editSegments(ctx: Ctx, referenceId: string, input: unknown) {
   requireRole(ctx.actor, 'curator');
   const edit = segmentEdit.parse(input);
-  const ref = await one(ctx.db, 'SELECT id FROM "references" WHERE id=$1', [referenceId]);
+  const ref = await ownItem(ctx.db, ctx, 'reference', referenceId, 'id');
   if (!ref) throw notFound('Reference', referenceId);
   const getSeg = async (sid: string) => {
     const s = await one(ctx.db, 'SELECT * FROM segments WHERE id=$1 AND reference_id=$2', [sid, referenceId]);
@@ -388,6 +402,7 @@ export async function editSegments(ctx: Ctx, referenceId: string, input: unknown
 /** The sections of a reference, page by page, for the boundary editor. */
 export async function listSegments(ctx: Ctx, referenceId: string, opts: { includeInactive?: boolean } = {}) {
   requireRole(ctx.actor, 'curator');
+  if (!(await ownItem(ctx.db, ctx, 'reference', referenceId, 'id'))) throw notFound('Reference', referenceId);
   return many(ctx.db,
     `SELECT s.id, s.page_id, s.parent_id, s.ordinal, s.label, s.category, s.dom_path, s.confidence, s.bbox, s.origin, s.status, s.component_id
        FROM segments s JOIN pages p ON p.id = s.page_id WHERE s.reference_id=$1 ${opts.includeInactive ? '' : `AND s.status='active'`}
@@ -461,10 +476,10 @@ export async function createManualReference(ctx: Ctx, input: unknown) {
     const src = await one(c, `INSERT INTO sources (kind, url, title, import_method, rights) VALUES ('agent',$1,$2,'manual',$3) RETURNING id`,
       [v.url ?? null, v.title, JSON.stringify(v.rights)]);
     const row = await one(c,
-      `INSERT INTO "references" (source_id, title, url, summary, status, is_sample, primary_world, worlds, industries, disciplines, tags, capture)
-       VALUES ($1,$2,$3,$4,'pending_review',$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+      `INSERT INTO "references" (source_id, title, url, summary, status, is_sample, primary_world, worlds, industries, disciplines, tags, capture, workspace_id)
+       VALUES ($1,$2,$3,$4,'pending_review',$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
       [src!.id, v.title, v.url ?? null, v.summary, v.is_sample || v.rights.permission_status === 'sample', v.primary_world ?? null, v.worlds, v.industries, v.disciplines, v.tags,
-        JSON.stringify({ engine: 'manual', pages: 0, limitations: ['Entered by hand: nothing was captured or measured.'] })]);
+        JSON.stringify({ engine: 'manual', pages: 0, limitations: ['Entered by hand: nothing was captured or measured.'] }), actorWorkspace(ctx.actor) ?? LIBRARY]);
     await writeProvenance(c, 'reference', row!.id, { ...v.rights, source_url: v.rights.source_url ?? v.url }, 'manual', 'reference_only');
     await reviewEvent(c, ctx, 'reference', row!.id, 'discovered', 'pending_review', 'created by hand');
     await audit(c, ctx.actor, 'reference.created', 'reference', row!.id, { method: 'manual' });
@@ -477,7 +492,7 @@ export async function createManualComponent(ctx: Ctx, input: unknown) {
   requireRole(ctx.actor, 'curator');
   const v = manualComponentInput.parse(input);
   await checkVocabulary(ctx.db, v);
-  if (v.reference_id && !(await one(ctx.db, 'SELECT id FROM "references" WHERE id=$1', [v.reference_id]))) throw notFound('Reference', v.reference_id);
+  if (v.reference_id && !(await ownItem(ctx.db, ctx, 'reference', v.reference_id, 'id'))) throw notFound('Reference', v.reference_id);
   return tx(ctx.db, async (c) => {
     const analysis = {
       version: 'breakdown/1', summary: v.description || v.name,
@@ -488,10 +503,10 @@ export async function createManualComponent(ctx: Ctx, input: unknown) {
     };
     const row = await one(c,
       `INSERT INTO components (name, description, category, variation, primary_world, worlds, industries, disciplines, interactions, tags, devices,
-         reference_id, status, reconstruction_status, is_sample, analysis, source_type)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'pending_review','human_authored',$13,$14,'manual') RETURNING id`,
+         reference_id, status, reconstruction_status, is_sample, analysis, source_type, workspace_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'pending_review','human_authored',$13,$14,'manual',$15) RETURNING id`,
       [v.name, v.description, v.category, v.variation ?? null, v.primary_world ?? null, v.worlds, v.industries, v.disciplines, v.interactions, v.tags, v.devices,
-        v.reference_id ?? null, v.is_sample || v.rights.permission_status === 'sample', JSON.stringify(analysis)]);
+        v.reference_id ?? null, v.is_sample || v.rights.permission_status === 'sample', JSON.stringify(analysis), actorWorkspace(ctx.actor) ?? LIBRARY]);
     const id = row!.id as string;
     await writeProvenance(c, 'component', id, v.rights, 'manual', 'human_authored');
     if (v.reference_id) await c.query(`INSERT INTO relations (from_type, from_id, to_type, to_id, relation, origin) VALUES ('component',$1,'reference',$2,'extracted_from','curator')`, [id, v.reference_id]);
@@ -513,7 +528,7 @@ export async function attachImage(ctx: Ctx, typeIn: string, id: string, file: { 
   requireRole(ctx.actor, 'curator');
   const type = itemType(typeIn);
   const o = imageInput.parse(input);
-  const row = await one(ctx.db, `SELECT id, thumbnail_key FROM ${TABLE[type]} WHERE id=$1`, [id]);
+  const row = await ownItem(ctx.db, ctx, type, id, 'id, thumbnail_key');
   if (!row) throw notFound(type === 'reference' ? 'Reference' : 'Component', id);
   if (file.body.length > IMAGE_MAX_BYTES) throw new DilError('bad_upload', `Images may be up to ${IMAGE_MAX_BYTES / 1_000_000} MB`, 413);
   let kind: string;
@@ -575,7 +590,7 @@ export async function addRelation(ctx: Ctx, input: unknown) {
   const r = relationInput.parse(input);
   if (r.from_type === r.to_type && r.from_id === r.to_id) throw badRequest('An item cannot be related to itself');
   for (const [t, i] of [[r.from_type, r.from_id], [r.to_type, r.to_id]] as const) {
-    if (!(await one(ctx.db, `SELECT 1 FROM ${OWNER_TABLE[t]} WHERE id=$1`, [i]))) throw notFound(t.replace('_', ' '), i);
+    if (!(await ownItem(ctx.db, ctx, t as any, i, 'id'))) throw notFound(t.replace('_', ' '), i);
   }
   if (r.relation === 'variation_of' && (r.from_type !== 'component' || r.to_type !== 'component')) throw badRequest('variation_of links two components');
   const row = await one(ctx.db,
@@ -588,6 +603,8 @@ export async function addRelation(ctx: Ctx, input: unknown) {
 
 export async function removeRelation(ctx: Ctx, relationId: number) {
   requireRole(ctx.actor, 'curator');
+  const found = await one(ctx.db, 'SELECT * FROM relations WHERE id=$1', [relationId]);
+  if (!found || !(await ownItem(ctx.db, ctx, found.from_type, found.from_id, 'id'))) throw notFound('Relation', String(relationId));
   const row = await one(ctx.db, 'DELETE FROM relations WHERE id=$1 RETURNING *', [relationId]);
   if (!row) throw notFound('Relation', String(relationId));
   await audit(ctx.db, ctx.actor, 'relation.removed', row.from_type, row.from_id, { relation: row.relation, to_type: row.to_type, to_id: row.to_id, origin: row.origin });
@@ -597,6 +614,7 @@ export async function removeRelation(ctx: Ctx, relationId: number) {
 /** Every link touching an item, with the other side's type and id. */
 export async function listRelations(ctx: Ctx, type: string, id: string) {
   requireRole(ctx.actor, 'curator');
+  if (['reference', 'component', 'token_set'].includes(type) && !(await ownItem(ctx.db, ctx, type as any, id, 'id'))) throw notFound(type.replace('_', ' '), id);
   return many(ctx.db,
     `SELECT id, relation, origin, note,
             CASE WHEN from_type=$1 AND from_id=$2 THEN 'out' ELSE 'in' END AS direction,

@@ -14,6 +14,24 @@ export interface Config {
   worker: { concurrency: number; pollMs: number; staleMs: number };
   security: { allowPrivateHosts: string[] };
   ai: { provider: string; model?: string; endpoint?: string; apiKey?: string; timeoutMs: number; maxRetries: number; temperature?: number; vision: boolean; maxTokens: number; effort?: string; maxImages: number };
+  /** open: anyone may sign up; invite: only with an invite link; closed: admins add people. */
+  signup: 'open' | 'invite' | 'closed';
+  mail: MailSettings;
+}
+
+/**
+ * How the service sends email (sign-up checks, password resets, invites). Render's free plan blocks
+ * SMTP ports, so only an HTTP API is offered. `console` writes mail to the log and is for local use;
+ * `memory` keeps mail in a list, for tests.
+ */
+export interface MailSettings { driver: 'console' | 'resend' | 'memory'; from: string; resendApiKey?: string }
+
+export function mailFromEnv(env: NodeJS.ProcessEnv = process.env): MailSettings {
+  const driver = (env.DIL_MAIL_DRIVER ?? 'console').trim().toLowerCase();
+  if (!['console', 'resend', 'memory'].includes(driver)) throw new Error(`DIL_MAIL_DRIVER must be console, resend or memory (got "${driver}")`);
+  const from = env.DIL_MAIL_FROM?.trim() || 'Design Library <onboarding@resend.dev>';
+  if (driver === 'resend' && !env.RESEND_API_KEY?.trim()) throw new Error('DIL_MAIL_DRIVER=resend needs RESEND_API_KEY');
+  return { driver: driver as MailSettings['driver'], from, resendApiKey: env.RESEND_API_KEY?.trim() || undefined };
 }
 
 /**
@@ -142,5 +160,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       effort: env.DIL_AI_EFFORT || undefined,
       maxImages: Number(env.DIL_AI_MAX_IMAGES ?? 2),
     },
+    signup: signupMode(env.DIL_SIGNUP),
+    mail: mailFromEnv(env),
   };
+}
+
+function signupMode(v: string | undefined): Config['signup'] {
+  const m = (v ?? 'invite').trim().toLowerCase();
+  if (m !== 'open' && m !== 'invite' && m !== 'closed') throw new Error(`DIL_SIGNUP must be open, invite or closed (got "${m}")`);
+  return m;
 }

@@ -2,16 +2,21 @@ import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 import multipart from '@fastify/multipart';
 import { ZodError } from 'zod';
 import type { Runtime } from '#core/bootstrap.ts';
-import { ANONYMOUS, canSeeUnapproved, requireRole, type Actor, type Ctx } from '#core/context.ts';
+import { ANONYMOUS, LIBRARY, requireRole, type Actor, type Ctx } from '#core/context.ts';
 import { DilError, notFound } from '#core/errors.ts';
 import { one } from '#core/db/index.ts';
 import { RateLimiter } from '#core/security/net.ts';
 import { UPLOAD_MAX_BYTES } from '#core/adapters/upload.ts';
 import * as auth from '#core/services/auth.ts';
 import * as retrieval from '#core/services/retrieval.ts';
+import { isVisible } from '#core/services/retrieval.ts';
 import * as sections from '#core/services/sections.ts';
 import * as curation from '#core/services/curation.ts';
 import * as imports from '#core/services/imports.ts';
+import * as accounts from '#core/services/accounts.ts';
+import * as owner from '#core/services/owner.ts';
+import { createWorkspace, renameWorkspace, workspaceUsage, meterRequest, flushUsage } from '#core/services/workspaces.ts';
+import { publicPlans } from '#core/plans.ts';
 import { listTerms, listWorlds, getWorld, upsertWorld, deleteWorld, upsertTerm, deleteTerm } from '#core/services/taxonomy.ts';
 import { listKnowledge, upsertKnowledge } from '#core/services/knowledge.ts';
 import { aiStatus, reanalyseReference } from '#core/services/analysis.ts';
@@ -115,10 +120,13 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     const key = req.actor.kind === 'anonymous' ? `ip:${req.ip}` : `actor:${req.actor.id}`;
     if (!limiter.take(key)) throw new DilError('rate_limited', 'Too many requests; wait a moment and try again', 429);
     // The portal's own files are public (they hold no data); its data still comes through the API.
-    const isPublicPath = req.url.startsWith('/api/v1/auth/') || req.url === '/api/v1/health' || !/^\/(api|media|mcp)(\/|$)/.test(req.url);
+    const isPublicPath = req.url.startsWith('/api/v1/auth/') || req.url === '/api/v1/health' || req.url.startsWith('/api/v1/plans')
+      || !/^\/(api|media|mcp)(\/|$)/.test(req.url);
     if (req.actor.kind === 'anonymous' && !rt.config.publicRead && !isPublicPath) {
       throw new DilError('unauthorized', 'Sign in or send an API key', 401);
     }
+    // Each workspace's plan allows so many API and MCP requests a day; the library has no limit.
+    if (!isPublicPath && /^\/(api|mcp)(\/|$)/.test(req.url)) await meterRequest(rt.ctx(req.actor));
   });
 
   app.setErrorHandler((err: any, req, reply) => {
@@ -170,6 +178,31 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     reply.header('Set-Cookie', sessionCookie('', 0, secureCookies));
     return { signed_out: true };
   });
+  // Sign-up, email checks, password resets and invites. Each answers the same whether or not an
+  // address is registered, and each is limited per address of the caller like sign-in.
+  const accountLimit = (req: FastifyRequest) => {
+    if (!loginLimiter.take(`account:${req.ip}`)) throw new DilError('rate_limited', 'Too many attempts; wait a minute', 429);
+  };
+  app.get('/api/v1/auth/config', async () => ({ signup: rt.config.signup, public_read: rt.config.publicRead }));
+  app.post('/api/v1/auth/signup', async (req, reply) => { accountLimit(req); return reply.status(202).send(await accounts.signup(rt.ctx(), req.body)); });
+  app.post('/api/v1/auth/verify', async (req) => { accountLimit(req); return accounts.verifyEmail(rt.ctx(), req.body); });
+  app.post('/api/v1/auth/verify/resend', async (req) => accounts.resendVerification(ctxOf(req)));
+  app.post('/api/v1/auth/reset/request', async (req, reply) => { accountLimit(req); return reply.status(202).send(await accounts.requestPasswordReset(rt.ctx(), req.body)); });
+  app.post('/api/v1/auth/reset', async (req) => { accountLimit(req); return accounts.resetPassword(rt.ctx(), req.body); });
+  app.get('/api/v1/auth/invites/:token', async (req) => { accountLimit(req); return accounts.inviteInfo(rt.ctx(), p(req).token); });
+  app.post('/api/v1/auth/invites/:token/accept', async (req, reply) => {
+    accountLimit(req);
+    const r = await accounts.acceptInvite(ctxOf(req), p(req).token, req.body, { userAgent: req.headers['user-agent'] });
+    if (!r.session) return r;
+    reply.header('Set-Cookie', sessionCookie(r.session.token, auth.SESSION_TTL_MS / 1000, secureCookies));
+    return { joined: r.joined, user: r.user, csrf_token: r.session.csrf };
+  });
+  app.post('/api/v1/auth/workspace', async (req) => {
+    if (!req.sessionToken) throw new DilError('forbidden', 'Only a signed-in person can switch workspaces', 403);
+    return auth.switchWorkspace(ctxOf(req), req.sessionToken, String(body(req).workspace_id ?? ''));
+  });
+  app.get('/api/v1/plans', async () => publicPlans());
+
   app.get('/api/v1/auth/me', async (req) => {
     if (req.actor.kind === 'anonymous') throw new DilError('unauthorized', 'Not signed in', 401);
     const out: Record<string, unknown> = await auth.me(ctxOf(req));
@@ -274,6 +307,28 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.delete('/api/v1/relations/:id', async (req) => curation.removeRelation(ctxOf(req), Number(p(req).id)));
 
   // ------------------------------------------------------------ administration
+  // ------------------------------------------------------------ the caller's workspace
+  app.get('/api/v1/workspaces', async (req) => ({ items: ((await auth.me(ctxOf(req))) as any).workspaces ?? [] }));
+  app.post('/api/v1/workspaces', async (req, reply) => reply.status(201).send(await createWorkspace(ctxOf(req), req.body)));
+  app.patch('/api/v1/workspace', async (req) => renameWorkspace(ctxOf(req), req.body));
+  app.get('/api/v1/workspace/usage', async (req) => {
+    if (req.actor.kind === 'anonymous') throw new DilError('unauthorized', 'Sign in or send an API key', 401);
+    return workspaceUsage(ctxOf(req));
+  });
+  app.get('/api/v1/admin/invites', async (req) => ({ items: await accounts.listInvites(ctxOf(req)) }));
+  app.post('/api/v1/admin/invites', async (req, reply) => reply.status(201).send(await accounts.createInvite(ctxOf(req), req.body)));
+  app.delete('/api/v1/admin/invites/:id', async (req) => accounts.revokeInvite(ctxOf(req), p(req).id));
+  app.delete('/api/v1/admin/members/:id', async (req) => auth.removeMember(ctxOf(req), p(req).id));
+
+  // ------------------------------------------------------------ owner panel
+  app.get('/api/v1/owner/stats', async (req) => owner.systemStats(ctxOf(req)));
+  app.get('/api/v1/owner/workspaces', async (req) => ({ items: await owner.listWorkspaces(ctxOf(req), q(req)) }));
+  app.get('/api/v1/owner/workspaces/:id', async (req) => owner.getWorkspace(ctxOf(req), p(req).id));
+  app.patch('/api/v1/owner/workspaces/:id', async (req) => owner.updateWorkspace(ctxOf(req), p(req).id, req.body));
+  app.get('/api/v1/owner/users', async (req) => ({ items: await owner.listAllUsers(ctxOf(req), q(req)) }));
+  app.patch('/api/v1/owner/users/:id', async (req) => owner.updateAnyUser(ctxOf(req), p(req).id, req.body));
+  app.get('/api/v1/owner/audit', async (req) => ({ items: await owner.ownerAudit(ctxOf(req), q(req)) }));
+
   app.get('/api/v1/admin/users', async (req) => ({ items: await auth.listUsers(ctxOf(req)) }));
   app.post('/api/v1/admin/users', async (req, reply) => reply.status(201).send(await auth.createUser(ctxOf(req), req.body)));
   app.patch('/api/v1/admin/users/:id', async (req) => auth.updateUser(ctxOf(req), p(req).id, req.body));
@@ -307,8 +362,9 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     if (!key || key.includes('..') || key.startsWith('/') || key.includes('\\')) throw notFound('Media', key);
     const owner = await mediaOwner(rt, key);
     if (!owner) throw notFound('Media', key);
-    const visible = owner.status === 'approved' && !owner.restricted;
-    if (!visible && !canSeeUnapproved(req.actor)) throw notFound('Media', key);
+    // Approved, unrestricted library images are public; a workspace's own images are private to it.
+    const visible = owner.status === 'approved' && !owner.restricted && owner.workspace_id === LIBRARY;
+    if (!isVisible({ actor: req.actor } as any, owner)) throw notFound('Media', key);
     if (!(await rt.storage.exists(key))) throw notFound('Media', key);
     const buf = await rt.storage.get(key);
     reply.header('Content-Type', owner.mediaType);
@@ -326,6 +382,12 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     app.get('/', sendIndex);
   }
 
+  // Request counts are kept in memory for half a minute, then written. They are written on stop too,
+  // so a host putting the service to sleep loses at most that half minute.
+  const flusher = setInterval(() => { flushUsage(rt.db).catch(() => {}); }, 30_000);
+  flusher.unref();
+  app.addHook('onClose', async () => { clearInterval(flusher); await flushUsage(rt.db).catch(() => {}); });
+
   return app;
 }
 
@@ -335,19 +397,19 @@ const EXT_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg',
  * Finds what a stored file belongs to, so the media route can apply that item's visibility.
  * Only image files are ever resolved; HTML snapshots, CSS and inspection JSON stay private.
  */
-async function mediaOwner(rt: Runtime, key: string): Promise<{ status: string; restricted: boolean; mediaType: string } | null> {
+async function mediaOwner(rt: Runtime, key: string): Promise<{ status: string; restricted: boolean; workspace_id: string; mediaType: string } | null> {
   const ext = /\.([a-z0-9]+)$/i.exec(key)?.[1]?.toLowerCase() ?? '';
   const art = await one(rt.db, `SELECT owner_type, owner_id, media_type FROM artifacts WHERE storage_key=$1 LIMIT 1`, [key]);
   const mediaType = art?.media_type ?? EXT_TYPES[ext];
   if (!mediaType || !MEDIA_TYPES_SERVED.has(mediaType)) return null;
   let row: any = null;
-  if (art?.owner_type === 'component') row = await one(rt.db, 'SELECT status, restricted FROM components WHERE id=$1', [art.owner_id]);
-  else if (art?.owner_type === 'reference') row = await one(rt.db, 'SELECT status, restricted FROM "references" WHERE id=$1', [art.owner_id]);
+  if (art?.owner_type === 'component') row = await one(rt.db, 'SELECT status, restricted, workspace_id FROM components WHERE id=$1', [art.owner_id]);
+  else if (art?.owner_type === 'reference') row = await one(rt.db, 'SELECT status, restricted, workspace_id FROM "references" WHERE id=$1', [art.owner_id]);
   if (!row && !art) {
-    row = await one(rt.db, 'SELECT status, restricted FROM components WHERE thumbnail_key=$1 LIMIT 1', [key])
-      ?? await one(rt.db, 'SELECT status, restricted FROM "references" WHERE thumbnail_key=$1 LIMIT 1', [key])
-      ?? await one(rt.db, `SELECT r.status, r.restricted FROM captures c JOIN pages pg ON pg.id=c.page_id JOIN "references" r ON r.id=pg.reference_id WHERE c.screenshot_key=$1 LIMIT 1`, [key]);
+    row = await one(rt.db, 'SELECT status, restricted, workspace_id FROM components WHERE thumbnail_key=$1 LIMIT 1', [key])
+      ?? await one(rt.db, 'SELECT status, restricted, workspace_id FROM "references" WHERE thumbnail_key=$1 LIMIT 1', [key])
+      ?? await one(rt.db, `SELECT r.status, r.restricted, r.workspace_id FROM captures c JOIN pages pg ON pg.id=c.page_id JOIN "references" r ON r.id=pg.reference_id WHERE c.screenshot_key=$1 LIMIT 1`, [key]);
   }
   if (!row) return null;
-  return { status: row.status, restricted: !!row.restricted, mediaType };
+  return { status: row.status, restricted: !!row.restricted, workspace_id: row.workspace_id ?? LIBRARY, mediaType };
 }

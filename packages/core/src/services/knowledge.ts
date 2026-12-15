@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { one, many, tx } from '../db/index.ts';
-import { audit, requireRole, canSeeUnapproved, type Ctx } from '../context.ts';
+import { audit, requireLibraryCurator, canSeeUnapproved, type Ctx } from '../context.ts';
 import { notFound } from '../errors.ts';
 
 export const KNOWLEDGE_KINDS = ['pattern', 'interaction', 'anti_pattern', 'principle'] as const;
@@ -38,7 +38,7 @@ export async function getKnowledge(ctx: Ctx, kind: string, slug: string) {
 }
 
 export async function upsertKnowledge(ctx: Ctx, input: unknown) {
-  requireRole(ctx.actor, 'curator');
+  requireLibraryCurator(ctx.actor);
   const k = knowledgeInput.parse(input);
   return tx(ctx.db, async (c) => {
     const before = await one(c, `SELECT ${COLS} FROM knowledge_entries WHERE kind=$1 AND slug=$2`, [k.kind, k.slug]);

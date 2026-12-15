@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Ctx } from '../context.ts';
-import { canSeeUnapproved } from '../context.ts';
+import { canSeeHiddenIn } from '../context.ts';
 import { one, many } from '../db/index.ts';
 import { notFound } from '../errors.ts';
 import { slug } from '../domain/schemas.ts';
@@ -79,7 +79,7 @@ async function load(ctx: Ctx, idIn: string): Promise<Loaded> {
   const segs = [...segRows].sort((a, b) => (pageOf.get(a.page_id)?.n ?? 0) - (pageOf.get(b.page_id)?.n ?? 0)
     || (a.bbox?.y ?? 0) - (b.bbox?.y ?? 0) || a.ordinal - b.ordinal || (a.id < b.id ? -1 : 1));
 
-  const seeUnapproved = canSeeUnapproved(ctx.actor);
+  const seeUnapproved = canSeeHiddenIn(ctx.actor, ref.workspace_id);
   const comps: Comp[] = await many(ctx.db,
     `SELECT c.id, c.name, c.status, c.restricted, c.thumbnail_key, c.analysis, COALESCE(c.segment_id, s.id) AS segment_id
        FROM components c LEFT JOIN segments s ON s.component_id=c.id AND s.reference_id=c.reference_id

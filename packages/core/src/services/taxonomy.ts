@@ -1,5 +1,5 @@
 import { one, many, tx } from '../db/index.ts';
-import { audit, requireRole, type Ctx } from '../context.ts';
+import { audit, requireRole, requireLibraryCurator, visibleSql, type Ctx } from '../context.ts';
 import { designWorldInput, taxonomyTermInput, TAXONOMY_KINDS } from '../domain/schemas.ts';
 import { notFound, conflict, badRequest } from '../errors.ts';
 
@@ -20,7 +20,7 @@ export async function listTerms(ctx: Ctx, kind?: TaxonomyKind) {
 }
 
 export async function upsertTerm(ctx: Ctx, input: unknown) {
-  requireRole(ctx.actor, 'curator');
+  requireLibraryCurator(ctx.actor);
   const t = taxonomyTermInput.parse(input);
   return tx(ctx.db, async (c) => {
     const before = await one(c, 'SELECT * FROM taxonomy_terms WHERE kind=$1 AND slug=$2', [t.kind, t.slug]);
@@ -41,7 +41,7 @@ export async function termUsage(ctx: Ctx, kind: TaxonomyKind, slug: string): Pro
 }
 
 export async function deleteTerm(ctx: Ctx, kind: TaxonomyKind, slug: string) {
-  requireRole(ctx.actor, 'curator');
+  requireLibraryCurator(ctx.actor);
   const used = await termUsage(ctx, kind, slug);
   if (used > 0) throw conflict(`${kind} "${slug}" is used by ${used} item(s); re-tag them first`, { used });
   return tx(ctx.db, async (c) => {
@@ -55,10 +55,14 @@ export async function deleteTerm(ctx: Ctx, kind: TaxonomyKind, slug: string) {
 const WORLD_COLS = 'slug, name, description, characteristics, typical_industries, applications, anti_patterns, related, sort';
 
 export async function listWorlds(ctx: Ctx) {
+  // Counts cover what the caller can read: the library's approved items and their own workspace's.
+  const p: unknown[] = [];
+  const rv = visibleSql('r', ctx.actor, p, false);
+  const cv = visibleSql('c', ctx.actor, p, false);
   return many(ctx.db, `SELECT w.slug, w.name, w.description, w.related, w.sort,
-      (SELECT count(*)::int FROM "references" r WHERE (r.primary_world = w.slug OR w.slug = ANY(r.worlds)) AND r.status='approved') AS reference_count,
-      (SELECT count(*)::int FROM components c WHERE w.slug = ANY(c.worlds) AND c.status='approved') AS component_count
-    FROM design_worlds w ORDER BY w.sort, w.name`);
+      (SELECT count(*)::int FROM "references" r WHERE (r.primary_world = w.slug OR w.slug = ANY(r.worlds)) AND ${rv}) AS reference_count,
+      (SELECT count(*)::int FROM components c WHERE w.slug = ANY(c.worlds) AND ${cv}) AS component_count
+    FROM design_worlds w ORDER BY w.sort, w.name`, p);
 }
 
 export async function getWorld(ctx: Ctx, slug: string) {
@@ -69,7 +73,7 @@ export async function getWorld(ctx: Ctx, slug: string) {
 }
 
 export async function upsertWorld(ctx: Ctx, input: unknown) {
-  requireRole(ctx.actor, 'curator');
+  requireLibraryCurator(ctx.actor);
   const w = designWorldInput.parse(input);
   for (const r of w.related) if (r === w.slug) throw badRequest('A world cannot be related to itself');
   return tx(ctx.db, async (c) => {
@@ -85,6 +89,7 @@ export async function upsertWorld(ctx: Ctx, input: unknown) {
 }
 
 export async function deleteWorld(ctx: Ctx, slug: string) {
+  requireLibraryCurator(ctx.actor);
   requireRole(ctx.actor, 'admin');
   const used = await one(ctx.db, `SELECT (SELECT count(*) FROM "references" WHERE primary_world=$1 OR $1 = ANY(worlds)) + (SELECT count(*) FROM components WHERE $1 = ANY(worlds)) AS n`, [slug]);
   if (Number(used!.n) > 0) throw conflict(`Design world "${slug}" is used by ${used!.n} item(s)`);

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Ctx } from '../context.ts';
-import { audit, canSeeUnapproved, requireRole } from '../context.ts';
+import { audit, canSeeUnapproved, inWorkspace, ownSql, requireRole, actorWorkspace, LIBRARY } from '../context.ts';
+import { checkLimit } from './workspaces.ts';
 import { one, many, tx } from '../db/index.ts';
 import { DilError, badRequest, notFound } from '../errors.ts';
 import { bulkImportInput, importOptions, repositoryImportInput, sitemapImportInput, urlImportInput } from '../domain/schemas.ts';
@@ -22,13 +23,21 @@ function parse<S extends z.ZodTypeAny>(schema: S, input: unknown): z.output<S> {
   return r.data;
 }
 
+/** Who may start an import, and whether the workspace's plan has room for one more. */
+async function mayImport(ctx: Ctx) {
+  requireRole(ctx.actor, 'agent');
+  const ws = actorWorkspace(ctx.actor) ?? LIBRARY;
+  await checkLimit(ctx, ws, 'imports_per_month');
+  await checkLimit(ctx, ws, 'references');
+}
+
 async function created(ctx: Ctx, id: string, method: string, detail: Record<string, unknown>) {
   await audit(ctx.db, ctx.actor, 'import.created', 'import', id, { method, ...detail });
   return getImport(ctx, id);
 }
 
 export async function createUrlImport(ctx: Ctx, raw: unknown) {
-  requireRole(ctx.actor, 'agent');
+  await mayImport(ctx);
   const input = parse(urlImportInput, raw);
   // Refuse unsafe addresses now, so the caller hears at once rather than from a failed job.
   const u = validateUrl(input.url, netPolicy(ctx.config));
@@ -37,7 +46,7 @@ export async function createUrlImport(ctx: Ctx, raw: unknown) {
 }
 
 export async function createBulkImport(ctx: Ctx, raw: unknown) {
-  requireRole(ctx.actor, 'agent');
+  await mayImport(ctx);
   const input = parse(bulkImportInput, raw);
   const count = (input.urls?.length ?? 0) + (input.csv ? parseBulkCsv(input.csv).length : 0) + (input.json ? parseBulkJson(input.json).length : 0);
   if (!count) throw badRequest('The list has no URLs');
@@ -47,7 +56,7 @@ export async function createBulkImport(ctx: Ctx, raw: unknown) {
 }
 
 export async function createSitemapImport(ctx: Ctx, raw: unknown) {
-  requireRole(ctx.actor, 'agent');
+  await mayImport(ctx);
   const input = parse(sitemapImportInput, raw);
   const u = validateUrl(input.url, netPolicy(ctx.config));
   const id = await createImportRow(ctx, 'sitemap', { url: u.toString(), limit: input.limit }, input.options, ctx.actor.id);
@@ -55,7 +64,7 @@ export async function createSitemapImport(ctx: Ctx, raw: unknown) {
 }
 
 export async function createRepositoryImport(ctx: Ctx, raw: unknown) {
-  requireRole(ctx.actor, 'agent');
+  await mayImport(ctx);
   const input = parse(repositoryImportInput, raw);
   const { normalized } = await repositoryAdapter.validate(ctx, { url: input.url, ref: input.ref, paths: input.paths });
   const id = await createImportRow(ctx, 'repository', normalized, input.options, ctx.actor.id);
@@ -64,7 +73,7 @@ export async function createRepositoryImport(ctx: Ctx, raw: unknown) {
 
 /** Stores an uploaded file privately, checks its type from its bytes, and queues the import. */
 export async function createUploadImport(ctx: Ctx, file: { filename: string; body: Buffer }, rawOptions: unknown = {}) {
-  requireRole(ctx.actor, 'agent');
+  await mayImport(ctx);
   const options = parse(importOptions, rawOptions ?? {});
   if (!file.body?.length) throw badRequest('The upload is empty');
   if (file.body.length > UPLOAD_MAX_BYTES) throw new DilError('bad_upload', `Uploads are limited to ${UPLOAD_MAX_BYTES} bytes`, 413);
@@ -84,12 +93,13 @@ const listQuery = z.object({
   offset: z.coerce.number().int().min(0).default(0),
 });
 
-/** Curators see every import; agents see the imports they started. */
+/** Curators see every import in their workspace; agents see the imports they started. */
 export async function listImports(ctx: Ctx, raw: unknown = {}) {
   requireRole(ctx.actor, 'agent');
   const q = parse(listQuery, raw);
   const where: string[] = [];
   const params: unknown[] = [];
+  where.push(ownSql('i', ctx.actor, params));
   if (!canSeeUnapproved(ctx.actor)) { params.push(ctx.actor.id); where.push(`i.created_by = $${params.length}`); }
   if (q.status) { params.push(q.status); where.push(`i.status = $${params.length}`); }
   if (q.method) { params.push(q.method); where.push(`i.method = $${params.length}`); }
@@ -118,8 +128,8 @@ function publicInput<T extends { input?: any }>(row: T): T {
 export async function getImport(ctx: Ctx, id: string) {
   requireRole(ctx.actor, 'agent');
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw notFound('Import', id);
-  const imp = await one(ctx.db, `SELECT id, method, status, input - 'hints' AS input, options, source_id, reference_id, parent_id, error, attempts, created_by, created_at, updated_at FROM imports WHERE id=$1`, [id]);
-  if (!imp || (!canSeeUnapproved(ctx.actor) && imp.created_by !== ctx.actor.id)) throw notFound('Import', id);
+  const imp = await one(ctx.db, `SELECT id, method, status, input - 'hints' AS input, options, source_id, reference_id, parent_id, error, attempts, created_by, created_at, updated_at, workspace_id FROM imports WHERE id=$1`, [id]);
+  if (!imp || !inWorkspace(ctx.actor, imp.workspace_id) || (!canSeeUnapproved(ctx.actor) && imp.created_by !== ctx.actor.id)) throw notFound('Import', id);
   const stages = await many(ctx.db, 'SELECT stage, ordinal, status, started_at, finished_at, detail, error FROM import_stages WHERE import_id=$1 ORDER BY ordinal', [id]);
   const children = await many(ctx.db, `SELECT id, status, input->>'url' AS url, reference_id, error FROM imports WHERE parent_id=$1 ORDER BY created_at`, [id]);
   const job = await one(ctx.db, `SELECT status, attempts, max_attempts, run_at, last_error FROM jobs WHERE type=$1 AND payload->>'import_id'=$2 ORDER BY id DESC LIMIT 1`, [IMPORT_JOB, id]);
