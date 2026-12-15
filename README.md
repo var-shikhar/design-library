@@ -94,6 +94,14 @@ The app uses the pooled address. Migrations, `backup.sh` and `restore.sh` use th
 Neon advises for anything that needs one continuous session. Migrations take no session-level lock, so
 two processes starting together are safe even through the pooler.
 
+## Deploy on Vercel + Render
+
+The portal goes on Vercel and the API (with its worker) on Render's free plan, with Neon and an R2
+bucket. `vercel.json` and `render.yaml` hold the setup; `.env.example` marks which setting goes where.
+Render stops the free service after 15 idle minutes and takes about a minute to start again, so the
+portal shows "Waking up the server" and retries, and nothing the app needs is kept only in memory.
+Steps: [docs/deploy.md](docs/deploy.md).
+
 ## Docker
 
 ```bash

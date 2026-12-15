@@ -1,13 +1,23 @@
 import { createRuntime, runMigrations } from '#core/bootstrap.ts';
+import { Worker } from '#core/worker.ts';
 import { buildServer } from './server.ts';
 
-/** Starts the REST API. Settings come from the environment (see .env.example). */
+/**
+ * Starts the REST API. Settings come from the environment (see .env.example).
+ * On a host that sets PORT (Render, Railway, Fly) it listens on all interfaces unless DIL_API_HOST says otherwise.
+ * With DIL_INLINE_WORKER=true the job worker runs in this process too, for hosts with no free worker service.
+ * Nothing here has to survive a restart: sessions, jobs and files live in Postgres and storage.
+ */
 const rt = createRuntime();
 await runMigrations(rt, (m) => console.log(m));
 const app = await buildServer(rt, { logger: true });
 const port = Number(process.env.DIL_API_PORT ?? process.env.PORT ?? 8080);
-const host = process.env.DIL_API_HOST ?? '127.0.0.1';
+const host = process.env.DIL_API_HOST ?? (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
 await app.listen({ port, host });
+
+const inline = (process.env.DIL_INLINE_WORKER ?? 'false') === 'true';
+const worker = inline ? new Worker(rt.ctx()) : null;
+if (worker) await worker.start();
 
 let stopping = false;
 async function shutdown(signal: string) {
@@ -15,6 +25,7 @@ async function shutdown(signal: string) {
   stopping = true;
   app.log.info(`${signal}: closing`);
   await app.close();
+  if (worker) await worker.stop();
   await rt.close();
   process.exit(0);
 }

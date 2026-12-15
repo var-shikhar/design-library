@@ -1,5 +1,14 @@
 import type { Db, Queryable } from '../db/index.ts';
 import { one } from '../db/index.ts';
+import { EventEmitter } from 'node:events';
+
+/**
+ * In-process signal that a job was added. A worker running inside the API process (DIL_INLINE_WORKER)
+ * hears it even where Postgres NOTIFY can't reach it, such as through Neon's pooled connection.
+ * It fires a moment later, so the job's transaction has usually committed; polling covers the rest.
+ */
+export const jobSignals = new EventEmitter();
+jobSignals.setMaxListeners(50);
 
 /** A Postgres-backed job queue. Several workers can claim jobs at once: rows are locked with SKIP LOCKED. */
 export interface Job<P = any> {
@@ -18,6 +27,7 @@ export async function enqueue(q: Queryable, type: string, payload: unknown, opts
     opts.maxAttempts ?? 3,
   ]);
   await q.query(`SELECT pg_notify('dil_jobs', $1)`, [type]);
+  if (jobSignals.listenerCount('job')) for (const ms of [250, 1500]) setTimeout(() => jobSignals.emit('job', type), ms).unref();
   return Number(row!.id);
 }
 

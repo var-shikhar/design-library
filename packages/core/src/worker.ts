@@ -1,7 +1,7 @@
 import { hostname } from 'node:os';
 import type pg from 'pg';
 import type { Ctx } from './context.ts';
-import { claim, complete, fail, releaseStale, type Job } from './queue/index.ts';
+import { claim, complete, fail, jobSignals, releaseStale, type Job } from './queue/index.ts';
 import { IMPORT_JOB, runImport } from './pipeline/imports.ts';
 import { closeBrowser } from './capture/browser.ts';
 import { ANALYSIS_JOB, runAnalysisJob } from './pipeline/analyse.ts';
@@ -38,6 +38,7 @@ export class Worker {
   private listener?: pg.PoolClient;
   private opts: Required<Omit<WorkerOptions, 'types'>> & { types?: string[] };
   private idleWaiters: (() => void)[] = [];
+  private onSignal = () => this.fill();
 
   constructor(ctx: Ctx, opts: WorkerOptions = {}) {
     this.ctx = ctx;
@@ -99,9 +100,19 @@ export class Worker {
     this.stopped = false;
     const released = await releaseStale(this.ctx.db, this.opts.staleMs);
     if (released) this.opts.log(`released ${released} jobs left by a stopped worker`);
-    this.listener = await this.ctx.db.connect();
-    await this.listener.query('LISTEN dil_jobs');
-    this.listener.on('notification', () => this.fill());
+    jobSignals.on('job', this.onSignal);
+    // LISTEN needs a session connection. Through a transaction pooler (Neon's -pooler host) it may fail
+    // or never deliver, so the worker then relies on the in-process signal and polling.
+    try {
+      this.listener = await this.ctx.db.connect();
+      await this.listener.query('LISTEN dil_jobs');
+      this.listener.on('notification', () => this.fill());
+      this.listener.on('error', (e) => this.opts.log(`listen connection lost (${e.message}); polling continues`));
+    } catch (e: any) {
+      this.opts.log(`LISTEN unavailable (${e.message}); polling every ${this.opts.pollMs} ms`);
+      this.listener?.release(true);
+      this.listener = undefined;
+    }
     this.timer = setInterval(() => {
       releaseStale(this.ctx.db, this.opts.staleMs).catch(() => {});
       this.fill();
@@ -117,6 +128,7 @@ export class Worker {
   /** Stops taking jobs and waits for the running ones to finish. */
   async stop() {
     this.stopped = true;
+    jobSignals.off('job', this.onSignal);
     if (this.timer) clearInterval(this.timer);
     if (this.listener) {
       await this.listener.query('UNLISTEN dil_jobs').catch(() => {});

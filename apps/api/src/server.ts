@@ -82,6 +82,8 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       ? "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
       : "default-src 'none'; img-src 'self'; frame-ancestors 'none'");
     reply.header('Cross-Origin-Resource-Policy', 'same-site');
+    // API answers can be per-user, so no shared cache (such as a CDN in front, like Vercel's) may keep them.
+    if (/^\/(api|mcp|healthz)(\/|$|\?)/.test(_req.url) && !reply.getHeader('cache-control')) reply.header('Cache-Control', 'no-store');
   });
 
   // Who is calling: an API key, then a session cookie, then nobody.
@@ -144,9 +146,17 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   const p = (req: FastifyRequest) => req.params as Record<string, string>;
 
   // ------------------------------------------------------------ health and sign-in
-  app.get('/api/v1/health', async () => {
-    await rt.db.query('SELECT 1');
-    return { ok: true };
+  // /healthz answers as soon as the process is up, without the database: hosts use it to see the
+  // service is alive. /api/v1/health also checks the database, so the portal knows it can work.
+  const startedAt = new Date().toISOString();
+  app.get('/healthz', async () => ({ ok: true, started_at: startedAt }));
+  app.get('/api/v1/health', async (_req, reply) => {
+    try {
+      await rt.db.query('SELECT 1');
+      return { ok: true, database: 'up', started_at: startedAt };
+    } catch {
+      return reply.status(503).header('Retry-After', '5').send({ ok: false, database: 'down', started_at: startedAt, error: { code: 'unavailable', message: 'The database is not reachable yet' } });
+    }
   });
 
   app.post('/api/v1/auth/login', async (req, reply) => {

@@ -1,4 +1,6 @@
-/** A small client for the library's REST API. Signed-in writes carry the CSRF token from sign-in. */
+/** A small client for the library's REST API. Signed-in writes carry the CSRF token from sign-in.
+ *  Calls wait and retry while a sleeping server wakes up (see wake.ts). */
+import { fetchWithWake } from './wake.ts';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: unknown) { super(message); }
@@ -26,9 +28,12 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   let body: BodyInit | undefined;
   if (opts.form) body = opts.form;
   else if (opts.body !== undefined) { headers['content-type'] = 'application/json'; body = JSON.stringify(opts.body); }
-  const res = await fetch(`/api/v1${path}${qs(opts.query)}`, { method, headers, body, credentials: 'same-origin' });
+  const res = await fetchWithWake(`/api/v1${path}${qs(opts.query)}`, { method, headers, body, credentials: 'same-origin' });
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let data: any = null;
+  try { data = text ? JSON.parse(text) : null; } catch {
+    throw new ApiError(res.status || 502, 'unavailable', 'The server is not answering yet. Please try again in a minute.');
+  }
   if (!res.ok) {
     const e = data?.error ?? {};
     throw new ApiError(res.status, e.code ?? 'error', e.message ?? `Request failed (${res.status})`, e.details);

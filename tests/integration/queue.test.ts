@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshDb } from '../helpers/db.ts';
 import type { Db } from '#core/db/index.ts';
-import { enqueue, claim, complete, fail, releaseStale, cancelJobs, queueStats } from '#core/queue/index.ts';
+import { enqueue, claim, complete, fail, releaseStale, cancelJobs, queueStats, jobSignals } from '#core/queue/index.ts';
 
 let db: Db;
 before(async () => { db = await freshDb(); });
@@ -58,4 +58,18 @@ test('stale running jobs return to the queue and queued jobs can be cancelled', 
   assert.equal((await db.query('SELECT status FROM jobs WHERE id=$1', [id])).rows[0].status, 'queued');
   await cancelJobs(db, 'test.stale', 'k', 'v1');
   assert.equal((await db.query('SELECT status FROM jobs WHERE id=$1', [id])).rows[0].status, 'cancelled');
+});
+
+test('a worker in the same process hears new jobs without Postgres NOTIFY', async () => {
+  const heard: string[] = [];
+  const listener = (type: string) => heard.push(type);
+  jobSignals.on('job', listener);
+  try {
+    const id = await enqueue(db, 'test.signal', {});
+    await new Promise((r) => setTimeout(r, 400));
+    assert.deepEqual(heard, ['test.signal']);
+    const j = await claim(db, 'w', ['test.signal']);
+    assert.equal(j?.id, id);
+    await complete(db, id);
+  } finally { jobSignals.off('job', listener); }
 });

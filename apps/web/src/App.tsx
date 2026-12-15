@@ -12,6 +12,7 @@ import { Curation } from './pages/Curation.tsx';
 import { AgentIntegration } from './pages/Agents.tsx';
 import { Admin } from './pages/Admin.tsx';
 import { SignIn } from './pages/SignIn.tsx';
+import { WakeBanner } from './ui.tsx';
 
 const LIBRARY = [
   ['/', 'Discover'], ['/components', 'Components'], ['/patterns', 'Design patterns'], ['/interactions', 'Interactions'],
@@ -45,6 +46,7 @@ export function App() {
         </div>
       </aside>
       <main className="content">
+        <WakeBanner />
         <Routes>
           <Route path="/" element={<Discover />} />
           <Route path="/components" element={<Components />} />

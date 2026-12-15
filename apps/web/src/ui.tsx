@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, mediaSrc, type Card } from './api.ts';
+import { isWaking, onWakingChange } from './wake.ts';
 
 /** Loads data and reloads when the key changes. Errors are kept, not thrown. */
 export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
@@ -114,4 +115,15 @@ export function useDebounced<T>(value: T, ms = 300) {
   const [v, setV] = useState(value);
   useEffect(() => { const t = setTimeout(() => setV(value), ms); return () => clearTimeout(t); }, [value, ms]);
   return v;
+}
+
+/** Shown while a sleeping server starts again (free hosting plans stop it after idle minutes). */
+export function WakeBanner() {
+  const waking = useSyncExternalStore(onWakingChange, isWaking, () => false);
+  if (!waking) return null;
+  return (
+    <div className="wake-banner" role="status" aria-live="polite">
+      Waking up the server. On the free plan this can take up to a minute; your request will go through on its own.
+    </div>
+  );
 }

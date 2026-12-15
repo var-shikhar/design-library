@@ -3,7 +3,7 @@
 Date: 2026-12-15. Brief: the lighter "Agent Design Library" master prompt (code rebuilding and the composer
 are out of scope). State at commit after Milestone 11.
 
-**Checks at this commit:** `npm run typecheck` clean; `npm test` 132 of 132 passing (unit, integration and
+**Checks at this commit:** `npm run typecheck` clean; `npm test` 141 of 141 passing (unit, integration and
 one end-to-end test), all against local fixtures and a local PostgreSQL 16. The portal was opened in
 Chromium page by page with sample data loaded.
 

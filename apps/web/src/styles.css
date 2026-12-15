@@ -102,3 +102,4 @@ tr.inactive { opacity: .55; }
   .content { padding: 1rem; }
   .queue-item { grid-template-columns: 1fr; }
 }
+.wake-banner { position: sticky; top: 0; z-index: 10; margin: 0 0 1rem; padding: .6rem .9rem; border-radius: var(--radius); border: 1px solid var(--warn); color: var(--warn); background: var(--panel); }

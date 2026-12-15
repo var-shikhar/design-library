@@ -71,8 +71,13 @@ after(async () => { await app.close(); await site.close(); await closeBrowser();
 test('health, headers, unknown routes and error shapes', async () => {
   const h = await app.inject({ method: 'GET', url: '/api/v1/health' });
   assert.equal(h.statusCode, 200);
-  assert.deepEqual(h.json(), { ok: true });
+  assert.equal(h.json().ok, true);
+  assert.equal(h.json().database, 'up');
+  assert.equal(h.headers['cache-control'], 'no-store', 'API answers must not be kept by a CDN in front');
   assert.equal(h.headers['x-content-type-options'], 'nosniff');
+  const live = await app.inject({ method: 'GET', url: '/healthz' });
+  assert.equal(live.statusCode, 200);
+  assert.equal(live.json().ok, true);
   assert.match(String(h.headers['content-security-policy']), /frame-ancestors 'none'/);
   const nf = await app.inject({ method: 'GET', url: '/api/v1/nothing-here' });
   assert.equal(nf.statusCode, 404);
@@ -83,6 +88,19 @@ test('health, headers, unknown routes and error shapes', async () => {
   assert.ok(bad.json().error.details.some((d: any) => d.path === 'limit'));
   const missing = await app.inject({ method: 'GET', url: '/api/v1/components/CMP-9999' });
   assert.equal(missing.statusCode, 404);
+});
+
+test('health reports a database that is not reachable as 503, and /healthz stays up', async () => {
+  const down = runtime(loadConfig({ ...process.env, DATABASE_URL: TEST_DB_URL }));
+  const brokenDb = { query: async () => { throw new Error('connection refused'); } } as unknown as Db;
+  const srv = await buildServer({ ...down, db: brokenDb, ctx: (actor: Actor = SYSTEM) => ({ db: brokenDb, storage: down.storage, config: down.config, actor }) });
+  try {
+    const h = await srv.inject({ method: 'GET', url: '/api/v1/health' });
+    assert.equal(h.statusCode, 503);
+    assert.equal(h.json().error.code, 'unavailable');
+    assert.equal(h.headers['retry-after'], '5');
+    assert.equal((await srv.inject({ method: 'GET', url: '/healthz' })).statusCode, 200);
+  } finally { await srv.close(); }
 });
 
 test('admin key manages users and keys; bad keys and low roles are refused', async () => {
