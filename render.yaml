@@ -1,4 +1,5 @@
-# Render Blueprint for the API (it also runs the job worker, since Render's free plan has no worker service).
+# Render Blueprint for the whole app: the web portal, the API, the MCP endpoint and the job worker run
+# as one service (Render's free plan has no worker service).
 # Render Dashboard > New > Blueprint > pick this repository. Fill in the values marked "sync: false" when
 # Render asks; they are secrets and stay in Render, never in this file. See docs/deploy.md.
 services:
@@ -7,12 +8,14 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm ci
+    # --include=dev: the portal is built with Vite, a dev dependency. Without it, npm skips dev
+    # dependencies whenever NODE_ENV=production is set, and the build stops with "vite: not found".
+    buildCommand: npm ci --include=dev && npm run web:build
     startCommand: node apps/api/src/index.ts
     healthCheckPath: /healthz
     autoDeploy: true
     envVars:
-      # Your Vercel address, e.g. https://design-library.vercel.app
+      # This service's own address, e.g. https://design-library-api.onrender.com
       - key: DIL_PUBLIC_URL
         sync: false
       - key: DATABASE_URL
@@ -31,9 +34,10 @@ services:
         value: "15000"
       - key: DIL_CAPTURE_ENGINE
         value: static
-      # r2, b2, supabase or s3. Render's disk is wiped on restart, so "local" loses files.
+      # local works with no keys, but Render's disk is wiped on every restart and deploy, so uploaded
+      # files and screenshots are lost. Switch to r2 (or b2, supabase, s3) once its keys are filled in.
       - key: DIL_STORAGE_DRIVER
-        value: r2
+        value: local
       - key: R2_ACCOUNT_ID
         sync: false
       - key: R2_BUCKET

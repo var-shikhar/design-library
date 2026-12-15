@@ -1,55 +1,62 @@
-# Deploy on Vercel + Render + Neon
+# Deploy on Render + Neon
 
-The portal is a static site on **Vercel**. The API, the MCP endpoint and the job worker run as one
-service on **Render**. Data lives in **Neon** Postgres, and screenshots live in a hosted bucket
-(Cloudflare R2 is the default here).
+The web portal, the API, the MCP endpoint and the job worker all run as **one service on Render**.
+Data lives in **Neon** Postgres. Screenshots and uploads go in a hosted bucket (Cloudflare R2 is the
+default here); until you add one, the `local` driver works but loses files on every restart.
 
 ```
-browser / agent ──> Vercel (portal files)
-                      │  /api/*, /media/*, /mcp, /healthz are forwarded
-                      ▼
-                    Render (API + worker) ──> Neon Postgres
-                                          └─> R2 bucket
+browser / agent ──> Render (portal + API + MCP + worker) ──> Neon Postgres
+                                                     └─> R2 bucket (optional at first)
 ```
 
-Because Vercel forwards the API paths, everything runs on one address: sign-in cookies stay
-first-party, and no CORS setup is needed.
+Everything is on one address, so sign-in cookies are first-party and no CORS setup is needed.
 
-## What each place needs
+## The Render form
 
-| Setting | Render | Vercel | Notes |
-|---|---|---|---|
-| `DATABASE_URL`, `DATABASE_DIRECT_URL` | yes | no | Neon pooled and direct strings. Secret. |
-| `DIL_PUBLIC_URL` | yes | no | Your Vercel address, `https://…vercel.app`. |
-| `DIL_STORAGE_DRIVER` and the R2 (or B2/Supabase) keys | yes | no | Secret. Render's disk is wiped on restart. |
-| `DIL_INLINE_WORKER=true` | yes | no | Render's free plan has no worker service. |
-| `DIL_CAPTURE_ENGINE=static` | yes | no | No Chromium on Render's Node runtime. |
-| `DIL_BOOTSTRAP_ADMIN_KEY` | optional | no | Only if you'd rather create the first admin over the API. Remove afterwards. |
-| The Render address | no | in `vercel.json` | Not a secret. Vercel can't read env vars in rewrites. |
+| Field | Value |
+|---|---|
+| Runtime | Node |
+| Build Command | `npm ci --include=dev && npm run web:build` |
+| Start Command | `node apps/api/src/index.ts` |
+| Health Check Path | `/healthz` |
+| Instance type | Free |
 
-Vercel needs no environment variables. Secrets never go in `vercel.json`, `render.yaml` or any file
-in the repository.
+`--include=dev` matters: the portal is built with Vite, a dev dependency, and npm skips dev
+dependencies whenever `NODE_ENV=production` is set. Without it the build stops with "vite: not found"
+and the service starts with the API only.
+
+## Environment variables on Render
+
+| Setting | Value | Notes |
+|---|---|---|
+| `DATABASE_URL`, `DATABASE_DIRECT_URL` | Neon pooled and direct strings | Secret. |
+| `DIL_PUBLIC_URL` | The service's own address, e.g. `https://design-library-api.onrender.com` | Must be https. |
+| `DIL_PUBLIC_READ` | `true` | Anyone can read approved items. |
+| `DIL_INLINE_WORKER` | `true` | Render's free plan has no worker service. |
+| `DIL_CAPTURE_ENGINE` | `static` | No Chromium on Render's Node runtime. |
+| `DIL_STORAGE_DRIVER` | `local` now, `r2` once the keys are in | `local` files are lost on restart. |
+| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | From Cloudflare | Secret. Only with `r2`. |
+| `DIL_BOOTSTRAP_ADMIN_KEY` | Optional | Only to create the first admin over the API. Remove afterwards. |
+
+Secrets never go in `render.yaml` or any file in the repository.
 
 ## Steps
 
 1. **Neon.** Create a project (pick Singapore, or the region nearest your Render region). Copy the
    pooled and the direct connection strings.
-2. **R2.** Create a private bucket and an API token with Object Read & Write on it.
-3. **Render.** New > Blueprint > this repository. `render.yaml` creates the `design-library-api`
-   web service on the free plan. Fill in the values it asks for. For `DIL_PUBLIC_URL` you can put a
-   placeholder first and change it once Vercel gives you an address.
-4. **Vercel.** Edit `vercel.json`: replace `YOUR-RENDER-SERVICE.onrender.com` (four places) with your
-   Render address. Push. Then New Project > import this repository. The build settings come from
-   `vercel.json`, so leave them as they are.
-5. **Back on Render,** set `DIL_PUBLIC_URL` to the Vercel address and redeploy.
-6. **Seed and first admin, from your computer.** Put the Neon strings in your own `.env`, then:
+2. **Render.** New > Web Service (or New > Blueprint, which reads `render.yaml`). Fill in the form and
+   the variables above. Each push to `main` deploys again.
+3. **Seed and first admin, from your computer.** Put the Neon strings in your own `.env`, then:
    ```bash
    node --env-file=.env apps/cli/src/index.ts migrate
    node --env-file=.env apps/cli/src/index.ts seed
    DIL_NEW_PASSWORD='a long password' node --env-file=.env apps/cli/src/index.ts create-user you@example.com --role admin
    ```
    With this, you don't need `DIL_BOOTSTRAP_ADMIN_KEY` at all.
-7. **Check.** `https://YOUR-VERCEL-ADDRESS/api/v1/health` should answer `{"ok":true,"database":"up",…}`.
+4. **Check.** `https://YOUR-RENDER-ADDRESS/api/v1/health` should answer `{"ok":true,"database":"up",…}`,
+   and the address itself should open the portal.
+5. **Later, R2.** Create a private bucket and an API token with Object Read & Write on it, add the four
+   `R2_` variables, and set `DIL_STORAGE_DRIVER=r2`.
 
 ## When the server is asleep
 
@@ -62,8 +69,8 @@ second. The app is built for that:
 - **Health checks.** `/healthz` answers as soon as the process runs (Render's health check uses it).
   `/api/v1/health` also checks the database and answers 503 while it can't reach it.
 - **The portal waits instead of failing.** While the server wakes, the portal shows "Waking up the
-  server" and retries reads for up to about two and a half minutes. Vercel waits up to 120 seconds
-  for the first byte from Render. A change (save, import, sign-in) is held until a health check
+  server" and retries reads for up to about two and a half minutes. The very first page load after
+  a sleep waits on Render itself, which may show its own loading page until the service is up. A change (save, import, sign-in) is held until a health check
   passes and is then sent once, so it is never sent twice.
 - **Jobs survive a sleep.** The worker runs inside the API. A job that was running when Render
   stopped is picked up again after `DIL_WORKER_STALE_MS` (15 minutes by default). The worker only
@@ -73,8 +80,6 @@ second. The app is built for that:
 
 ## Limits I couldn't check
 
-- I could not find Vercel's request size limit for forwarded requests. Uploads up to 25 MB are
-  allowed by the API; if large uploads fail on the live site, the limit is Vercel's.
 - Live screenshots need Chromium, which Render's free Node runtime doesn't have, so imports there use
   the static engine. Use uploads, or run captures locally against the same Neon database and bucket.
 
