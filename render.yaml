@@ -46,5 +46,15 @@ services:
         sync: false
       - key: R2_SECRET_ACCESS_KEY
         sync: false
+      # invite (default), open or closed. Set open to let anyone sign up for a Free workspace.
+      - key: DIL_SIGNUP
+        value: invite
+      # console prints mail to the log; resend sends it (needs RESEND_API_KEY).
+      - key: DIL_MAIL_DRIVER
+        value: console
+      - key: DIL_MAIL_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
       - key: DIL_AI_PROVIDER
         value: heuristic

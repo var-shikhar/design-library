@@ -72,10 +72,13 @@ export async function requestsToday(db: Db, ws: string): Promise<number> {
   return s.n + (pending.get(`${ws}|${day}`) ?? 0);
 }
 
-/** Counts one API or MCP request for the caller's workspace, and refuses it past the plan's daily limit. */
+/**
+ * Counts one API or MCP request made with a workspace's API key, and refuses it past the plan's daily
+ * limit. People using the portal are not counted: the limit is on agents.
+ */
 export async function meterRequest(ctx: Ctx) {
   const ws = actorWorkspace(ctx.actor);
-  if (!ws || ws === LIBRARY || ctx.actor.kind === 'anonymous') return;
+  if (!ws || ws === LIBRARY || ctx.actor.kind !== 'api_key') return;
   let p = plans.get(ws);
   if (!p || Date.now() - p.at > 60_000) {
     const w = await one(ctx.db, 'SELECT plan FROM workspaces WHERE id=$1', [ws]);

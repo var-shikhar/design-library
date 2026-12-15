@@ -37,6 +37,9 @@ and the service starts with the API only.
 | `DIL_STORAGE_DRIVER` | `local` now, `r2` once the keys are in | `local` files are lost on restart. |
 | `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | From Cloudflare | Secret. Only with `r2`. |
 | `DIL_BOOTSTRAP_ADMIN_KEY` | Optional | Only to create the first admin over the API. Remove afterwards. |
+| `DIL_SIGNUP` | `invite` (default), `open` or `closed` | `open` lets anyone create a Free workspace. |
+| `DIL_MAIL_DRIVER` | `console` now, `resend` later | `console` prints mail to Render's log; nobody receives it. |
+| `DIL_MAIL_FROM`, `RESEND_API_KEY` | From Resend | Secret key. Only with `resend`. |
 
 Secrets never go in `render.yaml` or any file in the repository.
 
@@ -55,8 +58,21 @@ Secrets never go in `render.yaml` or any file in the repository.
    With this, you don't need `DIL_BOOTSTRAP_ADMIN_KEY` at all.
 4. **Check.** `https://YOUR-RENDER-ADDRESS/api/v1/health` should answer `{"ok":true,"database":"up",…}`,
    and the address itself should open the portal.
-5. **Later, R2.** Create a private bucket and an API token with Object Read & Write on it, add the four
+5. **Email, before opening sign-up.** Create a Resend account and an API key with sending access.
+   Set `DIL_MAIL_DRIVER=resend`, `RESEND_API_KEY` and `DIL_MAIL_FROM`. Resend's test sender only
+   reaches your own address; to mail anyone, verify a domain in Resend. Then set `DIL_SIGNUP=open`.
+6. **Later, R2.** Create a private bucket and an API token with Object Read & Write on it, add the four
    `R2_` variables, and set `DIL_STORAGE_DRIVER=r2`.
+
+## Workspaces, plans and the owner
+
+- Everything that existed before workspaces belongs to the shared library (`WSP-0001`). Its approved
+  items are open to everyone; every other workspace is private to its members and its API keys.
+- Accounts that were admins before this change are owners of the service. The owner panel is at
+  `/owner`: plans, suspensions, all accounts and the full audit log.
+- Plans are Free and Team, with limits on people, API keys, imports, references and agent requests.
+  Billing is off: there are no prices, and the owner moves a workspace between plans.
+- Agent requests are counted per workspace API key; people using the portal are not counted.
 
 ## When the server is asleep
 

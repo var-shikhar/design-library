@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { api, atLeast } from '../api.ts';
+import { api, atLeast, LIBRARY_ID, libraryTeam } from '../api.ts';
+import { Invites } from './Workspace.tsx';
 import { useSession } from '../session.tsx';
 import { ErrorBox, Facts, Loading, Section, useLoad } from '../ui.tsx';
 
@@ -9,16 +10,21 @@ export function Admin() {
   return (
     <>
       <h1>Administration</h1>
+      <p className="lead">For {user!.workspace?.name ?? 'this workspace'}.</p>
       <Users />
+      <Invites />
       <Keys />
-      <WorldsEditor />
-      <System />
+      {libraryTeam(user) && <WorldsEditor />}
+      {libraryTeam(user) && <System />}
       <Audit />
     </>
   );
 }
 
 function Users() {
+  const { user } = useSession();
+  // Accounts made here count as checked, so only the owner and the library's admins add people directly.
+  const direct = !!user?.owner || user?.workspace?.id === LIBRARY_ID;
   const users = useLoad(() => api('/admin/users'), []);
   const [f, setF] = useState({ email: '', name: '', role: 'curator', password: '' });
   const [error, setError] = useState<unknown>(null);
@@ -27,6 +33,10 @@ function Users() {
     try { await api('/admin/users', { body: f }); setF({ email: '', name: '', role: 'curator', password: '' }); await users.reload(); } catch (err) { setError(err); }
   };
   const patch = async (id: string, body: unknown) => { setError(null); try { await api(`/admin/users/${id}`, { method: 'PATCH', body }); await users.reload(); } catch (err) { setError(err); } };
+  const remove = async (id: string, email: string) => {
+    if (!confirm(`Remove ${email} from this workspace? Their account stays.`)) return;
+    setError(null); try { await api(`/admin/members/${id}`, { method: 'DELETE' }); await users.reload(); } catch (err) { setError(err); }
+  };
   return (
     <Section title="People" note="Passwords need at least 12 characters. Changing a role or disabling an account signs that person out.">
       {users.loading && !users.data ? <Loading /> : (
@@ -36,17 +46,20 @@ function Users() {
               <td>{u.email}</td><td>{u.name}</td>
               <td><select value={u.role} onChange={(e) => patch(u.id, { role: e.target.value })} aria-label={`Role for ${u.email}`}><option>reader</option><option>curator</option><option>admin</option></select></td>
               <td>{u.last_login_at ? new Date(u.last_login_at).toLocaleString() : '—'}</td>
-              <td><button className="secondary small" onClick={() => patch(u.id, { disabled: !u.disabled })}>{u.disabled ? 'Enable' : 'Disable'}</button></td>
+              <td className="buttons">
+                {direct && <button className="secondary small" onClick={() => patch(u.id, { disabled: !u.disabled })}>{u.disabled ? 'Enable' : 'Disable'}</button>}
+                {u.id !== user?.id && <button className="secondary small" onClick={() => remove(u.id, u.email)}>Remove</button>}
+              </td>
             </tr>
           ))}</tbody></table>
       )}
-      <form className="row form" onSubmit={create}>
+      {direct && <form className="row form" onSubmit={create}>
         <label>Email<input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required /></label>
         <label>Name<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
         <label>Role<select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><option>reader</option><option>curator</option><option>admin</option></select></label>
         <label>Starting password<input type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required minLength={12} /></label>
         <button>Add person</button>
-      </form>
+      </form>}
       <ErrorBox error={error} />
     </Section>
   );

@@ -2,7 +2,7 @@ import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 import multipart from '@fastify/multipart';
 import { ZodError } from 'zod';
 import type { Runtime } from '#core/bootstrap.ts';
-import { ANONYMOUS, LIBRARY, requireRole, type Actor, type Ctx } from '#core/context.ts';
+import { ANONYMOUS, LIBRARY, requireLibraryCurator, requireRole, type Actor, type Ctx } from '#core/context.ts';
 import { DilError, notFound } from '#core/errors.ts';
 import { one } from '#core/db/index.ts';
 import { RateLimiter } from '#core/security/net.ts';
@@ -335,8 +335,9 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.get('/api/v1/admin/api-keys', async (req) => ({ items: await auth.listApiKeys(ctxOf(req)) }));
   app.post('/api/v1/admin/api-keys', async (req, reply) => reply.status(201).send(await auth.createApiKey(ctxOf(req), req.body)));
   app.delete('/api/v1/admin/api-keys/:id', async (req) => auth.revokeApiKey(ctxOf(req), p(req).id));
-  app.get('/api/v1/admin/ai', async (req) => aiStatus(ctxOf(req)));
-  app.get('/api/v1/admin/jobs', async (req) => { requireRole(req.actor, 'curator'); return queueStats(rt.db); });
+  // The AI settings and the work queue are shared by every workspace, so only the library's team sees them.
+  app.get('/api/v1/admin/ai', async (req) => { requireLibraryCurator(req.actor); return aiStatus(ctxOf(req)); });
+  app.get('/api/v1/admin/jobs', async (req) => { requireLibraryCurator(req.actor); return queueStats(rt.db); });
   app.get('/api/v1/admin/audit', async (req) => ({ items: await auth.listAudit(ctxOf(req), q(req)) }));
 
   // ------------------------------------------------------------ MCP over HTTP

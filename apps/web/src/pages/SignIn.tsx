@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSession } from '../session.tsx';
 import { ErrorBox } from '../ui.tsx';
 
@@ -24,7 +24,8 @@ export function SignIn() {
       <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
       <ErrorBox error={error} />
       <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-      <p className="muted">Accounts are created by an administrator. Agents use API keys instead.</p>
+      <p className="muted"><Link to="/reset">Forgot your password?</Link> · <Link to="/signup">Create an account</Link></p>
+      <p className="muted">Agents use API keys instead of signing in.</p>
     </form>
   );
 }

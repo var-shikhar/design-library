@@ -173,6 +173,9 @@ test('invites add people to a workspace; links work once and only for the invite
   assert.equal((await app.inject({ method: 'GET', url: `/api/v1/references/${anaRef}`, headers: as(cara) })).statusCode, 200);
   assert.notEqual((await app.inject({ method: 'POST', url: `/api/v1/auth/invites/${t}/accept`, payload: { password: PASSWORD } })).statusCode, 200);
   assert.equal((await app.inject({ method: 'POST', url: '/api/v1/admin/invites', headers: as(cara), payload: { email: 'x@example.test' } })).statusCode, 403, 'only admins invite');
+  assert.equal((await app.inject({ method: 'POST', url: '/api/v1/admin/users', headers: as(ana), payload: { email: 'direct@example.test', password: PASSWORD } })).statusCode, 403, 'workspaces add people by invite');
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/admin/jobs', headers: as(ana) })).statusCode, 403, 'the shared queue is not for workspace admins');
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/admin/jobs', headers: bearer(OWNER_KEY) })).statusCode, 200);
 
   // Someone with an account must be signed in as that account to accept.
   await app.inject({ method: 'POST', url: '/api/v1/admin/invites', headers: as(ana), payload: { email: 'ben@example.test', role: 'reader' } });
@@ -239,6 +242,7 @@ test('plan limits apply to keys and daily requests; the owner can change a plan'
   assert.equal(over.statusCode, 429);
   assert.equal(over.json().error.code, 'plan_limit');
   assert.equal((await app.inject({ method: 'GET', url: '/api/v1/search?q=reference' })).statusCode, 200, 'anonymous library reads are not metered');
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/search?q=reference', headers: as(ana) })).statusCode, 200, 'people in the portal are not metered');
   const up = await app.inject({ method: 'PATCH', url: `/api/v1/owner/workspaces/${anaWs}`, headers: bearer(OWNER_KEY), payload: { plan: 'team' } });
   assert.equal(up.statusCode, 200, up.body);
   assert.equal((await app.inject({ method: 'GET', url: '/api/v1/search?q=reference', headers: bearer(key) })).statusCode, 200);

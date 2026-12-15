@@ -41,7 +41,14 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   return data as T;
 }
 
-export interface User { id: string; email?: string; name?: string | null; role: 'reader' | 'agent' | 'curator' | 'admin'; kind: string }
+export interface Workspace { id: string; name: string; slug?: string; plan: string; is_library?: boolean; suspended?: boolean; role?: string }
+export interface User {
+  id: string; email?: string; name?: string | null; role: 'reader' | 'agent' | 'curator' | 'admin'; kind: string;
+  owner?: boolean; email_verified?: boolean; workspace?: Workspace; workspaces?: Workspace[];
+}
+export const LIBRARY_ID = 'WSP-0001';
+/** The library's own team (or the owner) edits the shared vocabulary and sees the shared work queue. */
+export const libraryTeam = (u: User | null) => !!u && (!!u.owner || (u.workspace?.id === LIBRARY_ID && atLeast(u, 'curator')));
 export interface Card {
   id: string; type: string; name: string; category?: string; world?: string; description?: string;
   thumbnail_url?: string; relevance?: number; status?: string; sample?: boolean; why?: string[];

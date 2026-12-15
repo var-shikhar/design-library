@@ -74,6 +74,9 @@ export async function createUser(ctx: Ctx, raw: unknown) {
   requireRole(ctx.actor, 'admin');
   const v = userInput.parse(raw);
   const ws = managed(ctx);
+  // An account made here counts as checked, so only the owner and the library's admins may make one.
+  // Every other workspace adds people by invite, where the link proves the address.
+  if (!ctx.actor.owner && ws !== LIBRARY) throw new DilError('forbidden', 'Add people to this workspace with an invite', 403);
   await checkLimit(ctx, ws, 'members');
   if (await one(ctx.db, 'SELECT 1 FROM users WHERE lower(email)=$1', [v.email])) throw conflict('A user with this email already exists; send them an invite instead');
   const u = await one(ctx.db, `INSERT INTO users (email, name, password_hash, role, email_verified_at) VALUES ($1,$2,$3,$4,now()) RETURNING *`,
