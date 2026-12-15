@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 /** Runtime configuration, read once from the environment. No secrets reach the browser. */
 export interface Config {
   databaseUrl: string;
-  storage: { driver: 'local' | 's3'; dir: string; s3?: { endpoint: string; bucket: string; region: string; accessKeyId: string; secretAccessKey: string } };
+  storage: { driver: StorageDriver; dir: string; s3?: S3Settings };
   publicRead: boolean;
   /** Base address that media links are built on, e.g. https://adl.example.com. Media is never inlined. */
   publicBaseUrl: string;
@@ -14,6 +14,90 @@ export interface Config {
   ai: { provider: string; model?: string; endpoint?: string; apiKey?: string; timeoutMs: number; maxRetries: number; temperature?: number; vision: boolean; maxTokens: number; effort?: string; maxImages: number };
 }
 
+/**
+ * Where screenshots, crops and files are kept. `local` is the default and needs nothing.
+ * The free hosted options all speak the S3 protocol, so one signer serves them:
+ *   r2       Cloudflare R2 (10 GB free, no egress fees)
+ *   b2       Backblaze B2 (first 10 GB free)
+ *   supabase Supabase Storage (1 GB on the Free plan)
+ *   s3       any other S3-compatible endpoint, e.g. a self-hosted Garage or SeaweedFS
+ */
+export const STORAGE_DRIVERS = ['local', 'r2', 'b2', 'supabase', 's3'] as const;
+export type StorageDriver = (typeof STORAGE_DRIVERS)[number];
+export interface S3Settings { endpoint: string; bucket: string; region: string; accessKeyId: string; secretAccessKey: string }
+
+const SLUG = /^[a-z0-9][a-z0-9-]*$/;
+
+function need(env: NodeJS.ProcessEnv, driver: string, names: string[]): Record<string, string> {
+  const missing = names.filter((n) => !env[n]?.trim());
+  if (missing.length) throw new Error(`DIL_STORAGE_DRIVER=${driver} needs ${missing.join(', ')}`);
+  return Object.fromEntries(names.map((n) => [n, env[n]!.trim()]));
+}
+
+function slug(value: string, name: string): string {
+  if (!SLUG.test(value)) throw new Error(`${name} may only hold lower-case letters, digits and dashes`);
+  return value;
+}
+
+function endpointUrl(value: string, name: string): string {
+  let u: URL;
+  try { u = new URL(value); } catch { throw new Error(`${name} is not a valid URL`); }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error(`${name} must be an http or https URL`);
+  if (u.search || u.hash || u.username || u.password) throw new Error(`${name} must not hold a query, fragment or credentials`);
+  return u.toString().replace(/\/+$/, '');
+}
+
+/** Reads the storage settings. Throws with the missing setting names, so a bad deploy fails at start. */
+export function storageFromEnv(env: NodeJS.ProcessEnv = process.env): Config['storage'] {
+  const dir = resolve(env.DIL_STORAGE_DIR ?? 'data/storage');
+  const driver = (env.DIL_STORAGE_DRIVER ?? 'local').trim().toLowerCase();
+  if (!(STORAGE_DRIVERS as readonly string[]).includes(driver)) {
+    throw new Error(`DIL_STORAGE_DRIVER must be one of ${STORAGE_DRIVERS.join(', ')} (got "${driver}")`);
+  }
+  switch (driver as StorageDriver) {
+    case 'local':
+      return { driver: 'local', dir };
+    case 'r2': {
+      const v = need(env, driver, ['R2_ACCOUNT_ID', 'R2_BUCKET', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY']);
+      return {
+        driver: 'r2', dir,
+        s3: {
+          endpoint: `https://${slug(v.R2_ACCOUNT_ID.toLowerCase(), 'R2_ACCOUNT_ID')}.r2.cloudflarestorage.com`,
+          bucket: v.R2_BUCKET, region: 'auto', accessKeyId: v.R2_ACCESS_KEY_ID, secretAccessKey: v.R2_SECRET_ACCESS_KEY,
+        },
+      };
+    }
+    case 'b2': {
+      const v = need(env, driver, ['B2_REGION', 'B2_BUCKET', 'B2_KEY_ID', 'B2_APPLICATION_KEY']);
+      const region = slug(v.B2_REGION, 'B2_REGION');
+      return {
+        driver: 'b2', dir,
+        s3: { endpoint: `https://s3.${region}.backblazeb2.com`, bucket: v.B2_BUCKET, region, accessKeyId: v.B2_KEY_ID, secretAccessKey: v.B2_APPLICATION_KEY },
+      };
+    }
+    case 'supabase': {
+      const v = need(env, driver, ['SUPABASE_REGION', 'SUPABASE_BUCKET', 'SUPABASE_S3_ACCESS_KEY_ID', 'SUPABASE_S3_SECRET_ACCESS_KEY']);
+      const endpoint = env.SUPABASE_S3_ENDPOINT?.trim()
+        ? endpointUrl(env.SUPABASE_S3_ENDPOINT.trim(), 'SUPABASE_S3_ENDPOINT')
+        : `https://${slug(need(env, driver, ['SUPABASE_PROJECT_REF']).SUPABASE_PROJECT_REF, 'SUPABASE_PROJECT_REF')}.storage.supabase.co/storage/v1/s3`;
+      return {
+        driver: 'supabase', dir,
+        s3: { endpoint, bucket: v.SUPABASE_BUCKET, region: v.SUPABASE_REGION, accessKeyId: v.SUPABASE_S3_ACCESS_KEY_ID, secretAccessKey: v.SUPABASE_S3_SECRET_ACCESS_KEY },
+      };
+    }
+    case 's3': {
+      const v = need(env, driver, ['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY']);
+      return {
+        driver: 's3', dir,
+        s3: {
+          endpoint: endpointUrl(v.S3_ENDPOINT, 'S3_ENDPOINT'), bucket: v.S3_BUCKET, region: env.S3_REGION?.trim() || 'us-east-1',
+          accessKeyId: v.S3_ACCESS_KEY_ID, secretAccessKey: v.S3_SECRET_ACCESS_KEY,
+        },
+      };
+    }
+  }
+}
+
 function list(v: string | undefined): string[] {
   return (v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 }
@@ -22,15 +106,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const engine = (env.DIL_CAPTURE_ENGINE ?? 'auto') as Config['capture']['engine'];
   return {
     databaseUrl: env.DATABASE_URL ?? 'postgres://dil:dil@127.0.0.1:5432/dil',
-    storage: env.DIL_STORAGE_DRIVER === 's3'
-      ? {
-          driver: 's3', dir: resolve(env.DIL_STORAGE_DIR ?? 'data/storage'),
-          s3: {
-            endpoint: env.S3_ENDPOINT ?? '', bucket: env.S3_BUCKET ?? '', region: env.S3_REGION ?? 'us-east-1',
-            accessKeyId: env.S3_ACCESS_KEY_ID ?? '', secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? '',
-          },
-        }
-      : { driver: 'local', dir: resolve(env.DIL_STORAGE_DIR ?? 'data/storage') },
+    storage: storageFromEnv(env),
     publicRead: (env.DIL_PUBLIC_READ ?? 'true') === 'true',
     publicBaseUrl: (env.DIL_PUBLIC_URL ?? 'http://localhost:8080').replace(/\/+$/, ''),
     bootstrapAdminKey: env.DIL_BOOTSTRAP_ADMIN_KEY || undefined,

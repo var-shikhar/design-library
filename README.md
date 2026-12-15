@@ -22,7 +22,7 @@ runner or website cloner. Nothing imported is executed for anyone, and pictures 
 | Fixtures | `knowledge/fixtures/sites` | Three fictional websites used by tests and the demo. They are sample data |
 
 Stack: Node 22 (TypeScript run directly), Fastify, Zod, PostgreSQL 16 full-text search, Playwright with
-Chromium, Cheerio, local or S3 storage, the official MCP TypeScript SDK. No vector database, Redis,
+Chromium, Cheerio, local storage or a free hosted bucket (Cloudflare R2, Backblaze B2, Supabase), the official MCP TypeScript SDK. No vector database, Redis,
 Kubernetes or microservices.
 
 ## Quick start (local)
@@ -118,6 +118,27 @@ The portal's Agent integration page shows both with your server's address. Full 
 - Rate limits per key or address (300 a minute; 10 sign-in attempts a minute). Every change is in the audit log.
 - Strict security headers on every response; media is served only for approved items unless you are a curator.
 
+## Storage
+
+Screenshots and crops go to a folder on the server by default (`DIL_STORAGE_DRIVER=local`). To keep
+them off the server, use a free hosted bucket. All three speak the S3 protocol, so no SDK is needed:
+
+| Driver | Provider | Free allowance (checked Dec 2026) |
+|---|---|---|
+| `r2` | Cloudflare R2 | 10 GB storage, 1M writes and 10M reads a month, no egress fees |
+| `b2` | Backblaze B2 | First 10 GB of storage |
+| `supabase` | Supabase Storage | 1 GB on the Free plan; Free projects pause after a week idle |
+| `s3` | Any S3-compatible endpoint (e.g. self-hosted Garage or SeaweedFS) | Your own server |
+
+Set the driver and its settings from `.env.example`, keep the bucket private (the API serves media and
+applies each item's visibility), then check it:
+
+```bash
+node scripts/storage-check.ts   # writes, reads and deletes one test object; prints no keys
+```
+
+Free allowances are the providers' to change; check their pricing pages before relying on them.
+
 ## Operations
 
 ```bash
@@ -125,7 +146,8 @@ DATABASE_URL=… DIL_STORAGE_DIR=data/storage scripts/backup.sh backups      # w
 DATABASE_URL=…/empty_db DIL_STORAGE_DIR=data/restored scripts/restore.sh backups/adl-<time>
 ```
 
-`restore.sh` checks the checksums and refuses to write into a database or storage folder that already
+With a hosted driver, `backup.sh` saves the database only; the objects stay in the bucket, so use the
+provider's own copy or versioning for them. `restore.sh` checks the checksums and refuses to write into a database or storage folder that already
 holds data.
 
 ## Tests

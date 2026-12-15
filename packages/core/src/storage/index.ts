@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile, stat, rm } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { createHash, createHmac } from 'node:crypto';
-import type { Config } from '../config.ts';
+import type { Config, S3Settings } from '../config.ts';
 
 /** Object storage. Keys are logical paths such as `components/CMP-0001/implementation/Hero.tsx`. */
 export interface Storage {
@@ -59,21 +59,32 @@ export class LocalStorage implements Storage {
   }
 }
 
+/** RFC 3986 encoding, as SigV4 wants it: encodeURIComponent leaves !'()* alone, S3 does not. */
+export function s3Encode(segment: string): string {
+  return encodeURIComponent(segment).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+}
+
 /**
- * Minimal S3-compatible client (AWS Signature V4, path-style URLs) so production can use
- * S3, MinIO or R2 without an SDK dependency.
+ * Minimal S3-protocol client (AWS Signature V4, path-style URLs, signed payloads) with no SDK
+ * dependency. The free hosted options (Cloudflare R2, Backblaze B2, Supabase Storage) and
+ * self-hosted stores all speak this protocol; config.ts builds their endpoints.
  */
 export class S3Storage implements Storage {
-  cfg: NonNullable<Config['storage']['s3']>;
+  cfg: S3Settings;
   fetchImpl: typeof fetch;
-  constructor(cfg: NonNullable<Config['storage']['s3']>, fetchImpl: typeof fetch = fetch) {
+  label: string;
+  timeoutMs: number;
+  constructor(cfg: S3Settings, fetchImpl: typeof fetch = fetch, label = 's3', timeoutMs = 30_000) {
+    if (!/^[A-Za-z0-9._-]+$/.test(cfg.bucket)) throw new Error(`Storage bucket name "${cfg.bucket}" is not valid`);
     this.cfg = cfg;
     this.fetchImpl = fetchImpl;
+    this.label = label;
+    this.timeoutMs = timeoutMs;
   }
   url(key: string) {
-    const base = this.cfg.endpoint.replace(/\/$/, '');
-    const path = assertSafeKey(key).split('/').map(encodeURIComponent).join('/');
-    return `${base}/${this.cfg.bucket}/${path}`;
+    const base = this.cfg.endpoint.replace(/\/+$/, '');
+    const path = assertSafeKey(key).split('/').map(s3Encode).join('/');
+    return `${base}/${s3Encode(this.cfg.bucket)}/${path}`;
   }
   sign(method: string, url: string, body: Buffer, mediaType?: string, now = new Date()) {
     const u = new URL(url);
@@ -93,34 +104,54 @@ export class S3Storage implements Storage {
     delete headers.host;
     return headers;
   }
+  private async send(method: string, key: string, body?: Buffer, mediaType?: string) {
+    const url = this.url(key);
+    const payload = body ?? Buffer.alloc(0);
+    return this.fetchImpl(url, {
+      method,
+      headers: this.sign(method, url, payload, mediaType),
+      body: body ? new Uint8Array(body) : undefined,
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
+  }
+  private async fail(op: string, key: string, res: Response): Promise<never> {
+    // Read the provider's short error code (e.g. SignatureDoesNotMatch) but never echo credentials.
+    const text = await res.text().catch(() => '');
+    const code = /<Code>([^<]{1,80})<\/Code>/.exec(text)?.[1];
+    throw new Error(`${this.label} ${op} ${key} failed: HTTP ${res.status}${code ? ` ${code}` : ''}`);
+  }
   async put(key: string, body: Buffer | string, mediaType: string) {
     const buf = typeof body === 'string' ? Buffer.from(body) : body;
-    const url = this.url(key);
-    const res = await this.fetchImpl(url, { method: 'PUT', headers: this.sign('PUT', url, buf, mediaType), body: new Uint8Array(buf) });
-    if (!res.ok) throw new Error(`S3 put ${key} failed: ${res.status}`);
+    const res = await this.send('PUT', key, buf, mediaType);
+    if (!res.ok) await this.fail('put', key, res);
+    await res.arrayBuffer().catch(() => undefined);
     return { key, size: buf.length, sha256: sha256(buf) };
   }
   async get(key: string) {
-    const url = this.url(key);
-    const res = await this.fetchImpl(url, { headers: this.sign('GET', url, Buffer.alloc(0)) });
-    if (!res.ok) throw new Error(`S3 get ${key} failed: ${res.status}`);
+    const res = await this.send('GET', key);
+    if (!res.ok) await this.fail('get', key, res);
     return Buffer.from(await res.arrayBuffer());
   }
   async exists(key: string) {
-    const url = this.url(key);
-    const res = await this.fetchImpl(url, { method: 'HEAD', headers: this.sign('HEAD', url, Buffer.alloc(0)) });
-    return res.ok;
+    const res = await this.send('HEAD', key);
+    if (res.ok) return true;
+    if (res.status === 404) return false;
+    return this.fail('head', key, res);
   }
   async remove(key: string) {
-    const url = this.url(key);
-    await this.fetchImpl(url, { method: 'DELETE', headers: this.sign('DELETE', url, Buffer.alloc(0)) });
+    const res = await this.send('DELETE', key);
+    if (!res.ok && res.status !== 404) await this.fail('delete', key, res);
+    await res.arrayBuffer().catch(() => undefined);
   }
   describe() {
-    return `s3:${this.cfg.endpoint}/${this.cfg.bucket}`;
+    return `${this.label}:${this.cfg.endpoint}/${this.cfg.bucket}`;
   }
 }
 
 export function createStorage(cfg: Config['storage']): Storage {
-  if (cfg.driver === 's3' && cfg.s3) return new S3Storage(cfg.s3);
+  if (cfg.driver !== 'local') {
+    if (!cfg.s3) throw new Error(`Storage driver ${cfg.driver} has no settings`);
+    return new S3Storage(cfg.s3, fetch, cfg.driver);
+  }
   return new LocalStorage(cfg.dir);
 }

@@ -35,6 +35,8 @@ Chromium page by page with sample data loaded.
 - **Operations:** `.env.example`, backup and restore scripts (round trip tested into an empty database).
 - **End-to-end:** `tests/e2e/flow.test.ts` covers add → screenshots → categories → analysis → approval →
   search → REST → MCP → related → compact over real HTTP.
+- **Storage:** a local folder by default, or a free hosted bucket on Cloudflare R2, Backblaze B2 or
+  Supabase (plus any S3-compatible endpoint), with settings checked at start and `scripts/storage-check.ts`.
 
 ## Partial
 
@@ -60,7 +62,7 @@ Chromium page by page with sample data loaded.
 ## Needs credentials
 
 - AI review with Anthropic or an OpenAI-compatible server: `DIL_AI_PROVIDER`, `DIL_AI_API_KEY`.
-- S3 storage: `DIL_STORAGE_DRIVER=s3` and the S3 settings.
+- Hosted storage: a free Cloudflare R2, Backblaze B2 or Supabase bucket and its keys (`DIL_STORAGE_DRIVER` and the settings in `.env.example`).
 - Publishing the code to a GitHub repository.
 
 ## Not externally verified
@@ -68,6 +70,8 @@ Chromium page by page with sample data loaded.
 - Capture of real third-party websites (by design, tests use local fixtures only).
 - The Docker image: the Dockerfile and compose file are written, but the build could not finish in the
   build environment because it blocks package downloads inside container builds.
-- S3 storage against a real bucket.
+- Storage against real Cloudflare R2, Backblaze B2 or Supabase buckets. The signing matches an independent
+  reference (botocore) for all three endpoint shapes, and the full import-to-search flow passed against a
+  local S3 server that checks signatures, but no real provider account was used.
 - Live AI providers.
 - MCP with agent clients other than the official MCP TypeScript SDK client.
