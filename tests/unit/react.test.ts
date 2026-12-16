@@ -63,3 +63,11 @@ test('several roots are wrapped in a fragment, and Tailwind is named in the note
   assert.ok(r.notes.some((n) => /Tailwind/.test(n)));
   compiles(r.jsx);
 });
+
+test('a short run of text keeps its spaces on one line, with no {" "} wrapping', () => {
+  const r = htmlToReact('<p><strong class="x"> $30 </strong><span>\n  per month\n</span></p>', { name: 'Price' });
+  assert.match(r.jsx, /<strong className="x"> \$30 <\/strong>/);
+  assert.match(r.jsx, /<span> per month <\/span>/);
+  assert.ok(!/\{" /.test(r.jsx));
+  compiles(r.jsx);
+});

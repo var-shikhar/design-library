@@ -184,7 +184,13 @@ function emit(nodes: any[], depth: number, inSvg: boolean, walk: Walk): string[]
       lines.push(`${pad}<${name}${attrs} />`);
       return;
     }
-    // Short runs of text and inline tags stay on one line, as people write them.
+    // Short runs of text and inline tags stay on one line, as people write them. On one line JSX keeps
+    // spaces as they are, so a lone run of text needs no {" "} wrapping there.
+    const only = children.length === 1 && children[0].type === 'text' ? String(children[0].data).replace(/\s+/g, ' ') : null;
+    if (only !== null && !/[{}<>]|&[#\w]+;/.test(only)) {
+      const line = `${pad}<${name}${attrs}>${only}</${name}>`;
+      if (line.length <= 120) { lines.push(line); return; }
+    }
     const inner = emit(children, depth + 1, svg && lower !== 'foreignobject', walk);
     const oneLine = `${pad}<${name}${attrs}>${inner.map((l) => l.trim()).join('')}</${name}>`;
     if (inner.length <= 1 && oneLine.length <= 120 && !inner.some((l) => l.trim().startsWith('{/*'))) lines.push(oneLine);
