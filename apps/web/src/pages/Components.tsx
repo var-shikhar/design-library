@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, type SearchResult } from '../api.ts';
-import { CardGrid, Empty, ErrorBox, Loading, PageHead, useLoad } from '../ui.tsx';
+import { CardGrid, Empty, ErrorBox, GridSkeleton, PageHead, useLoad } from '../ui.tsx';
 
 export function Components() {
   const [category, setCategory] = useState('');
@@ -22,7 +22,7 @@ export function Components() {
         <select value={device} onChange={(e) => setDevice(e.target.value)} aria-label="Screen"><option value="">Any screen</option><option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="mobile">Mobile</option></select>
       </div>
       <ErrorBox error={res.error} />
-      {res.loading && !res.data ? <Loading /> : res.data && (res.data.items.length ? <CardGrid items={res.data.items} /> : <Empty>No approved components in this category yet.</Empty>)}
+      {res.loading && !res.data ? <GridSkeleton /> : res.data && (res.data.items.length ? <CardGrid items={res.data.items} busy={res.loading} /> : <Empty>No approved components in this category yet.</Empty>)}
     </>
   );
 }

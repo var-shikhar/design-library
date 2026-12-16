@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, atLeast, mediaSrc } from '../api.ts';
 import { useSession } from '../session.tsx';
-import { CardGrid, ErrorBox, Facts, LivePreview, Loading, Sample, Section, Status, useLoad } from '../ui.tsx';
+import { CardGrid, ErrorBox, DetailSkeleton, Facts, LivePreview, Loading, Sample, Section, Status, useLoad } from '../ui.tsx';
 
 const VIEWPORTS = ['desktop', 'tablet', 'mobile'] as const;
 const WIDTHS: Record<(typeof VIEWPORTS)[number], number> = { desktop: 1280, tablet: 768, mobile: 390 };
@@ -17,7 +17,7 @@ export function ItemDetail() {
   const related = useLoad(() => (isComponent || isReference ? api(`/references/${id}/related`, { query: { limit: 12 } }) : Promise.resolve(null)), [id]);
   const [vp, setVp] = useState<(typeof VIEWPORTS)[number]>('desktop');
   if (item.error) return <ErrorBox error={item.error} />;
-  if (!item.data) return <Loading />;
+  if (!item.data) return <DetailSkeleton />;
   const d = item.data;
   const previews: Record<string, string> = d.visuals?.previews ?? {};
   const pages: { url: string; title: string; screenshots: Record<string, string> }[] = d.visuals?.pages ?? [];

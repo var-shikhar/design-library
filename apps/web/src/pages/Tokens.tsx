@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, type SearchResult } from '../api.ts';
-import { CardGrid, Empty, ErrorBox, Facts, Loading, PageHead, Section, useLoad } from '../ui.tsx';
+import { CardGrid, Empty, ErrorBox, Facts, GridSkeleton, Loading, PageHead, Section, useLoad } from '../ui.tsx';
 
 export function Tokens() {
   const res = useLoad<SearchResult>(() => api('/tokens', { query: { limit: 50 } }), []);
@@ -14,7 +14,7 @@ export function Tokens() {
         <button>Open</button>
       </form>
       <ErrorBox error={res.error} />
-      {res.loading && !res.data ? <Loading /> : res.data && (res.data.items.length ? <CardGrid items={res.data.items} /> : <Empty>No approved token sets yet.</Empty>)}
+      {res.loading && !res.data ? <GridSkeleton /> : res.data && (res.data.items.length ? <CardGrid items={res.data.items} /> : <Empty>No approved token sets yet.</Empty>)}
     </>
   );
 }

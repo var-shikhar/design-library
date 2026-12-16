@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, type SearchResult } from '../api.ts';
-import { CardGrid, Empty, ErrorBox, Loading, PageHead, SearchIcon, useDebounced, useLoad } from '../ui.tsx';
+import { CardGrid, Empty, ErrorBox, GridSkeleton, PageHead, SearchIcon, useDebounced, useLoad } from '../ui.tsx';
 import { useSession } from '../session.tsx';
 import { atLeast } from '../api.ts';
 
@@ -32,9 +32,9 @@ export function Discover() {
         {atLeast(user, 'curator') && <label className="inline"><input type="checkbox" checked={unapproved} onChange={(e) => setUnapproved(e.target.checked)} /> include unreviewed</label>}
       </div>
       <ErrorBox error={res.error} />
-      {res.loading && !res.data ? <Loading /> : res.data && (
+      {res.loading && !res.data ? <GridSkeleton /> : res.data && (
         <>
-          {res.data.items.length ? <CardGrid items={res.data.items} /> : <Empty>Nothing matches yet. Try fewer words or clear a filter.</Empty>}
+          {res.data.items.length ? <CardGrid items={res.data.items} busy={res.loading} /> : <Empty>Nothing matches yet. Try fewer words or clear a filter.</Empty>}
         </>
       )}
     </>

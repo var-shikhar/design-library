@@ -16,14 +16,22 @@
   font-family: var(--sans); color: var(--ink); background: var(--bg); line-height: 1.55;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
+:root[data-theme="dark"] {
+    --bg: #0d0d0c; --panel: #151514; --raised: #1b1b19; --ink: #f1efea; --ink-2: #cfccc4; --muted: #9a978f; --line: #2a2926; --line-2: #3b3a36;
+    --accent: #ff6a3d; --accent-ink: #120a06; --accent-soft: #3a1a10; --btn: #f1efea; --btn-ink: #0d0d0c;
+    --ok: #55c98a; --warn: #e3a13b; --bad: #ff7a6e;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 12px 28px -14px rgb(0 0 0 / 70%);
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0d0d0c; --panel: #151514; --raised: #1b1b19; --ink: #f1efea; --ink-2: #cfccc4; --muted: #9a978f; --line: #2a2926; --line-2: #3b3a36;
     --accent: #ff6a3d; --accent-ink: #120a06; --accent-soft: #3a1a10; --btn: #f1efea; --btn-ink: #0d0d0c;
     --ok: #55c98a; --warn: #e3a13b; --bad: #ff7a6e;
     --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 12px 28px -14px rgb(0 0 0 / 70%);
   }
 }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; }
@@ -261,7 +269,6 @@ pre.code { max-height: 28rem; overflow: auto; white-space: pre; }
   .features li:last-child { border-bottom: 0; }
   .filters select { flex: 1 1 45%; min-width: 0; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 
 /* ---------- design worlds index ---------- */
 .world-index { list-style: none; padding: 0; margin: -1.6rem 0 0; }
@@ -283,3 +290,73 @@ pre.code { max-height: 28rem; overflow: auto; white-space: pre; }
 .back a:hover { color: var(--accent); }
 .detail-meta { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: .2rem 0 .6rem; }
 .detail-meta a { color: var(--ink); }
+
+/* ---------- motion: quick, quiet, and off when the device asks for less motion ---------- */
+:root { --ease-out: cubic-bezier(.2, .7, .2, 1); --ease-spring: cubic-bezier(.34, 1.4, .64, 1); }
+
+/* Each new page rises in softly. */
+.route { animation: page-in .38s var(--ease-out) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Cards arrive in a short stagger; further down the page they reveal as they scroll in. */
+.grid > .card { animation: card-in .5s var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 11) * 40ms); }
+@keyframes card-in { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@supports (animation-timeline: view()) {
+  .grid > .card:nth-child(n+9) { animation: card-in linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+}
+/* While new results load, the old ones dim instead of jumping. */
+.grid[aria-busy] { opacity: .5; transition: opacity .2s; pointer-events: none; }
+.grid { transition: opacity .25s; }
+
+/* Hover lifts, press settles. */
+.card a:active .thumb, .card a:active .live-thumb { transform: translateY(-1px) scale(.985); transition-duration: .08s; }
+button:active:not(:disabled), a.button:active { transform: scale(.97); transition-duration: .08s; }
+.chip { transition: background .18s, color .18s, border-color .18s, transform .18s var(--ease-spring); }
+button.chip:active { transform: scale(.94); }
+.sidebar nav a { transition: background .18s, color .18s, transform .18s var(--ease-out); }
+.sidebar nav a:hover:not(.active) { transform: translateX(2px); }
+.sidebar nav a.active::after { animation: dot-in .35s var(--ease-spring) both; }
+@keyframes dot-in { from { transform: scale(0); } }
+.world-index a { transition: background .2s, padding .25s var(--ease-out); }
+
+/* Live previews fade in once drawn, with a shimmer behind them until then. */
+.live::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, var(--panel) 30%, var(--line) 50%, var(--panel) 70%); background-size: 220% 100%; animation: shimmer 1.4s linear infinite; }
+.live iframe { opacity: 0; transition: opacity .4s var(--ease-out); }
+.live.is-loaded iframe { opacity: 1; }
+.live.is-loaded::before { animation: none; opacity: 0; transition: opacity .4s; }
+
+/* Skeletons: the shape of what is coming. */
+.sk { display: block; border-radius: 6px; background: linear-gradient(100deg, var(--line) 30%, color-mix(in srgb, var(--line) 40%, var(--panel)) 50%, var(--line) 70%); background-size: 220% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 110% 0; } to { background-position: -110% 0; } }
+.sk-lines { display: grid; gap: .6rem; max-width: 520px; padding: .4rem 0; }
+.sk-lines .sk { height: .9rem; }
+.sk-lines .sk:nth-child(2) { width: 86%; }
+.sk-lines .sk:nth-child(3) { width: 62%; }
+.sk-card { animation: none !important; }
+.sk-thumb { aspect-ratio: 16 / 10; border-radius: var(--radius); }
+.sk-line { height: .8rem; margin-top: .7rem; }
+.sk-line.short { width: 40%; }
+.sk-line.mid { width: 70%; }
+.sk-title { height: 2.6rem; width: 55%; margin: .9rem 0 .6rem; border-radius: 8px; }
+.sk-block { height: 360px; margin-top: 1.6rem; border-radius: var(--radius); }
+
+/* Theme switch: a soft circular reveal from the button, or a short colour fade. */
+.theme-toggle { align-self: flex-start; padding: .32rem .65rem; font-size: .8rem; gap: .35rem; }
+.theme-toggle svg { width: 15px; height: 15px; transition: transform .5s var(--ease-spring); }
+.theme-toggle:hover svg { transform: rotate(-20deg); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal .55s var(--ease-out); }
+@keyframes theme-reveal { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); } to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%)); } }
+.theme-fading, .theme-fading * { transition: background-color .35s, color .35s, border-color .35s, fill .35s !important; }
+
+/* Phone menu opens with a short slide. */
+@media (max-width: 760px) {
+  .sidebar.open > :not(.brand-row) { animation: menu-in .28s var(--ease-out) both; }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  .live iframe { opacity: 1; }
+  ::view-transition-new(root), ::view-transition-old(root) { animation: none !important; }
+}

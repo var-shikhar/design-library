@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, mediaSrc, type Card } from './api.ts';
 import { isWaking, onWakingChange } from './wake.ts';
@@ -31,7 +31,32 @@ export function ErrorBox({ error }: { error: unknown }) {
   );
 }
 
-export const Loading = () => <p className="muted">Loading…</p>;
+/** A quiet placeholder while something loads: a few shimmering lines instead of a jump. */
+export const Loading = () => (
+  <div className="sk-lines" role="status" aria-label="Loading"><span className="sk" /><span className="sk" /><span className="sk" /></div>
+);
+
+/** A grid of card-shaped placeholders, so the page keeps its shape while results load. */
+export function GridSkeleton({ count = 8 }: { count?: number }) {
+  return (
+    <ul className="grid" role="status" aria-label="Loading">
+      {Array.from({ length: count }, (_, i) => (
+        <li key={i} className="card sk-card" style={{ '--i': i } as React.CSSProperties}>
+          <div className="sk sk-thumb" /><div className="sk sk-line short" /><div className="sk sk-line" /><div className="sk sk-line mid" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The item page's shape while it loads. */
+export function DetailSkeleton() {
+  return (
+    <div role="status" aria-label="Loading">
+      <div className="sk sk-line short" /><div className="sk sk-title" /><div className="sk sk-line mid" /><div className="sk sk-block" />
+    </div>
+  );
+}
 export const Empty = ({ children }: { children: ReactNode }) => <p className="empty">{children}</p>;
 
 export function Status({ value }: { value?: string }) {
@@ -48,6 +73,9 @@ export const Sample = () => <span className="badge" title="Sample data, not a re
 export function LivePreview({ id, title, width = 1280, height = 800, thumb = false }: { id: string; title: string; width?: number; height?: number; thumb?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(thumb ? 0.25 : 1);
+  const [loaded, setLoaded] = useState(false);
+  // Show the frame even if its load event was missed (for example, served from the cache before React listened).
+  useEffect(() => { setLoaded(false); const t = setTimeout(() => setLoaded(true), 4000); return () => clearTimeout(t); }, [id]);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -58,9 +86,9 @@ export function LivePreview({ id, title, width = 1280, height = 800, thumb = fal
     return () => ro.disconnect();
   }, [width]);
   return (
-    <div ref={box} className={thumb ? 'live live-thumb' : 'live'} style={thumb ? undefined : { height: Math.round(height * scale) }}>
+    <div ref={box} className={`${thumb ? 'live live-thumb' : 'live'}${loaded ? ' is-loaded' : ''}`} style={thumb ? undefined : { height: Math.round(height * scale) }}>
       <iframe src={`/preview/components/${encodeURIComponent(id)}`} sandbox="" referrerPolicy="no-referrer" loading="lazy" title={title}
-        tabIndex={thumb ? -1 : undefined} aria-hidden={thumb || undefined}
+        tabIndex={thumb ? -1 : undefined} aria-hidden={thumb || undefined} onLoad={() => setLoaded(true)}
         style={{ width, height, transform: `scale(${scale})` }} />
     </div>
   );
@@ -119,11 +147,11 @@ export function itemPath(c: { id: string; type?: string }) {
   return `/item/${c.id}`;
 }
 
-export function CardGrid({ items }: { items: Card[] }) {
+export function CardGrid({ items, busy = false }: { items: Card[]; busy?: boolean }) {
   return (
-    <ul className="grid">
-      {items.map((c) => (
-        <li key={c.id} className="card">
+    <ul className="grid" aria-busy={busy || undefined}>
+      {items.map((c, i) => (
+        <li key={c.id} className="card" style={{ '--i': i } as React.CSSProperties}>
           <Link to={itemPath(c)}>
             <Thumb src={c.thumbnail_url} alt={c.name} previewId={c.type === 'component' ? c.id : undefined} kind={c.type} />
             <div className="card-body">
@@ -198,5 +226,55 @@ export function WakeBanner() {
     <div className="wake-banner" role="status" aria-live="polite">
       Waking up the server. On the free plan this can take up to a minute; your request will go through on its own.
     </div>
+  );
+}
+
+type Theme = 'light' | 'dark';
+const THEME_KEY = 'adl-theme';
+
+/** The theme the page shows now: the saved choice, or the device setting. */
+export function currentTheme(): Theme {
+  const saved = document.documentElement.dataset.theme;
+  if (saved === 'light' || saved === 'dark') return saved;
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+/** Apply a saved theme before the first paint, so the page does not flash. */
+export function applySavedTheme() {
+  try { const t = localStorage.getItem(THEME_KEY); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch { /* storage may be blocked */ }
+}
+
+/** Switches between light and dark with a soft circular reveal where the browser supports it. */
+export function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>(() => currentTheme());
+  const flip = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
+    const apply = () => {
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem(THEME_KEY, next); } catch { /* storage may be blocked */ }
+      setTheme(next);
+    };
+    const root = document.documentElement;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (!calm && doc.startViewTransition) {
+      const r = e.currentTarget.getBoundingClientRect();
+      root.style.setProperty('--vt-x', `${Math.round(r.left + r.width / 2)}px`);
+      root.style.setProperty('--vt-y', `${Math.round(r.top + r.height / 2)}px`);
+      doc.startViewTransition(apply);
+    } else if (!calm) {
+      root.classList.add('theme-fading');
+      apply();
+      setTimeout(() => root.classList.remove('theme-fading'), 400);
+    } else apply();
+  };
+  const dark = theme === 'dark';
+  return (
+    <button type="button" className="theme-toggle secondary" onClick={flip} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} title={dark ? 'Light theme' : 'Dark theme'}>
+      {dark
+        ? <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10" cy="10" r="3.6" /><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" strokeLinecap="round" /></svg>
+        : <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8Z" strokeLinejoin="round" /></svg>}
+      <span>{dark ? 'Light' : 'Dark'}</span>
+    </button>
   );
 }

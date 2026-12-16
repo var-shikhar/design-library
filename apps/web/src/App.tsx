@@ -17,7 +17,7 @@ import { Curation } from './pages/Curation.tsx';
 import { AgentIntegration } from './pages/Agents.tsx';
 import { Admin } from './pages/Admin.tsx';
 import { SignIn, Setup } from './pages/SignIn.tsx';
-import { BrandMark, WakeBanner } from './ui.tsx';
+import { BrandMark, ThemeToggle, WakeBanner } from './ui.tsx';
 
 const LIBRARY = [
   ['/', 'Discover'], ['/components', 'Components'], ['/patterns', 'Design patterns'], ['/interactions', 'Interactions'],
@@ -30,7 +30,7 @@ export function App() {
   const nav = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => { setOpen(false); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [pathname]);
   return (
     <div className="layout">
       <aside className={open ? 'sidebar open' : 'sidebar'}>
@@ -65,6 +65,7 @@ export function App() {
           <NavLink to="/pricing">Plans</NavLink>
         </nav>
         <div className="who">
+          <ThemeToggle />
           {user ? (
             <>
               <div className="who-name">{user.name || user.email}</div>
@@ -77,6 +78,7 @@ export function App() {
       <main className="content">
         <WakeBanner />
         <VerifyBanner />
+        <div className="route" key={pathname}>
         <Routes>
           <Route path="/" element={<Discover />} />
           <Route path="/components" element={<Components />} />
@@ -105,6 +107,7 @@ export function App() {
           <Route path="/owner" element={<OwnerPanel />} />
           <Route path="*" element={<p>This page does not exist.</p>} />
         </Routes>
+        </div>
       </main>
     </div>
   );

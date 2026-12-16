@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, type SearchResult } from '../api.ts';
-import { CardGrid, Empty, ErrorBox, Loading, PageHead, SearchIcon, useDebounced, useLoad } from '../ui.tsx';
+import { CardGrid, Empty, ErrorBox, GridSkeleton, PageHead, SearchIcon, useDebounced, useLoad } from '../ui.tsx';
 
 export function KnowledgeList({ type, title, intro }: { type: 'pattern' | 'interaction' | 'anti_pattern'; title: string; intro: string }) {
   const [query, setQuery] = useState('');
@@ -12,7 +12,7 @@ export function KnowledgeList({ type, title, intro }: { type: 'pattern' | 'inter
       <PageHead eyebrow={`Library / ${title.toLowerCase()}`} title={title} lead={intro} count={res.data?.items.length ?? null} countLabel="entries" />
       <div className="filters"><label className="searchbar"><SearchIcon /><input type="search" placeholder={`Search ${title.toLowerCase()}`} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search" /></label></div>
       <ErrorBox error={res.error} />
-      {res.loading && !res.data ? <Loading /> : res.data && (res.data.items.length ? <CardGrid items={res.data.items} /> : <Empty>None yet.</Empty>)}
+      {res.loading && !res.data ? <GridSkeleton /> : res.data && (res.data.items.length ? <CardGrid items={res.data.items} busy={res.loading} /> : <Empty>None yet.</Empty>)}
     </>
   );
 }
