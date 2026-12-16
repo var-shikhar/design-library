@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, type SearchResult } from '../api.ts';
-import { CardGrid, Empty, ErrorBox, Loading, useDebounced, useLoad } from '../ui.tsx';
+import { CardGrid, Empty, ErrorBox, Loading, PageHead, SearchIcon, useDebounced, useLoad } from '../ui.tsx';
 import { useSession } from '../session.tsx';
 import { atLeast } from '../api.ts';
 
@@ -20,10 +20,11 @@ export function Discover() {
   const [worlds, industries, categories] = terms.data ?? [{ items: [] }, { items: [] }, { items: [] }];
   return (
     <>
-      <h1>Discover</h1>
-      <p className="lead">Search human-reviewed design references. Agents get the same results through the API and MCP tools.</p>
+      <PageHead eyebrow="Library index" title="Discover"
+        lead="Search human-reviewed design references. Agents get the same results through the API and MCP tools."
+        count={res.data?.total ?? null} countLabel={res.data?.approved_only ? 'approved entries' : 'entries'} />
       <div className="filters">
-        <input className="search" type="search" placeholder="Try “editorial hero for an architecture studio”" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search" />
+        <label className="searchbar"><SearchIcon /><input type="search" placeholder="Try “editorial hero for an architecture studio”" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search" /></label>
         <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Type">{TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <select value={world} onChange={(e) => setWorld(e.target.value)} aria-label="Design world"><option value="">Any world</option>{worlds.items.map((w: any) => <option key={w.slug} value={w.slug}>{w.name}</option>)}</select>
         <select value={industry} onChange={(e) => setIndustry(e.target.value)} aria-label="Industry"><option value="">Any industry</option>{industries.items.map((t: any) => <option key={t.slug} value={t.slug}>{t.label ?? t.name ?? t.slug}</option>)}</select>
@@ -33,7 +34,6 @@ export function Discover() {
       <ErrorBox error={res.error} />
       {res.loading && !res.data ? <Loading /> : res.data && (
         <>
-          <p className="muted">{res.data.total} result{res.data.total === 1 ? '' : 's'}{res.data.approved_only ? ', approved items only' : ''}</p>
           {res.data.items.length ? <CardGrid items={res.data.items} /> : <Empty>Nothing matches yet. Try fewer words or clear a filter.</Empty>}
         </>
       )}

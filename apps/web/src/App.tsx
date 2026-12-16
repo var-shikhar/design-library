@@ -1,4 +1,5 @@
-import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from './session.tsx';
 import { atLeast } from './api.ts';
 import { SignUp, Verify, Reset, Invite, VerifyBanner } from './pages/Account.tsx';
@@ -16,7 +17,7 @@ import { Curation } from './pages/Curation.tsx';
 import { AgentIntegration } from './pages/Agents.tsx';
 import { Admin } from './pages/Admin.tsx';
 import { SignIn, Setup } from './pages/SignIn.tsx';
-import { WakeBanner } from './ui.tsx';
+import { BrandMark, WakeBanner } from './ui.tsx';
 
 const LIBRARY = [
   ['/', 'Discover'], ['/components', 'Components'], ['/patterns', 'Design patterns'], ['/interactions', 'Interactions'],
@@ -27,10 +28,16 @@ export function App() {
   const { user, signOut, switchWorkspace } = useSession();
   const spaces = user?.workspaces ?? [];
   const nav = useNavigate();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(false); }, [pathname]);
   return (
     <div className="layout">
-      <aside className="sidebar">
-        <div className="brand">Agent Design Library</div>
+      <aside className={open ? 'sidebar open' : 'sidebar'}>
+        <div className="brand-row">
+          <Link to="/" className="brand"><BrandMark /><span>Agent Design Library<small>Reviewed references</small></span></Link>
+          <button className="menu-toggle secondary" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{open ? 'Close' : 'Menu'}</button>
+        </div>
         {user && spaces.length > 1 && (
           <label className="ws-switch">Workspace
             <select value={user.workspace?.id} onChange={async (e) => { await switchWorkspace(e.target.value); nav('/'); }}>
@@ -38,11 +45,13 @@ export function App() {
             </select>
           </label>
         )}
-        {user && spaces.length <= 1 && user.workspace && <div className="muted">{user.workspace.name}</div>}
-        <nav aria-label="Library">
+        {user && spaces.length <= 1 && user.workspace && <div className="ws-name">{user.workspace.name}</div>}
+        <nav aria-label="Library" className="numbered">
+          <div className="nav-label">Library</div>
           {LIBRARY.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
         </nav>
         <nav aria-label="Work">
+          <div className="nav-label">Work</div>
           {atLeast(user, 'agent') && <NavLink to="/imports">Import centre</NavLink>}
           {atLeast(user, 'curator') && <NavLink to="/curation">Curation studio</NavLink>}
           <NavLink to="/agents">Agent integration</NavLink>
@@ -51,17 +60,18 @@ export function App() {
           {user?.owner && <NavLink to="/owner">Owner panel</NavLink>}
         </nav>
         <nav aria-label="About">
+          <div className="nav-label">About</div>
           <NavLink to="/welcome">About</NavLink>
           <NavLink to="/pricing">Plans</NavLink>
         </nav>
         <div className="who">
           {user ? (
             <>
-              <div>{user.name || user.email}</div>
-              <div className="muted">{user.role}</div>
+              <div className="who-name">{user.name || user.email}</div>
+              <div className="who-role">{user.role}</div>
               <button className="link" onClick={async () => { await signOut(); nav('/'); }}>Sign out</button>
             </>
-          ) : <><NavLink to="/signin">Sign in</NavLink> · <NavLink to="/signup">Create an account</NavLink></>}
+          ) : <div className="who-actions"><Link className="button" to="/signin">Sign in</Link><Link className="button secondary" to="/signup">Create an account</Link></div>}
         </div>
       </aside>
       <main className="content">

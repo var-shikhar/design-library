@@ -66,10 +66,51 @@ export function LivePreview({ id, title, width = 1280, height = 800, thumb = fal
   );
 }
 
-export function Thumb({ src, alt, previewId }: { src?: string | null; alt: string; previewId?: string }) {
+export function Thumb({ src, alt, previewId, kind }: { src?: string | null; alt: string; previewId?: string; kind?: string }) {
   if (src) return <img className="thumb" src={mediaSrc(src)} alt={alt} loading="lazy" />;
   if (previewId) return <LivePreview id={previewId} title={`Live preview of ${alt}`} thumb />;
+  if (kind) {
+    return (
+      <div className={`thumb tile tile-${kind}`} aria-hidden="true">
+        <span className="tile-kind"><span>{kind.replace(/_/g, ' ')}</span><span>ADL</span></span>
+        <span className="tile-word">{alt}</span>
+      </div>
+    );
+  }
   return <div className="thumb thumb-empty" aria-label="No picture yet">No picture</div>;
+}
+
+/** The library's own mark: an index card with one marked row. Original artwork. */
+export function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none">
+        <rect x="2" y="3" width="12" height="2" rx="1" fill="currentColor" />
+        <rect x="2" y="7" width="8" height="2" rx="1" fill="#ff4f1a" />
+        <rect x="2" y="11" width="10" height="2" rx="1" fill="currentColor" opacity=".55" />
+      </svg>
+    </span>
+  );
+}
+
+export function SearchIcon() {
+  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="m13.5 13.5 4 4" strokeLinecap="round" /></svg>;
+}
+
+/** Page header: a small label, the title, the intro, and an optional big number on the right. */
+export function PageHead({ eyebrow, title, lead, count, countLabel }: { eyebrow: string; title: ReactNode; lead?: ReactNode; count?: number | string | null; countLabel?: string }) {
+  return (
+    <header className="page-head">
+      <div>
+        <p className="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        {lead && <p className="lead">{lead}</p>}
+      </div>
+      {count !== undefined && count !== null && (
+        <div className="page-head-side"><div className="big-count">{count}</div>{countLabel && <div className="big-count-label">{countLabel}</div>}</div>
+      )}
+    </header>
+  );
 }
 
 export function itemPath(c: { id: string; type?: string }) {
@@ -84,16 +125,21 @@ export function CardGrid({ items }: { items: Card[] }) {
       {items.map((c) => (
         <li key={c.id} className="card">
           <Link to={itemPath(c)}>
-            <Thumb src={c.thumbnail_url} alt={c.name} previewId={c.type === 'component' ? c.id : undefined} />
+            <Thumb src={c.thumbnail_url} alt={c.name} previewId={c.type === 'component' ? c.id : undefined} kind={c.type} />
             <div className="card-body">
-              <div className="card-title">{c.name}</div>
-              <div className="card-meta">
+              <div className="card-id">
+                <span>{c.id}</span>
                 <span>{c.type.replace(/_/g, ' ')}</span>
-                {c.category && <span>{c.category}</span>}
-                {c.world && <span>{c.world}</span>}
-                {c.sample && <Sample />}
-                {c.status && c.status !== 'approved' && <Status value={c.status} />}
+                {c.category && c.type === 'component' && <span>{c.category.replace(/-/g, ' ')}</span>}
               </div>
+              <div className="card-title">{c.name}</div>
+              {(c.world || c.sample || (c.status && c.status !== 'approved')) && (
+                <div className="card-meta">
+                  {c.world && <span>{c.world.replace(/-/g, ' ')}</span>}
+                  {c.sample && <Sample />}
+                  {c.status && c.status !== 'approved' && <Status value={c.status} />}
+                </div>
+              )}
               {c.description && <p className="card-desc">{c.description}</p>}
               {c.why && <p className="card-why">Matched: {c.why.join(', ')}</p>}
             </div>

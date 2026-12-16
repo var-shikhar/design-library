@@ -1,21 +1,23 @@
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.ts';
-import { CardGrid, ErrorBox, Facts, Loading, Section, useLoad } from '../ui.tsx';
+import { CardGrid, ErrorBox, Facts, Loading, PageHead, Section, useLoad } from '../ui.tsx';
 
 export function Worlds() {
   const res = useLoad(() => api('/worlds'), []);
   return (
     <>
-      <h1>Design worlds</h1>
-      <p className="lead">Sixteen broad visual languages. Administrators can edit them without changing code.</p>
+      <PageHead eyebrow="Library / design worlds" title="Design worlds" lead="Broad visual languages. Administrators can edit them without changing code." count={res.data?.items?.length ?? null} countLabel="worlds" />
       <ErrorBox error={res.error} />
       {res.loading && !res.data ? <Loading /> : (
-        <ul className="list-cards">
-          {(res.data?.items ?? []).map((w: any) => (
-            <li key={w.slug} className="panel">
-              <h2><Link to={`/worlds/${w.slug}`}>{w.name}</Link></h2>
-              <p>{w.description}</p>
-              <p className="muted">{w.reference_count} references · {w.component_count} components</p>
+        <ul className="world-index">
+          {(res.data?.items ?? []).map((w: any, i: number) => (
+            <li key={w.slug}>
+              <Link to={`/worlds/${w.slug}`}>
+                <span className="world-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="world-name">{w.name}</span>
+                <span className="world-desc">{w.description}</span>
+                <span className="world-count">{w.reference_count} ref · {w.component_count} cmp</span>
+              </Link>
             </li>
           ))}
         </ul>

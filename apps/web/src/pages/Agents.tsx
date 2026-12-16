@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { atLeast } from '../api.ts';
 import { useSession } from '../session.tsx';
-import { Section } from '../ui.tsx';
+import { Section, PageHead } from '../ui.tsx';
 
 const TOOLS = [
   ['preview_references', 'ids or query, category, design_world, industry, limit, preview, max_tokens', 'A set of references with a light preview and their sections. Start here for parts.'],
@@ -20,8 +20,7 @@ export function AgentIntegration() {
   const http = JSON.stringify({ mcpServers: { 'agent-design-library': { type: 'http', url: `${origin}/mcp`, headers: { Authorization: 'Bearer adl_…' } } } }, null, 2);
   return (
     <>
-      <h1>Agent integration</h1>
-      <p className="lead">Agents read the library through seven read-only MCP tools or the REST API. Both return only approved items, keep answers small, and give pictures as links.</p>
+      <PageHead eyebrow="For agents" title="Agent integration" lead="Agents read the library through seven read-only MCP tools or the REST API. Both return only approved items, keep answers small, and give pictures as links." />
       <Section title="How agents should use it">
         <ol>
           <li>Call <code>preview_references</code> for a few references. Each comes with a one-line look, a picture link and its sections with their sizes in tokens.</li>

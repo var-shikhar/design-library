@@ -23,16 +23,15 @@ export function ItemDetail() {
   const pages: { url: string; title: string; screenshots: Record<string, string> }[] = d.visuals?.pages ?? [];
   return (
     <>
-      <p><Link to="/">← Discover</Link></p>
+      <p className="back"><Link to="/">← Discover</Link></p>
       <header className="detail-head">
+        <p className="eyebrow">{d.id} / {d.type?.replace(/_/g, ' ')}</p>
         <h1>{d.name}</h1>
-        <div className="card-meta">
-          <span>{d.type?.replace(/_/g, ' ')}</span>
-          {d.category && <span>{d.category}{d.variation ? ` · ${d.variation}` : ''}</span>}
-          {d.world && <Link to={`/worlds/${d.world}`}>{d.world}</Link>}
+        <div className="detail-meta">
+          {d.category && <span>{d.category.replace(/-/g, ' ')}{d.variation ? ` · ${d.variation}` : ''}</span>}
+          {d.world && <Link to={`/worlds/${d.world}`}>{d.world.replace(/-/g, ' ')}</Link>}
           <Status value={d.status} />
           {d.sample && <Sample />}
-          <code>{d.id}</code>
         </div>
         {d.description && <p className="lead">{d.description}</p>}
         {d.url && <p className="muted">Source: {d.url}</p>}

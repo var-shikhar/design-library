@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, type SearchResult } from '../api.ts';
-import { CardGrid, Empty, ErrorBox, Facts, Loading, Section, useLoad } from '../ui.tsx';
+import { CardGrid, Empty, ErrorBox, Facts, Loading, PageHead, Section, useLoad } from '../ui.tsx';
 
 export function Tokens() {
   const res = useLoad<SearchResult>(() => api('/tokens', { query: { limit: 50 } }), []);
   const [id, setId] = useState('');
   return (
     <>
-      <h1>Design systems and tokens</h1>
-      <p className="lead">Colours, type, spacing, radii, shadows, motion and breakpoints observed on approved references.</p>
+      <PageHead eyebrow="Library / tokens" title="Design systems and tokens" lead="Colours, type, spacing, radii, shadows, motion and breakpoints observed on approved references." count={res.data?.items.length ?? null} countLabel="token sets" />
       <form className="filters" onSubmit={(e) => { e.preventDefault(); if (id) location.assign(`/tokens/${encodeURIComponent(id.trim())}`); }}>
         <input value={id} onChange={(e) => setId(e.target.value)} placeholder="Open tokens for REF-…, CMP-… or TOK-…" aria-label="Id" />
         <button>Open</button>

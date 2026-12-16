@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, type SearchResult } from '../api.ts';
-import { CardGrid, Empty, ErrorBox, Loading, useLoad } from '../ui.tsx';
+import { CardGrid, Empty, ErrorBox, Loading, PageHead, useLoad } from '../ui.tsx';
 
 export function Components() {
   const [category, setCategory] = useState('');
@@ -9,8 +9,9 @@ export function Components() {
   const res = useLoad<SearchResult>(() => api('/components', { query: { category, device, limit: 50 } }), [category, device]);
   return (
     <>
-      <h1>Components</h1>
-      <p className="lead">Each component has its own id, links to its category and source, and carries screenshots per screen width.</p>
+      <PageHead eyebrow="Library / components" title="Components"
+        lead="Each component has its own id, links to its category and source, and shows a live preview drawn from its own code."
+        count={res.data?.items.length ?? null} countLabel="shown" />
       <div className="chips-bar" role="group" aria-label="Category">
         <button className={category === '' ? 'chip on' : 'chip'} onClick={() => setCategory('')}>All</button>
         {(cats.data?.items ?? []).map((t: any) => (
