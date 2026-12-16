@@ -6,6 +6,7 @@ import { notFound, badRequest } from '../errors.ts';
 import { slug } from '../domain/schemas.ts';
 import { tokensToCss } from '../analysis/tokens.ts';
 import type { TokenSet } from '../domain/schemas.ts';
+import { htmlToReact } from '../export/react.ts';
 
 /**
  * Progressive retrieval for agents and people. Search returns small Level 1 cards; a caller asks for
@@ -35,6 +36,8 @@ export const searchInput = z.object({
   tags: csv(10).optional(),
   min_quality: z.coerce.number().min(0).max(100).optional(),
   include_unapproved: bool.default(false),
+  /** Components only: true keeps those with code you may copy. */
+  has_code: bool.optional(),
   limit: z.coerce.number().int().min(1).max(50).default(10),
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
   compact: bool.default(true),
@@ -109,7 +112,7 @@ interface Candidate {
   type: ItemType; id: string; name: string; category: string | null; variation?: string | null;
   primary_world: string | null; worlds: string[]; industries: string[]; description: string;
   thumbnail_key: string | null; quality: number | null; responsive: boolean; completeness: number;
-  text_rank: number; status: string; is_sample: boolean;
+  text_rank: number; status: string; is_sample: boolean; has_code?: boolean;
 }
 
 interface Vocab { categories: Map<string, string>; worlds: Map<string, string>; industries: Map<string, string> }
@@ -160,8 +163,10 @@ async function candidates(ctx: Ctx, f: z.infer<typeof searchInput>, allowUnappro
     if (f.device) add('? = ANY(c.devices)', f.device);
     if (f.tags?.length) add('c.tags @> ?', f.tags);
     if (f.min_quality !== undefined) add('c.quality >= ?', f.min_quality);
+    const hasCode = `(c.manifest->'implementation'->>'html' IS NOT NULL AND c.reconstruction_status IN (${[...CODE_OK].map((s) => `'${s}'`).join(',')}))`;
+    if (f.has_code !== undefined) w.push(f.has_code ? hasCode : `NOT ${hasCode}`);
     const rows = await many(ctx.db,
-      `SELECT c.id, c.name, c.category, c.variation, c.primary_world, c.worlds, c.industries, c.description, c.thumbnail_key, c.quality,
+      `SELECT ${hasCode} AS has_code, c.id, c.name, c.category, c.variation, c.primary_world, c.worlds, c.industries, c.description, c.thumbnail_key, c.quality,
               c.responsive, c.status, c.is_sample, c.devices, c.scores, c.analysis->'observed'->'responsive'->'viewports' AS viewports,
               CASE WHEN $1::text IS NULL THEN 0 ELSE ts_rank_cd(c.search, to_tsquery('english', coalesce($1,''))) END AS text_rank
          FROM components c WHERE ${w.join(' AND ')} ORDER BY c.id LIMIT 500`, p);
@@ -171,6 +176,7 @@ async function candidates(ctx: Ctx, f: z.infer<typeof searchInput>, allowUnappro
         worlds: r.worlds, industries: r.industries, description: r.description, thumbnail_key: r.thumbnail_key,
         quality: r.quality == null ? null : Number(r.quality), responsive: r.responsive || (Array.isArray(r.viewports) && r.viewports.length >= 2),
         completeness: Number(r.scores?.parts?.completeness ?? 0), text_rank: Number(r.text_rank), status: r.status, is_sample: r.is_sample,
+        has_code: r.has_code === true,
       });
     }
   }
@@ -318,6 +324,7 @@ export async function searchDesign(ctx: Ctx, input: unknown = {}) {
     why: f.compact ? undefined : why,
     status: c.status !== 'approved' ? c.status : undefined,
     sample: c.is_sample || undefined,
+    has_code: c.has_code || undefined,
   }));
 
   // Context control: drop the lowest-ranked cards until the answer fits the caller's budget.
@@ -366,7 +373,10 @@ async function provenanceShort(ctx: Ctx, ownerType: string, id: string) {
 const pick = <T extends Record<string, any>>(o: T | null | undefined, keys: (keyof T)[]) =>
   (o ? Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])) : undefined);
 
-interface ComponentView { viewport?: 'desktop' | 'tablet' | 'mobile'; include_behaviour?: boolean; include_guidance?: boolean; include_code?: boolean }
+interface ComponentView { viewport?: 'desktop' | 'tablet' | 'mobile'; include_behaviour?: boolean; include_guidance?: boolean; include_code?: boolean; code_format?: CodeFormat }
+
+export const CODE_FORMATS = ['html', 'react', 'both'] as const;
+export type CodeFormat = typeof CODE_FORMATS[number];
 
 /** Statuses whose code may be handed out: reuse was authorised, or the code is our own. */
 const CODE_OK = new Set(['original_authorised', 'independently_reconstructed', 'human_authored']);
@@ -435,14 +445,49 @@ async function componentAt(ctx: Ctx, id: string, level: number, view: ComponentV
     limitations: a.limitations,
     scores: c.scores && { total: c.scores.total, parts: c.scores.parts, method: c.scores.method },
     provenance: await provenanceShort(ctx, 'component', id),
-    implementation: code && {
-      ...two.implementation, hint: undefined,
-      html: view.include_code === false ? undefined : (impl.html ?? await ctx.storage.get(code.storage_key).then((b) => b.toString('utf8'), () => undefined)),
-      changes: c.manifest?.changes,
-      preview_styles: await previewStyles(ctx, impl),
-    },
+    implementation: code && await implementationAt(ctx, c, impl, code, view, two.implementation),
     version: c.version,
   });
+}
+
+/** The code part of a level 3 component: HTML, React or both, as the caller asked. */
+async function implementationAt(ctx: Ctx, c: any, impl: any, code: any, view: ComponentView, base: any) {
+  const format = view.code_format ?? 'html';
+  const html: string | undefined = view.include_code === false ? undefined
+    : (impl.html ?? await ctx.storage.get(code.storage_key).then((b) => b.toString('utf8'), () => undefined));
+  return {
+    ...base, hint: undefined,
+    html: format === 'react' ? undefined : html,
+    react: html && format !== 'html' ? reactOf(c, impl, html, await provenanceShort(ctx, 'component', c.id)) : undefined,
+    changes: c.manifest?.changes,
+    preview_styles: await previewStyles(ctx, impl),
+  };
+}
+
+function reactOf(c: any, impl: any, html: string, prov: any) {
+  const credit = [`${c.name}, from the Agent Design Library.`, prov?.attribution, prov?.licence ? `Licence: ${prov.licence}.` : '']
+    .filter(Boolean).join(' ').replace(/\.\./g, '.');
+  const r = htmlToReact(html, { name: c.name, styling: impl.styling, credit });
+  return { component_name: r.name, files: r.files, jsx: r.jsx, css: r.css, notes: r.notes };
+}
+
+/** Just a component's code, as React or HTML: what the portal's Copy buttons and agents that only want code ask for. */
+export async function getComponentCode(ctx: Ctx, id: string, formatIn: unknown = 'react') {
+  const format = z.enum(['html', 'react']).parse(formatIn ?? 'react');
+  if (!/^CMP-/i.test(id)) throw badRequest('component_id should look like CMP-…');
+  const c = await one(ctx.db, 'SELECT * FROM components WHERE id=$1', [id]);
+  if (!c) throw notFound('Component', id);
+  assertVisible(ctx, c, 'Component', id);
+  const media = await mediaFor(ctx, 'component', id);
+  const code = CODE_OK.has(c.reconstruction_status) ? media.find((m: any) => m.kind === 'code') : undefined;
+  const impl = c.manifest?.implementation ?? {};
+  const html: string | undefined = code ? (impl.html ?? await ctx.storage.get(code.storage_key).then((b) => b.toString('utf8'), () => undefined)) : undefined;
+  if (!html) return { id, name: c.name, format, available: false };
+  const prov = await provenanceShort(ctx, 'component', id);
+  const provenance = pick(prov ?? {}, ['source_url', 'licence', 'attribution']);
+  const base = { id, name: c.name, format, available: true, styling: impl.styling, requires: impl.requires, provenance };
+  if (format === 'html') return prune({ ...base, html });
+  return prune({ ...base, ...reactOf(c, impl, html, prov) });
 }
 
 /**
@@ -549,6 +594,7 @@ export const componentRefInput = z.object({
   include_behaviour: bool.default(true),
   include_guidance: bool.default(true),
   include_code: bool.default(true),
+  code_format: z.enum(CODE_FORMATS).default('html'),
   detail_level: z.coerce.number().int().min(2).max(3).default(3),
 }).strict();
 

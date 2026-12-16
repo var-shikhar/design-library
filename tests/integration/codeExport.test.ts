@@ -1,0 +1,124 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import ts from 'typescript';
+import type { FastifyInstance } from 'fastify';
+import { freshDb, TEST_DB_URL } from '../helpers/db.ts';
+import type { Db } from '#core/db/index.ts';
+import { loadConfig } from '#core/config.ts';
+import { createStorage } from '#core/storage/index.ts';
+import { SYSTEM, ANONYMOUS, type Actor } from '#core/context.ts';
+import type { Runtime } from '#core/bootstrap.ts';
+import { seedTaxonomy } from '#core/seed.ts';
+import { addReferenceSet } from '#core/services/referenceSets.ts';
+import { runKitPilot } from '#core/services/recreated.ts';
+import { getComponentReference, getComponentCode, searchDesign } from '#core/services/retrieval.ts';
+import { SOURCE_KITS } from '#core/recreate/sources.ts';
+import { buildServer } from '../../apps/api/src/server.ts';
+
+// Every component with code must come out as React that compiles. The kit is made up and held in
+// memory; the showcase components are this project's own. Nothing here reaches another website.
+
+const MIT = 'MIT License\n\nCopyright (c) 2026 Someone\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.';
+const KIT_PAGES = [
+  '<header class="bg-white"><div class="mx-auto flex h-16 items-center gap-8 px-4"><a class="block text-teal-600" href="#"><span class="sr-only">Home</span><svg class="h-8" viewBox="0 0 28 24" fill="none"><path d="M0 0h28v24H0z" fill="currentColor"/></svg></a><nav aria-label="Global"><ul class="flex items-center gap-6 text-sm"><li><a class="text-gray-500 transition hover:text-gray-500/75" href="#"> About </a></li></ul></nav></div></header>',
+  '<form action="#" class="space-y-4"><label for="Email" class="block text-sm">Email</label><input type="email" id="Email" placeholder="you@example.com" class="mt-1 w-full"><label class="flex gap-2"><input type="checkbox" checked> <span>Keep me posted</span></label><textarea class="w-full" rows="4">Hello</textarea><select><option>One</option><option selected>Two</option></select><button type="submit" class="rounded bg-indigo-600 px-4 py-2 text-white" onclick="go()">Send</button></form>',
+  '<section style="background-image: url(placeholder.svg); --gap: 2rem"><h2 class="text-3xl font-bold">Prices &amp; plans {yearly}</h2><p>Pay <strong>$20</strong> / month</p><img src="https://images.example/a.jpg" alt="A person"></section>',
+];
+
+let db: Db;
+let rt: Runtime;
+let app: FastifyInstance;
+before(async () => {
+  db = await freshDb();
+  const dir = await mkdtemp(path.join(tmpdir(), 'dil-code-'));
+  const config = loadConfig({ ...process.env, DATABASE_URL: TEST_DB_URL, DIL_STORAGE_DIR: dir, DIL_CAPTURE_ENGINE: 'static', DIL_PUBLIC_READ: 'true' });
+  const storage = createStorage(config.storage);
+  rt = { config, db, storage, ctx: (actor: Actor = SYSTEM) => ({ db, storage, config, actor }), close: async () => {} };
+  await seedTaxonomy(rt.ctx());
+  await addReferenceSet(rt.ctx(), 'showcase-reel', { shoot: false });
+  const files = new Map<string, Buffer>([['LICENSE', Buffer.from(MIT)]]);
+  SOURCE_KITS.hyperui!.pilot.slice(0, KIT_PAGES.length).forEach((item, i) => files.set(item.path, Buffer.from(`<!doctype html><html><body>${KIT_PAGES[i]}</body></html>`)));
+  const run = await runKitPilot(rt.ctx(), 'hyperui', files, { limit: KIT_PAGES.length, shoot: false });
+  assert.equal(run.created.length, KIT_PAGES.length);
+  app = await buildServer(rt);
+});
+after(async () => { await app.close(); await db.end(); });
+
+function compiles(id: string, jsx: string): void {
+  const out = ts.transpileModule(jsx, { reportDiagnostics: true, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }, fileName: 'C.jsx' });
+  const errs = (out.diagnostics ?? []).map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n'));
+  assert.deepEqual(errs, [], `${id} should compile as JSX:\n${jsx}`);
+}
+
+test('every component with code converts to React that compiles, and keeps its credit', async () => {
+  const ids = (await db.query(`SELECT id FROM components WHERE manifest->'implementation'->>'html' IS NOT NULL ORDER BY id`)).rows.map((r) => r.id as string);
+  assert.ok(ids.length >= 10, `expected the showcase and kit components, got ${ids.length}`);
+  for (const id of ids) {
+    const r = await getComponentCode(rt.ctx(), id, 'react') as any;
+    assert.equal(r.available, true, id);
+    assert.match(r.jsx, /export default function [A-Z]\w*\(\)/, id);
+    assert.ok(!/<script|\bonclick=|\bonClick=|\bclass=/i.test(r.jsx), `${id} has no scripts, handlers or class=`);
+    assert.match(r.jsx, /^\/\/ .*Licence: /, `${id} names its licence`);
+    compiles(id, r.jsx);
+    if (r.css) assert.match(r.jsx, new RegExp(`import '\\./${r.component_name}\\.css';`), id);
+  }
+});
+
+test('the full record gives React, HTML or both on request', async () => {
+  const id = (await db.query(`SELECT id FROM components WHERE manifest->'implementation'->>'html' IS NOT NULL ORDER BY id LIMIT 1`)).rows[0].id;
+  const html = await getComponentReference(rt.ctx(), { component_id: id, detail_level: 3, include_code: true }) as any;
+  assert.ok(html.implementation.html && !html.implementation.react, 'HTML is the default');
+  const react = await getComponentReference(rt.ctx(), { component_id: id, detail_level: 3, include_code: true, code_format: 'react' }) as any;
+  assert.ok(!react.implementation.html && react.implementation.react.jsx);
+  const both = await getComponentReference(rt.ctx(), { component_id: id, detail_level: 3, include_code: true, code_format: 'both' }) as any;
+  assert.ok(both.implementation.html && both.implementation.react.jsx);
+});
+
+test('drafts stay private: the code routes answer only for approved components', async () => {
+  const id = (await db.query(`SELECT id FROM components WHERE manifest->'implementation'->>'html' IS NOT NULL ORDER BY id LIMIT 1`)).rows[0].id;
+  const hidden = await app.inject({ method: 'GET', url: `/api/v1/components/${id}/react` });
+  assert.equal(hidden.statusCode, 404);
+  await db.query(`UPDATE components SET status='approved'`);
+
+  const react = await app.inject({ method: 'GET', url: `/api/v1/components/${id}/react` });
+  assert.equal(react.statusCode, 200);
+  assert.equal(react.json().format, 'react');
+  assert.ok(react.json().jsx);
+  assert.ok(react.json().provenance.licence);
+  const html = await app.inject({ method: 'GET', url: `/api/v1/components/${id}/code?format=html` });
+  assert.equal(html.statusCode, 200);
+  assert.ok(html.json().html);
+  assert.equal(html.json().jsx, undefined);
+  const bad = await app.inject({ method: 'GET', url: `/api/v1/components/${id}/code?format=vue` });
+  assert.equal(bad.statusCode, 400);
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/components/CMP-9999/react' })).statusCode, 404);
+});
+
+test('has_code keeps only components with code', async () => {
+  const last = (await db.query(`SELECT id FROM components ORDER BY id DESC LIMIT 1`)).rows[0].id as string;
+  await db.query(`UPDATE components SET manifest = manifest #- '{implementation,html}' WHERE id=$1`, [last]);
+  const all = await searchDesign(rt.ctx(ANONYMOUS), { reference_type: 'component', limit: 50 }) as any;
+  const coded = await searchDesign(rt.ctx(ANONYMOUS), { reference_type: 'component', has_code: true, limit: 50 }) as any;
+  assert.ok(coded.items.length > 0);
+  assert.ok(coded.items.every((c: any) => c.has_code === true));
+  assert.ok(all.items.some((c: any) => c.id === last), 'the one without code is still listed without the filter');
+  assert.ok(!coded.items.some((c: any) => c.id === last), 'and left out with it');
+  assert.equal(coded.items.length, all.items.length - 1);
+  const viaApi = await app.inject({ method: 'GET', url: '/api/v1/components?has_code=true&limit=50' });
+  assert.equal(viaApi.statusCode, 200);
+  assert.equal(viaApi.json().items.length, coded.items.length);
+});
+
+test('llms.txt maps the library for agents in plain text', async () => {
+  const res = await app.inject({ method: 'GET', url: '/llms.txt', headers: { host: 'lib.test' } });
+  assert.equal(res.statusCode, 200);
+  assert.match(String(res.headers['content-type']), /^text\/plain/);
+  const body = res.body;
+  assert.match(body, /^# Design Library/);
+  for (const want of ['## Start here', '## Components', '## Rules', '/api/v1/components/{id}/react', '/mcp', 'code_format']) assert.ok(body.includes(want), want);
+  assert.match(body, /\/api\/v1\/components\/CMP-\d{4}\/react/);
+  assert.ok(!/localhost/.test(body));
+});

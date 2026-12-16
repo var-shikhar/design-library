@@ -4,6 +4,7 @@ import { api, atLeast, mediaSrc } from '../api.ts';
 import { useSession } from '../session.tsx';
 import { formatHtml } from '../formatHtml.ts';
 import { CardGrid, DEVICES, DevicePreview, ErrorBox, DetailSkeleton, Facts, Sample, Section, Status, useLoad, type Device } from '../ui.tsx';
+import { ComponentCard, useCategoryNames } from './Library.tsx';
 
 const VIEWPORTS: Device[] = ['desktop', 'tablet', 'mobile'];
 
@@ -13,6 +14,12 @@ export function ItemDetail() {
   const { user } = useSession();
   const isComponent = id.startsWith('CMP-');
   const isReference = id.startsWith('REF-');
+  if (isComponent) return <ComponentPage key={id} id={id} />;
+  return <OtherItem key={id} id={id} isReference={isReference} user={user} />;
+}
+
+function OtherItem({ id, isReference, user }: { id: string; isReference: boolean; user: ReturnType<typeof useSession>['user'] }) {
+  const isComponent = false;
   const item = useLoad(() => api(isComponent ? `/components/${id}` : `/references/${id}`, { query: { detail_level: 3 } }), [id]);
   const related = useLoad(() => (isComponent || isReference ? api(`/references/${id}/related`, { query: { limit: 12 } }) : Promise.resolve(null)), [id]);
   // On a phone, start with the phone size so the component is shown at its real size, not shrunk.
@@ -74,8 +81,7 @@ export function ItemDetail() {
           <DevicePreview key={`${d.id}-${vp}`} id={d.id} title={`${d.name} at ${DEVICES[vp].label.toLowerCase()} width`} device={vp} />
         </Section>
       )}
-      {d.implementation?.html && <Code impl={d.implementation} provenance={d.provenance} />}
-      {d.summary && <Section title="Summary"><p>{d.summary}</p></Section>}
+            {d.summary && <Section title="Summary"><p>{d.summary}</p></Section>}
       {d.guidance && <Section title="Guidance"><Facts data={d.guidance} /></Section>}
 
       <div className="evidence">
@@ -98,20 +104,134 @@ export function ItemDetail() {
   );
 }
 
-/** The reusable HTML of a recreated component, with what was changed from its source. Shown as text; nothing runs. */
-function Code({ impl, provenance }: { impl: any; provenance: any }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => { try { await navigator.clipboard.writeText(impl.html); setCopied(true); } catch { setCopied(false); } };
-  const src: string | undefined = provenance?.source_url;
-  const pretty = useMemo(() => formatHtml(impl.html), [impl.html]);
+/**
+ * One component, laid out for people: a big live preview at three screen sizes, the code to copy as
+ * HTML or React, and the source and licence. The fuller record stays one click away.
+ */
+function ComponentPage({ id }: { id: string }) {
+  const { user } = useSession();
+  const label = useCategoryNames();
+  const item = useLoad(() => api(`/components/${id}`, { query: { detail_level: 3 } }), [id]);
+  const [vp, setVp] = useState<Device>(() => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches ? 'mobile' : 'desktop'));
+  const more = useLoad(() => (item.data?.category ? api('/components', { query: { category: item.data.category, has_code: true, limit: 7 } }) : Promise.resolve(null)), [item.data?.category]);
+  if (item.error) return <ErrorBox error={item.error} />;
+  if (!item.data) return <DetailSkeleton />;
+  const d = item.data;
+  const impl = d.implementation;
+  const prov = d.provenance ?? {};
+  const others = ((more.data?.items ?? []) as any[]).filter((c) => c.id !== d.id).slice(0, 6);
   return (
-    <Section title="Code" note={`HTML with ${impl.styling ?? 'plain'} classes${impl.requires?.length ? `; needs ${impl.requires.map((r: any) => `${r.name}${r.version ? ` ${r.version}` : ''}`).join(', ')}` : ''}. Text and pictures are placeholders.`}>
-      <p><button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy the HTML'}</button> <span className="muted">{Math.round((impl.html.length / 1024) * 10) / 10} KB</span></p>
-      <pre className="code"><code>{pretty}</code></pre>
-      {impl.changes?.length ? <><h3>What we changed from the source</h3><Facts data={impl.changes} /></> : null}
-      {src && /^https?:\/\//i.test(src) && <p className="muted wrap">Source file: <a href={src} target="_blank" rel="noreferrer noopener">{src}</a>{provenance?.licence ? ` (${provenance.licence})` : ''}</p>}
-      {provenance?.attribution && <p className="muted">{provenance.attribution}</p>}
-    </Section>
+    <article className="cpage">
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link to="/components">Components</Link><span aria-hidden="true">/</span>
+        {d.category ? <Link to={`/components/${d.category}`}>{label(d.category)}</Link> : <span>Other</span>}
+      </nav>
+      <header className="cpage-head">
+        <h1>{d.name}</h1>
+        {d.description && <p className="lead">{d.description}</p>}
+        <div className="cpage-tags">
+          {impl?.html ? <><span className="tag">HTML</span><span className="tag">React</span></> : <span className="tag">No code yet</span>}
+          {impl?.styling === 'tailwind' && <span className="tag">Tailwind CSS</span>}
+          {impl?.styling === 'css' && <span className="tag">Plain CSS</span>}
+          {prov.licence && <span className="tag">{prov.licence} licence</span>}
+          {d.status !== 'approved' && <Status value={d.status} />}
+        </div>
+      </header>
+
+      {impl?.html ? (
+        <section className="cpage-preview" aria-label="Preview">
+          <div className="tabs" role="tablist" aria-label="Screen size">
+            {VIEWPORTS.map((v) => <button key={v} role="tab" aria-selected={vp === v} className={vp === v ? 'tab on' : 'tab'} onClick={() => setVp(v)}>{DEVICES[v].label} <span className="muted">{DEVICES[v].width}</span></button>)}
+          </div>
+          {impl.preview_styles === 'missing' && <p className="notice">This component's stylesheet is not stored yet, so the preview shows it unstyled.</p>}
+          <DevicePreview key={`${d.id}-${vp}`} id={d.id} title={`${d.name} at ${DEVICES[vp].label.toLowerCase()} width`} device={vp} />
+        </section>
+      ) : <p className="notice">This entry has no code to show yet. It is kept as a reference for its layout.</p>}
+
+      {impl?.html && <CodePanel id={d.id} impl={impl} />}
+
+      <section className="credit" aria-label="Source and licence">
+        <p>
+          {prov.attribution ?? 'Written for this library.'}
+          {prov.source_url && /^https?:\/\//i.test(prov.source_url) && <> <a className="wrap" href={prov.source_url} target="_blank" rel="noreferrer noopener nofollow">View the source ↗</a></>}
+        </p>
+        {impl?.changes?.length ? (
+          <details><summary>What we changed from the source</summary><Facts data={impl.changes} /></details>
+        ) : null}
+      </section>
+
+      {others.length > 0 && (
+        <section className="home-block" aria-labelledby="more">
+          <div className="block-head"><h2 id="more">More {label(d.category).toLowerCase()}</h2><Link to={`/components/${d.category}`}>See all →</Link></div>
+          <ul className="cgrid">{others.map((c, i) => <ComponentCard key={c.id} c={c} label={label} i={i} />)}</ul>
+        </section>
+      )}
+
+      <details className="record">
+        <summary>Full record <span className="muted">{d.id}: measurements, guidance and review details</span></summary>
+        {d.summary && <Section title="Summary"><p>{d.summary}</p></Section>}
+        {d.recommended && <Section title="Guidance" note="Advice for building with it, not a measurement."><Facts data={d.recommended} /></Section>}
+        <div className="evidence">
+          {d.observed && <Section title="Observed" note="Measured from the source."><Facts data={d.observed} /></Section>}
+          {(d.inferred || d.behaviour) && <Section title="Inferred" note="Worked out from the evidence; may be wrong."><Facts data={{ ...d.inferred, behaviour: d.behaviour }} /></Section>}
+        </div>
+        {d.limitations?.length ? <Section title="Limitations"><Facts data={d.limitations} /></Section> : null}
+        <div className="two-col">
+          {d.provenance && <Section title="Provenance and rights"><Facts data={d.provenance} /></Section>}
+          {d.scores && <Section title="Estimated scores" note="Estimates to help review. Scores never approve anything."><Facts data={d.scores} /></Section>}
+        </div>
+      </details>
+
+      {atLeast(user, 'curator') && <CuratorTools id={id} item={d} onChange={item.reload} />}
+      {atLeast(user, 'curator') && <ReviewHistory id={id} />}
+    </article>
+  );
+}
+
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); setState('done'); } catch { setState('failed'); }
+    setTimeout(() => setState('idle'), 2000);
+  };
+  return <button type="button" className="copy" onClick={copy} aria-live="polite">{state === 'done' ? 'Copied' : state === 'failed' ? 'Select and copy' : label}</button>;
+}
+
+/** The code to copy: the stored HTML, or a React component made from it on the server. Shown as text; nothing runs. */
+function CodePanel({ id, impl }: { id: string; impl: any }) {
+  const [tab, setTab] = useState<'html' | 'react'>(() => (localStorage.getItem('code-tab') === 'react' ? 'react' : 'html'));
+  const react = useLoad(() => (tab === 'react' ? api(`/components/${id}/react`) : Promise.resolve(null)), [id, tab]);
+  const pretty = useMemo(() => formatHtml(impl.html), [impl.html]);
+  const pick = (t: 'html' | 'react') => { setTab(t); localStorage.setItem('code-tab', t); };
+  const r = react.data;
+  return (
+    <section className="code-panel" aria-label="Code">
+      <div className="code-bar">
+        <div className="tabs" role="tablist" aria-label="Code format">
+          <button role="tab" aria-selected={tab === 'html'} className={tab === 'html' ? 'tab on' : 'tab'} onClick={() => pick('html')}>HTML</button>
+          <button role="tab" aria-selected={tab === 'react'} className={tab === 'react' ? 'tab on' : 'tab'} onClick={() => pick('react')}>React</button>
+        </div>
+        {tab === 'html' ? <CopyButton text={impl.html} label="Copy HTML" /> : r?.jsx && <CopyButton text={r.jsx} label="Copy React" />}
+      </div>
+      {tab === 'html' ? (
+        <>
+          {impl.styling === 'tailwind' && <p className="muted small">Uses Tailwind CSS classes. Your project needs Tailwind set up for it to look as shown.</p>}
+          <pre className="code"><code>{pretty}</code></pre>
+        </>
+      ) : react.error ? <ErrorBox error={react.error} /> : !r ? <div className="sk sk-block" role="status" aria-label="Loading" /> : (
+        <>
+          {r.notes?.length ? <ul className="code-notes">{r.notes.map((n: string) => <li key={n}>{n}</li>)}</ul> : null}
+          <div className="file-name">{r.files?.jsx}</div>
+          <pre className="code"><code>{r.jsx}</code></pre>
+          {r.css && (
+            <>
+              <div className="code-bar"><div className="file-name">{r.files?.css}</div><CopyButton text={r.css} label="Copy CSS" /></div>
+              <pre className="code"><code>{r.css}</code></pre>
+            </>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 

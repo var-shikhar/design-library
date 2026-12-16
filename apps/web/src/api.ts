@@ -51,7 +51,7 @@ export const LIBRARY_ID = 'WSP-0001';
 export const libraryTeam = (u: User | null) => !!u && (!!u.owner || (u.workspace?.id === LIBRARY_ID && atLeast(u, 'curator')));
 export interface Card {
   id: string; type: string; name: string; category?: string; world?: string; description?: string;
-  thumbnail_url?: string; relevance?: number; status?: string; sample?: boolean; why?: string[];
+  thumbnail_url?: string; relevance?: number; status?: string; sample?: boolean; why?: string[]; has_code?: boolean;
 }
 export interface SearchResult { items: Card[]; total: number; next_offset: number | null; approved_only: boolean; truncated?: boolean }
 

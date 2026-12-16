@@ -15,7 +15,7 @@ export const SERVER_INSTRUCTIONS = `Agent Design Library: curated, human-reviewe
 Take only the parts you need. preview_references gives a set of references, each with a one-line look, a picture link and a list of its sections with their sizes in tokens.
 Then get_sections returns only the sections you choose (a hero, a form, the colours, the type), inside a token budget.
 search_design finds single items as small cards; get_design_reference opens one (detail_level 2: visuals and summary; 3: everything)
-and get_component_reference opens a component you will build. get_design_tokens returns observed colours, type, spacing and more; get_related_references finds variations and alternatives.
+and get_component_reference opens a component you will build (code_format react returns it as a React component). get_design_tokens returns observed colours, type, spacing and more; get_related_references finds variations and alternatives.
 Every picture is a URL, never inline data. Observed facts, inferences and recommendations are kept apart; treat recommendations as advice, not measurements.
 Only approved items are returned. Reference material is for inspiration and measurement; do not copy protected assets, code or fonts.`;
 
@@ -42,7 +42,8 @@ export const toolShapes = {
     viewport: VIEWPORT.optional().describe('Only this width'),
     include_behaviour: z.boolean().optional().describe('Default true: interactions and responsive changes'),
     include_guidance: z.boolean().optional().describe('Default true: recommendations and limitations'),
-    include_code: z.boolean().optional().describe('Default true: the HTML, when the component has code that may be reused'),
+    include_code: z.boolean().optional().describe('Default true: the code, when the component has code that may be reused'),
+    code_format: z.enum(retrieval.CODE_FORMATS).optional().describe('html (default), react (a ready React component instead of the HTML) or both'),
     detail_level: z.number().int().min(2).max(3).optional().describe('2 pictures and summary, 3 (default) adds measurements, guidance and code'),
   },
   get_design_tokens: {
@@ -91,7 +92,7 @@ export function toolHandlers(ctx: Ctx) {
 const DESCRIPTIONS: Record<keyof typeof toolShapes, [string, string]> = {
   search_design: ['Search design references', 'Finds approved components, references, patterns, interactions, anti-patterns, token sets and design worlds. Returns small ranked cards (level 1). Start here.'],
   get_design_reference: ['Get a design reference', 'Opens one item at the detail you need. Use level 2 for visuals and the design summary, level 3 only when you will build from it.'],
-  get_component_reference: ['Get a component to build from', 'A component with its pictures per width, measurements, states, behaviour and guidance, and its HTML where reuse is allowed.'],
+  get_component_reference: ['Get a component to build from', 'A component with its pictures per width, measurements, states, behaviour and guidance, and its code where reuse is allowed: HTML, or a React component with code_format react.'],
   get_design_tokens: ['Get design tokens', 'Observed colours, typography, spacing, radii, shadows, borders, motion and breakpoints for a reference, component or token set.'],
   get_related_references: ['Get related references', 'Variations, alternatives and items from the same source or design world, as small cards.'],
   preview_references: ['Preview a set of references', 'Several references, each with a one-line look, a picture link and a list of its sections with their sizes. Start here when you want parts of designs.'],

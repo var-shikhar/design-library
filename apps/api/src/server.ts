@@ -250,6 +250,9 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     if (detail_level && Number(detail_level) === 1) return retrieval.getDesignReference(ctxOf(req), p(req).id, 1);
     return retrieval.getComponentReference(ctxOf(req), { component_id: p(req).id, ...rest, ...(detail_level ? { detail_level } : {}) });
   });
+  // Just the code, ready to copy: React (default) or HTML.
+  app.get('/api/v1/components/:id/react', async (req) => retrieval.getComponentCode(ctxOf(req), p(req).id, 'react'));
+  app.get('/api/v1/components/:id/code', async (req) => retrieval.getComponentCode(ctxOf(req), p(req).id, q(req).format ?? 'react'));
   app.get('/api/v1/components/:id/related', async (req) => retrieval.getRelatedReferences(ctxOf(req), { reference_id: p(req).id, ...q(req) }));
   app.get('/api/v1/worlds', async (req) => ({ items: await listWorlds(ctxOf(req)) }));
   app.get('/api/v1/worlds/:id', async (req) => retrieval.getDesignReference(ctxOf(req), p(req).id, q(req).detail_level ?? 3));
@@ -390,6 +393,49 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     reply.header('Cache-Control', visible ? 'public, max-age=3600' : 'private, no-store');
     reply.header('Content-Disposition', 'inline');
     return reply.send(buf);
+  });
+
+  // ------------------------------------------------------------ for agents: llms.txt
+  // A plain-text map for AI agents at a fixed address of its own. People and agents get the same
+  // pages everywhere else; nothing changes by who is asking.
+  app.get('/llms.txt', async (req, reply) => {
+    const origin = `${req.protocol}://${req.host}`;
+    let list: string[] = [];
+    let total = 0;
+    try {
+      const r: any = await retrieval.searchDesign(ctxOf(req), { reference_type: 'component', has_code: true, limit: 50 });
+      total = r.total;
+      list = r.items.map((c: any) => `- [${c.name}](${origin}/api/v1/components/${c.id}/react): ${c.category ?? 'component'}. Page for people: ${origin}/item/${c.id}`);
+    } catch { /* the list needs public reading; the rest of the map still helps */ }
+    const text = [
+      '# Design Library (Agent Design Library)',
+      '',
+      `> Free, human-reviewed UI components with live previews, served as HTML or React. People browse them at ${origin}. Agents read the same library through a REST API and an MCP server. Every component names its source and licence.`,
+      '',
+      'Take only what you need: searches return small cards, and each item opens at the detail you ask for.',
+      '',
+      '## Start here',
+      `- [Agent guide](${origin}/agents): connecting over MCP and REST, with examples`,
+      `- [Components with code](${origin}/api/v1/components?has_code=true&limit=50): JSON cards; add query=pricing or category=pricing`,
+      `- [Categories](${origin}/api/v1/taxonomy?kind=component_category): the category slugs`,
+      `- [A component as React](${origin}/api/v1/components/{id}/react): a ready .jsx file, plus a .css file when the component has its own styles`,
+      `- [A component as HTML](${origin}/api/v1/components/{id}/code?format=html)`,
+      `- [A component's full record](${origin}/api/v1/components/{id}?code_format=both): pictures, measurements, guidance, code and provenance`,
+      `- [Reference previews](${origin}/api/v1/previews?limit=5) and [chosen sections](${origin}/api/v1/sections?ids=SEG-0001): parts of whole pages inside a token budget`,
+      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_design, get_component_reference (code_format html, react or both), get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections`,
+      '',
+      `## Components${total > list.length ? ` (first ${list.length} of ${total})` : ''}`,
+      ...(list.length ? list : ['- The list needs public reading, which is off on this server. Use an API key with the endpoints above.']),
+      '',
+      '## Rules',
+      '- Only items a person has approved are served.',
+      '- Keep the credit and licence line that comes with each component.',
+      '- "observed" is measured, "inferred" is a best guess, "recommended" is advice.',
+      '- Reference entries are for inspiration and measurement. Do not copy their protected assets, code or fonts.',
+      '',
+    ].join('\n');
+    reply.header('Content-Type', 'text/plain; charset=utf-8').header('Cache-Control', 'public, max-age=300');
+    return reply.send(text);
   });
 
   // ------------------------------------------------------------ live previews
