@@ -340,7 +340,7 @@ export async function searchDesign(ctx: Ctx, input: unknown = {}) {
 // ---------------------------------------------------------------- one item at a chosen depth
 
 async function mediaFor(ctx: Ctx, ownerType: string, id: string) {
-  return many(ctx.db, `SELECT kind, path, media_type, storage_key, variant FROM artifacts WHERE owner_type=$1 AND owner_id=$2 ORDER BY kind, path`, [ownerType, id]);
+  return many(ctx.db, `SELECT kind, path, media_type, storage_key, variant, size FROM artifacts WHERE owner_type=$1 AND owner_id=$2 ORDER BY kind, path`, [ownerType, id]);
 }
 
 function previewsOf(ctx: Ctx, media: any[], viewport?: string) {
@@ -366,7 +366,10 @@ async function provenanceShort(ctx: Ctx, ownerType: string, id: string) {
 const pick = <T extends Record<string, any>>(o: T | null | undefined, keys: (keyof T)[]) =>
   (o ? Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])) : undefined);
 
-interface ComponentView { viewport?: 'desktop' | 'tablet' | 'mobile'; include_behaviour?: boolean; include_guidance?: boolean }
+interface ComponentView { viewport?: 'desktop' | 'tablet' | 'mobile'; include_behaviour?: boolean; include_guidance?: boolean; include_code?: boolean }
+
+/** Statuses whose code may be handed out: reuse was authorised, or the code is our own. */
+const CODE_OK = new Set(['original_authorised', 'independently_reconstructed', 'human_authored']);
 
 async function componentAt(ctx: Ctx, id: string, level: number, view: ComponentView = {}) {
   const c = await one(ctx.db, 'SELECT * FROM components WHERE id=$1', [id]);
@@ -383,6 +386,8 @@ async function componentAt(ctx: Ctx, id: string, level: number, view: ComponentV
   };
   if (level === 1) return prune({ level, ...card });
   const media = await mediaFor(ctx, 'component', id);
+  const impl = c.manifest?.implementation ?? {};
+  const code = CODE_OK.has(c.reconstruction_status) ? media.find((m: any) => m.kind === 'code') : undefined;
   const behaviour = view.include_behaviour === false ? undefined : {
     observed: o?.interactions, inferred: a.inferred?.interactions,
   };
@@ -403,6 +408,10 @@ async function componentAt(ctx: Ctx, id: string, level: number, view: ComponentV
     behaviour,
     inferred: a.inferred && { category: a.inferred.category, notes: a.inferred.notes },
     provenance: pick(await provenanceShort(ctx, 'component', id), ['source_url', 'licence', 'permission_status', 'attribution', 'reconstruction_status']),
+    implementation: code && {
+      available: true, styling: impl.styling, frameworks: impl.frameworks, requires: impl.requires, size_bytes: code.size ?? undefined,
+      hint: level === 2 ? 'Ask for detail_level 3 to get the HTML.' : undefined,
+    },
   };
   if (level === 2) return prune({ level, ...two });
   const rec = a.recommended ?? {};
@@ -426,6 +435,11 @@ async function componentAt(ctx: Ctx, id: string, level: number, view: ComponentV
     limitations: a.limitations,
     scores: c.scores && { total: c.scores.total, parts: c.scores.parts, method: c.scores.method },
     provenance: await provenanceShort(ctx, 'component', id),
+    implementation: code && {
+      ...two.implementation, hint: undefined,
+      html: view.include_code === false ? undefined : (impl.html ?? await ctx.storage.get(code.storage_key).then((b) => b.toString('utf8'), () => undefined)),
+      changes: c.manifest?.changes,
+    },
     version: c.version,
   });
 }
@@ -521,6 +535,7 @@ export const componentRefInput = z.object({
   viewport: z.enum(['desktop', 'tablet', 'mobile']).optional(),
   include_behaviour: bool.default(true),
   include_guidance: bool.default(true),
+  include_code: bool.default(true),
   detail_level: z.coerce.number().int().min(2).max(3).default(3),
 }).strict();
 

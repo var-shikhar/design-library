@@ -75,11 +75,19 @@ Secrets never go in `render.yaml` or any file in the repository.
   Billing is off: there are no prices, and the owner moves a workspace between plans.
 - Agent requests are counted per workspace API key; people using the portal are not counted.
 - The owner panel's **Maintenance** section runs a fixed list of actions from any browser: apply
-  migrations, load the starter library, release stuck jobs. Each asks you to type its name and is
+  migrations, load the starter library, release stuck jobs, and copy the HyperUI pilot. Each asks you to type its name and is
   written to the audit log. There is no way to run a script or a shell command from the portal, on
   purpose: one stolen session would otherwise control the server.
 - **Send a reference** (first tab of the import centre) takes a page address, up to 10 screenshots
   and a note for the reviewer. Each item lands in the review queue.
+- **Copy the HyperUI pilot** copies 20 components from HyperUI (MIT licence) as drafts. The server
+  checks the kit's own licence file first, then keeps the markup and classes and replaces all text
+  with lorem ipsum, photos with one placeholder, and logos and brand icons with plain shapes. Links
+  point nowhere and scripts and outside fonts are removed. Each draft records the source file, the
+  licence, the attribution and every change, and waits in the curation studio for your approval.
+  With `DIL_CAPTURE_ENGINE=static` the drafts have code but no preview pictures. The code is kept in
+  the database, so it survives a restart; the pictures need lasting storage (R2).
+  From a computer: `node scripts/pilot-kit.ts hyperui <path-to-a-hyperui-checkout>`.
 
 ## When the server is asleep
 

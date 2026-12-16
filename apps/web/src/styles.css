@@ -92,6 +92,7 @@ tr.inactive { opacity: .55; }
 .error { border: 1px solid var(--bad); color: var(--bad); padding: .6rem .8rem; border-radius: 6px; margin: .6rem 0; }
 .ok { color: var(--ok); }
 .code { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .8rem; overflow-x: auto; font-size: .82rem; }
+pre.code { max-height: 28rem; overflow: auto; white-space: pre; }
 .secret { user-select: all; word-break: break-all; }
 .list-cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
 .stages { padding-left: 1.2rem; }

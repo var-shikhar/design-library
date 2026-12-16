@@ -46,7 +46,7 @@ function itemType(t: string): ItemType {
   return t;
 }
 
-async function reviewEvent(q: Queryable, ctx: Ctx, type: ItemType, id: string, from: string, to: string, note: string | null) {
+export async function reviewEvent(q: Queryable, ctx: Ctx, type: ItemType, id: string, from: string, to: string, note: string | null) {
   await q.query('INSERT INTO review_events (target_type, target_id, from_status, to_status, actor, note) VALUES ($1,$2,$3,$4,$5,$6)', [type, id, from, to, ctx.actor.id, note]);
 }
 
@@ -65,7 +65,7 @@ async function checkWorlds(q: Queryable, slugs: (string | null | undefined)[]) {
   const unknown = list.filter((s) => !known.has(s));
   if (unknown.length) throw badRequest(`Unknown design worlds: ${unknown.join(', ')}`, { unknown });
 }
-async function checkVocabulary(q: Queryable, p: { category?: string; primary_world?: string | null; worlds?: string[]; industries?: string[]; disciplines?: string[]; interactions?: string[] }) {
+export async function checkVocabulary(q: Queryable, p: { category?: string; primary_world?: string | null; worlds?: string[]; industries?: string[]; disciplines?: string[]; interactions?: string[] }) {
   await checkWorlds(q, [p.primary_world, ...(p.worlds ?? [])]);
   await checkTerms(q, 'industry', p.industries, 'industries');
   await checkTerms(q, 'discipline', p.disciplines, 'disciplines');

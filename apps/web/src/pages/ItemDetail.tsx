@@ -59,6 +59,7 @@ export function ItemDetail() {
         </Section>
       )}
 
+      {d.implementation?.html && <Code impl={d.implementation} provenance={d.provenance} />}
       {d.summary && <Section title="Summary"><p>{d.summary}</p></Section>}
       {d.guidance && <Section title="Guidance"><Facts data={d.guidance} /></Section>}
 
@@ -79,6 +80,22 @@ export function ItemDetail() {
       {atLeast(user, 'curator') && (isComponent || isReference) && <CuratorTools id={id} item={d} onChange={item.reload} />}
       {atLeast(user, 'curator') && (isComponent || isReference) && <ReviewHistory id={id} />}
     </>
+  );
+}
+
+/** The reusable HTML of a recreated component, with what was changed from its source. Shown as text; nothing runs. */
+function Code({ impl, provenance }: { impl: any; provenance: any }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => { try { await navigator.clipboard.writeText(impl.html); setCopied(true); } catch { setCopied(false); } };
+  const src: string | undefined = provenance?.source_url;
+  return (
+    <Section title="Code" note={`HTML with ${impl.styling ?? 'plain'} classes${impl.requires?.length ? `; needs ${impl.requires.map((r: any) => `${r.name}${r.version ? ` ${r.version}` : ''}`).join(', ')}` : ''}. Text and pictures are placeholders.`}>
+      <p><button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy the HTML'}</button> <span className="muted">{Math.round((impl.html.length / 1024) * 10) / 10} KB</span></p>
+      <pre className="code"><code>{impl.html}</code></pre>
+      {impl.changes?.length ? <><h3>What we changed from the source</h3><Facts data={impl.changes} /></> : null}
+      {src && /^https?:\/\//i.test(src) && <p className="muted">Source file: <a href={src} target="_blank" rel="noreferrer noopener">{src}</a>{provenance?.licence ? ` (${provenance.licence})` : ''}</p>}
+      {provenance?.attribution && <p className="muted">{provenance.attribution}</p>}
+    </Section>
   );
 }
 

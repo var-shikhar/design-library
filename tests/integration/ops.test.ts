@@ -69,7 +69,7 @@ test('maintenance actions are owner-only, need a typed confirmation and are audi
   const st = await app.inject({ method: 'GET', url: '/api/v1/owner/ops', headers: as(owner) });
   assert.equal(st.statusCode, 200, st.body);
   const d = st.json();
-  assert.deepEqual(d.actions.map((a: any) => a.name), ['migrate', 'seed', 'release-stuck-jobs']);
+  assert.deepEqual(d.actions.map((a: any) => a.name), ['migrate', 'seed', 'release-stuck-jobs', 'copy-hyperui-pilot']);
   assert.equal(d.migrations.pending.length, 0);
   assert.equal(d.library.worlds, 0);
   assert.equal(typeof d.settings.inline_worker, 'boolean');

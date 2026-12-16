@@ -30,6 +30,7 @@ import { readFile } from 'node:fs/promises';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createMcpServer } from '../../mcp/src/tools.ts';
 import { rebuildComponents } from '#core/services/components.ts';
+import { loadRepository } from '#core/adapters/repository.ts';
 
 /**
  * The REST API. Reads follow the same rules as the MCP tools: approved, unrestricted items only,
@@ -332,7 +333,10 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.get('/api/v1/owner/users', async (req) => ({ items: await owner.listAllUsers(ctxOf(req), q(req)) }));
   app.patch('/api/v1/owner/users/:id', async (req) => owner.updateAnyUser(ctxOf(req), p(req).id, req.body));
   app.get('/api/v1/owner/ops', async (req) => ops.opsStatus(ctxOf(req)));
-  app.post('/api/v1/owner/ops/:name', async (req) => ops.runOp(ctxOf(req), p(req).name, req.body, { migrate: () => runMigrations(rt, (m) => req.log.info(m)) }));
+  app.post('/api/v1/owner/ops/:name', async (req) => ops.runOp(ctxOf(req), p(req).name, req.body, {
+    migrate: () => runMigrations(rt, (m) => req.log.info(m)),
+    loadKit: (repository) => loadRepository(ctxOf(req), { url: repository, ref: 'HEAD', paths: [] }),
+  }));
   app.get('/api/v1/owner/audit', async (req) => ({ items: await owner.ownerAudit(ctxOf(req), q(req)) }));
 
   app.get('/api/v1/admin/users', async (req) => ({ items: await auth.listUsers(ctxOf(req)) }));

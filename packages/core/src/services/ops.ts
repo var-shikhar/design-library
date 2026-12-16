@@ -7,6 +7,8 @@ import { many, one } from '../db/index.ts';
 import { DilError } from '../errors.ts';
 import { queueStats, releaseStale } from '../queue/index.ts';
 import { seedTaxonomy } from '../seed.ts';
+import { runKitPilot } from './recreated.ts';
+import { SOURCE_KITS } from '../recreate/sources.ts';
 import { email, hashPassword, passwordSchema, setMembership } from './auth.ts';
 
 /**
@@ -14,12 +16,17 @@ import { email, hashPassword, passwordSchema, setMembership } from './auth.ts';
  * script or a shell command through the API, because one stolen session would then own the server.
  * Every action needs the owner, a typed confirmation that matches its name, and is written to the audit log.
  */
-export interface OpsHooks { migrate: () => Promise<string[]> }
+export interface OpsHooks {
+  migrate: () => Promise<string[]>;
+  /** Reads a source kit's repository into memory (a shallow clone; nothing in it is built or run). */
+  loadKit?: (repository: string) => Promise<Map<string, Buffer>>;
+}
 
 export const OPS = [
   { name: 'migrate', label: 'Apply database migrations', detail: 'Runs any migrations that have not run yet. The service also does this on every start.' },
   { name: 'seed', label: 'Load the starter library', detail: 'Adds the 16 design worlds, the taxonomy and the knowledge entries that are missing. Rows that already exist are left as they are.' },
   { name: 'release-stuck-jobs', label: 'Release stuck jobs', detail: 'Puts jobs that have been running for over 15 minutes back in the queue, for example after a restart.' },
+  { name: 'copy-hyperui-pilot', label: 'Copy the HyperUI pilot', detail: 'Copies 20 HyperUI components (MIT licence) with placeholder text, pictures and logos. Each one waits in the review queue as a draft. Running it again skips the ones already copied.' },
 ] as const;
 export type OpName = (typeof OPS)[number]['name'];
 
@@ -72,6 +79,13 @@ export async function runOp(ctx: Ctx, name: string, raw: unknown, hooks: OpsHook
     } else if (op.name === 'seed') {
       const r = await seedTaxonomy(ctx, { overwrite: false });
       result = { ...r, message: `Added ${r.worlds} worlds, ${r.terms} terms and ${r.knowledge} knowledge entries; ${r.skipped} were already there` };
+    } else if (op.name === 'copy-hyperui-pilot') {
+      if (!hooks.loadKit) throw new DilError('engine_unavailable', 'This server cannot read source kits', 503);
+      const run = await runKitPilot(ctx, 'hyperui', await hooks.loadKit(SOURCE_KITS.hyperui!.repository));
+      result = {
+        created: run.created.length, already_there: run.existing.length, failed: run.failed,
+        message: `Copied ${run.created.length} components as drafts${run.existing.length ? `; ${run.existing.length} were already there` : ''}${run.failed.length ? `; ${run.failed.length} failed` : ''}. They are in the review queue.`,
+      };
     } else {
       const n = await releaseStale(ctx.db);
       result = { released: n, message: n ? `Released ${n} stuck job(s)` : 'No jobs were stuck' };

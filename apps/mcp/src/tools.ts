@@ -42,6 +42,8 @@ export const toolShapes = {
     viewport: VIEWPORT.optional().describe('Only this width'),
     include_behaviour: z.boolean().optional().describe('Default true: interactions and responsive changes'),
     include_guidance: z.boolean().optional().describe('Default true: recommendations and limitations'),
+    include_code: z.boolean().optional().describe('Default true: the HTML, when the component has code that may be reused'),
+    detail_level: z.number().int().min(2).max(3).optional().describe('2 pictures and summary, 3 (default) adds measurements, guidance and code'),
   },
   get_design_tokens: {
     reference_id: z.string().min(1).max(40).describe('A REF-, CMP- or TOK- id'),
@@ -89,7 +91,7 @@ export function toolHandlers(ctx: Ctx) {
 const DESCRIPTIONS: Record<keyof typeof toolShapes, [string, string]> = {
   search_design: ['Search design references', 'Finds approved components, references, patterns, interactions, anti-patterns, token sets and design worlds. Returns small ranked cards (level 1). Start here.'],
   get_design_reference: ['Get a design reference', 'Opens one item at the detail you need. Use level 2 for visuals and the design summary, level 3 only when you will build from it.'],
-  get_component_reference: ['Get a component to build from', 'A component with its pictures per width, measurements, states, behaviour and guidance.'],
+  get_component_reference: ['Get a component to build from', 'A component with its pictures per width, measurements, states, behaviour and guidance, and its HTML where reuse is allowed.'],
   get_design_tokens: ['Get design tokens', 'Observed colours, typography, spacing, radii, shadows, borders, motion and breakpoints for a reference, component or token set.'],
   get_related_references: ['Get related references', 'Variations, alternatives and items from the same source or design world, as small cards.'],
   preview_references: ['Preview a set of references', 'Several references, each with a one-line look, a picture link and a list of its sections with their sizes. Start here when you want parts of designs.'],
