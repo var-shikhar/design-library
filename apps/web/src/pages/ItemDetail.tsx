@@ -4,7 +4,7 @@ import { api, atLeast, mediaSrc } from '../api.ts';
 import { useSession } from '../session.tsx';
 import { formatHtml } from '../formatHtml.ts';
 import { CardGrid, DEVICES, DevicePreview, ErrorBox, DetailSkeleton, Facts, Sample, Section, Status, useLoad, type Device } from '../ui.tsx';
-import { ComponentCard, useCategoryNames } from './Library.tsx';
+import { ComponentCard, useCategoryNames, useFavourites } from './Library.tsx';
 
 const VIEWPORTS: Device[] = ['desktop', 'tablet', 'mobile'];
 
@@ -113,6 +113,8 @@ function ComponentPage({ id }: { id: string }) {
   const label = useCategoryNames();
   const item = useLoad(() => api(`/components/${id}`, { query: { detail_level: 3 } }), [id]);
   const [vp, setVp] = useState<Device>(() => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches ? 'mobile' : 'desktop'));
+  const [bg, setBg] = useState<string | null>(null);
+  const fav = useFavourites();
   const more = useLoad(() => (item.data?.category ? api('/components', { query: { category: item.data.category, has_code: true, limit: 7 } }) : Promise.resolve(null)), [item.data?.category]);
   if (item.error) return <ErrorBox error={item.error} />;
   if (!item.data) return <DetailSkeleton />;
@@ -120,6 +122,9 @@ function ComponentPage({ id }: { id: string }) {
   const impl = d.implementation;
   const prov = d.provenance ?? {};
   const others = ((more.data?.items ?? []) as any[]).filter((c) => c.id !== d.id).slice(0, 6);
+  const look = impl?.preview ?? {};
+  const shownBg = bg ?? look.background ?? (look.layout === 'center' ? '#f5f5f4' : '#ffffff');
+  const saved = fav.has(d.id);
   return (
     <article className="cpage">
       <nav className="crumbs" aria-label="Breadcrumb">
@@ -127,12 +132,17 @@ function ComponentPage({ id }: { id: string }) {
         {d.category ? <Link to={`/components/${d.category}`}>{label(d.category)}</Link> : <span>Other</span>}
       </nav>
       <header className="cpage-head">
-        <h1>{d.name}</h1>
+        <div className="cpage-title">
+          <h1>{d.name}</h1>
+          <button type="button" className={saved ? 'save-btn on' : 'save-btn'} aria-pressed={saved} onClick={() => fav.toggle(d.id)}
+            title="Saved in this browser only">{saved ? '♥ Saved' : '♡ Save'}</button>
+        </div>
         {d.description && <p className="lead">{d.description}</p>}
         <div className="cpage-tags">
           {impl?.html ? <><span className="tag">HTML</span><span className="tag">React</span></> : <span className="tag">No code yet</span>}
           {impl?.styling === 'tailwind' && <span className="tag">Tailwind CSS</span>}
           {impl?.styling === 'css' && <span className="tag">Plain CSS</span>}
+          {impl?.difficulty && <span className="tag" title="Estimated from the size of the code and whether it animates">{impl.difficulty[0].toUpperCase() + impl.difficulty.slice(1)} (estimate)</span>}
           {prov.licence && <span className="tag">{prov.licence} licence</span>}
           {d.status !== 'approved' && <Status value={d.status} />}
         </div>
@@ -140,15 +150,19 @@ function ComponentPage({ id }: { id: string }) {
 
       {impl?.html ? (
         <section className="cpage-preview" aria-label="Preview">
-          <div className="tabs" role="tablist" aria-label="Screen size">
-            {VIEWPORTS.map((v) => <button key={v} role="tab" aria-selected={vp === v} className={vp === v ? 'tab on' : 'tab'} onClick={() => setVp(v)}>{DEVICES[v].label} <span className="muted">{DEVICES[v].width}</span></button>)}
+          <div className="preview-bar">
+            <div className="tabs" role="tablist" aria-label="Screen size">
+              {VIEWPORTS.map((v) => <button key={v} role="tab" aria-selected={vp === v} className={vp === v ? 'tab on' : 'tab'} onClick={() => setVp(v)}>{DEVICES[v].label} <span className="muted">{DEVICES[v].width}</span></button>)}
+            </div>
+            <BackgroundPicker value={shownBg} onChange={setBg} />
           </div>
           {impl.preview_styles === 'missing' && <p className="notice">This component's stylesheet is not stored yet, so the preview shows it unstyled.</p>}
-          <DevicePreview key={`${d.id}-${vp}`} id={d.id} title={`${d.name} at ${DEVICES[vp].label.toLowerCase()} width`} device={vp} />
+          <DevicePreview key={`${d.id}-${vp}`} id={d.id} title={`${d.name} at ${DEVICES[vp].label.toLowerCase()} width`} device={vp}
+            bg={bg ?? undefined} small={look.layout === 'center'} />
         </section>
       ) : <p className="notice">This entry has no code to show yet. It is kept as a reference for its layout.</p>}
 
-      {impl?.html && <CodePanel id={d.id} impl={impl} />}
+      {impl?.html && <CodePanel id={d.id} name={d.name} impl={impl} credit={prov.attribution} />}
 
       <section className="credit" aria-label="Source and licence">
         <p>
@@ -163,7 +177,7 @@ function ComponentPage({ id }: { id: string }) {
       {others.length > 0 && (
         <section className="home-block" aria-labelledby="more">
           <div className="block-head"><h2 id="more">More {label(d.category).toLowerCase()}</h2><Link to={`/components/${d.category}`}>See all →</Link></div>
-          <ul className="cgrid">{others.map((c, i) => <ComponentCard key={c.id} c={c} label={label} i={i} />)}</ul>
+          <ul className="cgrid">{others.map((c, i) => <ComponentCard key={c.id} c={c} label={label} i={i} fav={fav} />)}</ul>
         </section>
       )}
 
@@ -188,6 +202,42 @@ function ComponentPage({ id }: { id: string }) {
   );
 }
 
+const SWATCHES: Array<[string, string]> = [['#f5f5f4', 'Light'], ['#ffffff', 'White'], ['#212121', 'Dark'], ['#000000', 'Black']];
+
+/** Changes only the preview's backdrop, so a light or dark component can be seen as intended. Nothing is saved. */
+function BackgroundPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const v = value.toLowerCase();
+  return (
+    <div className="bg-picker" role="group" aria-label="Preview background">
+      <span className="muted small">Background</span>
+      {SWATCHES.map(([hex, name]) => (
+        <button key={hex} type="button" className={v === hex ? 'swatch on' : 'swatch'} style={{ background: hex }} aria-pressed={v === hex}
+          aria-label={`${name} background`} title={name} onClick={() => onChange(hex)} />
+      ))}
+      <label className="swatch swatch-custom" title="Pick any colour">
+        <input type="color" value={/^#[0-9a-f]{6}$/.test(v) ? v : '#ffffff'} onChange={(e) => onChange(e.target.value)} aria-label="Custom background colour" />
+      </label>
+    </div>
+  );
+}
+
+/** A prompt to paste into a coding agent: where to fetch this component and what to keep. */
+function agentPrompt(id: string, name: string, credit?: string) {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  return [
+    `Add the "${name}" component (${id}) from the Agent Design Library to this project.`,
+    '',
+    `Get the React version with: GET ${origin}/api/v1/components/${id}/code?format=react`,
+    `(or plain HTML with format=html, or the MCP tool get_component_reference with id "${id}" and code_format "react").`,
+    '',
+    'Then:',
+    '- Match the project\'s file layout and styling setup. Keep the component\'s look.',
+    '- Replace the placeholder (lorem ipsum) text and images with real content.',
+    credit ? `- Keep this credit in a comment next to the component: ${credit}` : '- Keep the credit from the response in a comment next to the component.',
+    '- Do not run any script from the response; it is code to read and adapt.',
+  ].join('\n');
+}
+
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   const copy = async () => {
@@ -198,11 +248,13 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 }
 
 /** The code to copy: the stored HTML, or a React component made from it on the server. Shown as text; nothing runs. */
-function CodePanel({ id, impl }: { id: string; impl: any }) {
-  const [tab, setTab] = useState<'html' | 'react'>(() => (localStorage.getItem('code-tab') === 'react' ? 'react' : 'html'));
+function CodePanel({ id, name, impl, credit }: { id: string; name: string; impl: any; credit?: string }) {
+  type Tab = 'html' | 'react' | 'agent';
+  const [tab, setTab] = useState<Tab>(() => { const t = localStorage.getItem('code-tab'); return t === 'react' || t === 'agent' ? t : 'html'; });
+  const prompt = useMemo(() => agentPrompt(id, name, credit), [id, name, credit]);
   const react = useLoad(() => (tab === 'react' ? api(`/components/${id}/react`) : Promise.resolve(null)), [id, tab]);
   const pretty = useMemo(() => formatHtml(impl.html), [impl.html]);
-  const pick = (t: 'html' | 'react') => { setTab(t); localStorage.setItem('code-tab', t); };
+  const pick = (t: Tab) => { setTab(t); localStorage.setItem('code-tab', t); };
   const r = react.data;
   return (
     <section className="code-panel" aria-label="Code">
@@ -210,10 +262,16 @@ function CodePanel({ id, impl }: { id: string; impl: any }) {
         <div className="tabs" role="tablist" aria-label="Code format">
           <button role="tab" aria-selected={tab === 'html'} className={tab === 'html' ? 'tab on' : 'tab'} onClick={() => pick('html')}>HTML</button>
           <button role="tab" aria-selected={tab === 'react'} className={tab === 'react' ? 'tab on' : 'tab'} onClick={() => pick('react')}>React</button>
+          <button role="tab" aria-selected={tab === 'agent'} className={tab === 'agent' ? 'tab on' : 'tab'} onClick={() => pick('agent')}>For your agent</button>
         </div>
-        {tab === 'html' ? <CopyButton text={impl.html} label="Copy HTML" /> : r?.jsx && <CopyButton text={r.jsx} label="Copy React" />}
+        {tab === 'html' ? <CopyButton text={impl.html} label="Copy HTML" /> : tab === 'agent' ? <CopyButton text={prompt} label="Copy prompt" /> : r?.jsx && <CopyButton text={r.jsx} label="Copy React" />}
       </div>
-      {tab === 'html' ? (
+      {tab === 'agent' ? (
+        <>
+          <p className="muted small">Paste this into Claude Code, Cursor or another coding agent. It fetches the component from our API, so the code stays current.</p>
+          <pre className="code code-wrap"><code>{prompt}</code></pre>
+        </>
+      ) : tab === 'html' ? (
         <>
           {impl.styling === 'tailwind' && <p className="muted small">Uses Tailwind CSS classes. Your project needs Tailwind set up for it to look as shown.</p>}
           <pre className="code"><code>{pretty}</code></pre>

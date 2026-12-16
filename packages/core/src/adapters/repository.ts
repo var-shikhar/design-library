@@ -18,7 +18,25 @@ import type { Ctx } from '../context.ts';
  * read back. Nothing in it is built, installed or run: pages are rendered from their HTML and local CSS
  * with JavaScript off, exactly like a ZIP upload.
  */
-export interface RepositoryInput { url: string; ref: string; paths: string[] }
+export interface RepositoryInput {
+  url: string;
+  ref: string;
+  paths: string[];
+  /**
+   * Only these files are downloaded (plus the root licence files), for repositories too large to read
+   * whole. The clone then skips every other file's content: a partial, sparse checkout.
+   */
+  sparse?: string[];
+}
+
+/** Exact file paths for a sparse checkout: plain characters only, so they can never act as patterns. */
+export function validateSparsePaths(paths: string[]): string[] {
+  if (paths.length > 500) throw new DilError('bad_request', 'Ask for 500 files or fewer at a time', 400);
+  return validateRepoPaths(paths).map((p) => {
+    if (!/^[A-Za-z0-9._\/-]{1,300}$/.test(p)) throw new DilError('bad_request', `The path "${p.slice(0, 100)}" has characters a file list cannot use`, 400);
+    return p;
+  });
+}
 
 export const REPO_LIMITS = { timeoutMs: 60_000, maxFiles: 2_000, maxTotalBytes: 50_000_000, maxFileBytes: 10_000_000 };
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.svn', '.hg']);
@@ -129,7 +147,8 @@ export async function loadRepository(ctx: Ctx, input: RepositoryInput): Promise<
   const allow = ctx.config.security.allowPrivateHosts;
   const u = validateRepoUrl(input.url, allow);
   const ref = validateRef(input.ref);
-  const key = `${u.toString()}#${ref}`;
+  const sparse = input.sparse ? validateSparsePaths(input.sparse) : null;
+  const key = `${u.toString()}#${ref}${sparse ? `#${[...sparse].sort().join(',')}` : ''}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.files;
 
@@ -148,15 +167,24 @@ export async function loadRepository(ctx: Ctx, input: RepositoryInput): Promise<
       GIT_SSL_CAINFO: process.env.GIT_SSL_CAINFO,
     };
     for (const k of Object.keys(env)) if (env[k] === undefined) delete env[k];
-    const args = [
+    const config = [
       '-c', 'protocol.allow=never', '-c', `protocol.${u.protocol.slice(0, -1)}.allow=always`, '-c', 'http.followRedirects=false',
       '-c', 'credential.helper=', '-c', 'core.symlinks=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false',
       '-c', 'filter.lfs.smudge=', '-c', 'filter.lfs.process=', '-c', 'filter.lfs.required=false', '-c', 'submodule.recurse=false',
       '-c', `http.curloptResolve=${isIP(host) === 6 ? `[${host}]` : host}:${port}:${ip}`,
-      'clone', '--quiet', '--depth', '1', '--single-branch', '--no-tags', '--no-recurse-submodules',
-      ...(ref === 'HEAD' ? [] : ['--branch', ref]), '--', u.toString(), dest,
     ];
-    await runGit(args, env, REPO_LIMITS.timeoutMs);
+    const started = Date.now();
+    await runGit([...config,
+      'clone', '--quiet', '--depth', '1', '--single-branch', '--no-tags', '--no-recurse-submodules',
+      ...(sparse ? ['--filter=blob:none', '--no-checkout'] : []),
+      ...(ref === 'HEAD' ? [] : ['--branch', ref]), '--', u.toString(), dest,
+    ], env, REPO_LIMITS.timeoutMs);
+    if (sparse) {
+      // Patterns are anchored file paths; the content of each is fetched only now, in one batch.
+      const patterns = [...new Set(['/LICENSE', '/LICENSE.md', '/LICENSE.txt', '/package.json', ...sparse.map((p) => `/${p}`)])];
+      await runGit([...config, '-C', dest, 'sparse-checkout', 'set', '--no-cone', '--', ...patterns], env, REPO_LIMITS.timeoutMs);
+      await runGit([...config, '-C', dest, 'checkout', '--quiet'], env, Math.max(5_000, REPO_LIMITS.timeoutMs - (Date.now() - started)));
+    }
     const files = await readTree(dest, await symlinkPaths(dest, env));
     if (cache.size >= 3) cache.delete(cache.keys().next().value!);
     cache.set(key, { files, at: Date.now() });

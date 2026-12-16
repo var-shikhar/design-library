@@ -32,6 +32,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { createMcpServer } from '../../mcp/src/tools.ts';
 import { rebuildComponents } from '#core/services/components.ts';
 import { loadRepository } from '#core/adapters/repository.ts';
+import { listDiscover, addLinkOut, refreshLinkPreviews } from '#core/services/discover.ts';
+import { importCodepen } from '#core/services/recreated.ts';
 
 /**
  * The REST API. Reads follow the same rules as the MCP tools: approved, unrestricted items only,
@@ -95,7 +97,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     reply.header('X-Frame-Options', 'DENY');
     const html = String(reply.getHeader('content-type') ?? '').startsWith('text/html');
     reply.header('Content-Security-Policy', html
-      ? "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+      ? "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
       : "default-src 'none'; img-src 'self'; frame-ancestors 'none'");
     reply.header('Cross-Origin-Resource-Policy', 'same-site');
     // API answers can be per-user, so no shared cache (such as a CDN in front, like Vercel's) may keep them.
@@ -303,6 +305,13 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.patch('/api/v1/references/:id', async (req) => curation.updateReference(ctxOf(req), p(req).id, req.body));
   app.patch('/api/v1/components/:id', async (req) => curation.updateComponent(ctxOf(req), p(req).id, req.body));
   app.post('/api/v1/references', async (req, reply) => reply.status(201).send(await curation.createManualReference(ctxOf(req), req.body)));
+  // Discover: link-out cards for work we may not copy. Nothing of the original is stored or served.
+  app.get('/api/v1/discover', async (req) => listDiscover(ctxOf(req), req.query));
+  app.post('/api/v1/discover', async (req, reply) => reply.status(201).send(await addLinkOut(ctxOf(req), req.body)));
+  app.post('/api/v1/discover/previews', async (req) => refreshLinkPreviews(ctxOf(req)));
+  app.post('/api/v1/discover/:id/preview', async (req) => refreshLinkPreviews(ctxOf(req), (req.params as any).id));
+  // A public CodePen pen pasted in by a curator (HTML and CSS only); it waits in the review queue.
+  app.post('/api/v1/imports/codepen', async (req, reply) => reply.status(201).send(await importCodepen(ctxOf(req), req.body)));
   app.post('/api/v1/components', async (req, reply) => reply.status(201).send(await curation.createManualComponent(ctxOf(req), req.body)));
   app.get('/api/v1/references/:id/segments', async (req) => ({ items: await curation.listSegments(ctxOf(req), p(req).id, { includeInactive: q(req).all === 'true' }) }));
   app.post('/api/v1/references/:id/segments', async (req) => curation.editSegments(ctxOf(req), p(req).id, req.body));
@@ -346,7 +355,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.get('/api/v1/owner/ops', async (req) => ops.opsStatus(ctxOf(req)));
   app.post('/api/v1/owner/ops/:name', async (req) => ops.runOp(ctxOf(req), p(req).name, req.body, {
     migrate: () => runMigrations(rt, (m) => req.log.info(m)),
-    loadKit: (repository) => loadRepository(ctxOf(req), { url: repository, ref: 'HEAD', paths: [] }),
+    loadKit: (repository, files) => loadRepository(ctxOf(req), { url: repository, ref: 'HEAD', paths: [], sparse: files }),
   }));
   app.get('/api/v1/owner/audit', async (req) => ({ items: await owner.ownerAudit(ctxOf(req), q(req)) }));
 
@@ -420,6 +429,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       `- [Categories](${origin}/api/v1/taxonomy?kind=component_category): the category slugs`,
       `- [A component as React](${origin}/api/v1/components/{id}/react): a ready .jsx file, plus a .css file when the component has its own styles`,
       `- [A component as HTML](${origin}/api/v1/components/{id}/code?format=html)`,
+      `- [Discover](${origin}/api/v1/discover): link-out cards for work on other sites that has no open licence. Point people to the link; never copy it`,
       `- [A component's full record](${origin}/api/v1/components/{id}?code_format=both): pictures, measurements, guidance, code and provenance`,
       `- [Reference previews](${origin}/api/v1/previews?limit=5) and [chosen sections](${origin}/api/v1/sections?ids=SEG-0001): parts of whole pages inside a token budget`,
       `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_design, get_component_reference (code_format html, react or both), get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections`,
@@ -442,7 +452,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // A component's stored code as a page for a sandboxed frame: no scripts, nothing loaded from outside.
   // It follows the component's own visibility, so drafts are for curators only.
   app.get('/preview/components/:id', async (req, reply) => {
-    const r = await componentPreview(ctxOf(req), p(req).id);
+    const r = await componentPreview(ctxOf(req), p(req).id, { background: (req.query as any)?.bg });
     reply.header('Content-Type', 'text/html; charset=utf-8');
     reply.header('Cache-Control', r.public ? 'public, max-age=600' : 'private, no-store');
     return reply.send(r.html);

@@ -89,10 +89,17 @@ export function purgeUtilities(css: string, used: Set<string>): string {
   return `${css.slice(0, open)}{${kept.join('')}}${css.slice(end)}`;
 }
 
-const page = (body: string, css = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8">`
+const page = (body: string, css = '', bodyStyle = 'margin:0') => `<!doctype html><html lang="en"><head><meta charset="utf-8">`
   + `<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Preview</title>`
   + (css ? `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>` : '')
-  + `</head><body style="margin:0">${body}</body></html>`;
+  + `</head><body style="${bodyStyle}">${body}</body></html>`;
+
+/** A background colour from a query string or a manifest: six hex digits only, so it can never carry anything else. */
+export function previewBackground(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const m = /^#?([0-9a-fA-F]{6})$/.exec(v.trim());
+  return m ? `#${m[1]!.toLowerCase()}` : null;
+}
 
 const NOTHING = page('<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f3ef;'
   + 'background-image:repeating-linear-gradient(0deg,transparent 0 79px,#e2dfd8 79px 80px)">'
@@ -103,7 +110,7 @@ const UNSTYLED_GUARD = 'body{font:16px/1.5 system-ui,sans-serif;color:#1f1f1d;pa
   + 'img,video{max-width:100%;height:auto}svg{width:1.5em;height:1.5em;max-width:100%}';
 
 /** The preview page for one component, and whether everyone may see it (so it can be cached). */
-export async function componentPreview(ctx: Ctx, id: string): Promise<{ html: string; public: boolean }> {
+export async function componentPreview(ctx: Ctx, id: string, opts: { background?: string | null } = {}): Promise<{ html: string; public: boolean }> {
   // A draft reads as missing to someone who may not see it, rather than as forbidden.
   const c: any = await getComponent(ctx, id).catch((e) => {
     throw e instanceof DilError && e.status === 403 ? notFound('Component', id) : e;
@@ -127,5 +134,16 @@ export async function componentPreview(ctx: Ctx, id: string): Promise<{ html: st
     .replace(/(src|poster)="placeholder\.svg"/g, `$1="${placeholder}"`)
     // Dialogs open with a script, which never runs here, so the preview shows them open.
     .replace(/<dialog(?![^>]*\sopen)/gi, '<dialog open');
-  return { html: page(body, css), public: isPublic };
+  // A small element (a button, a toggle) is centred on the background it was designed for, or on the
+  // one the person picked. A full section keeps its own layout, with the picked colour behind it.
+  const layout = impl.preview?.layout === 'center' ? 'center' : 'page';
+  const bg = previewBackground(opts.background) ?? previewBackground(impl.preview?.background);
+  if (layout === 'center') {
+    return {
+      html: page(`<div style="min-height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:32px">${body}</div>`,
+        css, `margin:0;background:${bg ?? '#f5f5f4'}`),
+      public: isPublic,
+    };
+  }
+  return { html: page(body, css, bg ? `margin:0;background:${bg}` : 'margin:0'), public: isPublic };
 }
