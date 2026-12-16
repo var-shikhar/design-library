@@ -36,7 +36,7 @@ export function ItemDetail() {
         </div>
         {d.description && <p className="lead">{d.description}</p>}
         {d.url && (/^https?:\/\//i.test(d.url)
-          ? <p className="muted">Source: <a href={d.url} target="_blank" rel="noreferrer noopener nofollow">{d.url} ↗</a></p>
+          ? <p className="muted wrap">Source: <a href={d.url} target="_blank" rel="noreferrer noopener nofollow">{d.url} ↗</a></p>
           : <p className="muted">Source: {d.url}</p>)}
       </header>
 
@@ -109,7 +109,7 @@ function Code({ impl, provenance }: { impl: any; provenance: any }) {
       <p><button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy the HTML'}</button> <span className="muted">{Math.round((impl.html.length / 1024) * 10) / 10} KB</span></p>
       <pre className="code"><code>{pretty}</code></pre>
       {impl.changes?.length ? <><h3>What we changed from the source</h3><Facts data={impl.changes} /></> : null}
-      {src && /^https?:\/\//i.test(src) && <p className="muted">Source file: <a href={src} target="_blank" rel="noreferrer noopener">{src}</a>{provenance?.licence ? ` (${provenance.licence})` : ''}</p>}
+      {src && /^https?:\/\//i.test(src) && <p className="muted wrap">Source file: <a href={src} target="_blank" rel="noreferrer noopener">{src}</a>{provenance?.licence ? ` (${provenance.licence})` : ''}</p>}
       {provenance?.attribution && <p className="muted">{provenance.attribution}</p>}
     </Section>
   );

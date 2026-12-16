@@ -15,6 +15,11 @@ export interface SourceKit {
   attribution: string;
   /** Repository path of the compiled stylesheet the examples load, used only to render previews. */
   stylesheet?: string;
+  /**
+   * A cleaned copy of that stylesheet shipped with the app (a file in packages/core/kits), so previews
+   * are styled on a fresh install without fetching anything. Must keep the kit's licence notice.
+   */
+  bundled?: string;
   styling: 'tailwind' | 'css';
   requires: { kind: 'css' | 'npm' | 'font'; name: string; version?: string }[];
   excluded: string[];
@@ -38,6 +43,7 @@ export const SOURCE_KITS: Record<string, SourceKit> = {
     original_author: 'Mark Mead',
     attribution: 'Based on HyperUI by Mark Mead (MIT licence). Text, pictures and logos replaced.',
     stylesheet: 'public/component.css',
+    bundled: 'hyperui.css',
     styling: 'tailwind',
     requires: [{ kind: 'css', name: 'tailwindcss', version: '4' }],
     excluded: [

@@ -12,7 +12,7 @@ import { SYSTEM, ANONYMOUS, type Actor } from '#core/context.ts';
 import type { Runtime } from '#core/bootstrap.ts';
 import { seedTaxonomy } from '#core/seed.ts';
 import { addReferenceSet } from '#core/services/referenceSets.ts';
-import { runKitPilot } from '#core/services/recreated.ts';
+import { runKitPilot, ensureKitStyles } from '#core/services/recreated.ts';
 import { componentPreview, purgeUtilities, classesOf, saveSharedStylesheet } from '#core/services/preview.ts';
 import { getDesignReference } from '#core/services/retrieval.ts';
 import { SOURCE_KITS } from '#core/recreate/sources.ts';
@@ -108,4 +108,27 @@ test('a kit pilot keeps its stylesheet once, and its previews get only the rules
   await saveSharedStylesheet(db, 'hyperui', '.p-6{padding:1.5rem}', {});
   const ready: any = await getDesignReference(rt.ctx(), id, 3);
   assert.equal(ready.implementation?.preview_styles, 'included');
+});
+
+test('on start, kit components get the bundled kit stylesheet when none is stored', async () => {
+  const ids = (await db.query(`SELECT id FROM components WHERE manifest->'source'->>'repository' = $1`, [SOURCE_KITS.hyperui!.repository])).rows.map((r) => r.id);
+  assert.ok(ids.length >= 1);
+  // A fresh install: no stylesheet stored, and the components point at none.
+  await db.query(`DELETE FROM shared_stylesheets WHERE key='hyperui'`);
+  await db.query(`UPDATE components SET manifest = manifest #- '{implementation,stylesheet}' WHERE id = ANY($1)`, [ids]);
+  const first = await ensureKitStyles(rt.ctx());
+  assert.deepEqual(first, [{ kit: 'hyperui', stylesheet: 'saved', linked: ids.length }]);
+  const html = (await componentPreview(rt.ctx(), ids[0]!)).html;
+  assert.match(html, /tailwindcss v4/, 'the real kit stylesheet is drawn');
+  assert.ok(html.includes('.p-6{'), 'with the rules the component uses');
+  assert.doesNotMatch(html, /svg\{width:1\.5em/, 'and not the unstyled fallback');
+  const detail: any = await getDesignReference(rt.ctx(), ids[0]!, 3);
+  assert.equal(detail.implementation?.preview_styles, 'included');
+
+  // Running again changes nothing, and a stylesheet saved by a pilot run is kept as it is.
+  await saveSharedStylesheet(db, 'hyperui', '.p-6{padding:2rem}', {});
+  const again = await ensureKitStyles(rt.ctx());
+  assert.deepEqual(again, [{ kit: 'hyperui', stylesheet: 'kept', linked: 0 }]);
+  const kept = (await db.query(`SELECT css FROM shared_stylesheets WHERE key='hyperui'`)).rows[0].css;
+  assert.equal(kept, '.p-6{padding:2rem}');
 });

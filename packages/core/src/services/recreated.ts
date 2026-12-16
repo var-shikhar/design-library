@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import type { Ctx } from '../context.ts';
 import { audit, requireRole, LIBRARY, actorWorkspace } from '../context.ts';
@@ -257,4 +258,37 @@ export async function runKitPilot(ctx: Ctx, kitKey: string, files: Map<string, B
   }
   await audit(ctx.db, ctx.actor, 'kit.pilot', 'source', kit.key, { created: run.created.length, existing: run.existing.length, failed: run.failed.length, stylesheet: run.stylesheet });
   return run;
+}
+
+export interface KitStylesRun { kit: string; stylesheet: 'saved' | 'kept' | 'missing_file'; linked: number }
+
+/**
+ * Makes sure every component copied from a kit can be drawn as designed. For each kit that ships a
+ * bundled stylesheet: store it when none is stored yet (a newer one from a pilot run is kept), then
+ * point each component from that kit's repository that has no stylesheet at it. Safe to run on every
+ * start: it only fills gaps and never changes a component's code.
+ */
+export async function ensureKitStyles(ctx: Ctx, dir: URL = new URL('../../kits/', import.meta.url)): Promise<KitStylesRun[]> {
+  const runs: KitStylesRun[] = [];
+  for (const kit of Object.values(SOURCE_KITS)) {
+    if (!kit.bundled) continue;
+    const have = await one(ctx.db, 'SELECT 1 AS ok FROM shared_stylesheets WHERE key=$1', [kit.key]);
+    let stylesheet: KitStylesRun['stylesheet'] = 'kept';
+    if (!have) {
+      let css: string;
+      try { css = await readFile(new URL(kit.bundled, dir), 'utf8'); } catch { runs.push({ kit: kit.key, stylesheet: 'missing_file', linked: 0 }); continue; }
+      await saveSharedStylesheet(ctx.db, kit.key, cleanStylesheet(css).css,
+        { source_url: kit.stylesheet ? kit.fileUrl(kit.stylesheet) : kit.repository, licence: kit.licence, attribution: kit.attribution });
+      stylesheet = 'saved';
+    }
+    const r = await ctx.db.query(
+      `UPDATE components SET manifest = jsonb_set(manifest, '{implementation,stylesheet}', to_jsonb($1::text))
+        WHERE manifest ? 'implementation' AND manifest->'source'->>'repository' = $2
+          AND manifest->'implementation'->>'styling' = $3
+          AND (manifest->'implementation'->>'stylesheet') IS NULL`, [kit.key, kit.repository, kit.styling]);
+    const linked = r.rowCount ?? 0;
+    if (stylesheet === 'saved' || linked) await audit(ctx.db, ctx.actor, 'kit.styles', 'source', kit.key, { stylesheet, linked });
+    runs.push({ kit: kit.key, stylesheet, linked });
+  }
+  return runs;
 }

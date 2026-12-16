@@ -191,6 +191,7 @@ button.chip.on { background: var(--ink); color: var(--bg); border-color: var(--i
 .fact:last-child { border-bottom: 0; }
 .fact dt { color: var(--muted); font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; padding-top: .15rem; }
 .fact dd { margin: 0; overflow-wrap: anywhere; }
+.wrap { overflow-wrap: anywhere; }
 .facts.depth-1, .facts.depth-2 { border-left: 2px solid var(--line); padding-left: .7rem; }
 .facts-list { margin: 0; padding-left: 1.2rem; }
 .swatch-inline i, .swatches i { display: inline-block; width: .9em; height: .9em; border-radius: 3px; border: 1px solid var(--line); vertical-align: -1px; margin-right: .3rem; }

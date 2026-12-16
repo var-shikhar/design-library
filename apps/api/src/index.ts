@@ -1,5 +1,6 @@
 import { createRuntime, runMigrations } from '#core/bootstrap.ts';
 import { Worker } from '#core/worker.ts';
+import { ensureKitStyles } from '#core/services/recreated.ts';
 import { buildServer } from './server.ts';
 
 /**
@@ -10,6 +11,12 @@ import { buildServer } from './server.ts';
  */
 const rt = createRuntime();
 await runMigrations(rt, (m) => console.log(m));
+// Kit components draw unstyled until their kit's stylesheet is stored; fill that gap on every start.
+try {
+  for (const r of await ensureKitStyles(rt.ctx())) console.log(`kit styles ${r.kit}: stylesheet ${r.stylesheet}, ${r.linked} components linked`);
+} catch (e) {
+  console.error('kit styles: skipped', e instanceof Error ? e.message : e);
+}
 const app = await buildServer(rt, { logger: true });
 const port = Number(process.env.DIL_API_PORT ?? process.env.PORT ?? 8080);
 const host = process.env.DIL_API_HOST ?? (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
