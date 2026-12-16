@@ -90,7 +90,9 @@ const page = (body: string, css = '') => `<!doctype html><html lang="en"><head><
   + (css ? `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>` : '')
   + `</head><body style="margin:0">${body}</body></html>`;
 
-const NOTHING = page('<p style="font:14px system-ui,sans-serif;color:#6b7280;margin:16px">No code to show for this item yet.</p>');
+const NOTHING = page('<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f3ef;'
+  + 'background-image:repeating-linear-gradient(0deg,transparent 0 79px,#e2dfd8 79px 80px)">'
+  + '<p style="font:600 64px/1.1 system-ui,sans-serif;letter-spacing:-0.03em;color:#6f6d67;margin:0;text-align:center">No code to show for this item yet.</p></div>');
 
 /** The preview page for one component, and whether everyone may see it (so it can be cached). */
 export async function componentPreview(ctx: Ctx, id: string): Promise<{ html: string; public: boolean }> {
