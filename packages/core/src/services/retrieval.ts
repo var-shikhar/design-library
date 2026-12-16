@@ -439,9 +439,22 @@ async function componentAt(ctx: Ctx, id: string, level: number, view: ComponentV
       ...two.implementation, hint: undefined,
       html: view.include_code === false ? undefined : (impl.html ?? await ctx.storage.get(code.storage_key).then((b) => b.toString('utf8'), () => undefined)),
       changes: c.manifest?.changes,
+      preview_styles: await previewStyles(ctx, impl),
     },
     version: c.version,
   });
+}
+
+/**
+ * Whether the live preview can draw the component as designed: 'included' when its kit's stylesheet is
+ * stored, 'missing' when it needs one that is not stored yet, and undefined when it carries its own styles.
+ */
+async function previewStyles(ctx: Ctx, impl: any): Promise<'included' | 'missing' | undefined> {
+  const needsKit = typeof impl.stylesheet === 'string' || impl.styling === 'tailwind';
+  if (!needsKit) return undefined;
+  if (typeof impl.stylesheet !== 'string') return 'missing';
+  const row = await one(ctx.db, 'SELECT 1 AS ok FROM shared_stylesheets WHERE key=$1', [impl.stylesheet]);
+  return row ? 'included' : 'missing';
 }
 
 async function referenceAt(ctx: Ctx, id: string, level: number) {

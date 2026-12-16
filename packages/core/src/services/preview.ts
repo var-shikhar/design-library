@@ -16,8 +16,12 @@ import { getComponent } from './components.ts';
  * outside requests, and puts the page in a sandbox even when it is opened on its own.
  */
 
-/** The policy for a preview page. Nothing may run or load except inline styles and data: pictures. */
-export const PREVIEW_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox";
+/**
+ * The policy for a preview page. Nothing may run or load except inline styles and data: pictures.
+ * The sandbox keeps the page's origin (but never scripts) so the portal can measure how tall the
+ * component is and size its frame to fit; with no script able to run, the page itself can do nothing.
+ */
+export const PREVIEW_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-same-origin";
 
 export async function saveSharedStylesheet(db: Queryable, key: string, css: string, meta: { source_url?: string; licence?: string; attribution?: string }) {
   const sha = createHash('sha256').update(css).digest('hex');
@@ -94,6 +98,10 @@ const NOTHING = page('<div style="min-height:100vh;display:flex;align-items:cent
   + 'background-image:repeating-linear-gradient(0deg,transparent 0 79px,#e2dfd8 79px 80px)">'
   + '<p style="font:600 64px/1.1 system-ui,sans-serif;letter-spacing:-0.03em;color:#6f6d67;margin:0;text-align:center">No code to show for this item yet.</p></div>');
 
+/** Keeps unstyled markup readable: pictures and icons at a sensible size, system type. */
+const UNSTYLED_GUARD = 'body{font:16px/1.5 system-ui,sans-serif;color:#1f1f1d;padding:16px}'
+  + 'img,video{max-width:100%;height:auto}svg{width:1.5em;height:1.5em;max-width:100%}';
+
 /** The preview page for one component, and whether everyone may see it (so it can be cached). */
 export async function componentPreview(ctx: Ctx, id: string): Promise<{ html: string; public: boolean }> {
   // A draft reads as missing to someone who may not see it, rather than as forbidden.
@@ -108,6 +116,9 @@ export async function componentPreview(ctx: Ctx, id: string): Promise<{ html: st
     const row = await one(ctx.db, 'SELECT css FROM shared_stylesheets WHERE key=$1', [impl.stylesheet]);
     if (row) css = purgeUtilities(row.css, classesOf(impl.html));
   }
+  // A kit component whose stylesheet is not stored yet would draw unstyled, with icons stretched to the
+  // full width. Keep it readable until the stylesheet arrives.
+  if (!css && (typeof impl.stylesheet === 'string' || impl.styling === 'tailwind')) css = UNSTYLED_GUARD;
   const placeholder = `data:image/svg+xml;base64,${Buffer.from(PLACEHOLDER_SVG).toString('base64')}`;
   const body = impl.html
     // Remove anything that could run or load, even though the policy already forbids it.

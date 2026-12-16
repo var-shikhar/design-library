@@ -13,7 +13,8 @@ import type { Runtime } from '#core/bootstrap.ts';
 import { seedTaxonomy } from '#core/seed.ts';
 import { addReferenceSet } from '#core/services/referenceSets.ts';
 import { runKitPilot } from '#core/services/recreated.ts';
-import { componentPreview, purgeUtilities, classesOf } from '#core/services/preview.ts';
+import { componentPreview, purgeUtilities, classesOf, saveSharedStylesheet } from '#core/services/preview.ts';
+import { getDesignReference } from '#core/services/retrieval.ts';
 import { SOURCE_KITS } from '#core/recreate/sources.ts';
 import { buildServer } from '../../apps/api/src/server.ts';
 
@@ -68,6 +69,7 @@ test('a showcase component previews its own code with no scripts, and drafts sta
   const csp = String(res.headers['content-security-policy']);
   for (const d of ["default-src 'none'", 'sandbox', "frame-ancestors 'self'"]) assert.ok(csp.includes(d), d);
   assert.ok(!/script-src/.test(csp));
+  assert.ok(/sandbox allow-same-origin;?$/.test(csp) && !/allow-scripts/.test(csp), 'the sandbox never allows scripts');
   assert.match(String(res.headers['cache-control']), /public/);
   assert.equal((await componentPreview(rt.ctx(ANONYMOUS), id)).public, true);
 });
@@ -96,4 +98,14 @@ test('a kit pilot keeps its stylesheet once, and its previews get only the rules
   assert.equal(again.existing.length, 1);
   const back = (await db.query(`SELECT manifest->'implementation'->>'stylesheet' AS s FROM components WHERE id=$1`, [id])).rows[0];
   assert.equal(back.s, 'hyperui');
+
+  // Until the stylesheet is stored, the preview keeps unstyled markup readable and the detail says so.
+  await db.query(`DELETE FROM shared_stylesheets WHERE key='hyperui'`);
+  const bare = (await componentPreview(rt.ctx(), id)).html;
+  assert.match(bare, /svg\{width:1\.5em/);
+  const detail: any = await getDesignReference(rt.ctx(), id, 3);
+  assert.equal(detail.implementation?.preview_styles, 'missing');
+  await saveSharedStylesheet(db, 'hyperui', '.p-6{padding:1.5rem}', {});
+  const ready: any = await getDesignReference(rt.ctx(), id, 3);
+  assert.equal(ready.implementation?.preview_styles, 'included');
 });

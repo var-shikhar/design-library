@@ -94,6 +94,84 @@ export function LivePreview({ id, title, width = 1280, height = 800, thumb = fal
   );
 }
 
+/** Screen sizes for the detail preview: the width the page is drawn at and the screen height it starts from. */
+export const DEVICES = {
+  desktop: { width: 1280, height: 800, label: 'Desktop' },
+  tablet: { width: 768, height: 1024, label: 'Tablet' },
+  mobile: { width: 390, height: 844, label: 'Phone' },
+} as const;
+export type Device = keyof typeof DEVICES;
+
+/** How tall a preview page's content is, or null when the page cannot be read. Reads layout only; runs nothing in the page. */
+function contentHeight(frame: HTMLIFrameElement | null): number | null {
+  try {
+    const doc = frame?.contentDocument;
+    if (!doc?.body) return null;
+    let bottom = doc.body.scrollHeight;
+    const all = doc.body.getElementsByTagName('*');
+    for (let i = 0; i < all.length && i < 5000; i++) {
+      const r = all[i]!.getBoundingClientRect();
+      if (r.height > 0 && r.width > 0 && r.bottom > bottom) bottom = r.bottom;
+    }
+    return Math.min(6000, Math.max(48, Math.ceil(bottom)));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A component drawn at a real screen width, as large as the column allows, with the frame sized to the
+ * component's own height. The frame still runs no scripts; the portal only reads its layout.
+ */
+export function DevicePreview({ id, title, device }: { id: string; title: string; device: Device }) {
+  const { width, height: screen } = DEVICES[device];
+  const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [avail, setAvail] = useState<number>(width);
+  const [height, setHeight] = useState<number | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    setLoaded(false); setHeight(null);
+    // The load event can be missed when the page comes from the cache, so look again a little later.
+    const look = setTimeout(() => {
+      if (frame.current?.contentDocument?.readyState === 'complete') { setLoaded(true); setHeight((v) => v ?? contentHeight(frame.current)); }
+    }, 900);
+    const show = setTimeout(() => setLoaded(true), 4000);
+    return () => { clearTimeout(look); clearTimeout(show); };
+  }, [id, device]);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setAvail(el.clientWidth || width);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [width]);
+  // Measure once the page has laid out, at the screen height it starts from, so full-screen sections keep their size.
+  const onLoad = () => {
+    setLoaded(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => setHeight(contentHeight(frame.current))));
+  };
+  const scale = Math.min(1, avail / width);
+  const h = height ?? screen;
+  const src = `/preview/components/${encodeURIComponent(id)}`;
+  return (
+    <figure className={`device device-${device}`}>
+      <div ref={box} className="device-stage">
+        <div className={`live live-device${loaded ? ' is-loaded' : ''}`} style={{ width: Math.round(width * scale), height: Math.round(h * scale) }}>
+          <iframe ref={frame} src={src} sandbox="allow-same-origin" referrerPolicy="no-referrer" title={title} onLoad={onLoad}
+            style={{ width, height: h, transform: `scale(${scale})` }} />
+        </div>
+      </div>
+      <figcaption>
+        <span>{DEVICES[device].label} · {width} px wide{scale < 1 ? `, shown at ${Math.round(scale * 100)}%` : ''}</span>
+        <a href={src} target="_blank" rel="noreferrer noopener">Open full size ↗</a>
+      </figcaption>
+    </figure>
+  );
+}
+
 export function Thumb({ src, alt, previewId, kind }: { src?: string | null; alt: string; previewId?: string; kind?: string }) {
   if (src) return <img className="thumb" src={mediaSrc(src)} alt={alt} loading="lazy" />;
   if (previewId) return <LivePreview id={previewId} title={`Live preview of ${alt}`} thumb />;

@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, atLeast, mediaSrc } from '../api.ts';
 import { useSession } from '../session.tsx';
-import { CardGrid, ErrorBox, DetailSkeleton, Facts, LivePreview, Loading, Sample, Section, Status, useLoad } from '../ui.tsx';
+import { formatHtml } from '../formatHtml.ts';
+import { CardGrid, DEVICES, DevicePreview, ErrorBox, DetailSkeleton, Facts, Sample, Section, Status, useLoad, type Device } from '../ui.tsx';
 
-const VIEWPORTS = ['desktop', 'tablet', 'mobile'] as const;
-const WIDTHS: Record<(typeof VIEWPORTS)[number], number> = { desktop: 1280, tablet: 768, mobile: 390 };
+const VIEWPORTS: Device[] = ['desktop', 'tablet', 'mobile'];
 
 /** Reference detail: one component, reference or knowledge entry, with evidence kept apart from inference and advice. */
 export function ItemDetail() {
@@ -15,7 +15,8 @@ export function ItemDetail() {
   const isReference = id.startsWith('REF-');
   const item = useLoad(() => api(isComponent ? `/components/${id}` : `/references/${id}`, { query: { detail_level: 3 } }), [id]);
   const related = useLoad(() => (isComponent || isReference ? api(`/references/${id}/related`, { query: { limit: 12 } }) : Promise.resolve(null)), [id]);
-  const [vp, setVp] = useState<(typeof VIEWPORTS)[number]>('desktop');
+  // On a phone, start with the phone size so the component is shown at its real size, not shrunk.
+  const [vp, setVp] = useState<Device>(() => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches ? 'mobile' : 'desktop'));
   if (item.error) return <ErrorBox error={item.error} />;
   if (!item.data) return <DetailSkeleton />;
   const d = item.data;
@@ -34,7 +35,9 @@ export function ItemDetail() {
           {d.sample && <Sample />}
         </div>
         {d.description && <p className="lead">{d.description}</p>}
-        {d.url && <p className="muted">Source: {d.url}</p>}
+        {d.url && (/^https?:\/\//i.test(d.url)
+          ? <p className="muted">Source: <a href={d.url} target="_blank" rel="noreferrer noopener nofollow">{d.url} ↗</a></p>
+          : <p className="muted">Source: {d.url}</p>)}
       </header>
 
       {Object.keys(previews).length > 0 && (
@@ -61,10 +64,14 @@ export function ItemDetail() {
 
       {Object.keys(previews).length === 0 && isComponent && d.implementation?.html && (
         <Section title="Live preview" note="Drawn from the stored code in a sealed frame: no scripts run and nothing loads from outside. Text and pictures are placeholders.">
-          <div className="tabs" role="tablist">
-            {VIEWPORTS.map((v) => <button key={v} role="tab" aria-selected={vp === v} className={vp === v ? 'tab on' : 'tab'} onClick={() => setVp(v)}>{v}</button>)}
+          <div className="tabs" role="tablist" aria-label="Screen size">
+            {VIEWPORTS.map((v) => <button key={v} role="tab" aria-selected={vp === v} className={vp === v ? 'tab on' : 'tab'} onClick={() => setVp(v)}>{DEVICES[v].label} <span className="muted">{DEVICES[v].width}</span></button>)}
           </div>
-          <LivePreview key={vp} id={d.id} title={`${d.name} at ${vp} width`} width={WIDTHS[vp]} height={vp === 'mobile' ? 760 : 820} />
+          {d.implementation.preview_styles === 'missing' && (
+            <p className="notice">This component needs its kit's stylesheet, which is not stored yet, so it shows unstyled.
+              {user?.owner ? ' Run Owner > Maintenance > Copy the HyperUI pilot to add it.' : ' The site owner can add it.'}</p>
+          )}
+          <DevicePreview key={`${d.id}-${vp}`} id={d.id} title={`${d.name} at ${DEVICES[vp].label.toLowerCase()} width`} device={vp} />
         </Section>
       )}
       {d.implementation?.html && <Code impl={d.implementation} provenance={d.provenance} />}
@@ -96,10 +103,11 @@ function Code({ impl, provenance }: { impl: any; provenance: any }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => { try { await navigator.clipboard.writeText(impl.html); setCopied(true); } catch { setCopied(false); } };
   const src: string | undefined = provenance?.source_url;
+  const pretty = useMemo(() => formatHtml(impl.html), [impl.html]);
   return (
     <Section title="Code" note={`HTML with ${impl.styling ?? 'plain'} classes${impl.requires?.length ? `; needs ${impl.requires.map((r: any) => `${r.name}${r.version ? ` ${r.version}` : ''}`).join(', ')}` : ''}. Text and pictures are placeholders.`}>
       <p><button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy the HTML'}</button> <span className="muted">{Math.round((impl.html.length / 1024) * 10) / 10} KB</span></p>
-      <pre className="code"><code>{impl.html}</code></pre>
+      <pre className="code"><code>{pretty}</code></pre>
       {impl.changes?.length ? <><h3>What we changed from the source</h3><Facts data={impl.changes} /></> : null}
       {src && /^https?:\/\//i.test(src) && <p className="muted">Source file: <a href={src} target="_blank" rel="noreferrer noopener">{src}</a>{provenance?.licence ? ` (${provenance.licence})` : ''}</p>}
       {provenance?.attribution && <p className="muted">{provenance.attribution}</p>}
