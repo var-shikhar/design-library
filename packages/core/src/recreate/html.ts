@@ -64,8 +64,13 @@ export function recreateHtml(input: string, opts: RecreateOptions = {}): Recreat
   $('link[rel~=stylesheet]').remove();
   $('style').each((_i, el) => {
     const css = $(el).text();
-    const clean = css.replace(/@import[^;]*;/gi, '').replace(/url\(\s*(['"]?)(?!data:image\/svg\+xml)[^)]*\1\s*\)/gi, 'none');
-    if (clean !== css) { changes.add('removed outside files from inline styles'); $(el).text(clean); }
+    let clean = css.replace(/@import[^;]*;/gi, '').replace(/url\(\s*(['"]?)(?!data:image\/svg\+xml)[^)]*\1\s*\)/gi, 'none');
+    if (clean !== css) changes.add('removed outside files from inline styles');
+    // Words a stylesheet writes onto the page (content: "Follow") are the source's wording too.
+    const worded = clean.replace(/(\bcontent\s*:\s*)(["'])([^"'\\\n]*)\2/gi, (m, pre: string, q: string, text: string) =>
+      /\p{L}{2,}/u.test(text) ? `${pre}${q}${loremize(text)}${q}` : m);
+    if (worded !== clean) { changes.add('replaced text'); clean = worded; }
+    if (clean !== css) $(el).text(clean);
   });
 
   $('*').each((_i, node) => {

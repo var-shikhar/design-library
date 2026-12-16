@@ -4,7 +4,7 @@ import { api, atLeast } from '../api.ts';
 import { useSession } from '../session.tsx';
 import { Empty, ErrorBox, Facts, Loading, Section, Status, useLoad } from '../ui.tsx';
 
-const METHODS = [['send', 'Send a reference'], ['url', 'One URL'], ['bulk', 'Several URLs or CSV/JSON'], ['sitemap', 'Sitemap'], ['files', 'File upload'], ['repository', 'Git repository'], ['manual', 'Manual entry']] as const;
+const METHODS = [['send', 'Send a reference'], ['url', 'One URL'], ['bulk', 'Several URLs or CSV/JSON'], ['sitemap', 'Sitemap'], ['files', 'File upload'], ['repository', 'Git repository'], ['codepen', 'Public CodePen'], ['manual', 'Manual entry']] as const;
 
 export function ImportCentre() {
   const { user } = useSession();
@@ -18,7 +18,7 @@ export function ImportCentre() {
       <h1>Import centre</h1>
       <p className="lead">Every import is checked by a person before it is published. Captures follow robots.txt, skip sign-ins and paywalls, and run imported pages in an isolated browser. Uploaded files never run scripts.</p>
       <div className="tabs" role="tablist">{METHODS.map(([m, l]) => <button key={m} role="tab" aria-selected={method === m} className={method === m ? 'tab on' : 'tab'} onClick={() => setMethod(m)}>{l}</button>)}</div>
-      <section className="panel">{method === 'send' ? <SendReference onDone={list.reload} /> : <ImportForm method={method} onDone={list.reload} />}</section>
+      <section className="panel">{method === 'send' ? <SendReference onDone={list.reload} /> : method === 'codepen' ? <CodepenForm /> : <ImportForm method={method} onDone={list.reload} />}</section>
       <h2>Recent imports</h2>
       <ErrorBox error={list.error} />
       {list.loading && !list.data ? <Loading /> : list.data?.items?.length ? (
@@ -37,6 +37,42 @@ export function ImportCentre() {
         </table>
       ) : <Empty>No imports yet.</Empty>}
     </>
+  );
+}
+
+/**
+ * A public pen's HTML and CSS, pasted by a curator. CodePen applies the MIT licence to public pens, so
+ * the component keeps the author's credit and goes to review. The pen's JavaScript is never taken.
+ */
+function CodepenForm() {
+  const blank = { pen_url: '', author: '', name: '', category: 'buttons', description: '', html: '', css: '', background: '#f5f5f4', confirm_public: false };
+  const [f, setF] = useState(blank);
+  const [error, setError] = useState<unknown>(null);
+  const [done, setDone] = useState<{ id: string } | null>(null);
+  const set = (k: keyof typeof blank) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setError(null); setDone(null);
+    try {
+      const r = await api('/imports/codepen', { body: { ...f, description: f.description || undefined, confirm_public: f.confirm_public || undefined } });
+      setDone({ id: r.component_id ?? r.id }); setF(blank);
+    } catch (err) { setError(err); }
+  };
+  return (
+    <form className="form form-grid" onSubmit={submit}>
+      <p className="muted small wide">Only for public pens: CodePen applies the MIT licence to them. Paste the HTML and CSS panels; the JavaScript panel is never taken. Words are replaced with lorem ipsum, and the component waits in the review queue.</p>
+      <label>Pen address<input required placeholder="https://codepen.io/name/pen/abcDEF" value={f.pen_url} onChange={set('pen_url')} /></label>
+      <label>Author<input required maxLength={120} value={f.author} onChange={set('author')} /></label>
+      <label>Name<input required maxLength={200} value={f.name} onChange={set('name')} /></label>
+      <label>Category (slug)<input required pattern="[a-z0-9-]+" value={f.category} onChange={set('category')} /></label>
+      <label>Preview background<input type="color" value={f.background} onChange={set('background')} /></label>
+      <label>Short description, our words<input maxLength={600} value={f.description} onChange={set('description')} /></label>
+      <label className="wide">HTML<textarea required rows={6} className="mono" value={f.html} onChange={set('html')} /></label>
+      <label className="wide">CSS<textarea rows={8} className="mono" value={f.css} onChange={set('css')} /></label>
+      <label className="wide check"><input type="checkbox" checked={f.confirm_public} onChange={(e) => setF({ ...f, confirm_public: e.target.checked })} /> I checked that this pen is public.</label>
+      <div className="wide"><button type="submit" disabled={!f.confirm_public}>Import for review</button></div>
+      {done && <p className="notice wide" role="status">Imported as <Link to={`/item/${done.id}`}>{done.id}</Link>. It shows to visitors after review.</p>}
+      <div className="wide"><ErrorBox error={error} /></div>
+    </form>
   );
 }
 

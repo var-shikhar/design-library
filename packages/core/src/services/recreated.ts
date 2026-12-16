@@ -5,6 +5,7 @@ import { audit, requireRole, LIBRARY, actorWorkspace } from '../context.ts';
 import { one, tx } from '../db/index.ts';
 import { badRequest, DilError } from '../errors.ts';
 import { SOURCE_KITS } from '../recreate/sources.ts';
+import { UIVERSE, UIVERSE_PILOT, parseUiverse, uiversePage } from '../recreate/uiverse.ts';
 import { detectLicence } from '../adapters/repository.ts';
 import { slug } from '../domain/schemas.ts';
 import { recreateHtml, cleanStylesheet, PLACEHOLDER_SVG } from '../recreate/html.ts';
@@ -64,6 +65,11 @@ export const recreatedInput = z.object({
   /** What the source holds that the copy leaves out, for the record. */
   excluded: z.array(z.string().max(300)).max(20).default([]),
   is_sample: z.boolean().default(false),
+  /** How a small element is shown: centred on the background it was designed for. */
+  preview: z.object({
+    layout: z.enum(['center', 'page']).default('page'),
+    background: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'background should be a colour like #f5f5f4').optional(),
+  }).strict().optional(),
 }).strict();
 export type RecreatedInput = z.infer<typeof recreatedInput>;
 
@@ -133,7 +139,9 @@ export async function importRecreatedComponent(ctx: Ctx, raw: unknown, opts: { s
     'Behaviour that needed the source\'s scripts is not included.',
   ];
   const shots: { name: string; png: Buffer }[] = [];
-  const skip = opts.shoot === false ? 'Preview pictures were not requested.' : await canShoot(ctx);
+  // A small element is drawn live in the portal; three screen-wide pictures of one button would show nothing more.
+  const skip = opts.shoot === false ? 'Preview pictures were not requested.'
+    : v.preview?.layout === 'center' ? 'Shown as a live preview only.' : await canShoot(ctx);
   if (skip) limitations.push(skip);
   else {
     const page = offlinePage(recreated.html, cleaned.css);
@@ -155,7 +163,8 @@ export async function importRecreatedComponent(ctx: Ctx, raw: unknown, opts: { s
     limitations,
   };
   const manifest = {
-    implementation: { frameworks: ['html'], styling: v.styling, entry: { html: 'component.html' }, requires: v.requires, html: snippet },
+    implementation: { frameworks: ['html'], styling: v.styling, entry: { html: 'component.html' }, requires: v.requires, html: snippet,
+      ...(v.preview ? { preview: v.preview } : {}) },
     source: v.source, changes, excluded: v.excluded,
   };
 
@@ -291,4 +300,92 @@ export async function ensureKitStyles(ctx: Ctx, dir: URL = new URL('../../kits/'
     runs.push({ kit: kit.key, stylesheet, linked });
   }
   return runs;
+}
+
+/**
+ * Copies the Uiverse pilot from the Galaxy repository's files. The repository's licence file must say
+ * MIT, or nothing is copied. Each element keeps its own author's credit and a link to its page, has its
+ * words replaced, and waits in the review queue as a draft. Elements whose file is missing or has a
+ * shape we do not copy (for example Tailwind-only) are reported, not guessed at.
+ */
+export async function runUiversePilot(ctx: Ctx, files: Map<string, Buffer>, opts: { shoot?: boolean; limit?: number } = {}): Promise<PilotRun> {
+  requireRole(ctx.actor, 'curator');
+  const found = detectLicence(files);
+  if (!found || found.licence.toUpperCase() !== UIVERSE.licence) {
+    throw new DilError('licence_mismatch', `${UIVERSE.name}'s licence file should say ${UIVERSE.licence}, but it says ${found?.licence ?? 'nothing we recognise'}. Nothing was copied.`, 422);
+  }
+  const run: PilotRun = { source: UIVERSE.name, licence_found: found.licence, created: [], existing: [], failed: [], stylesheet: 'none' };
+  for (const item of UIVERSE_PILOT.slice(0, opts.limit ?? UIVERSE_PILOT.length)) {
+    const raw = files.get(item.path);
+    if (!raw) { run.failed.push({ path: item.path, error: 'not in the repository' }); continue; }
+    const el = parseUiverse(item.path, raw.toString('utf8'));
+    if (!el) { run.failed.push({ path: item.path, error: 'not a plain HTML and CSS element' }); continue; }
+    try {
+      const r = await importRecreatedComponent(ctx, {
+        name: item.name, category: item.category, tags: ['uiverse', ...el.tags.filter((t) => /^[a-z0-9-]{2,40}$/.test(t))].slice(0, 12),
+        description: `${item.name}. Plain HTML and CSS by ${el.author} on Uiverse.io, with the words replaced.`,
+        primary_world: UIVERSE.primary_world, html: uiversePage(el), styling: 'css', requires: [],
+        rights: {
+          licence: UIVERSE.licence, permission_status: 'public_licence', original_author: el.author,
+          attribution: `From Uiverse.io by ${el.author} (MIT licence). Text replaced.`,
+          source_url: UIVERSE.elementUrl(el.author, el.slug),
+        },
+        source: { name: UIVERSE.name, repository: UIVERSE.repository, path: item.path },
+        excluded: [...UIVERSE.excluded],
+        preview: { layout: 'center', background: item.background },
+      }, { shoot: opts.shoot });
+      if (r.status === 'exists') run.existing.push({ id: r.id, name: item.name });
+      else run.created.push({ id: r.id, name: item.name, previews: r.previews.length });
+    } catch (e) {
+      run.failed.push({ path: item.path, error: e instanceof Error ? e.message.slice(0, 200) : String(e) });
+    }
+  }
+  await audit(ctx.db, ctx.actor, 'kit.pilot', 'source', UIVERSE.key, { created: run.created.length, existing: run.existing.length, failed: run.failed.length });
+  return run;
+}
+
+/**
+ * A public CodePen pen, pasted in by a curator. CodePen's own terms say public pens are MIT licensed,
+ * so the HTML and CSS may be reused with the author's credit. We never fetch CodePen: the curator pastes
+ * the pen's HTML and CSS and confirms the pen is public. Its JavaScript is never taken. The copy has its
+ * words replaced like every other import, and waits in the review queue.
+ */
+const PEN_URL = /^https:\/\/codepen\.io\/([A-Za-z0-9_-]{1,60})\/(?:pen|details|full|embed)\/([A-Za-z0-9]{3,24})\/?$/;
+
+export const codepenInput = z.object({
+  pen_url: z.string().trim().max(300).regex(PEN_URL, 'Give the pen address, like https://codepen.io/name/pen/abcDEF'),
+  author: z.string().trim().min(1).max(120),
+  name: z.string().trim().min(1).max(200),
+  category: slug,
+  description: z.string().trim().max(600).default(''),
+  html: z.string().min(1).max(200_000),
+  css: z.string().max(400_000).default(''),
+  /** The curator confirms the pen is public; private pens have no open licence. */
+  confirm_public: z.literal(true, { errorMap: () => ({ message: 'Confirm that the pen is public' }) }),
+  layout: z.enum(['center', 'page']).default('center'),
+  background: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  tags: z.array(slug).max(10).default([]),
+}).strict();
+
+export async function importCodepen(ctx: Ctx, raw: unknown): Promise<RecreatedResult> {
+  requireRole(ctx.actor, 'curator');
+  const v = codepenInput.parse(raw);
+  const [, user, pen] = PEN_URL.exec(v.pen_url)!;
+  const source_url = `https://codepen.io/${user}/pen/${pen}`;
+  // CSS has no tags; drop any, so pasted markup cannot close the style block or hide a script in it.
+  const css = v.css.replace(/<\/?(?:style|script)\b[^>]*>?/gi, '').replace(/<\/style/gi, '');
+  return importRecreatedComponent(ctx, {
+    name: v.name, category: v.category, tags: [...new Set(['codepen', ...v.tags])],
+    description: v.description || `${v.name}. From a public CodePen by ${v.author}, with the words replaced.`,
+    html: `<!doctype html><html><head><meta charset="utf-8"></head><body>${v.html}${css.trim() ? `\n<style>\n/* Based on a public CodePen by ${v.author.replace(/\*\//g, '')} (MIT licence) */\n${css}\n</style>` : ''}</body></html>`,
+    styling: 'css', requires: [],
+    rights: {
+      licence: 'MIT', permission_status: 'public_licence', original_author: v.author,
+      attribution: `From a public CodePen by ${v.author} (MIT licence, as CodePen applies to public pens). Text replaced.`,
+      source_url,
+    },
+    source: { name: 'CodePen', path: `${user}/pen/${pen}` },
+    excluded: ['The pen\'s JavaScript (never taken)', 'All original wording (replaced with lorem ipsum)', 'Logos, pictures and outside fonts'],
+    preview: { layout: v.layout, ...(v.background ? { background: v.background } : {}) },
+  }, { shoot: v.layout === 'center' ? false : undefined });
 }

@@ -38,7 +38,7 @@ export const searchInput = z.object({
   include_unapproved: bool.default(false),
   /** Components only: true keeps those with code you may copy. */
   has_code: bool.optional(),
-  limit: z.coerce.number().int().min(1).max(50).default(10),
+  limit: z.coerce.number().int().min(1).max(200).default(10),
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
   compact: bool.default(true),
   max_tokens: z.coerce.number().int().min(200).max(50_000).optional(),
@@ -113,6 +113,23 @@ interface Candidate {
   primary_world: string | null; worlds: string[]; industries: string[]; description: string;
   thumbnail_key: string | null; quality: number | null; responsive: boolean; completeness: number;
   text_rank: number; status: string; is_sample: boolean; has_code?: boolean;
+  styling?: string | null; difficulty?: Difficulty; preview?: { layout?: string; background?: string } | null;
+}
+
+export type Difficulty = 'simple' | 'intermediate' | 'advanced';
+
+/**
+ * A rough guess at how much a component asks of whoever adapts it, from the size of its code and
+ * whether it animates. It is an estimate for filtering, shown as one, never a measurement.
+ */
+export function estimateDifficulty(html: string | null | undefined): Difficulty | undefined {
+  if (!html) return undefined;
+  const len = html.length;
+  const animated = /@keyframes|animation\s*:/i.test(html);
+  const states = (html.match(/:(?:hover|focus|checked|active|before|after)\b/g) ?? []).length;
+  if (len > 9000 || (animated && len > 4000) || states > 14) return 'advanced';
+  if (len < 2600 && !animated && states <= 4) return 'simple';
+  return 'intermediate';
 }
 
 interface Vocab { categories: Map<string, string>; worlds: Map<string, string>; industries: Map<string, string> }
@@ -168,6 +185,8 @@ async function candidates(ctx: Ctx, f: z.infer<typeof searchInput>, allowUnappro
     const rows = await many(ctx.db,
       `SELECT ${hasCode} AS has_code, c.id, c.name, c.category, c.variation, c.primary_world, c.worlds, c.industries, c.description, c.thumbnail_key, c.quality,
               c.responsive, c.status, c.is_sample, c.devices, c.scores, c.analysis->'observed'->'responsive'->'viewports' AS viewports,
+              c.manifest->'implementation'->>'styling' AS styling, c.manifest->'implementation'->'preview' AS preview,
+              c.manifest->'implementation'->>'html' AS code,
               CASE WHEN $1::text IS NULL THEN 0 ELSE ts_rank_cd(c.search, to_tsquery('english', coalesce($1,''))) END AS text_rank
          FROM components c WHERE ${w.join(' AND ')} ORDER BY c.id LIMIT 500`, p);
     for (const r of rows) {
@@ -177,6 +196,9 @@ async function candidates(ctx: Ctx, f: z.infer<typeof searchInput>, allowUnappro
         quality: r.quality == null ? null : Number(r.quality), responsive: r.responsive || (Array.isArray(r.viewports) && r.viewports.length >= 2),
         completeness: Number(r.scores?.parts?.completeness ?? 0), text_rank: Number(r.text_rank), status: r.status, is_sample: r.is_sample,
         has_code: r.has_code === true,
+        styling: r.has_code ? r.styling : null,
+        difficulty: r.has_code ? estimateDifficulty(r.code) : undefined,
+        preview: r.has_code && r.preview && typeof r.preview === 'object' ? r.preview : null,
       });
     }
   }
@@ -325,6 +347,9 @@ export async function searchDesign(ctx: Ctx, input: unknown = {}) {
     status: c.status !== 'approved' ? c.status : undefined,
     sample: c.is_sample || undefined,
     has_code: c.has_code || undefined,
+    styling: c.styling ?? undefined,
+    difficulty: c.difficulty,
+    preview: c.preview ?? undefined,
   }));
 
   // Context control: drop the lowest-ranked cards until the answer fits the caller's budget.
@@ -420,6 +445,7 @@ async function componentAt(ctx: Ctx, id: string, level: number, view: ComponentV
     provenance: pick(await provenanceShort(ctx, 'component', id), ['source_url', 'licence', 'permission_status', 'attribution', 'reconstruction_status']),
     implementation: code && {
       available: true, styling: impl.styling, frameworks: impl.frameworks, requires: impl.requires, size_bytes: code.size ?? undefined,
+      preview: impl.preview, difficulty: estimateDifficulty(impl.html),
       hint: level === 2 ? 'Ask for detail_level 3 to get the HTML.' : undefined,
     },
   };

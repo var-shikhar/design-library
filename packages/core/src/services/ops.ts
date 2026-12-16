@@ -8,7 +8,8 @@ import { DilError } from '../errors.ts';
 import { queueStats, releaseStale } from '../queue/index.ts';
 import { seedTaxonomy } from '../seed.ts';
 import { addReferenceSet } from './referenceSets.ts';
-import { runKitPilot } from './recreated.ts';
+import { runKitPilot, runUiversePilot } from './recreated.ts';
+import { UIVERSE, UIVERSE_PILOT } from '../recreate/uiverse.ts';
 import { SOURCE_KITS } from '../recreate/sources.ts';
 import { email, hashPassword, passwordSchema, setMembership } from './auth.ts';
 
@@ -20,7 +21,7 @@ import { email, hashPassword, passwordSchema, setMembership } from './auth.ts';
 export interface OpsHooks {
   migrate: () => Promise<string[]>;
   /** Reads a source kit's repository into memory (a shallow clone; nothing in it is built or run). */
-  loadKit?: (repository: string) => Promise<Map<string, Buffer>>;
+  loadKit?: (repository: string, files?: string[]) => Promise<Map<string, Buffer>>;
 }
 
 export const OPS = [
@@ -29,6 +30,7 @@ export const OPS = [
   { name: 'release-stuck-jobs', label: 'Release stuck jobs', detail: 'Puts jobs that have been running for over 15 minutes back in the queue, for example after a restart.' },
   { name: 'add-showcase-references', label: 'Add the showcase reference set', detail: 'Adds 10 showcase websites from the Instagram reel as reference-only entries (name, link and notes, nothing copied) and 7 original components that use patterns seen on them, with lorem ipsum text. All wait in the review queue. Running it again skips what is already there.' },
   { name: 'copy-hyperui-pilot', label: 'Copy the HyperUI pilot', detail: 'Copies 20 HyperUI components (MIT licence) with placeholder text, pictures and logos. Each one waits in the review queue as a draft. Running it again skips the ones already copied, and saves the styles their live previews need.' },
+  { name: 'copy-uiverse-pilot', label: 'Copy the Uiverse pilot', detail: `Copies ${UIVERSE_PILOT.length} plain HTML and CSS elements (buttons, toggles, checkboxes, inputs, loaders and more) from Uiverse.io's open repository (MIT licence), each with its author's credit and words replaced. It adds the categories they need first. Each one waits in the review queue as a draft. Running it again skips the ones already copied.` },
 ] as const;
 export type OpName = (typeof OPS)[number]['name'];
 
@@ -95,6 +97,14 @@ export async function runOp(ctx: Ctx, name: string, raw: unknown, hooks: OpsHook
         created: run.created.length, already_there: run.existing.length, failed: run.failed,
         stylesheet: run.stylesheet,
         message: `Copied ${run.created.length} components as drafts${run.existing.length ? `; ${run.existing.length} were already there` : ''}${run.failed.length ? `; ${run.failed.length} failed` : ''}. They are in the review queue.${run.stylesheet === 'saved' ? ' Their styles are saved, so live previews show them.' : ''}`,
+      };
+    } else if (op.name === 'copy-uiverse-pilot') {
+      if (!hooks.loadKit) throw new DilError('engine_unavailable', 'This server cannot read source kits', 503);
+      const terms = await seedTaxonomy(ctx, { overwrite: false });
+      const run = await runUiversePilot(ctx, await hooks.loadKit(UIVERSE.repository, UIVERSE_PILOT.map((p) => p.path)));
+      result = {
+        created: run.created.length, already_there: run.existing.length, failed: run.failed, new_terms: terms.terms,
+        message: `Copied ${run.created.length} Uiverse elements as drafts${run.existing.length ? `; ${run.existing.length} were already there` : ''}${run.failed.length ? `; ${run.failed.length} failed` : ''}. They are in the review queue.`,
       };
     } else {
       const n = await releaseStale(ctx.db);

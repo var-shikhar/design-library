@@ -70,7 +70,17 @@ export const Sample = () => <span className="badge" title="Sample data, not a re
  * A component's stored code drawn live in a sandboxed frame: no scripts run, nothing loads from outside.
  * It is laid out at `width` pixels and scaled down to fit, like a screenshot would be.
  */
-export function LivePreview({ id, title, width = 1280, height = 800, thumb = false }: { id: string; title: string; width?: number; height?: number; thumb?: boolean }) {
+export interface PreviewLook { layout?: string; background?: string }
+
+/** The preview page's address, with a picked background colour (six hex digits) when there is one. */
+export const previewSrc = (id: string, bg?: string | null) =>
+  `/preview/components/${encodeURIComponent(id)}${bg && /^#?[0-9a-f]{6}$/i.test(bg) ? `?bg=${bg.replace('#', '').toLowerCase()}` : ''}`;
+
+export function LivePreview({ id, title, width: w, height: h, thumb = false, look }: { id: string; title: string; width?: number; height?: number; thumb?: boolean; look?: PreviewLook | null }) {
+  // A small element (a button, a toggle) is laid out on a small stage, so it shows at a readable size.
+  const small = look?.layout === 'center';
+  const width = w ?? (small ? 560 : 1280);
+  const height = h ?? (small ? 350 : 800);
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(thumb ? 0.25 : 1);
   const [loaded, setLoaded] = useState(false);
@@ -87,7 +97,7 @@ export function LivePreview({ id, title, width = 1280, height = 800, thumb = fal
   }, [width]);
   return (
     <div ref={box} className={`${thumb ? 'live live-thumb' : 'live'}${loaded ? ' is-loaded' : ''}`} style={thumb ? undefined : { height: Math.round(height * scale) }}>
-      <iframe src={`/preview/components/${encodeURIComponent(id)}`} sandbox="" referrerPolicy="no-referrer" loading="lazy" title={title}
+      <iframe src={previewSrc(id)} sandbox="" referrerPolicy="no-referrer" loading="lazy" title={title}
         tabIndex={thumb ? -1 : undefined} aria-hidden={thumb || undefined} onLoad={() => setLoaded(true)}
         style={{ width, height, transform: `scale(${scale})` }} />
     </div>
@@ -123,8 +133,10 @@ function contentHeight(frame: HTMLIFrameElement | null): number | null {
  * A component drawn at a real screen width, as large as the column allows, with the frame sized to the
  * component's own height. The frame still runs no scripts; the portal only reads its layout.
  */
-export function DevicePreview({ id, title, device }: { id: string; title: string; device: Device }) {
-  const { width, height: screen } = DEVICES[device];
+export function DevicePreview({ id, title, device, bg, small = false }: { id: string; title: string; device: Device; bg?: string | null; small?: boolean }) {
+  const { width } = DEVICES[device];
+  // A small element sits centred on a short stage rather than a whole screen of empty space.
+  const screen = small ? 420 : DEVICES[device].height;
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [avail, setAvail] = useState<number>(width);
@@ -138,7 +150,7 @@ export function DevicePreview({ id, title, device }: { id: string; title: string
     }, 900);
     const show = setTimeout(() => setLoaded(true), 4000);
     return () => { clearTimeout(look); clearTimeout(show); };
-  }, [id, device]);
+  }, [id, device, bg]);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -155,7 +167,7 @@ export function DevicePreview({ id, title, device }: { id: string; title: string
   };
   const scale = Math.min(1, avail / width);
   const h = height ?? screen;
-  const src = `/preview/components/${encodeURIComponent(id)}`;
+  const src = previewSrc(id, bg);
   return (
     <figure className={`device device-${device}`}>
       <div ref={box} className="device-stage">
