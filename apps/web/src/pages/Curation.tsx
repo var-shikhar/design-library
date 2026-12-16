@@ -31,7 +31,7 @@ export function Curation() {
         <ul className="queue">
           {q.data.items.map((i: any) => (
             <li key={i.id} className="panel queue-item">
-              <Thumb src={i.thumbnail_key ? `/media/${i.thumbnail_key}` : null} alt={i.name} />
+              <Thumb src={i.thumbnail_key ? `/media/${i.thumbnail_key}` : null} alt={i.name} previewId={i.type === 'component' ? i.id : undefined} />
               <div>
                 <h3><Link to={`/item/${i.id}`}>{i.name}</Link></h3>
                 <div className="card-meta"><span>{i.type}</span>{i.category && <span>{i.category}</span>}<Status value={i.status} />{i.is_sample && <Sample />}{i.quality != null && <span>est. quality {Math.round(i.quality)}</span>}<code>{i.id}</code></div>

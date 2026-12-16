@@ -11,7 +11,7 @@ test('migrations apply once and are idempotent', async () => {
   const again = await migrate(db, () => {});
   assert.deepEqual(again, []);
   const rows = await many(db, 'select name from schema_migrations order by name');
-  assert.deepEqual(rows.map((r) => r.name), ['001_foundation.sql', '002_auth.sql', '003_components.sql', '004_workspaces.sql']);
+  assert.deepEqual(rows.map((r) => r.name), ['001_foundation.sql', '002_auth.sql', '003_components.sql', '004_workspaces.sql', '005_shared_stylesheets.sql']);
 });
 
 test('next_id gives readable, increasing ids per prefix', async () => {
@@ -43,9 +43,9 @@ test('three processes migrating at once apply each file exactly once, without a 
   const pools = [0, 1, 2].map(() => createDb(url.toString(), 2));
   try {
     const results = await Promise.all(pools.map((p) => migrate(p, () => {})));
-    assert.equal(results.flat().length, 4, 'each migration file applied once in total');
+    assert.equal(results.flat().length, 5, 'each migration file applied once in total');
     const rows = await many(pools[0]!, `select name from ${schema}.schema_migrations order by name`);
-    assert.deepEqual(rows.map((r) => r.name), ['001_foundation.sql', '002_auth.sql', '003_components.sql', '004_workspaces.sql']);
+    assert.deepEqual(rows.map((r) => r.name), ['001_foundation.sql', '002_auth.sql', '003_components.sql', '004_workspaces.sql', '005_shared_stylesheets.sql']);
   } finally {
     await Promise.all(pools.map((p) => p.end()));
     await db.query(`DROP SCHEMA ${schema} CASCADE`);

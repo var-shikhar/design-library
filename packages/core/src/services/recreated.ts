@@ -10,6 +10,7 @@ import { recreateHtml, cleanStylesheet, PLACEHOLDER_SVG } from '../recreate/html
 import { renderAndShoot, processImage, closeBrowser, BrowserInspector } from '../capture/browser.ts';
 import { netPolicy } from '../capture/factory.ts';
 import { checkVocabulary, reviewEvent } from './curation.ts';
+import { saveSharedStylesheet } from './preview.ts';
 
 /**
  * Our own copy of an openly licensed UI example, kept as a draft component with code.
@@ -206,6 +207,8 @@ export interface PilotRun {
   created: { id: string; name: string; previews: number }[];
   existing: { id: string; name: string }[];
   failed: { path: string; error: string }[];
+  /** The kit's stylesheet, kept once for live previews: saved, unchanged or none. */
+  stylesheet?: 'saved' | 'unchanged' | 'none';
 }
 
 /**
@@ -221,7 +224,12 @@ export async function runKitPilot(ctx: Ctx, kitKey: string, files: Map<string, B
     throw new DilError('licence_mismatch', `${kit.name}'s licence file should say ${kit.licence}, but it says ${found?.licence ?? 'nothing we recognise'}. Nothing was copied.`, 422);
   }
   const css = kit.stylesheet ? files.get(kit.stylesheet)?.toString('utf8') : undefined;
-  const run: PilotRun = { source: kit.name, licence_found: found.licence, created: [], existing: [], failed: [] };
+  const run: PilotRun = { source: kit.name, licence_found: found.licence, created: [], existing: [], failed: [], stylesheet: 'none' };
+  // The kit's compiled stylesheet is kept once, so live previews can draw every component without pictures.
+  if (css) {
+    run.stylesheet = await saveSharedStylesheet(ctx.db, kit.key, cleanStylesheet(css).css,
+      { source_url: kit.fileUrl(kit.stylesheet!), licence: kit.licence, attribution: kit.attribution });
+  }
   for (const item of kit.pilot.slice(0, opts.limit ?? kit.pilot.length)) {
     const html = files.get(item.path);
     if (!html) { run.failed.push({ path: item.path, error: 'not in the repository' }); continue; }
@@ -240,6 +248,13 @@ export async function runKitPilot(ctx: Ctx, kitKey: string, files: Map<string, B
       run.failed.push({ path: item.path, error: e instanceof Error ? e.message.slice(0, 200) : String(e) });
     }
   }
-  await audit(ctx.db, ctx.actor, 'kit.pilot', 'source', kit.key, { created: run.created.length, existing: run.existing.length, failed: run.failed.length });
+  // Point every copied component at the kit's stylesheet, the ones from an earlier run too.
+  const ids = [...run.created, ...run.existing].map((x) => x.id);
+  if (css && ids.length) {
+    await ctx.db.query(
+      `UPDATE components SET manifest = jsonb_set(manifest, '{implementation,stylesheet}', to_jsonb($2::text))
+        WHERE id = ANY($1) AND manifest ? 'implementation' AND (manifest->'implementation'->>'stylesheet') IS DISTINCT FROM $2`, [ids, kit.key]);
+  }
+  await audit(ctx.db, ctx.actor, 'kit.pilot', 'source', kit.key, { created: run.created.length, existing: run.existing.length, failed: run.failed.length, stylesheet: run.stylesheet });
   return run;
 }

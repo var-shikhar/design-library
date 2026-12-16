@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, mediaSrc, type Card } from './api.ts';
 import { isWaking, onWakingChange } from './wake.ts';
@@ -41,8 +41,35 @@ export function Status({ value }: { value?: string }) {
 
 export const Sample = () => <span className="badge" title="Sample data, not a real source">sample</span>;
 
-export function Thumb({ src, alt }: { src?: string | null; alt: string }) {
-  return src ? <img className="thumb" src={mediaSrc(src)} alt={alt} loading="lazy" /> : <div className="thumb thumb-empty" aria-label="No picture yet">No picture</div>;
+/**
+ * A component's stored code drawn live in a sandboxed frame: no scripts run, nothing loads from outside.
+ * It is laid out at `width` pixels and scaled down to fit, like a screenshot would be.
+ */
+export function LivePreview({ id, title, width = 1280, height = 800, thumb = false }: { id: string; title: string; width?: number; height?: number; thumb?: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(thumb ? 0.25 : 1);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min(1, el.clientWidth / width) || 1);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [width]);
+  return (
+    <div ref={box} className={thumb ? 'live live-thumb' : 'live'} style={thumb ? undefined : { height: Math.round(height * scale) }}>
+      <iframe src={`/preview/components/${encodeURIComponent(id)}`} sandbox="" referrerPolicy="no-referrer" loading="lazy" title={title}
+        tabIndex={thumb ? -1 : undefined} aria-hidden={thumb || undefined}
+        style={{ width, height, transform: `scale(${scale})` }} />
+    </div>
+  );
+}
+
+export function Thumb({ src, alt, previewId }: { src?: string | null; alt: string; previewId?: string }) {
+  if (src) return <img className="thumb" src={mediaSrc(src)} alt={alt} loading="lazy" />;
+  if (previewId) return <LivePreview id={previewId} title={`Live preview of ${alt}`} thumb />;
+  return <div className="thumb thumb-empty" aria-label="No picture yet">No picture</div>;
 }
 
 export function itemPath(c: { id: string; type?: string }) {
@@ -57,7 +84,7 @@ export function CardGrid({ items }: { items: Card[] }) {
       {items.map((c) => (
         <li key={c.id} className="card">
           <Link to={itemPath(c)}>
-            <Thumb src={c.thumbnail_url} alt={c.name} />
+            <Thumb src={c.thumbnail_url} alt={c.name} previewId={c.type === 'component' ? c.id : undefined} />
             <div className="card-body">
               <div className="card-title">{c.name}</div>
               <div className="card-meta">

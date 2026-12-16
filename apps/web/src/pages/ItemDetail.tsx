@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, atLeast, mediaSrc } from '../api.ts';
 import { useSession } from '../session.tsx';
-import { CardGrid, ErrorBox, Facts, Loading, Sample, Section, Status, useLoad } from '../ui.tsx';
+import { CardGrid, ErrorBox, Facts, LivePreview, Loading, Sample, Section, Status, useLoad } from '../ui.tsx';
 
 const VIEWPORTS = ['desktop', 'tablet', 'mobile'] as const;
+const WIDTHS: Record<(typeof VIEWPORTS)[number], number> = { desktop: 1280, tablet: 768, mobile: 390 };
 
 /** Reference detail: one component, reference or knowledge entry, with evidence kept apart from inference and advice. */
 export function ItemDetail() {
@@ -59,6 +60,14 @@ export function ItemDetail() {
         </Section>
       )}
 
+      {Object.keys(previews).length === 0 && isComponent && d.implementation?.html && (
+        <Section title="Live preview" note="Drawn from the stored code in a sealed frame: no scripts run and nothing loads from outside. Text and pictures are placeholders.">
+          <div className="tabs" role="tablist">
+            {VIEWPORTS.map((v) => <button key={v} role="tab" aria-selected={vp === v} className={vp === v ? 'tab on' : 'tab'} onClick={() => setVp(v)}>{v}</button>)}
+          </div>
+          <LivePreview key={vp} id={d.id} title={`${d.name} at ${vp} width`} width={WIDTHS[vp]} height={vp === 'mobile' ? 760 : 820} />
+        </Section>
+      )}
       {d.implementation?.html && <Code impl={d.implementation} provenance={d.provenance} />}
       {d.summary && <Section title="Summary"><p>{d.summary}</p></Section>}
       {d.guidance && <Section title="Guidance"><Facts data={d.guidance} /></Section>}

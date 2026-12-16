@@ -16,6 +16,7 @@ import * as imports from '#core/services/imports.ts';
 import * as accounts from '#core/services/accounts.ts';
 import * as owner from '#core/services/owner.ts';
 import * as ops from '#core/services/ops.ts';
+import { componentPreview, PREVIEW_CSP } from '#core/services/preview.ts';
 import { runMigrations } from '#core/bootstrap.ts';
 import { createWorkspace, renameWorkspace, workspaceUsage, meterRequest, flushUsage } from '#core/services/workspaces.ts';
 import { publicPlans } from '#core/plans.ts';
@@ -84,6 +85,13 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.addHook('onSend', async (_req, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('Referrer-Policy', 'no-referrer');
+    // Live previews are the one thing the portal may frame, and only from this site, inside a sandbox.
+    if (_req.url.startsWith('/preview/') && reply.statusCode === 200) {
+      reply.header('X-Frame-Options', 'SAMEORIGIN');
+      reply.header('Content-Security-Policy', PREVIEW_CSP);
+      reply.header('Cross-Origin-Resource-Policy', 'same-origin');
+      return;
+    }
     reply.header('X-Frame-Options', 'DENY');
     const html = String(reply.getHeader('content-type') ?? '').startsWith('text/html');
     reply.header('Content-Security-Policy', html
@@ -382,6 +390,16 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     reply.header('Cache-Control', visible ? 'public, max-age=3600' : 'private, no-store');
     reply.header('Content-Disposition', 'inline');
     return reply.send(buf);
+  });
+
+  // ------------------------------------------------------------ live previews
+  // A component's stored code as a page for a sandboxed frame: no scripts, nothing loaded from outside.
+  // It follows the component's own visibility, so drafts are for curators only.
+  app.get('/preview/components/:id', async (req, reply) => {
+    const r = await componentPreview(ctxOf(req), p(req).id);
+    reply.header('Content-Type', 'text/html; charset=utf-8');
+    reply.header('Cache-Control', r.public ? 'public, max-age=600' : 'private, no-store');
+    return reply.send(r.html);
   });
 
   // ------------------------------------------------------------ portal
