@@ -7,6 +7,7 @@ import { many, one } from '../db/index.ts';
 import { DilError } from '../errors.ts';
 import { queueStats, releaseStale } from '../queue/index.ts';
 import { seedTaxonomy } from '../seed.ts';
+import { addReferenceSet } from './referenceSets.ts';
 import { runKitPilot } from './recreated.ts';
 import { SOURCE_KITS } from '../recreate/sources.ts';
 import { email, hashPassword, passwordSchema, setMembership } from './auth.ts';
@@ -26,6 +27,7 @@ export const OPS = [
   { name: 'migrate', label: 'Apply database migrations', detail: 'Runs any migrations that have not run yet. The service also does this on every start.' },
   { name: 'seed', label: 'Load the starter library', detail: 'Adds the 16 design worlds, the taxonomy and the knowledge entries that are missing. Rows that already exist are left as they are.' },
   { name: 'release-stuck-jobs', label: 'Release stuck jobs', detail: 'Puts jobs that have been running for over 15 minutes back in the queue, for example after a restart.' },
+  { name: 'add-showcase-references', label: 'Add the showcase reference set', detail: 'Adds 10 showcase websites from the Instagram reel as reference-only entries (name, link and notes, nothing copied) and 7 original components that use patterns seen on them, with lorem ipsum text. All wait in the review queue. Running it again skips what is already there.' },
   { name: 'copy-hyperui-pilot', label: 'Copy the HyperUI pilot', detail: 'Copies 20 HyperUI components (MIT licence) with placeholder text, pictures and logos. Each one waits in the review queue as a draft. Running it again skips the ones already copied.' },
 ] as const;
 export type OpName = (typeof OPS)[number]['name'];
@@ -79,6 +81,13 @@ export async function runOp(ctx: Ctx, name: string, raw: unknown, hooks: OpsHook
     } else if (op.name === 'seed') {
       const r = await seedTaxonomy(ctx, { overwrite: false });
       result = { ...r, message: `Added ${r.worlds} worlds, ${r.terms} terms and ${r.knowledge} knowledge entries; ${r.skipped} were already there` };
+    } else if (op.name === 'add-showcase-references') {
+      const run = await addReferenceSet(ctx, 'showcase-reel');
+      result = {
+        references: run.references.created.length, components: run.components.created.length,
+        already_there: run.references.existing.length + run.components.existing.length, failed: run.components.failed,
+        message: `Added ${run.references.created.length} reference entries and ${run.components.created.length} original components${run.references.existing.length + run.components.existing.length ? `; ${run.references.existing.length + run.components.existing.length} were already there` : ''}${run.components.failed.length ? `; ${run.components.failed.length} failed` : ''}. They are in the review queue.`,
+      };
     } else if (op.name === 'copy-hyperui-pilot') {
       if (!hooks.loadKit) throw new DilError('engine_unavailable', 'This server cannot read source kits', 503);
       const run = await runKitPilot(ctx, 'hyperui', await hooks.loadKit(SOURCE_KITS.hyperui!.repository));

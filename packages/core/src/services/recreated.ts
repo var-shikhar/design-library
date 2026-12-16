@@ -22,7 +22,7 @@ import { checkVocabulary, reviewEvent } from './curation.ts';
  * The component starts in review and is never approved here.
  */
 
-const VIEWPORTS = [
+export const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 800 },
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'mobile', width: 390, height: 844 },
@@ -81,7 +81,7 @@ function bodyMarkup(html: string): string {
 }
 
 /** A page that renders with no network: the stylesheet inline and the placeholder as a data URI. */
-function offlinePage(html: string, css: string): string {
+export function offlinePage(html: string, css: string): string {
   const placeholder = `data:image/svg+xml;base64,${Buffer.from(PLACEHOLDER_SVG).toString('base64')}`;
   return html
     .replace(/<link rel="stylesheet" href="component\.css">/, () => `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>`)
@@ -90,7 +90,7 @@ function offlinePage(html: string, css: string): string {
     .replace(/<dialog(?![^>]*\sopen)/gi, '<dialog open');
 }
 
-async function put(ctx: Ctx, id: string, kind: string, path: string, data: Buffer, mediaType: string, variant: string | null) {
+export async function put(ctx: Ctx, id: string, kind: string, path: string, data: Buffer, mediaType: string, variant: string | null) {
   const key = `components/${id}/${path}`;
   const r = await ctx.storage.put(key, data, mediaType);
   await ctx.db.query(
@@ -103,7 +103,7 @@ async function put(ctx: Ctx, id: string, kind: string, path: string, data: Buffe
 }
 
 /** Can this server take screenshots? Only with the browser engine and a working Chromium. */
-async function canShoot(ctx: Ctx): Promise<string | null> {
+export async function canShoot(ctx: Ctx): Promise<string | null> {
   if (ctx.config.capture.engine === 'static') return 'The browser engine is off on this server, so there are no preview pictures.';
   const ok = await new BrowserInspector({ policy: netPolicy(ctx.config), chromiumPath: ctx.config.capture.chromiumPath }).available();
   return ok.ok ? null : `No preview pictures: ${ok.reason}`;
