@@ -72,6 +72,7 @@ test('health, headers, unknown routes and error shapes', async () => {
   const h = await app.inject({ method: 'GET', url: '/api/v1/health' });
   assert.equal(h.statusCode, 200);
   assert.equal(h.json().ok, true);
+  assert.equal(typeof h.json().waiting_for_review.discover_cards, 'number', 'health shows how many items wait for review');
   assert.equal(h.json().database, 'up');
   assert.equal(h.headers['cache-control'], 'no-store', 'API answers must not be kept by a CDN in front');
   assert.equal(h.headers['x-content-type-options'], 'nosniff');

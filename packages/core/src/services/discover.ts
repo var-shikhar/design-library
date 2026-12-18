@@ -255,6 +255,11 @@ export async function addGalleryPicks(ctx: Ctx, key: string, opts: { approve?: b
       }, { inspect: false });
       have.add(k);
       created.push(made.id);
+      // Approve at once, so a card never sits in the review queue while the rest of the gallery is added.
+      if (approve) {
+        await review(ctx, 'reference', made.id, 'approve', 'Discover reference card: name, link and credit only');
+        approved.push(made.id);
+      }
     } catch (e) {
       failed.push({ name: pick.name, error: e instanceof Error ? e.message.slice(0, 200) : String(e) });
     }

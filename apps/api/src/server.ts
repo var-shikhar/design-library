@@ -173,8 +173,12 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.get('/healthz', async () => ({ ok: true, started_at: startedAt }));
   app.get('/api/v1/health', async (_req, reply) => {
     try {
-      await rt.db.query('SELECT 1');
-      return { ok: true, database: 'up', started_at: startedAt };
+      const w = await one<any>(rt.db, `SELECT
+          (SELECT count(*)::int FROM "references" WHERE status='pending_review' AND 'link-out' = ANY(tags)) AS discover_cards,
+          (SELECT count(*)::int FROM "references" WHERE status IN ('pending_review','needs_revision','reverification_required') AND NOT ('link-out' = ANY(tags))) AS references,
+          (SELECT count(*)::int FROM components WHERE status IN ('pending_review','needs_revision','reverification_required')) AS components`);
+      // Counts only, so the owner (and Claude) can see whether anything waits for review without signing in.
+      return { ok: true, database: 'up', started_at: startedAt, waiting_for_review: w };
     } catch {
       return reply.status(503).header('Retry-After', '5').send({ ok: false, database: 'down', started_at: startedAt, error: { code: 'unavailable', message: 'The database is not reachable yet' } });
     }
