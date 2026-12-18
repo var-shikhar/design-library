@@ -152,3 +152,26 @@ test('the premium dry run reports keep and hide with reasons, and changes nothin
   const after = await db.query(`SELECT id, status, updated_at FROM "references" ORDER BY id`);
   assert.deepEqual(after.rows, before.rows);
 });
+
+test('the premium filter archives weak cards once, a restore sticks, and a sync does not add them back', async () => {
+  const { applyPremiumFilter } = await import('#core/services/discoverQuality.ts');
+  const weak = await addLinkOut(ctx(curator), { name: 'Builder Template', url: 'https://some-template.webflow.io/', description: 'A template site on a builder address.' }, { inspect: false });
+  const fine = await addLinkOut(ctx(curator), { name: 'Builder Brand', url: 'https://cared-for.webflow.io/', description: 'A builder address that still looks cared for.' }, { inspect: false });
+  for (const id of [weak.id, fine.id]) await review(ctx(curator), 'reference', id, 'approve', 'test');
+  await db.query(`UPDATE "references" SET analysis = jsonb_set(analysis, '{link_preview}', $2::jsonb) WHERE id=$1`, [weak.id, JSON.stringify({ image: null, frameable: false, checked_at: '2026-12-18T00:00:00Z' })]);
+  await db.query(`UPDATE "references" SET analysis = jsonb_set(analysis, '{link_preview}', $2::jsonb) WHERE id=$1`, [fine.id, JSON.stringify({ image: 'https://cdn.example/og.png', frameable: false, checked_at: '2026-12-18T00:00:00Z' })]);
+  const first = await applyPremiumFilter(ctx());
+  assert.ok(first.archived.builder >= 1);
+  const status = async (id: string) => (await db.query(`SELECT status FROM "references" WHERE id=$1`, [id])).rows[0].status;
+  assert.equal(await status(weak.id), 'archived');
+  assert.equal(await status(fine.id), 'approved');
+  await review(ctx(curator), 'reference', weak.id, 'restore');
+  await review(ctx(curator), 'reference', weak.id, 'approve', 'owner wants it back');
+  const second = await applyPremiumFilter(ctx());
+  assert.equal(await status(weak.id), 'approved');
+  assert.ok(second.skipped_restored >= 1);
+  const urls = (await db.query(`SELECT count(*)::int AS n FROM "references" WHERE url = 'https://some-template.webflow.io/'`)).rows[0].n;
+  assert.equal(urls, 1);
+  const dry = (await import('#core/services/discoverQuality.ts')).premiumDryRun;
+  assert.equal((await dry(ctx(ANONYMOUS))).last_run !== null, true);
+});

@@ -3,6 +3,7 @@ import { Worker } from '#core/worker.ts';
 import { ensureKitStyles } from '#core/services/recreated.ts';
 import { buildServer } from './server.ts';
 import { fillLinkPreviews, GallerySyncBusy, syncGalleryPicks } from '#core/services/discover.ts';
+import { applyPremiumFilter } from '#core/services/discoverQuality.ts';
 
 /**
  * Starts the REST API. Settings come from the environment (see .env.example).
@@ -40,6 +41,11 @@ if ((process.env.DIL_DISCOVER_SYNC ?? 'true') !== 'false') {
         console.log(`discover ${r.gallery}: ${r.created.length} added, ${r.approved.length} approved, ${r.existing.length} already there, ${r.failed.length} failed`);
       }
       console.log(`discover previews: ${await fillLinkPreviews(rt.ctx())} checked`);
+      // The owner's premium filter: hide (archive) dead cards, and older or builder-hosted ones that also look weak.
+      if ((process.env.DIL_DISCOVER_FILTER ?? 'true') !== 'false') {
+        const f = await applyPremiumFilter(rt.ctx());
+        console.log(`discover premium filter: ${f.archived_total} hidden, ${f.kept} kept, ${f.not_checked_yet} not checked yet`);
+      }
     } catch (e) {
       console.error('discover sync: skipped', e instanceof Error ? e.message : e);
     }
