@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Ctx } from '../context.ts';
-import { audit, canSeeUnapproved, visibleSql } from '../context.ts';
+import { audit, canSeeUnapproved, requireRole, visibleSql } from '../context.ts';
 import { many } from '../db/index.ts';
 import { slug } from '../domain/schemas.ts';
 import { createManualReference } from './curation.ts';
@@ -10,6 +10,7 @@ import { safeFetch, validateUrl } from '../security/net.ts';
 import { netPolicy } from '../capture/factory.ts';
 import { fetchRobots, pathOf } from '../adapters/url.ts';
 import { robotsAllows } from '../adapters/robots.ts';
+import { GALLERIES, GENRE_NAMES, type Gallery, type GalleryPick } from '../recreate/galleryPicks.ts';
 
 
 /**
@@ -27,6 +28,7 @@ export const discoverQuery = z.object({
   tag: slug.optional(),
   include_unapproved: bool.default(false),
   limit: z.coerce.number().int().min(1).max(200).default(60),
+  offset: z.coerce.number().int().min(0).max(100_000).default(0),
 }).strict();
 
 export interface DiscoverCard {
@@ -38,6 +40,8 @@ export interface DiscoverCard {
   description: string;
   tags: string[];
   credit: string | null;
+  /** The gallery where we found it, with the address of its review page there. */
+  found_on: { name: string; url: string } | null;
   /** How the card can show the original, always loaded from the owner's own servers. */
   preview: LinkPreview;
   status?: string;
@@ -120,6 +124,9 @@ const previewOf = (raw: any, url: string): LinkPreview => {
   return { image, embed: codepenEmbed(url), frameable: p.frameable === true, ...(p.checked_at ? { checked_at: p.checked_at } : {}), ...(p.note ? { note: p.note } : {}) };
 };
 
+const foundOnOf = (raw: any): DiscoverCard['found_on'] =>
+  raw && typeof raw.name === 'string' && typeof raw.url === 'string' && /^https:\/\//.test(raw.url) ? { name: raw.name, url: raw.url } : null;
+
 const siteOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
 export async function listDiscover(ctx: Ctx, raw: unknown) {
@@ -132,18 +139,20 @@ export async function listDiscover(ctx: Ctx, raw: unknown) {
     `coalesce(pr.permission_status, 'unknown') NOT IN ('public_licence','granted','owned')`];
   if (f.query) { p.push(f.query); w.push(`(r.title ILIKE '%' || $${p.length} || '%' OR r.summary ILIKE '%' || $${p.length} || '%' OR pr.original_author ILIKE '%' || $${p.length} || '%')`); }
   if (f.tag) { p.push(f.tag); w.push(`$${p.length} = ANY(r.tags)`); }
-  p.push(f.limit);
+  const counted = await many(ctx.db, `SELECT count(*)::int AS n FROM "references" r LEFT JOIN provenance_records pr ON pr.owner_type='reference' AND pr.owner_id=r.id WHERE ${w.join(' AND ')}`, p);
+  const total = (counted[0] as any)?.n ?? 0;
+  p.push(f.limit, f.offset);
   const rows = await many(ctx.db,
-    `SELECT r.id, r.title, r.url, r.summary, r.tags, r.status, r.analysis->>'summary' AS short, r.analysis->'link_preview' AS link_preview, pr.original_author, pr.attribution
+    `SELECT r.id, r.title, r.url, r.summary, r.tags, r.status, r.analysis->>'summary' AS short, r.analysis->'link_preview' AS link_preview, r.analysis->'found_on' AS found_on, pr.original_author, pr.attribution
        FROM "references" r LEFT JOIN provenance_records pr ON pr.owner_type='reference' AND pr.owner_id=r.id
-      WHERE ${w.join(' AND ')} ORDER BY r.created_at DESC, r.id LIMIT $${p.length}`, p);
+      WHERE ${w.join(' AND ')} ORDER BY r.created_at DESC, r.id LIMIT $${p.length - 1} OFFSET $${p.length}`, p);
   const items: DiscoverCard[] = rows.map((r: any) => ({
     id: r.id, name: r.title, url: r.url, site: siteOf(r.url), author: r.original_author ?? null,
     description: String(r.short || r.summary || '').split('\n\n')[0]!.slice(0, 400),
-    tags: r.tags ?? [], credit: r.attribution ?? null, preview: previewOf(r.link_preview, r.url),
+    tags: r.tags ?? [], credit: r.attribution ?? null, found_on: foundOnOf(r.found_on), preview: previewOf(r.link_preview, r.url),
     ...(r.status !== 'approved' ? { status: r.status } : {}),
   }));
-  return { items, total: items.length, note: 'Link-outs only. Nothing on these cards is copied from the original; open the link to see it on its own site.' };
+  return { items, total, offset: f.offset, note: 'Link-outs only. Nothing on these cards is copied from the original; open the link to see it on its own site.' };
 }
 
 export const linkOutInput = z.object({
@@ -153,6 +162,11 @@ export const linkOutInput = z.object({
   /** Written by the curator. Do not paste the original's own description. */
   description: z.string().trim().min(10).max(600),
   tags: z.array(slug).max(12).default([]),
+  /** The gallery or showcase where the curator found it, and its review page there. */
+  found_on: z.object({
+    name: z.string().trim().min(1).max(100),
+    url: z.string().trim().url().max(2048).regex(/^https:\/\//i, 'Give an https address'),
+  }).strict().optional(),
 }).strict();
 
 /** A curator adds a link-out. It starts in the review queue like every other entry. */
@@ -160,6 +174,9 @@ export async function addLinkOut(ctx: Ctx, raw: unknown, opts: { inspect?: boole
   const v = linkOutInput.parse(raw);
   const site = siteOf(v.url);
   const created: any = await createReference(ctx, v, site);
+  if (v.found_on) {
+    await ctx.db.query(`UPDATE "references" SET analysis = jsonb_set(coalesce(analysis, '{}'::jsonb), '{found_on}', $2::jsonb) WHERE id=$1`, [created.id, JSON.stringify(v.found_on)]);
+  }
   if (opts.inspect !== false) created.preview = await savePreview(ctx, created.id, v.url);
   return created;
 }
@@ -191,8 +208,53 @@ function createReference(ctx: Ctx, v: z.infer<typeof linkOutInput>, site: string
     title: v.name, url: v.url, summary: v.description, tags: [...new Set(['link-out', ...v.tags])],
     rights: {
       source_url: v.url, original_author: v.author, licence: 'No open licence found', permission_status: 'not_granted',
-      attribution: `${v.name}${v.author ? ` by ${v.author}` : ''} on ${site}. Link only; nothing is copied or hosted here.`,
+      attribution: `${v.name}${v.author ? ` by ${v.author}` : ''} on ${site}.${v.found_on ? ` Found on ${v.found_on.name} (${v.found_on.url}).` : ''} Link only; nothing is copied or hosted here.`,
       restrictions: ['Link only: no code, text, pictures, previews or assets are copied or hosted.'],
     },
   });
+}
+
+// ---------------------------------------------------------------- gallery picks
+
+/** Our own one-line note for a featured site, built only from the gallery's genre names. */
+export function describePick(g: Gallery, pick: GalleryPick): string {
+  const names = pick.genres.map((x) => GENRE_NAMES[x] ?? x.replace(/-/g, ' '));
+  const kind = names.length ? names.join(', ') : 'website';
+  return `A website featured on ${g.name}, filed under ${kind}. Open it to see the design on its own site.`;
+}
+
+const urlKey = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+
+/**
+ * Adds every site a gallery features as its own link-out card, credited to the gallery with a link to
+ * its review page. Cards wait in the review queue. A site already in the library (same address) is
+ * skipped, so running it again adds nothing twice. Previews are not checked here; "Check previews" does that.
+ */
+export async function addGalleryPicks(ctx: Ctx, key: string) {
+  requireRole(ctx.actor, 'curator');
+  const g = GALLERIES[key];
+  if (!g) throw notFound('Gallery', key);
+  const rows = await many(ctx.db, `SELECT url FROM "references" WHERE url IS NOT NULL AND status NOT IN ('rejected','archived')`);
+  const have = new Set(rows.map((r: any) => urlKey(r.url)));
+  const created: string[] = [];
+  const existing: string[] = [];
+  const failed: { name: string; error: string }[] = [];
+  // Oldest first, so the gallery's newest picks are the newest cards and lead the list.
+  for (const pick of [...g.picks].reverse()) {
+    const k = urlKey(pick.url);
+    if (have.has(k)) { existing.push(pick.name); continue; }
+    try {
+      const made = await addLinkOut(ctx, {
+        name: pick.name, url: pick.url, description: describePick(g, pick),
+        tags: [...new Set([g.key, ...pick.genres])].slice(0, 12),
+        found_on: { name: g.name, url: `${g.reviewBase}${pick.review}` },
+      }, { inspect: false });
+      have.add(k);
+      created.push(made.id);
+    } catch (e) {
+      failed.push({ name: pick.name, error: e instanceof Error ? e.message.slice(0, 200) : String(e) });
+    }
+  }
+  await audit(ctx.db, ctx.actor, 'discover.gallery_added', 'system', g.key, { created: created.length, existing: existing.length, failed: failed.length });
+  return { gallery: g.name, total: g.picks.length, created, existing, failed };
 }
