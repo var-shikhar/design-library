@@ -11,8 +11,8 @@ import { addReferenceSet } from './referenceSets.ts';
 import { runKitPilot, runUiversePilot } from './recreated.ts';
 import { UIVERSE, UIVERSE_PILOT } from '../recreate/uiverse.ts';
 import { SOURCE_KITS } from '../recreate/sources.ts';
-import { ONE_PAGE_LOVE } from '../recreate/galleryPicks.ts';
-import { addGalleryPicks } from './discover.ts';
+import { GALLERY_PICK_COUNT } from '../recreate/galleries.ts';
+import { syncGalleryPicks } from './discover.ts';
 import { email, hashPassword, passwordSchema, setMembership } from './auth.ts';
 
 /**
@@ -33,7 +33,7 @@ export const OPS = [
   { name: 'add-showcase-references', label: 'Add the showcase reference set', detail: 'Adds 10 showcase websites from the Instagram reel as reference-only entries (name, link and notes, nothing copied) and 7 original components that use patterns seen on them, with lorem ipsum text. All wait in the review queue. Running it again skips what is already there.' },
   { name: 'copy-hyperui-pilot', label: 'Copy the HyperUI pilot', detail: 'Copies 20 HyperUI components (MIT licence) with placeholder text, pictures and logos. Each one waits in the review queue as a draft. Running it again skips the ones already copied, and saves the styles their live previews need.' },
   { name: 'copy-uiverse-pilot', label: 'Copy the Uiverse pilot', detail: `Copies ${UIVERSE_PILOT.length} plain HTML and CSS elements (buttons, toggles, checkboxes, inputs, loaders and more) from Uiverse.io's open repository (MIT licence), each with its author's credit and words replaced. It adds the categories they need first. Each one waits in the review queue as a draft. Running it again skips the ones already copied.` },
-  { name: 'add-gallery-picks', label: 'Add the One Page Love picks to Discover', detail: `Adds ${ONE_PAGE_LOVE.picks.length} websites featured on One Page Love as their own Discover cards: each site's name, its own link, its genres and a credit with a link to its One Page Love review. Nothing is copied. All wait in the review queue. Running it again skips sites already in the library.` },
+  { name: 'add-gallery-picks', label: 'Add the gallery picks to Discover', detail: `Adds the ${GALLERY_PICK_COUNT} websites we list from design galleries and our own search as their own Discover cards: each site's name, its own link, its genres and a credit (with a link to the gallery's review where there is one). Nothing is copied. They go live in Discover at once, with no review step. The site also does this by itself on every start. Running it again skips sites already in the library.` },
 ] as const;
 export type OpName = (typeof OPS)[number]['name'];
 
@@ -110,10 +110,13 @@ export async function runOp(ctx: Ctx, name: string, raw: unknown, hooks: OpsHook
         message: `Copied ${run.created.length} Uiverse elements as drafts${run.existing.length ? `; ${run.existing.length} were already there` : ''}${run.failed.length ? `; ${run.failed.length} failed` : ''}. They are in the review queue.`,
       };
     } else if (op.name === 'add-gallery-picks') {
-      const run = await addGalleryPicks(ctx, ONE_PAGE_LOVE.key);
+      const runs = await syncGalleryPicks(ctx);
+      const sum = (f: (r: (typeof runs)[number]) => number) => runs.reduce((n, r) => n + f(r), 0);
+      const created = sum((r) => r.created.length), existing = sum((r) => r.existing.length), approved = sum((r) => r.approved.length);
+      const failed = runs.flatMap((r) => r.failed);
       result = {
-        created: run.created.length, already_there: run.existing.length, failed: run.failed,
-        message: `Added ${run.created.length} Discover cards from ${run.gallery}${run.existing.length ? `; ${run.existing.length} were already there` : ''}${run.failed.length ? `; ${run.failed.length} failed` : ''}. They wait for your approval in Discover or the review queue. Press "Check previews" to load their share images.`,
+        created, already_there: existing, approved, failed,
+        message: `Added ${created} Discover cards from ${runs.length} source${runs.length === 1 ? '' : 's'}${existing ? `; ${existing} were already there` : ''}${failed.length ? `; ${failed.length} failed` : ''}. ${approved} more are now live. Press "Check previews" to load their share images.`,
       };
     } else {
       const n = await releaseStale(ctx.db);

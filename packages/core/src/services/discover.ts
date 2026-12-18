@@ -3,14 +3,14 @@ import type { Ctx } from '../context.ts';
 import { audit, canSeeUnapproved, requireRole, visibleSql } from '../context.ts';
 import { many } from '../db/index.ts';
 import { slug } from '../domain/schemas.ts';
-import { createManualReference } from './curation.ts';
+import { createManualReference, review } from './curation.ts';
 import * as cheerio from 'cheerio';
 import { DilError, notFound } from '../errors.ts';
 import { safeFetch, validateUrl } from '../security/net.ts';
 import { netPolicy } from '../capture/factory.ts';
 import { fetchRobots, pathOf } from '../adapters/url.ts';
 import { robotsAllows } from '../adapters/robots.ts';
-import { GALLERIES, GENRE_NAMES, type Gallery, type GalleryPick } from '../recreate/galleryPicks.ts';
+import { GALLERIES, GENRE_NAMES, type Gallery, type GalleryPick } from '../recreate/galleries.ts';
 
 
 /**
@@ -219,25 +219,29 @@ function createReference(ctx: Ctx, v: z.infer<typeof linkOutInput>, site: string
 /** Our own one-line note for a featured site, built only from the gallery's genre names. */
 export function describePick(g: Gallery, pick: GalleryPick): string {
   const names = pick.genres.map((x) => GENRE_NAMES[x] ?? x.replace(/-/g, ' '));
-  const kind = names.length ? names.join(', ') : 'website';
-  return `A website featured on ${g.name}, filed under ${kind}. Open it to see the design on its own site.`;
+  if (!names.length) return `A website featured on ${g.name}. Open it to see the design on its own site.`;
+  return `A website featured on ${g.name}, filed under ${names.join(', ')}. Open it to see the design on its own site.`;
 }
 
 const urlKey = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
 
 /**
- * Adds every site a gallery features as its own link-out card, credited to the gallery with a link to
- * its review page. Cards wait in the review queue. A site already in the library (same address) is
- * skipped, so running it again adds nothing twice. Previews are not checked here; "Check previews" does that.
+ * Adds every site a gallery features as its own link-out card, credited to the gallery (with a link to its
+ * review page where it has one), and approves it at once: the owner asked on 18 December 2026 for Discover
+ * reference cards to go live without a review step, since they hold only a name, a link and a credit.
+ * A site already in the library (same address) is not added twice; one of this gallery's cards still
+ * waiting for review is approved. Previews are not checked here; "Check previews" (or the start-up fill) does that.
  */
-export async function addGalleryPicks(ctx: Ctx, key: string) {
+export async function addGalleryPicks(ctx: Ctx, key: string, opts: { approve?: boolean } = {}) {
   requireRole(ctx.actor, 'curator');
+  const approve = opts.approve !== false;
   const g = GALLERIES[key];
   if (!g) throw notFound('Gallery', key);
   const rows = await many(ctx.db, `SELECT url FROM "references" WHERE url IS NOT NULL AND status NOT IN ('rejected','archived')`);
   const have = new Set(rows.map((r: any) => urlKey(r.url)));
   const created: string[] = [];
   const existing: string[] = [];
+  const approved: string[] = [];
   const failed: { name: string; error: string }[] = [];
   // Oldest first, so the gallery's newest picks are the newest cards and lead the list.
   for (const pick of [...g.picks].reverse()) {
@@ -247,7 +251,7 @@ export async function addGalleryPicks(ctx: Ctx, key: string) {
       const made = await addLinkOut(ctx, {
         name: pick.name, url: pick.url, description: describePick(g, pick),
         tags: [...new Set([g.key, ...pick.genres])].slice(0, 12),
-        found_on: { name: g.name, url: `${g.reviewBase}${pick.review}` },
+        ...(pick.review && g.reviewBase ? { found_on: { name: g.name, url: `${g.reviewBase}${pick.review}` } } : {}),
       }, { inspect: false });
       have.add(k);
       created.push(made.id);
@@ -255,6 +259,35 @@ export async function addGalleryPicks(ctx: Ctx, key: string) {
       failed.push({ name: pick.name, error: e instanceof Error ? e.message.slice(0, 200) : String(e) });
     }
   }
-  await audit(ctx.db, ctx.actor, 'discover.gallery_added', 'system', g.key, { created: created.length, existing: existing.length, failed: failed.length });
-  return { gallery: g.name, total: g.picks.length, created, existing, failed };
+  if (approve) {
+    const waiting = await many(ctx.db, `SELECT id FROM "references" WHERE status='pending_review' AND $1 = ANY(tags) AND 'link-out' = ANY(tags)`, [g.key]);
+    for (const w of waiting as any[]) {
+      try {
+        await review(ctx, 'reference', w.id, 'approve', 'Discover reference card: name, link and credit only');
+        approved.push(w.id);
+      } catch (e) {
+        failed.push({ name: w.id, error: e instanceof Error ? e.message.slice(0, 200) : String(e) });
+      }
+    }
+  }
+  await audit(ctx.db, ctx.actor, 'discover.gallery_added', 'system', g.key, { created: created.length, existing: existing.length, approved: approved.length, failed: failed.length });
+  return { gallery: g.name, total: g.picks.length, created, existing, approved, failed };
+}
+
+/** Adds and approves the picks of every gallery we list. Safe to run on every start: it adds nothing twice. */
+export async function syncGalleryPicks(ctx: Ctx) {
+  const out = [];
+  for (const key of Object.keys(GALLERIES)) out.push(await addGalleryPicks(ctx, key));
+  return out;
+}
+
+/** Fills in missing share images a few at a time, until none are left or the round limit is reached. */
+export async function fillLinkPreviews(ctx: Ctx, rounds = 40) {
+  let checked = 0;
+  for (let i = 0; i < rounds; i++) {
+    const r = await refreshLinkPreviews(ctx);
+    checked += r.checked.length;
+    if (!r.checked.length) break;
+  }
+  return checked;
 }

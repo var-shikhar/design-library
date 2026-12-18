@@ -2,6 +2,7 @@ import { createRuntime, runMigrations } from '#core/bootstrap.ts';
 import { Worker } from '#core/worker.ts';
 import { ensureKitStyles } from '#core/services/recreated.ts';
 import { buildServer } from './server.ts';
+import { fillLinkPreviews, syncGalleryPicks } from '#core/services/discover.ts';
 
 /**
  * Starts the REST API. Settings come from the environment (see .env.example).
@@ -21,6 +22,21 @@ const app = await buildServer(rt, { logger: true });
 const port = Number(process.env.DIL_API_PORT ?? process.env.PORT ?? 8080);
 const host = process.env.DIL_API_HOST ?? (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
 await app.listen({ port, host });
+
+// Discover's listed gallery picks go live by themselves (the owner asked for no review step on
+// reference cards). Runs after the server is up, so a slow site never delays start-up.
+if ((process.env.DIL_DISCOVER_SYNC ?? 'true') !== 'false') {
+  void (async () => {
+    try {
+      for (const r of await syncGalleryPicks(rt.ctx())) {
+        console.log(`discover ${r.gallery}: ${r.created.length} added, ${r.approved.length} approved, ${r.existing.length} already there, ${r.failed.length} failed`);
+      }
+      console.log(`discover previews: ${await fillLinkPreviews(rt.ctx())} checked`);
+    } catch (e) {
+      console.error('discover sync: skipped', e instanceof Error ? e.message : e);
+    }
+  })();
+}
 
 const inline = (process.env.DIL_INLINE_WORKER ?? 'false') === 'true';
 const worker = inline ? new Worker(rt.ctx()) : null;

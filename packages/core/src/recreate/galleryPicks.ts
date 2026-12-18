@@ -7,7 +7,7 @@
  *
  * Private pages (such as a couple's wedding site) and entries with no live address were left out.
  */
-export interface GalleryPick { name: string; url: string; review: string; genres: string[] }
+export interface GalleryPick { name: string; url: string; review?: string; genres: string[] }
 export interface Gallery { key: string; name: string; site: string; reviewBase: string; picks: GalleryPick[] }
 
 /** Plain names for One Page Love's genre slugs, used in our own one-line descriptions. */
@@ -146,4 +146,3 @@ export const ONE_PAGE_LOVE: Gallery = {
   ],
 };
 
-export const GALLERIES: Record<string, Gallery> = { [ONE_PAGE_LOVE.key]: ONE_PAGE_LOVE };
