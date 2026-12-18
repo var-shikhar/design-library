@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, atLeast } from '../api.ts';
 import { useSession } from '../session.tsx';
-import { ErrorBox, SearchIcon, Status, useDebounced, useLoad } from '../ui.tsx';
+import { ErrorBox, SearchIcon, Status, useDebounced, useNearEnd } from '../ui.tsx';
 
 interface LinkPreview { image: string | null; embed: string | null; frameable: boolean; checked_at?: string; note?: string }
 interface LinkCard { id: string; name: string; url: string; site: string; author: string | null; description: string; tags: string[]; credit: string | null; found_on?: { name: string; url: string } | null; preview?: LinkPreview; status?: string }
@@ -19,11 +19,11 @@ export function LinkOuts() {
   const curator = atLeast(user, 'curator');
   const [query, setQuery] = useState('');
   const q = useDebounced(query.trim());
-  const [shown, setShown] = useState(PAGE);
-  useEffect(() => setShown(PAGE), [q]);
-  const res = useLoad<{ items: LinkCard[]; total: number }>(() => api('/discover', { query: { query: q || undefined, include_unapproved: curator || undefined, limit: shown } }), [q, curator, shown]);
+  const res = useDiscoverList(q, curator);
   const items = res.data?.items ?? [];
   const total = res.data?.total ?? items.length;
+  const hasMore = items.length > 0 && total > items.length;
+  const endRef = useNearEnd(res.more, hasMore && !res.error, items.length);
   const [live, setLive] = useState<LinkCard | null>(null);
   const [checking, setChecking] = useState<string | null>(null);
   // The server checks a few links per call, so keep asking until none are left (or a safe cap is reached).
@@ -76,13 +76,59 @@ export function LinkOuts() {
             {items.map((c) => <LinkCardView key={c.id} c={c} curator={curator} onLive={setLive} onChecked={res.reload} />)}
           </ul>
         ) :<p className="empty">{q ? `Nothing in Discover matches “${q}”.` : 'Nothing in Discover yet.'}</p>}
-      {items.length > 0 && total > items.length && (
-        <p className="lmore"><button type="button" className="secondary" onClick={() => setShown((n) => n + PAGE)} disabled={res.loading}>Show more ({items.length} of {total})</button></p>
+      {hasMore && (
+        <div className="lmore" ref={endRef}>
+          {res.loading ? <span className="muted small" role="status">Loading more… ({items.length} of {total})</span>
+            : <button type="button" className="secondary" onClick={res.more}>Show more ({items.length} of {total})</button>}
+        </div>
       )}
       {live && <LiveView c={live} onClose={() => setLive(null)} />}
       {curator && <AddLinkOut onAdded={res.reload} />}
     </div>
   );
+}
+
+/**
+ * Discover's cards, a page at a time. Scrolling near the end adds the next page; a reload keeps as many
+ * cards as are shown (in requests of up to 200, the API's limit), so a curator's place is kept.
+ */
+function useDiscoverList(q: string, curator: boolean) {
+  const [data, setData] = useState<{ items: LinkCard[]; total: number } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const run = useRef(0);
+  const load = useCallback(async (from: number, count: number, replace: boolean) => {
+    const id = ++run.current;
+    setLoading(true);
+    try {
+      let got: LinkCard[] = [];
+      let total = 0;
+      for (let off = from; off < from + count; off += 200) {
+        const limit = Math.min(200, from + count - off);
+        const r = await api<{ items: LinkCard[]; total: number }>('/discover', { query: { query: q || undefined, include_unapproved: curator || undefined, limit, offset: off } });
+        if (id !== run.current) return;
+        got = got.concat(r.items);
+        total = r.total;
+        if (r.items.length < limit) break;
+      }
+      setData((d) => {
+        const base = replace || !d ? [] : d.items;
+        const seen = new Set(base.map((c) => c.id));
+        return { items: base.concat(got.filter((c) => !seen.has(c.id))), total };
+      });
+      setError(null);
+    } catch (e) {
+      if (id === run.current) setError(e as Error);
+    }
+    if (id === run.current) setLoading(false);
+  }, [q, curator]);
+  useEffect(() => { setData(null); void load(0, PAGE, true); }, [load]);
+  const shown = data?.items.length ?? 0;
+  const more = useCallback(() => {
+    if (!loading && data && shown < data.total) void load(shown, PAGE, false);
+  }, [loading, data, shown, load]);
+  const reload = useCallback(() => load(0, Math.max(PAGE, shown), true), [load, shown]);
+  return { data, loading, error, more, reload };
 }
 
 const who = (c: LinkCard) => c.author || c.site;

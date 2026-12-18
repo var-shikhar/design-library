@@ -19,6 +19,24 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
   return { data, error, loading, reload };
 }
 
+/**
+ * Infinite scroll: calls onMore when the returned element comes within a screen of the viewport.
+ * It observes again whenever `count` changes, so a short page that still shows the marker keeps loading.
+ */
+export function useNearEnd(onMore: () => void, active: boolean, count: number) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const cb = useRef(onMore);
+  cb.current = onMore;
+  useEffect(() => {
+    const el = ref.current;
+    if (!active || !el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) cb.current(); }, { rootMargin: '800px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [active, count]);
+  return ref;
+}
+
 export function ErrorBox({ error }: { error: unknown }) {
   if (!error) return null;
   const e = error as ApiError;

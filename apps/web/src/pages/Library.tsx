@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, type Card, type SearchResult } from '../api.ts';
-import { Empty, ErrorBox, LivePreview, SearchIcon, useDebounced, useLoad } from '../ui.tsx';
+import { Empty, ErrorBox, LivePreview, SearchIcon, useDebounced, useLoad, useNearEnd } from '../ui.tsx';
 
 /**
  * The people's side of the library: a plain component gallery. Big live previews, categories, search,
@@ -20,10 +20,28 @@ export function useCategoryNames() {
   }, [t.data]);
 }
 
-/** Every component that has code people may copy. The library is small, so one request covers it. */
-function useAllComponents() {
-  return useLoad<SearchResult>(() => api('/components', { query: { has_code: true, limit: 200 } }), []);
+/** Reads every page of a component search (200 a request, the API's limit), so nothing past the first 200 is missed. */
+async function everyPage(query: Record<string, string | number | boolean | undefined>): Promise<SearchResult> {
+  let first: SearchResult | null = null;
+  let items: Card[] = [];
+  let offset = 0;
+  for (let i = 0; i < 50; i++) {
+    const r = await api<SearchResult>('/components', { query: { ...query, limit: 200, offset } });
+    first ??= r;
+    items = items.concat(r.items);
+    if (r.next_offset == null || !r.items.length) break;
+    offset = r.next_offset;
+  }
+  return { ...first!, items, total: Math.max(first!.total, items.length), next_offset: null };
 }
+
+/** Every component that has code people may copy. The gallery then shows them a screenful at a time. */
+function useAllComponents() {
+  return useLoad<SearchResult>(() => everyPage({ has_code: true }), []);
+}
+
+/** How many tiles the gallery adds each time people scroll near the end. */
+const STEP = 48;
 
 interface Group { slug: string; items: Card[] }
 function groupByCategory(items: Card[]): Group[] {
@@ -194,11 +212,17 @@ export function Gallery() {
   const savedOnly = params.get('saved') === '1';
   const q = useDebounced(query.trim());
   // Search goes to the server, which also matches descriptions and tags; browsing filters what is already here.
-  const found = useLoad<SearchResult | null>(() => (q ? api('/components', { query: { query: q, has_code: true, limit: 200 } }) : Promise.resolve(null)), [q]);
+  const found = useLoad<SearchResult | null>(() => (q ? everyPage({ query: q, has_code: true }) : Promise.resolve(null)), [q]);
   const groups = groupByCategory(all.data?.items ?? []);
   const base = q ? (found.data?.items ?? []) : (all.data?.items ?? []);
   const shown = base.filter((c) => (!category || c.category === category) && (!tech || c.styling === tech)
     && (!level || c.difficulty === level) && (!savedOnly || fav.has(c.id)));
+  // Infinite scroll: show STEP tiles, and add STEP more as the end of the grid comes near.
+  const [count, setCount] = useState(STEP);
+  useEffect(() => setCount(STEP), [q, category, tech, level, savedOnly]);
+  const visible = shown.slice(0, count);
+  const hasMore = shown.length > visible.length;
+  const endRef = useNearEnd(() => setCount((n) => n + STEP), hasMore, visible.length);
   const set = (k: string, v: string) => {
     const next = new URLSearchParams(params);
     if (v) next.set(k, v); else next.delete(k);
@@ -245,10 +269,15 @@ export function Gallery() {
         </header>
         <ErrorBox error={all.error || found.error} />
         {loading ? <div className="cgrid" role="status" aria-label="Loading">{Array.from({ length: 6 }, (_, i) => <div key={i} className="sk sk-thumb" />)}</div>
-          : shown.length ? <ul className="cgrid" aria-busy={(q && found.loading) || undefined}>{shown.map((c, i) => <ComponentCard key={c.id} c={c} label={label} i={i} fav={fav} />)}</ul>
+          : shown.length ? <ul className="cgrid" aria-busy={(q && found.loading) || undefined}>{visible.map((c, i) => <ComponentCard key={c.id} c={c} label={label} i={i} fav={fav} />)}</ul>
           : <Empty>{savedOnly && !fav.favs.length ? 'Nothing saved yet. Press the heart on any tile to keep it here, in this browser.'
             : q ? <>Nothing matches “{q}”{category ? ` in ${label(category)}` : ''}{filtered ? ' with these filters' : ''}. Try another word{category ? <>, or <Link to={`/components?q=${encodeURIComponent(q)}`}>search all categories</Link></> : ''}.</>
             : filtered ? 'No components match these filters.' : 'No components here yet.'}</Empty>}
+        {!loading && hasMore && (
+          <div className="lmore" ref={endRef}>
+            <button type="button" className="secondary" onClick={() => setCount((n) => n + STEP)}>Show more ({visible.length} of {shown.length})</button>
+          </div>
+        )}
       </div>
     </div>
   );
