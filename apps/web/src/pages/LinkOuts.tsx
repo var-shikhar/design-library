@@ -5,7 +5,8 @@ import { useSession } from '../session.tsx';
 import { ErrorBox, SearchIcon, Status, useDebounced, useLoad } from '../ui.tsx';
 
 interface LinkPreview { image: string | null; embed: string | null; frameable: boolean; checked_at?: string; note?: string }
-interface LinkCard { id: string; name: string; url: string; site: string; author: string | null; description: string; tags: string[]; credit: string | null; preview?: LinkPreview; status?: string }
+interface LinkCard { id: string; name: string; url: string; site: string; author: string | null; description: string; tags: string[]; credit: string | null; found_on?: { name: string; url: string } | null; preview?: LinkPreview; status?: string }
+const PAGE = 60;
 
 const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : null);
 
@@ -18,11 +19,38 @@ export function LinkOuts() {
   const curator = atLeast(user, 'curator');
   const [query, setQuery] = useState('');
   const q = useDebounced(query.trim());
-  const res = useLoad<{ items: LinkCard[]; total: number }>(() => api('/discover', { query: { query: q || undefined, include_unapproved: curator || undefined } }), [q, curator]);
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => setShown(PAGE), [q]);
+  const res = useLoad<{ items: LinkCard[]; total: number }>(() => api('/discover', { query: { query: q || undefined, include_unapproved: curator || undefined, limit: shown } }), [q, curator, shown]);
   const items = res.data?.items ?? [];
+  const total = res.data?.total ?? items.length;
   const [live, setLive] = useState<LinkCard | null>(null);
-  const [checking, setChecking] = useState(false);
-  const checkAll = async () => { setChecking(true); try { await api('/discover/previews', { method: 'POST', body: {} }); await res.reload(); } finally { setChecking(false); } };
+  const [checking, setChecking] = useState<string | null>(null);
+  // The server checks a few links per call, so keep asking until none are left (or a safe cap is reached).
+  const checkAll = async () => {
+    setChecking('Checking…');
+    try {
+      let done = 0;
+      for (let round = 0; round < 20; round++) {
+        const r = await api<{ checked: unknown[] }>('/discover/previews', { method: 'POST', body: {} });
+        if (!r.checked?.length) break;
+        done += r.checked.length;
+        setChecking(`Checked ${done}…`);
+      }
+      await res.reload();
+    } finally { setChecking(null); }
+  };
+  const drafts = items.filter((c) => c.status === 'pending_review');
+  const [approving, setApproving] = useState<string | null>(null);
+  const approveShown = async () => {
+    if (!window.confirm(`Approve the ${drafts.length} waiting cards shown on this page? They become public in Discover.`)) return;
+    try {
+      for (let i = 0; i < drafts.length; i++) {
+        setApproving(`Approving ${i + 1} of ${drafts.length}…`);
+        await api(`/reviews/${encodeURIComponent(drafts[i]!.id)}/approve`, { method: 'POST', body: {} });
+      }
+    } finally { setApproving(null); await res.reload(); }
+  };
   return (
     <div className="linkouts">
       <header className="gallery-head">
@@ -34,7 +62,12 @@ export function LinkOuts() {
           <input type="search" placeholder="Search by name, site or author" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search Discover" />
         </form>
         <p className="muted small">Pictures and live views load from the creator's own site; we keep no copy. Want something you can copy? <Link to="/components">Our library</Link> has components with open licences and credit.</p>
-        {curator && <p><button type="button" className="secondary" onClick={checkAll} disabled={checking}>{checking ? 'Checking…' : 'Check previews for new links'}</button></p>}
+        {curator && (
+          <p className="lcard-tools">
+            <button type="button" className="secondary" onClick={checkAll} disabled={!!checking}>{checking ?? 'Check previews for new links'}</button>{' '}
+            {drafts.length > 0 && <button type="button" className="secondary" onClick={approveShown} disabled={!!approving}>{approving ?? `Approve the ${drafts.length} waiting cards shown`}</button>}
+          </p>
+        )}
       </header>
       <ErrorBox error={res.error} />
       {res.loading && !res.data ? <div className="lgrid" role="status" aria-label="Loading">{Array.from({ length: 6 }, (_, i) => <div key={i} className="sk sk-block" />)}</div>
@@ -42,7 +75,10 @@ export function LinkOuts() {
           <ul className="lgrid">
             {items.map((c) => <LinkCardView key={c.id} c={c} curator={curator} onLive={setLive} onChecked={res.reload} />)}
           </ul>
-        ) : <p className="empty">{q ? `Nothing in Discover matches “${q}”.` : 'Nothing in Discover yet.'}</p>}
+        ) :<p className="empty">{q ? `Nothing in Discover matches “${q}”.` : 'Nothing in Discover yet.'}</p>}
+      {items.length > 0 && total > items.length && (
+        <p className="lmore"><button type="button" className="secondary" onClick={() => setShown((n) => n + PAGE)} disabled={res.loading}>Show more ({items.length} of {total})</button></p>
+      )}
       {live && <LiveView c={live} onClose={() => setLive(null)} />}
       {curator && <AddLinkOut onAdded={res.reload} />}
     </div>
@@ -58,6 +94,7 @@ function LinkCardView({ c, curator, onLive, onChecked }: { c: LinkCard; curator:
   const [busy, setBusy] = useState(false);
   const img = c.preview?.image && /^https?:\/\//.test(c.preview.image) && imgOk ? c.preview.image : null;
   const check = async () => { setBusy(true); try { await api(`/discover/${encodeURIComponent(c.id)}/preview`, { method: 'POST', body: {} }); onChecked(); } finally { setBusy(false); } };
+  const approve = async () => { setBusy(true); try { await api(`/reviews/${encodeURIComponent(c.id)}/approve`, { method: 'POST', body: {} }); onChecked(); } finally { setBusy(false); } };
   return (
     <li className="lcard">
       <div className="lcard-shot">
@@ -75,17 +112,23 @@ function LinkCardView({ c, curator, onLive, onChecked }: { c: LinkCard; curator:
       </div>
       <h2 className="lcard-name">{c.name}</h2>
       {c.author && <p className="lcard-by">by {c.author}</p>}
+      {c.found_on && safeUrl(c.found_on.url) && (
+        <p className="lcard-found muted small">Found on <a href={c.found_on.url} target="_blank" rel="noreferrer noopener nofollow">{c.found_on.name} <span aria-hidden="true">↗</span></a></p>
+      )}
       <p className="lcard-text">{c.description}</p>
       {href && (
         <div className="lcard-cta">
-          <span className="muted small">Like this? Get it from {who(c)}.</span>
-          <a className="button lcard-link" href={href} target="_blank" rel="noreferrer noopener nofollow">Get it on {c.site} <span aria-hidden="true">↗</span></a>
+          {c.found_on
+            ? <span className="muted small">A reference only: see the design on its own site.</span>
+            : <span className="muted small">Like this? Get it from {who(c)}.</span>}
+          <a className="button lcard-link" href={href} target="_blank" rel="noreferrer noopener nofollow">{c.found_on ? 'Visit' : 'Get it on'} {c.site} <span aria-hidden="true">↗</span></a>
         </div>
       )}
       {curator && (
         <p className="muted small lcard-admin">
           {c.preview?.checked_at ? (c.preview.note ?? (img ? 'Share image found.' : 'No share image.')) + (c.preview.frameable ? ' Live view allowed.' : '') : 'Preview not checked yet.'}{' '}
-          <button type="button" className="link" onClick={check} disabled={busy}>{busy ? 'Checking…' : 'Check again'}</button>
+          <button type="button" className="link" onClick={check} disabled={busy}>{busy ? 'Working…' : 'Check again'}</button>
+          {c.status === 'pending_review' && <>{' · '}<button type="button" className="link" onClick={approve} disabled={busy}>Approve</button></>}
         </p>
       )}
     </li>
