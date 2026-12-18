@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import type { Ctx } from '../context.ts';
 import { audit, canSeeUnapproved, requireRole, visibleSql } from '../context.ts';
-import { many } from '../db/index.ts';
+import { many, one } from '../db/index.ts';
+import { randomUUID } from 'node:crypto';
 import { slug } from '../domain/schemas.ts';
 import { createManualReference, review } from './curation.ts';
 import * as cheerio from 'cheerio';
@@ -136,7 +137,10 @@ export async function listDiscover(ctx: Ctx, raw: unknown) {
   const w = [visibleSql('r', ctx.actor, p, unapproved), `r.url ~* '^https?://'`,
     // Reference-only: nothing of the original was copied, and its rights do not allow reuse.
     `coalesce(pr.reconstruction_status, 'reference_only') = 'reference_only'`,
-    `coalesce(pr.permission_status, 'unknown') NOT IN ('public_licence','granted','owned')`];
+    `coalesce(pr.permission_status, 'unknown') NOT IN ('public_licence','granted','owned')`,
+    // One card per site: hide a link-out when an older one with the same address and status exists.
+    `NOT ('link-out' = ANY(r.tags) AND EXISTS (SELECT 1 FROM "references" d WHERE d.url = r.url AND d.status = r.status
+       AND 'link-out' = ANY(d.tags) AND (d.created_at, d.id) < (r.created_at, r.id)))`];
   if (f.query) { p.push(f.query); w.push(`(r.title ILIKE '%' || $${p.length} || '%' OR r.summary ILIKE '%' || $${p.length} || '%' OR pr.original_author ILIKE '%' || $${p.length} || '%')`); }
   if (f.tag) { p.push(f.tag); w.push(`$${p.length} = ANY(r.tags)`); }
   const counted = await many(ctx.db, `SELECT count(*)::int AS n FROM "references" r LEFT JOIN provenance_records pr ON pr.owner_type='reference' AND pr.owner_id=r.id WHERE ${w.join(' AND ')}`, p);
@@ -279,11 +283,37 @@ export async function addGalleryPicks(ctx: Ctx, key: string, opts: { approve?: b
   return { gallery: g.name, total: g.picks.length, created, existing, approved, failed };
 }
 
-/** Adds and approves the picks of every gallery we list. Safe to run on every start: it adds nothing twice. */
+/** Thrown when another server (say, the old one during a deploy) is adding gallery picks right now. */
+export class GallerySyncBusy extends DilError {
+  constructor() { super('conflict', 'Another update is adding Discover cards right now. Try again in a few minutes.', 409); }
+}
+
+const SYNC_LEASE = 'discover.gallery_sync_lease';
+const LEASE_MINUTES = 20;
+
+/**
+ * Adds and approves the picks of every gallery we list. Safe to run on every start: it adds nothing twice.
+ * A lease row in settings lets only one server add picks at a time; two at once (old and new during a
+ * deploy) would both see a site as missing and add it twice. A lease left by a stopped server runs out.
+ */
 export async function syncGalleryPicks(ctx: Ctx) {
-  const out = [];
-  for (const key of Object.keys(GALLERIES)) out.push(await addGalleryPicks(ctx, key));
-  return out;
+  const me = randomUUID();
+  const got = await one<{ holder: string }>(ctx.db,
+    `INSERT INTO settings (key, value, updated_at) VALUES ($1, $2::jsonb, now())
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()
+       WHERE settings.updated_at < now() - make_interval(mins => $3)
+     RETURNING value->>'holder' AS holder`, [SYNC_LEASE, JSON.stringify({ holder: me }), LEASE_MINUTES]);
+  if (got?.holder !== me) throw new GallerySyncBusy();
+  try {
+    const out = [];
+    for (const key of Object.keys(GALLERIES)) {
+      await ctx.db.query(`UPDATE settings SET updated_at = now() WHERE key = $1 AND value->>'holder' = $2`, [SYNC_LEASE, me]);
+      out.push(await addGalleryPicks(ctx, key));
+    }
+    return out;
+  } finally {
+    await ctx.db.query(`DELETE FROM settings WHERE key = $1 AND value->>'holder' = $2`, [SYNC_LEASE, me]);
+  }
 }
 
 /** Fills in missing share images a few at a time, until none are left or the round limit is reached. */

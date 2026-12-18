@@ -9,7 +9,7 @@ import { loadConfig } from '#core/config.ts';
 import { createStorage } from '#core/storage/index.ts';
 import { SYSTEM, ANONYMOUS, type Actor, type Ctx } from '#core/context.ts';
 import { seedTaxonomy } from '#core/seed.ts';
-import { listDiscover, addLinkOut, addGalleryPicks, syncGalleryPicks, describePick } from '#core/services/discover.ts';
+import { listDiscover, addLinkOut, addGalleryPicks, syncGalleryPicks, describePick, GallerySyncBusy } from '#core/services/discover.ts';
 import { review } from '#core/services/curation.ts';
 import { runOp } from '#core/services/ops.ts';
 import { ONE_PAGE_LOVE } from '#core/recreate/galleryPicks.ts';
@@ -120,4 +120,23 @@ test('the owner action needs its typed name, and a visitor cannot add picks', as
   await assert.rejects(addGalleryPicks(ctx(ANONYMOUS), ONE_PAGE_LOVE.key));
   await assert.rejects(addGalleryPicks(ctx(curator), 'no-such-gallery'), /not found|Gallery/i);
   await assert.rejects(addLinkOut(ctx(curator), { name: 'x', url: 'https://a.test', description: 'long enough text', found_on: { name: 'Bad', url: 'javascript:alert(1)' } }));
+});
+
+test('only one sync runs at a time, and Discover shows one card per site', async () => {
+  // Two servers starting together (old and new during a deploy): one runs, the other is told to wait.
+  const runs = await Promise.allSettled([syncGalleryPicks(ctx(curator)), syncGalleryPicks(ctx(curator))]);
+  assert.equal(runs.filter((r) => r.status === 'fulfilled').length, 1);
+  const lost = runs.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+  assert.ok(lost.reason instanceof GallerySyncBusy);
+  // The lease is given back, so the next run goes ahead.
+  assert.ok(Array.isArray(await syncGalleryPicks(ctx(curator))));
+
+  // A site added twice (as the old race did) shows once.
+  const a = await addLinkOut(ctx(curator), { name: 'Twice Studio', url: 'https://twice.test/', description: 'A site that was added two times.' }, { inspect: false });
+  const b = await addLinkOut(ctx(curator), { name: 'Twice Studio', url: 'https://twice.test/', description: 'A site that was added two times.' }, { inspect: false });
+  for (const c of [a, b]) await review(ctx(curator), 'reference', c.id, 'approve', 'test');
+  const seen = await listDiscover(ctx(ANONYMOUS), { query: 'Twice Studio' });
+  assert.equal(seen.total, 1);
+  assert.equal(seen.items.length, 1);
+  assert.equal(seen.items[0]!.id, a.id, 'the older card is the one shown');
 });

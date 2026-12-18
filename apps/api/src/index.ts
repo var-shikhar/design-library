@@ -2,7 +2,7 @@ import { createRuntime, runMigrations } from '#core/bootstrap.ts';
 import { Worker } from '#core/worker.ts';
 import { ensureKitStyles } from '#core/services/recreated.ts';
 import { buildServer } from './server.ts';
-import { fillLinkPreviews, syncGalleryPicks } from '#core/services/discover.ts';
+import { fillLinkPreviews, GallerySyncBusy, syncGalleryPicks } from '#core/services/discover.ts';
 
 /**
  * Starts the REST API. Settings come from the environment (see .env.example).
@@ -28,7 +28,15 @@ await app.listen({ port, host });
 if ((process.env.DIL_DISCOVER_SYNC ?? 'true') !== 'false') {
   void (async () => {
     try {
-      for (const r of await syncGalleryPicks(rt.ctx())) {
+      // During a deploy the old server may still be adding picks; wait for it rather than add sites twice.
+      let runs: Awaited<ReturnType<typeof syncGalleryPicks>> = [];
+      for (let attempt = 1; ; attempt++) {
+        try { runs = await syncGalleryPicks(rt.ctx()); break; } catch (e) {
+          if (!(e instanceof GallerySyncBusy) || attempt >= 25) throw e;
+          await new Promise((r) => setTimeout(r, 60_000));
+        }
+      }
+      for (const r of runs) {
         console.log(`discover ${r.gallery}: ${r.created.length} added, ${r.approved.length} approved, ${r.existing.length} already there, ${r.failed.length} failed`);
       }
       console.log(`discover previews: ${await fillLinkPreviews(rt.ctx())} checked`);
