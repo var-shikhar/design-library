@@ -140,3 +140,15 @@ test('only one sync runs at a time, and Discover shows one card per site', async
   assert.equal(seen.items.length, 1);
   assert.equal(seen.items[0]!.id, a.id, 'the older card is the one shown');
 });
+
+test('the premium dry run reports keep and hide with reasons, and changes nothing', async () => {
+  const { premiumDryRun } = await import('#core/services/discoverQuality.ts');
+  const before = await db.query(`SELECT id, status, updated_at FROM "references" ORDER BY id`);
+  const out = await premiumDryRun(ctx(ANONYMOUS), { sample: 5 });
+  assert.equal(out.dry_run, true);
+  assert.equal(out.keep + out.hide, out.total);
+  assert.ok(out.kept_sample.length <= 5 && out.hidden_sample.length <= 5);
+  for (const c of [...out.kept_sample, ...out.hidden_sample]) assert.ok(c.why.length > 10);
+  const after = await db.query(`SELECT id, status, updated_at FROM "references" ORDER BY id`);
+  assert.deepEqual(after.rows, before.rows);
+});

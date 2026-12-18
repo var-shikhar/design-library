@@ -33,6 +33,7 @@ import { createMcpServer } from '../../mcp/src/tools.ts';
 import { rebuildComponents } from '#core/services/components.ts';
 import { loadRepository } from '#core/adapters/repository.ts';
 import { listDiscover, addLinkOut, refreshLinkPreviews } from '#core/services/discover.ts';
+import { premiumDryRun } from '#core/services/discoverQuality.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
 /**
@@ -312,6 +313,8 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // Discover: link-out cards for work we may not copy. Nothing of the original is stored or served.
   app.get('/api/v1/discover', async (req) => listDiscover(ctxOf(req), req.query));
   app.post('/api/v1/discover', async (req, reply) => reply.status(201).send(await addLinkOut(ctxOf(req), req.body)));
+  // The premium filter as a dry run: what it would keep and hide, and why. Read-only; it changes nothing.
+  app.get('/api/v1/discover/quality-dry-run', async (req) => premiumDryRun(ctxOf(req), { sample: Number(q(req).sample) || 20 }));
   app.post('/api/v1/discover/previews', async (req) => refreshLinkPreviews(ctxOf(req)));
   app.post('/api/v1/discover/:id/preview', async (req) => refreshLinkPreviews(ctxOf(req), (req.params as any).id));
   // A public CodePen pen pasted in by a curator (HTML and CSS only); it waits in the review queue.
