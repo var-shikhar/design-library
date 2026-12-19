@@ -12,7 +12,7 @@ import { netPolicy } from '../capture/factory.ts';
 import { fetchRobots, pathOf } from '../adapters/url.ts';
 import { robotsAllows } from '../adapters/robots.ts';
 import { GALLERIES, GENRE_NAMES, type Gallery, type GalleryPick } from '../recreate/galleries.ts';
-import { kindOf, styleFromHtml, styleWithoutPage, type DiscoverStyle } from './discoverStyle.ts';
+import { kindOf, styleFromHtml, styleWithoutPage, STYLE_VERSION, type DiscoverStyle } from './discoverStyle.ts';
 
 
 /**
@@ -250,9 +250,9 @@ export async function fillStyleNotes(ctx: Ctx, opts: { max?: number; concurrency
   let done = 0;
   while (done < max) {
     const rows = await many(ctx.db, `SELECT id, url, tags FROM "references" WHERE status = 'approved' AND 'link-out' = ANY(tags)
-        AND url ~* '^https?://' AND (NOT (coalesce(analysis, '{}'::jsonb) ? 'style')
+        AND url ~* '^https?://' AND (NOT (coalesce(analysis, '{}'::jsonb) ? 'style') OR coalesce((analysis->'style'->>'v')::int, 1) < $2
           OR (analysis->'style'->>'note' LIKE '%could not be read%' AND (analysis->'style'->>'checked_at')::timestamptz < now() - interval '1 day'))
-        ORDER BY created_at DESC LIMIT $1`, [Math.min(conc * 6, max - done)]);
+        ORDER BY created_at DESC LIMIT $1`, [Math.min(conc * 6, max - done), STYLE_VERSION]);
     if (!rows.length) break;
     for (let i = 0; i < rows.length; i += conc) {
       await Promise.all((rows.slice(i, i + conc) as any[]).map((r) => saveStyle(ctx, r.id, r.url, r.tags ?? [])));

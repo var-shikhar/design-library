@@ -24,6 +24,11 @@ test('style notes read theme, fonts, motion and builder from the page code', () 
   assert.match(s.line, /\(inferred\)$/);
 });
 
+test('icon fonts are not listed as type', () => {
+  const s = styleFromHtml('<html><head><style>.i{font-family:webflow-icons} .j{font-family:"Font Awesome 6 Free"} body{font-family:Inter}</style></head><body></body></html>', null);
+  assert.deepEqual(s.fonts, ['Inter']);
+});
+
 test('style notes keep none of the page text', () => {
   const s = JSON.stringify(styleFromHtml(PAGE, null));
   for (const words of ['amazing secret', 'marketing words', 'never be copied']) assert.ok(!s.includes(words), words);

@@ -25,7 +25,11 @@ export interface DiscoverStyle {
   /** Why only part of the notes could be written, when the page could not be read. */
   note?: string;
   checked_at: string;
+  /** Raised when the way notes are written changes, so older notes are written again. */
+  v: number;
 }
+
+export const STYLE_VERSION = 2;
 
 const KIND_NAMES: Record<string, string> = {
   'E-commerce': 'online shop', Agency: 'agency or studio', SaaS: 'SaaS product', Portfolio: 'portfolio',
@@ -43,6 +47,7 @@ export function kindOf(url: string, tags: string[]): string | null {
 
 const SERIF = /serif(?!.*sans)|garamond|playfair|canela|tiempos|sectra|freight|caslon|baskerville|bodoni|didot|times|georgia|lora|merriweather|cormorant|libre caslon|fraunces|ogg|editorial new|domaine|recoleta|newsreader|instrument serif|dm serif|gambetta|ivar|reckless|signifier|portrait|financier|lyon|minion/i;
 const MONO = /mono|courier|code|consolas|menlo|plex mono|jetbrains/i;
+const ICON_FONT = /icon|awesome|swiper|slick|glyph|dashicons|material symbols|eicons|feather/i;
 const GENERIC = /^(inherit|initial|serif|sans-serif|monospace|system-ui|-apple-system|blinkmacsystemfont|segoe ui|roboto|helvetica|arial|ui-sans-serif|ui-serif|ui-monospace|emoji|apple color emoji|segoe ui emoji|noto color emoji|var\(.*)$/i;
 
 const MOTION: [RegExp, string][] = [
@@ -79,7 +84,7 @@ function fontsOf($: cheerio.CheerioAPI, html: string): string[] {
   const seen = new Map<string, { name: string; n: number }>();
   const add = (f: string) => {
     const name = f.replace(/["'\\]/g, '').replace(/\+/g, ' ').replace(/[:;].*$/, '').trim();
-    if (!name || name.length > 40 || GENERIC.test(name) || /^[\d.]+$/.test(name)) return;
+    if (!name || name.length > 40 || GENERIC.test(name) || ICON_FONT.test(name) || /^[\d.]+$/.test(name)) return;
     const k = name.toLowerCase();
     const cur = seen.get(k);
     if (cur) cur.n++; else seen.set(k, { name, n: 1 });
@@ -177,13 +182,13 @@ export function styleFromHtml(html: string, kind: string | null, at = new Date()
   const length: DiscoverStyle['length'] = sections ? (sections >= 9 ? 'long' : sections >= 4 ? 'medium' : 'short') : null;
   const imgs = $('body img').length + $('body picture').length;
   const image_led = imgs ? imgs >= 25 : null;
-  const base = { kind, theme, fonts, type_style: typeStyleOf(fonts), motion: [...new Set(motion)], built_with, length, image_led, checked_at: at };
+  const base = { kind, theme, fonts, type_style: typeStyleOf(fonts), motion: [...new Set(motion)], built_with, length, image_led, checked_at: at, v: STYLE_VERSION };
   const withMood = { ...base, mood: moodOf(base) };
   return { line: styleLine(withMood), ...withMood };
 }
 
 /** Notes for a page we may not or could not read: only what the gallery's filing tells us. */
 export function styleWithoutPage(kind: string | null, note: string, at = new Date().toISOString()): DiscoverStyle {
-  const s = { kind, theme: null, fonts: [], type_style: null, motion: [], built_with: null, length: null, image_led: null, mood: null, note, checked_at: at };
+  const s = { kind, theme: null, fonts: [], type_style: null, motion: [], built_with: null, length: null, image_led: null, mood: null, note, checked_at: at, v: STYLE_VERSION };
   return { line: styleLine(s), ...s };
 }
