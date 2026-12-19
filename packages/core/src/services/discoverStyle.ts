@@ -48,7 +48,7 @@ export function kindOf(url: string, tags: string[]): string | null {
 const SERIF = /serif(?!.*sans)|garamond|playfair|canela|tiempos|sectra|freight|caslon|baskerville|bodoni|didot|times|georgia|lora|merriweather|cormorant|libre caslon|fraunces|ogg|editorial new|domaine|recoleta|newsreader|instrument serif|dm serif|gambetta|ivar|reckless|signifier|portrait|financier|lyon|minion/i;
 const MONO = /mono|courier|code|consolas|menlo|plex mono|jetbrains/i;
 const ICON_FONT = /icon|awesome|swiper|slick|glyph|dashicons|material symbols|eicons|feather/i;
-const GENERIC = /^(inherit|initial|serif|sans-serif|monospace|system-ui|-apple-system|blinkmacsystemfont|segoe ui|roboto|helvetica|arial|ui-sans-serif|ui-serif|ui-monospace|emoji|apple color emoji|segoe ui emoji|noto color emoji|var\(.*)$/i;
+const GENERIC = /^(inherit|initial|unset|revert|revert-layer|serif|sans-serif|monospace|system-ui|-apple-system|blinkmacsystemfont|segoe ui|roboto|helvetica|arial|ui-sans-serif|ui-serif|ui-monospace|emoji|apple color emoji|segoe ui emoji|noto color emoji|var\(.*)$/i;
 
 const MOTION: [RegExp, string][] = [
   [/three(\.module)?(\.min)?\.js|three@|\/three\/|webgl|\bogl\b|babylon|pixi/i, '3D or WebGL'],
