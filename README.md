@@ -3,7 +3,7 @@
 A small, human-reviewed library of design references for coding agents. People import web pages and
 pictures, the library captures screenshots, cuts pages into components, measures design tokens and writes
 an analysis, and a curator approves what is good. Agents then ask for **the smallest amount of relevant
-design intelligence** through a REST API or seven read-only MCP tools.
+design intelligence** through a REST API or eight read-only MCP tools.
 
 **Parts first.** An agent first gets a set of references, each with a one-line look, a picture link and
 a list of its sections (hero, form, footer, colours, type…) with their sizes in tokens. It then asks for
@@ -20,7 +20,7 @@ runner or website cloner. Nothing imported is executed for anyone, and pictures 
 | Core | `packages/core` | Database, import adapters, capture (Playwright + Cheerio), analysis, curation, retrieval, auth |
 | API | `apps/api` | Fastify REST API under `/api/v1`, media under `/media`, MCP over HTTP at `/mcp`, and the portal |
 | Worker | `apps/worker` | Runs import, analysis and component jobs from a PostgreSQL-backed queue |
-| MCP (stdio) | `apps/mcp` | The same seven tools for agents that start a local process |
+| MCP (stdio) | `apps/mcp` | The same eight tools for agents that start a local process |
 | Portal | `apps/web` | React + Vite, 12 pages: Discover, Components, Design patterns, Interactions, Design worlds, Reference detail, Design systems and tokens, Anti-patterns, Import centre, Curation studio, Agent integration, Administration |
 | CLI | `apps/cli` | Migrate, seed, import, run the worker once, create users and API keys |
 | Taxonomy | `knowledge/taxonomy` | 16 design worlds and the term lists, editable without code changes |

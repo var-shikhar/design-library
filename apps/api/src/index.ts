@@ -2,7 +2,7 @@ import { createRuntime, runMigrations } from '#core/bootstrap.ts';
 import { Worker } from '#core/worker.ts';
 import { ensureKitStyles } from '#core/services/recreated.ts';
 import { buildServer } from './server.ts';
-import { fillLinkPreviews, GallerySyncBusy, syncGalleryPicks } from '#core/services/discover.ts';
+import { fillLinkPreviews, fillStyleNotes, GallerySyncBusy, syncGalleryPicks } from '#core/services/discover.ts';
 import { applyPremiumFilter } from '#core/services/discoverQuality.ts';
 
 /**
@@ -46,6 +46,8 @@ if ((process.env.DIL_DISCOVER_SYNC ?? 'true') !== 'false') {
         const f = await applyPremiumFilter(rt.ctx());
         console.log(`discover premium filter: ${f.archived_total} hidden, ${f.kept} kept, ${f.not_checked_yet} not checked yet`);
       }
+      // Style notes for agents and people: read each live card's page once, a few at a time.
+      console.log(`discover style notes: ${await fillStyleNotes(rt.ctx())} written`);
     } catch (e) {
       console.error('discover sync: skipped', e instanceof Error ? e.message : e);
     }

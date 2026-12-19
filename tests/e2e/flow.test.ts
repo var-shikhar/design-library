@@ -134,7 +134,7 @@ test('reference → screenshots → categories → analysis → approval → sea
   const client = new Client({ name: 'e2e-agent', version: '1.0.0' });
   await client.connect(new StreamableHTTPClientTransport(new URL(base + '/mcp'), { requestInit: { headers: { authorization: `Bearer ${agentKey}` } } }));
   const tools = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(tools, ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'get_sections', 'preview_references', 'search_design']);
+  assert.deepEqual(tools, ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'get_sections', 'preview_references', 'search_design', 'search_discover']);
   const call = async (name: string, args: Record<string, unknown>) => {
     const r: any = await client.callTool({ name, arguments: args });
     assert.ok(!r.isError, `${name}: ${r.content?.[0]?.text}`);

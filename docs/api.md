@@ -30,6 +30,7 @@ unreviewed items), `admin` (people, keys, worlds, taxonomy, audit). Agents can n
 | `GET /worlds`, `GET /worlds/:id`, `GET /worlds/:id/profile` | The 16 design worlds |
 | `GET /tokens`, `GET /tokens/:id` | Token sets observed on references; `token_type, compact` |
 | `GET /patterns`, `GET /interactions`, `GET /anti-patterns`, `GET /knowledge/:id` | Knowledge entries |
+| `GET /discover` | Discover: live websites we link to but may not copy. `query` (every word must match the name, description or style note), `tag`, `limit ≤ 200`, `offset`. Each card has `style`: a one-line `line` in our own words (kind of site, theme, type, motion, mood marked as inferred) and its fields, read once from the page's own code; null until checked. Returns `{ items, total, offset, note }` |
 | `GET /taxonomy?kind=…` | Term lists (industries, component categories, …) |
 | `GET /media/<key>` | Screenshots and crops (PNG, JPEG, WebP only) |
 
@@ -83,4 +84,5 @@ is_sample, allow_duplicate`. Imports return 202; the worker does the work.
 
 `POST /mcp` speaks the MCP streamable HTTP transport (stateless, JSON responses) with the same keys and
 visibility rules. Tools: `search_design`, `get_design_reference`, `get_component_reference`,
-`get_design_tokens`, `get_related_references`. All are read-only.
+`get_design_tokens`, `get_related_references`, `preview_references`, `get_sections` and `search_discover`
+(Discover cards with their style line; `query, tag, limit ≤ 50, offset, compact`). All are read-only.

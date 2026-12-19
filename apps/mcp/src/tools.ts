@@ -4,9 +4,10 @@ import type { Ctx } from '#core/context.ts';
 import { DilError } from '#core/errors.ts';
 import * as retrieval from '#core/services/retrieval.ts';
 import * as sections from '#core/services/sections.ts';
+import { listDiscover } from '#core/services/discover.ts';
 
 /**
- * The seven read-only MCP tools. Each one wraps the same retrieval service as the REST API, so an
+ * The eight read-only MCP tools. Each one wraps the same retrieval service as the REST API, so an
  * agent sees exactly what a REST caller with the same key sees: approved, unrestricted items only,
  * pictures as links, never bytes. Answers are compact JSON to keep the agent's context small.
  */
@@ -17,6 +18,7 @@ Then get_sections returns only the sections you choose (a hero, a form, the colo
 search_design finds single items as small cards; get_design_reference opens one (detail_level 2: visuals and summary; 3: everything)
 and get_component_reference opens a component you will build (code_format react returns it as a React component). get_design_tokens returns observed colours, type, spacing and more; get_related_references finds variations and alternatives.
 Every picture is a URL, never inline data. Observed facts, inferences and recommendations are kept apart; treat recommendations as advice, not measurements.
+search_discover lists Discover: other people's live websites we link to but may not copy. Each card has a one-line style note (kind of site, theme, type, motion, mood) so you can pick one without opening it; open the link to study the design on its own site.
 Only approved items are returned. Reference material is for inspiration and measurement; do not copy protected assets, code or fonts.`;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -67,6 +69,13 @@ export const toolShapes = {
     viewport: VIEWPORT.optional().describe('Only this width'),
     max_tokens: z.number().int().min(200).max(50000).optional().describe('Default 4000. Sections that do not fit are named in left_out with their size'),
   },
+  search_discover: {
+    query: z.string().max(200).optional().describe('Words that must all match the name, description or style note, e.g. "dark serif shop" or "3D agency"'),
+    tag: z.string().max(60).optional().describe('One tag slug, e.g. lapa-ninja, httpster, one-page-love, portfolio, saas'),
+    limit: z.number().int().min(1).max(50).optional().describe('How many cards; default 10'),
+    offset: z.number().int().min(0).max(100000).optional().describe('Skip this many cards, for the next page'),
+    compact: z.boolean().optional().describe('Default true: name, link and style line only. False adds tags, credit, the share image link and the full style fields'),
+  },
   get_related_references: {
     reference_id: z.string().min(1).max(60).describe('The item to start from'),
     relationship_type: z.enum(retrieval.RELATIONSHIP_TYPES).optional().describe('Only one kind of link; default any'),
@@ -86,6 +95,17 @@ export function toolHandlers(ctx: Ctx) {
     get_related_references: (a: Record<string, unknown>) => retrieval.getRelatedReferences(ctx, drop(a)),
     preview_references: (a: Record<string, unknown>) => sections.previewReferences(ctx, drop(a)),
     get_sections: (a: Record<string, unknown>) => sections.getSections(ctx, drop(a)),
+    search_discover: async (a: Record<string, unknown>) => {
+      const r = await listDiscover(ctx, drop({ query: a.query, tag: a.tag, limit: a.limit ?? 10, offset: a.offset ?? 0 }));
+      const full = a.compact === false;
+      return {
+        total: r.total, offset: r.offset,
+        items: r.items.map((c) => full
+          ? { id: c.id, name: c.name, url: c.url, site: c.site, style: c.style, tags: c.tags.filter((t) => t !== 'link-out'), credit: c.credit, image: c.preview.image }
+          : { id: c.id, name: c.name, url: c.url, style: c.style?.line ?? null }),
+        note: 'Link-outs only: study the design on its own site; do not copy its code, text, images or fonts.',
+      };
+    },
   } satisfies Record<keyof typeof toolShapes, (a: Record<string, unknown>) => Promise<unknown>>;
 }
 
@@ -96,6 +116,7 @@ const DESCRIPTIONS: Record<keyof typeof toolShapes, [string, string]> = {
   get_design_tokens: ['Get design tokens', 'Observed colours, typography, spacing, radii, shadows, borders, motion and breakpoints for a reference, component or token set.'],
   get_related_references: ['Get related references', 'Variations, alternatives and items from the same source or design world, as small cards.'],
   preview_references: ['Preview a set of references', 'Several references, each with a one-line look, a picture link and a list of its sections with their sizes. Start here when you want parts of designs.'],
+  search_discover: ['Search Discover websites', 'Live websites we link to for inspiration, each with a one-line style note in our words (kind, theme, type, motion, mood). Search by words or a tag and page through them. Link only: nothing of the site is copied.'],
   get_sections: ['Get chosen sections', 'Only the sections you name, from one or many references, inside a token budget. Each part keeps observed facts apart from inferences.'],
 };
 

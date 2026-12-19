@@ -12,6 +12,7 @@ const TOOLS = [
   ['get_component_reference', 'component_id, code_format (html, react, both), viewport, include_code', 'A component to build from, with its code as HTML or React.'],
   ['get_design_tokens', 'reference_id, token_type, compact', 'Observed colours, type, spacing and more.'],
   ['get_related_references', 'reference_id, relationship_type, limit', 'Variations, alternatives and neighbours.'],
+  ['search_discover', 'query, tag, limit, offset, compact', 'Live websites to study, each with a one-line style note.'],
 ];
 
 export function AgentIntegration() {

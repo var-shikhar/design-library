@@ -439,7 +439,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       `- [Discover](${origin}/api/v1/discover): link-out cards for work on other sites that has no open licence. Point people to the link; never copy it`,
       `- [A component's full record](${origin}/api/v1/components/{id}?code_format=both): pictures, measurements, guidance, code and provenance`,
       `- [Reference previews](${origin}/api/v1/previews?limit=5) and [chosen sections](${origin}/api/v1/sections?ids=SEG-0001): parts of whole pages inside a token budget`,
-      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_design, get_component_reference (code_format html, react or both), get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections`,
+      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_design, get_component_reference (code_format html, react or both), get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, search_discover`,
       '',
       `## Components${total > list.length ? ` (first ${list.length} of ${total})` : ''}`,
       ...(list.length ? list : ['- The list needs public reading, which is off on this server. Use an API key with the endpoints above.']),

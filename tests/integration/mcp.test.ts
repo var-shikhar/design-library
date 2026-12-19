@@ -61,9 +61,9 @@ before(async () => {
 });
 after(async () => { await client.close(); await db.end(); });
 
-test('lists exactly the seven read-only tools, with instructions', async () => {
+test('lists exactly the eight read-only tools, with instructions', async () => {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'get_sections', 'preview_references', 'search_design']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'get_sections', 'preview_references', 'search_design', 'search_discover']);
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, t.name);
     assert.equal(t.annotations?.destructiveHint, false, t.name);
@@ -72,6 +72,24 @@ test('lists exactly the seven read-only tools, with instructions', async () => {
   const search = tools.find((t) => t.name === 'search_design')!;
   for (const p of ['query', 'reference_type', 'category', 'design_world', 'industry', 'tags', 'limit', 'compact']) assert.ok(p in (search.inputSchema.properties ?? {}), p);
   assert.match(client.getInstructions() ?? '', /preview_references/);
+});
+
+test('search_discover finds Discover cards by their style note, compact by default', async () => {
+  const { addLinkOut } = await import('#core/services/discover.ts');
+  const card = await addLinkOut({ ...ctx, actor: curator }, { name: 'Sample dark shop', url: 'https://sample-shop.example/', description: 'Sample data for tests: a link-out card.', tags: ['lapa-ninja'] }, { inspect: false });
+  await review({ ...ctx, actor: curator }, 'reference', card.id, 'approve');
+  const style = { line: 'Online shop · dark theme · serif type (Canela) · mood: moody, editorial (inferred)', kind: 'online shop', theme: 'dark', fonts: ['Canela'], type_style: 'serif', motion: [], built_with: null, length: null, image_led: null, mood: 'moody, editorial', checked_at: '2026-12-19T00:00:00Z' };
+  await db.query(`UPDATE "references" SET analysis = jsonb_set(coalesce(analysis, '{}'::jsonb), '{style}', $2::jsonb) WHERE id=$1`, [card.id, JSON.stringify(style)]);
+  const hit = await call(client, 'search_discover', { query: 'dark serif' });
+  assert.equal(hit.error, false, hit.text);
+  assert.equal(hit.json.total, 1);
+  assert.deepEqual(Object.keys(hit.json.items[0]).sort(), ['id', 'name', 'style', 'url']);
+  assert.equal(hit.json.items[0].style, style.line);
+  const full = await call(client, 'search_discover', { query: 'canela', compact: false });
+  assert.equal(full.json.items[0].style.theme, 'dark');
+  assert.ok(!full.json.items[0].tags.includes('link-out'));
+  const miss = await call(client, 'search_discover', { query: 'dark sans' });
+  assert.equal(miss.json.total, 0);
 });
 
 test('preview_references and get_sections give parts first', async () => {

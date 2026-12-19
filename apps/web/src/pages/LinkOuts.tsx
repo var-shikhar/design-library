@@ -5,7 +5,7 @@ import { useSession } from '../session.tsx';
 import { ErrorBox, SearchIcon, Status, useDebounced, useNearEnd } from '../ui.tsx';
 
 interface LinkPreview { image: string | null; embed: string | null; frameable: boolean; checked_at?: string; note?: string }
-interface LinkCard { id: string; name: string; url: string; site: string; author: string | null; description: string; tags: string[]; credit: string | null; found_on?: { name: string; url: string } | null; preview?: LinkPreview; status?: string }
+interface LinkCard { id: string; name: string; url: string; site: string; author: string | null; description: string; tags: string[]; credit: string | null; found_on?: { name: string; url: string } | null; preview?: LinkPreview; style?: { line: string } | null; status?: string }
 const PAGE = 60;
 
 const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : null);
@@ -161,7 +161,7 @@ function LinkCardView({ c, curator, onLive, onChecked }: { c: LinkCard; curator:
       {c.found_on && safeUrl(c.found_on.url) && (
         <p className="lcard-found muted small">Found on <a href={c.found_on.url} target="_blank" rel="noreferrer noopener nofollow">{c.found_on.name} <span aria-hidden="true">↗</span></a></p>
       )}
-      <p className="lcard-text">{c.description}</p>
+      <p className="lcard-text">{c.style?.line ?? c.description}</p>
       {href && (
         <div className="lcard-cta">
           {c.found_on

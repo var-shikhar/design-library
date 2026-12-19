@@ -12,6 +12,7 @@ import { netPolicy } from '../capture/factory.ts';
 import { fetchRobots, pathOf } from '../adapters/url.ts';
 import { robotsAllows } from '../adapters/robots.ts';
 import { GALLERIES, GENRE_NAMES, type Gallery, type GalleryPick } from '../recreate/galleries.ts';
+import { kindOf, styleFromHtml, styleWithoutPage, type DiscoverStyle } from './discoverStyle.ts';
 
 
 /**
@@ -45,6 +46,8 @@ export interface DiscoverCard {
   found_on: { name: string; url: string } | null;
   /** How the card can show the original, always loaded from the owner's own servers. */
   preview: LinkPreview;
+  /** Short style notes in our own words (kind of site, theme, type, motion, mood), or null until checked. */
+  style: DiscoverStyle | null;
   status?: string;
 }
 
@@ -141,19 +144,27 @@ export async function listDiscover(ctx: Ctx, raw: unknown) {
     // One card per site: hide a link-out when an older one with the same address and status exists.
     `NOT ('link-out' = ANY(r.tags) AND EXISTS (SELECT 1 FROM "references" d WHERE d.url = r.url AND d.status = r.status
        AND 'link-out' = ANY(d.tags) AND (d.created_at, d.id) < (r.created_at, r.id)))`];
-  if (f.query) { p.push(f.query); w.push(`(r.title ILIKE '%' || $${p.length} || '%' OR r.summary ILIKE '%' || $${p.length} || '%' OR pr.original_author ILIKE '%' || $${p.length} || '%')`); }
+  if (f.query) {
+    // Every word must match the name, the description, the author or the style notes.
+    for (const word of f.query.split(/\s+/).filter(Boolean).slice(0, 8)) {
+      p.push(word);
+      const n = p.length;
+      w.push(`(r.title ILIKE '%' || $${n} || '%' OR r.summary ILIKE '%' || $${n} || '%' OR pr.original_author ILIKE '%' || $${n} || '%' OR r.analysis->'style'->>'line' ILIKE '%' || $${n} || '%')`);
+    }
+  }
   if (f.tag) { p.push(f.tag); w.push(`$${p.length} = ANY(r.tags)`); }
   const counted = await many(ctx.db, `SELECT count(*)::int AS n FROM "references" r LEFT JOIN provenance_records pr ON pr.owner_type='reference' AND pr.owner_id=r.id WHERE ${w.join(' AND ')}`, p);
   const total = (counted[0] as any)?.n ?? 0;
   p.push(f.limit, f.offset);
   const rows = await many(ctx.db,
-    `SELECT r.id, r.title, r.url, r.summary, r.tags, r.status, r.analysis->>'summary' AS short, r.analysis->'link_preview' AS link_preview, r.analysis->'found_on' AS found_on, pr.original_author, pr.attribution
+    `SELECT r.id, r.title, r.url, r.summary, r.tags, r.status, r.analysis->>'summary' AS short, r.analysis->'link_preview' AS link_preview, r.analysis->'found_on' AS found_on, r.analysis->'style' AS style, pr.original_author, pr.attribution
        FROM "references" r LEFT JOIN provenance_records pr ON pr.owner_type='reference' AND pr.owner_id=r.id
       WHERE ${w.join(' AND ')} ORDER BY r.created_at DESC, r.id LIMIT $${p.length - 1} OFFSET $${p.length}`, p);
   const items: DiscoverCard[] = rows.map((r: any) => ({
     id: r.id, name: r.title, url: r.url, site: siteOf(r.url), author: r.original_author ?? null,
     description: String(r.short || r.summary || '').split('\n\n')[0]!.slice(0, 400),
     tags: r.tags ?? [], credit: r.attribution ?? null, found_on: foundOnOf(r.found_on), preview: previewOf(r.link_preview, r.url),
+    style: r.style && typeof r.style === 'object' && typeof r.style.line === 'string' ? r.style : null,
     ...(r.status !== 'approved' ? { status: r.status } : {}),
   }));
   return { items, total, offset: f.offset, note: 'Link-outs only. Nothing on these cards is copied from the original; open the link to see it on its own site.' };
@@ -181,8 +192,74 @@ export async function addLinkOut(ctx: Ctx, raw: unknown, opts: { inspect?: boole
   if (v.found_on) {
     await ctx.db.query(`UPDATE "references" SET analysis = jsonb_set(coalesce(analysis, '{}'::jsonb), '{found_on}', $2::jsonb) WHERE id=$1`, [created.id, JSON.stringify(v.found_on)]);
   }
-  if (opts.inspect !== false) created.preview = await savePreview(ctx, created.id, v.url);
+  if (opts.inspect !== false) {
+    created.preview = await savePreview(ctx, created.id, v.url);
+    created.style = await saveStyle(ctx, created.id, v.url, ['link-out', ...v.tags]);
+  }
   return created;
+}
+
+/**
+ * Reads the original's home page once for style notes: theme colour, font and script names, how it was
+ * built and how long it is. Respects robots.txt. Keeps none of the page's own text.
+ */
+export async function inspectStyle(ctx: Ctx, url: string, tags: string[]): Promise<DiscoverStyle> {
+  const kind = kindOf(url, tags);
+  try {
+    const robots = await fetchRobots(ctx, url);
+    if (robots.text && !robotsAllows(robots.text, pathOf(url))) return styleWithoutPage(kind, 'The site asks robots not to read this page.');
+    const r = await safeFetch(url, { ...netPolicy(ctx.config), maxBytes: 2_000_000 });
+    if (r.status < 200 || r.status >= 300) return styleWithoutPage(kind, `The page answered HTTP ${r.status}.`);
+    const html = /html/i.test(r.headers['content-type'] ?? 'text/html') ? r.body.toString('utf8') : '';
+    if (!html) return styleWithoutPage(kind, 'The page sent no HTML.');
+    return styleFromHtml(html, kind, undefined, await mainStylesheet(ctx, html, r.url));
+  } catch (e) {
+    if (e instanceof DilError && e.code === 'blocked_url') throw e;
+    return styleWithoutPage(kind, 'The page could not be read just now.');
+  }
+}
+
+/** The page's first stylesheet, read only for its colours and font names, when robots.txt allows it. */
+async function mainStylesheet(ctx: Ctx, html: string, base: string): Promise<string> {
+  try {
+    const $ = cheerio.load(html);
+    const href = $('link[rel~="stylesheet"][href]').map((_, el) => $(el).attr('href') ?? '').get()
+      .find((h) => !/fonts\.googleapis|use\.typekit|fontawesome/i.test(h));
+    if (!href) return '';
+    const u = new URL(href, base);
+    if (u.protocol !== 'https:') return '';
+    const robots = await fetchRobots(ctx, u.toString());
+    if (robots.text && !robotsAllows(robots.text, pathOf(u.toString()))) return '';
+    const r = await safeFetch(u.toString(), { ...netPolicy(ctx.config), maxBytes: 600_000 });
+    return r.status >= 200 && r.status < 300 && /css|text\/plain/i.test(r.headers['content-type'] ?? 'text/css') ? r.body.toString('utf8') : '';
+  } catch { return ''; }
+}
+
+async function saveStyle(ctx: Ctx, id: string, url: string, tags: string[]): Promise<DiscoverStyle | null> {
+  const style = await inspectStyle(ctx, url, tags).catch(() => null);
+  if (style) await ctx.db.query(`UPDATE "references" SET analysis = jsonb_set(coalesce(analysis, '{}'::jsonb), '{style}', $2::jsonb) WHERE id=$1`, [id, JSON.stringify(style)]);
+  return style;
+}
+
+/**
+ * Writes style notes for live link-outs that have none yet, a few at a time, until none are left or the
+ * limit is reached. It never changes a card's preview or status, so a slow site cannot get a card hidden.
+ */
+export async function fillStyleNotes(ctx: Ctx, opts: { max?: number; concurrency?: number } = {}) {
+  const max = opts.max ?? 5000, conc = Math.min(Math.max(opts.concurrency ?? 4, 1), 8);
+  let done = 0;
+  while (done < max) {
+    const rows = await many(ctx.db, `SELECT id, url, tags FROM "references" WHERE status = 'approved' AND 'link-out' = ANY(tags)
+        AND url ~* '^https?://' AND (NOT (coalesce(analysis, '{}'::jsonb) ? 'style')
+          OR (analysis->'style'->>'note' LIKE '%could not be read%' AND (analysis->'style'->>'checked_at')::timestamptz < now() - interval '1 day'))
+        ORDER BY created_at DESC LIMIT $1`, [Math.min(conc * 6, max - done)]);
+    if (!rows.length) break;
+    for (let i = 0; i < rows.length; i += conc) {
+      await Promise.all((rows.slice(i, i + conc) as any[]).map((r) => saveStyle(ctx, r.id, r.url, r.tags ?? [])));
+    }
+    done += rows.length;
+  }
+  return done;
 }
 
 async function savePreview(ctx: Ctx, id: string, url: string): Promise<LinkPreview> {
