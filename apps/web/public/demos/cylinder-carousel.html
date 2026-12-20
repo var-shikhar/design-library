@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cylinder carousel · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f7f6f2;color:#111}
+.head{position:fixed;left:0;right:0;top:15vh;text-align:center;pointer-events:none}
+.head h1{margin:0;font-family:'Inter Tight',sans-serif;font-weight:600;font-size:clamp(28px,3.6vw,54px);letter-spacing:-.03em}
+.head p{margin:10px 0 0;color:#6a675f}
+.stage{position:fixed;inset:0;perspective:1400px;perspective-origin:50% 55%;cursor:grab}
+.stage:active{cursor:grabbing}
+#cyl{position:absolute;left:50%;top:58%;transform-style:preserve-3d}
+.card{position:absolute;left:0;top:0;border-radius:18px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 50px rgba(30,30,20,.12);display:grid;place-items:center}
+.card .m{font-size:clamp(20px,2.4vw,34px);letter-spacing:-.03em;display:flex;gap:8px;align-items:center}
+.card i{font-style:normal;font-size:.8em}
+.chrome{color:#6a675f}
+</style>
+</head>
+<body>
+<div class="head"><p class="mono">Trusted by lorem teams</p><h1>Twelve studios, one cylinder.</h1></div><div class="stage"><div id="cyl"></div></div>
+<div class="chrome mono">
+  <div class="row"><span>Lorem — Studio</span><span>Work · About · Contact</span></div>
+  <div class="row"><span>(22) Cylinder carousel</span><span>Drag to spin</span><span>Our own code · CSS 3D</span></div>
+</div>
+<script src="base.js"></script>
+
+<script src="js/cylinder-carousel.js"></script>
+</body>
+</html>

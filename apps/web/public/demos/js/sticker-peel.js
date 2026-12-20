@@ -214,7 +214,7 @@
 
   function resize() { W = innerWidth; H = innerHeight; dpr = DEMO.fitCanvas(c, ctx); build(); }
   addEventListener('resize', resize);
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
+  DEMO.fonts().then(function () {
     resize(); lastInteract = performance.now() - (DEMO.reduce ? -1e9 : 1200);
     if (DEMO.reduce) lastInteract = Infinity;
     requestAnimationFrame(frame);

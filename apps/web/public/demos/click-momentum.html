@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Object click momentum · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#0f0f12;color:#ecebe8}
+.frame{position:fixed;inset:clamp(10px,2vw,22px);border-radius:22px;background:radial-gradient(90% 80% at 50% 40%,#2a2833,#121216);overflow:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;z-index:5;cursor:pointer}
+.top{position:fixed;left:clamp(24px,4vw,48px);right:clamp(24px,4vw,48px);top:clamp(26px,4vw,44px);display:flex;justify-content:space-between;align-items:flex-start;z-index:6;pointer-events:none}
+.top h1{margin:0;font-family:'Inter Tight',sans-serif;font-weight:500;font-size:clamp(16px,1.6vw,22px);max-width:22em;line-height:1.2;letter-spacing:-.01em}
+.top b{font-family:Syne,sans-serif;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.chrome{display:none}
+.foot{position:fixed;left:0;right:0;bottom:clamp(26px,4vw,44px);text-align:center;z-index:6;pointer-events:none;color:#b6b3ad}
+</style>
+</head>
+<body>
+<div class="frame"></div><canvas id="c" aria-label="Click to send the shapes flying"></canvas><div class="top"><b>LOREM</b><h1>We create 3D visual stories and interactive web experiences that help brands stand out.</h1><span class="mono" style="color:#b6b3ad">Menu ●</span></div><div class="foot mono">(16) Object click momentum · Click anywhere · Our own code</div>
+<div class="chrome mono">
+  <div class="row"><span>Lorem — Studio</span><span>Work · About · Contact</span></div>
+  <div class="row"><span>(16) Object click momentum</span><span>Click anywhere</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+
+<script src="js/click-momentum.js"></script>
+</body>
+</html>

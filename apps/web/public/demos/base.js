@@ -60,3 +60,35 @@ window.GLQ = function (canvas, fragSrc) {
     draw: function () { gl.viewport(0, 0, canvas.width, canvas.height); gl.drawArrays(gl.TRIANGLES, 0, 6); },
   };
 };
+// A smooth "virtual scroll" for pieces that live in a fixed frame: wheel, touch drag and arrow keys move a
+// target, the value eases toward it, and when nobody touches it for a while it scrolls itself (so previews move).
+window.DEMO.vscroll = function (opts) {
+  opts = opts || {};
+  var s = { target: 0, cur: 0, v: 0, max: opts.max || 1, loop: !!opts.loop, last: -1e9, dir: 1, speed: opts.speed || .12 };
+  function clampT() { if (s.loop) return; s.target = Math.max(0, Math.min(s.max, s.target)); }
+  function touched() { s.last = performance.now(); }
+  addEventListener('wheel', function (e) { touched(); s.target += e.deltaY * (opts.wheel || .0012) * s.max; clampT(); }, { passive: true });
+  var ty = null;
+  addEventListener('touchstart', function (e) { touched(); ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', function (e) { if (ty == null) return; touched(); var y = e.touches[0].clientY; s.target += (ty - y) * (opts.touch || .003) * s.max; ty = y; clampT(); }, { passive: true });
+  addEventListener('touchend', function () { ty = null; });
+  addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === ' ') { touched(); s.target += s.max * .08; clampT(); } if (e.key === 'ArrowUp') { touched(); s.target -= s.max * .08; clampT(); } });
+  var lastT = performance.now();
+  function tick(t) {
+    var dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+    if (!DEMO.reduce && opts.auto !== false && t - s.last > (opts.idle || 2600)) {
+      s.target += s.dir * s.speed * s.max * dt;
+      if (!s.loop) { if (s.target >= s.max) { s.target = s.max; s.dir = -1; s.last = t - (opts.idle || 2600) + 900; } else if (s.target <= 0) { s.target = 0; s.dir = 1; s.last = t - (opts.idle || 2600) + 900; } }
+    }
+    var prev = s.cur; s.cur += (s.target - s.cur) * (opts.ease || .085); s.v = s.cur - prev;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  s.progress = function () { return s.loop ? s.cur : s.cur / s.max; };
+  return s;
+};
+// Canvas text only uses a web font once the font has loaded, so pieces that draw text wait for these.
+window.DEMO.fonts = function (list) {
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  return Promise.all((list || ['700 40px Syne', '800 40px Syne', '400 40px "Instrument Serif"', 'italic 400 40px "Instrument Serif"', '500 12px "Space Grotesk"', '400 40px Fraunces', '500 20px "Inter Tight"']).map(function (f) { return document.fonts.load(f).catch(function () {}); }));
+};

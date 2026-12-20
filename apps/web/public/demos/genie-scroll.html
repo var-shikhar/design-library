@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genie scroll · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f2efe9;color:#121212}
+canvas#c{position:fixed;inset:0;width:100%;height:100%}
+.head{position:fixed;left:clamp(16px,5vw,64px);top:clamp(70px,12vh,120px);z-index:0;pointer-events:none}
+.head h1{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(34px,5.4vw,84px);line-height:.95;letter-spacing:-.02em}
+.head h1 em{color:#ff6b3d}
+.chrome{color:#6d675c}
+</style>
+</head>
+<body>
+<div class="head"><p class="mono" style="color:#8d867a">Lorem archive · 06 projects</p><h1>Scroll, and the<br>work <em>pours away.</em></h1></div><canvas id="c" aria-label="Scroll to pour each card into the dock"></canvas>
+<div class="chrome mono">
+  <div class="row"><span>Lorem — Studio</span><span>Work · About · Contact</span></div>
+  <div class="row"><span>(18) Genie scroll</span><span>Scroll down</span><span>Our own code · Canvas 2D</span></div>
+</div>
+<script src="base.js"></script>
+
+<script src="js/genie-scroll.js"></script>
+</body>
+</html>

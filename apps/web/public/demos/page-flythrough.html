@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D page flythrough · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#efeae0;color:#16140f;overflow:hidden}
+#stage{position:fixed;inset:0;perspective:900px;perspective-origin:50% 45%;overflow:hidden}
+#world{position:absolute;left:50%;top:42%;transform-style:preserve-3d;will-change:transform}
+.panel{position:absolute;left:0;top:0;transform-style:preserve-3d;background:#fbf9f4;border-radius:18px;padding:14px 14px 22px;box-shadow:0 40px 80px rgba(40,30,10,.18);will-change:transform,opacity}
+.panel .art{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden}
+.panel .blob{position:absolute;width:46%;aspect-ratio:1;border-radius:50%;left:12%;top:18%;background:rgba(255,255,255,.35);filter:blur(2px)}
+.panel .ring{position:absolute;width:30%;aspect-ratio:1;border-radius:50%;right:12%;bottom:14%;border:2px solid rgba(255,255,255,.6)}
+.panel .meta{display:flex;justify-content:space-between;margin:14px 4px 6px;color:#8a8273}
+.panel h2{margin:0 4px;font-family:Fraunces,serif;font-weight:350;font-size:clamp(28px,3.6vw,52px);letter-spacing:-.03em;line-height:1}
+.panel p{margin:8px 4px 0;font-family:'Instrument Serif',serif;font-size:18px;color:#4d463b}
+.panel.end{background:#16140f;color:#efeae0}.panel.end p{color:#bdb5a6}
+#intro{position:fixed;left:clamp(16px,6vw,80px);bottom:16vh;z-index:10;pointer-events:none}
+#intro h1{margin:0;font-family:Fraunces,serif;font-weight:300;font-size:clamp(40px,8vw,120px);letter-spacing:-.05em;line-height:.9}
+#intro h1 em{color:#c2452d}
+#bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:#16140f;transform-origin:0 50%;z-index:30}
+.chrome{color:#6b6355}
+</style>
+</head>
+<body>
+<div id="stage"><div id="world"></div></div><div id="intro"><p class="mono" style="color:#8a8273">Lorem studio · selected work</p><h1>Fly through<br><em>the work.</em></h1></div><div id="bar"></div>
+<div class="chrome mono">
+  <div class="row"><span>Lorem — Studio</span><span>Work · About · Contact</span></div>
+  <div class="row"><span>(15) 3D page flythrough</span><span>Scroll to fly forward</span><span>Our own code · CSS 3D</span></div>
+</div>
+<script src="base.js"></script>
+
+<script src="js/page-flythrough.js"></script>
+</body>
+</html>

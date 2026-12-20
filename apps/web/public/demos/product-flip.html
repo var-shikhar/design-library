@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D product flip · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f6d33c;color:#1a1a12;overflow:hidden}
+#big{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-family:Syne,sans-serif;font-weight:800;font-size:clamp(90px,26vw,420px);letter-spacing:-.06em;line-height:.8;white-space:nowrap;opacity:1;pointer-events:none;mix-blend-mode:multiply;color:rgba(0,0,0,.14)}
+.bigwrap{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.scene{position:fixed;inset:0;display:grid;place-items:center;perspective:1100px}
+#canwrap{position:relative;transform-style:preserve-3d}
+#can{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;backface-visibility:hidden;background-repeat:no-repeat}
+.face i{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.1));pointer-events:none}
+.face::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 12%,transparent 88%,rgba(0,0,0,.25))}
+.lid{position:absolute;left:0;border-radius:50%;background:radial-gradient(circle,#f4f4f4 0 30%,#bdbdbd 31% 34%,#e2e2e2 35% 62%,#9a9a9a 63% 68%,#d7d7d7 69%)}
+.info{position:fixed;left:clamp(18px,5vw,64px);bottom:clamp(60px,10vh,100px);pointer-events:none}
+.info h1{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(30px,4vw,60px);line-height:1}
+#sub{margin:6px 0 0}
+#idx{position:fixed;right:clamp(18px,5vw,64px);bottom:clamp(60px,10vh,100px)}
+.chrome{color:inherit;opacity:.7}
+</style>
+</head>
+<body>
+<div class="bigwrap"><div id="big">Lorem</div></div><div class="scene"><div id="canwrap"><div id="can"></div></div></div><div class="info"><p class="mono">Lorem drinks · sparkling</p><h1>Four flavours,<br>one can.</h1><p class="mono" id="sub">Citrus &amp; mint</p></div><div id="idx" class="mono">01 / 04</div>
+<div class="chrome mono">
+  <div class="row"><span>Lorem — Studio</span><span>Work · About · Contact</span></div>
+  <div class="row"><span>(19) 3D product flip</span><span>Scroll for the next flavour</span><span>Our own code · CSS 3D · GSAP</span></div>
+</div>
+<script src="base.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/product-flip.js"></script>
+</body>
+</html>

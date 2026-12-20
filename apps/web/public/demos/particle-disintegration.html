@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Particle disintegration · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:radial-gradient(120% 90% at 50% 30%,#eef1f5,#cfd5dd);color:#2b313b}
+canvas#c{position:fixed;inset:0;width:100%;height:100%}
+.ui{position:fixed;inset:0;pointer-events:none;z-index:6}
+.ui .logo{position:absolute;left:clamp(16px,3vw,28px);top:56px;font-family:Syne,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.02em}
+.ui .arrows{position:absolute;top:46%;left:6%;right:6%;display:flex;justify-content:space-between;font-size:22px;color:#8b94a3}
+.ui .hud{position:absolute;left:50%;bottom:clamp(60px,9vh,90px);transform:translateX(-50%);display:flex;gap:28px;align-items:center;color:#5d6675}
+.ui .hud b{font-family:'Space Grotesk',monospace;font-weight:600;color:#2b313b;font-size:13px;letter-spacing:.1em;border:1px solid #9aa3b1;padding:6px 12px;border-radius:2px}
+.chrome{color:#5d6675}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Scroll to break the sculpture into dust"></canvas><div class="ui"><div class="logo">LOREM</div><div class="arrows"><span>←</span><span>→</span></div><div class="hud mono"><span>Ipsum 01</span><b id="pct">000%</b><span>Dolor</span></div></div>
+<div class="chrome mono">
+  <div class="row"><span>Lorem — Studio</span><span>Work · About · Contact</span></div>
+  <div class="row"><span>(17) Particle disintegration</span><span>Scroll to break it apart</span><span>Our own code · Canvas 2D</span></div>
+</div>
+<script src="base.js"></script>
+
+<script src="js/particle-disintegration.js"></script>
+</body>
+</html>

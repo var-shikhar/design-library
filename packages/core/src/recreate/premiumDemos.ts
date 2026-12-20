@@ -22,6 +22,7 @@ export interface PremiumDemo {
 
 const REEL_EFFECTS = 'Reel "10 portfolio components that hit different" (charles.unemployed, 2 Dec 2026)';
 const CREATOR_SITES = 'Ideas the owner liked on creator portfolio sites in Discover (20 Dec 2026); built from his description, nothing of those sites used';
+const REEL_SHOWCASE = 'Reel "10 website effects that don\'t feel like AI slop" (charles.unemployed, 28 Nov 2026), shared 16 Dec 2026';
 const REEL_JELLICO = 'Reel showing an AI agent site with a word-swap headline and a 3D mascot (shared 18 Dec 2026)';
 
 export const PREMIUM_DEMOS: PremiumDemo[] = [
@@ -38,6 +39,16 @@ export const PREMIUM_DEMOS: PremiumDemo[] = [
   { key: 'word-swap-hero', title: 'Word-swap hero with a 3D mascot', from: REEL_JELLICO, summary: 'An AI product hero whose last words roll and blur into new ones, beside a soft 3D mascot that watches the cursor and blinks.', built_with: ['WebGL ray marching', 'GSAP'], interaction: 'The mascot watches your cursor' },
   { key: 'sticker-peel', title: 'Sticker peel', from: CREATOR_SITES, summary: 'Die-cut stickers on a paper page: grab one by its edge, peel it back with a real fold and shadow, lift it off and press it down somewhere new.', built_with: ['Canvas 2D', 'GSAP'], interaction: 'Grab an edge and pull' },
   { key: 'guitar-strings', title: 'Guitar strings', from: CREATOR_SITES, summary: 'Six strings across the page: sweep the cursor to strum, or grab one and pull until it snaps, with vibration and a synthesized guitar sound.', built_with: ['Canvas 2D', 'Web Audio'], interaction: 'Sweep across, or grab and pull' },
+  { key: 'liquid-cursor-reveal', title: 'Liquid cursor reveal', from: REEL_SHOWCASE, summary: 'The cursor leaves a fluid trail, and inside it a second version of the page shows through, with a glowing, wobbling edge.', built_with: ['WebGL shader', 'Canvas 2D'], interaction: 'Move the cursor' },
+  { key: 'page-flythrough', title: '3D page flythrough', from: REEL_SHOWCASE, summary: 'The page\'s sections hang in space one behind another, and scrolling flies the camera through them.', built_with: ['CSS 3D'], interaction: 'Scroll to fly forward' },
+  { key: 'click-momentum', title: 'Object click momentum', from: REEL_SHOWCASE, summary: 'A cloud of soft 3D shapes floats in the frame; a click sends them flying with spin, bumping into each other before they drift back.', built_with: ['Canvas 2D', 'Physics'], interaction: 'Click anywhere' },
+  { key: 'particle-disintegration', title: 'Particle disintegration', from: REEL_SHOWCASE, summary: 'A sculpture on a glowing plinth breaks into drifting dust as you scroll, and gathers again on the way back.', built_with: ['Canvas 2D'], interaction: 'Scroll to break it apart' },
+  { key: 'genie-scroll', title: 'Genie scroll', from: REEL_SHOWCASE, summary: 'As each project card scrolls off, it pours into a dock icon in the corner, like a window minimising.', built_with: ['Canvas 2D'], interaction: 'Scroll down' },
+  { key: 'product-flip', title: '3D product flip', from: REEL_SHOWCASE, summary: 'A drinks can built from 3D faces turns slowly, and each scroll step flips it into the next flavour with new label, colours and name.', built_with: ['CSS 3D', 'GSAP'], interaction: 'Scroll for the next flavour' },
+  { key: 'hyperspace-tunnel', title: 'Hyperspace tunnel', from: REEL_SHOWCASE, summary: 'Project tiles line a round tunnel; scrolling flies forward and the tiles stretch into warp-speed streaks.', built_with: ['Canvas 2D'], interaction: 'Scroll fast' },
+  { key: 'clip-path-reveal', title: 'Clip-path reveal', from: REEL_SHOWCASE, summary: 'Three big words frame a small window; scrolling slides the words apart while the window opens to full screen on a living artwork.', built_with: ['clip-path', 'Canvas 2D'], interaction: 'Scroll to open it up' },
+  { key: 'cylinder-carousel', title: 'Cylinder carousel', from: REEL_SHOWCASE, summary: 'Client marks sit on a turning 3D cylinder; drag to spin it with momentum while the far side fades.', built_with: ['CSS 3D'], interaction: 'Drag to spin' },
+  { key: 'elastic-scroll', title: 'Elastic scroll', from: REEL_SHOWCASE, summary: 'A column of project cards stretches and leans with your scroll speed, each a moment behind the last, then snaps back when you stop.', built_with: ['CSS transforms'], interaction: 'Scroll fast, then stop' },
 ];
 
 export const premiumDemoUrl = (key: string) => `/demos/${key}.html`;
