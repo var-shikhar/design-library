@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staircase strips · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#ecebe6;color:#0d0d0d;overflow:hidden}
+#c{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
+h1{position:fixed;left:clamp(14px,1.6vw,26px);right:clamp(14px,1.6vw,26px);bottom:clamp(54px,8vh,72px);margin:0;font-family:Syne,sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(22px,6.1vw,100px);line-height:.86;letter-spacing:-.05em;z-index:3;white-space:nowrap;text-align:center}
+h1 em{font-style:normal}
+.chrome{color:#0d0d0d}
+.chrome .row:last-child{opacity:0}
+</style>
+</head>
+<body data-hint="Scroll to shear the strips" data-tone="light">
+<canvas id="c" aria-label="A photograph seen through rounded strips that shear into a staircase as you scroll"></canvas>
+<h1 data-v="h1">Lorem <em>dolor</em> live</h1>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">© Lorem</span><span>Menu</span></div>
+  <div class="row"><span>(24) Staircase strips</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/staircase-strips.js"></script>
+</body>
+</html>

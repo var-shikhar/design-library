@@ -83,7 +83,7 @@ export const toolShapes = {
     trigger: z.enum(['scroll', 'cursor', 'click', 'drag']).optional().describe('Only pieces moved by this input'),
     section: z.string().max(40).optional().describe('Page section, e.g. hero, project list, logos, product showcase, footer'),
     phone: z.enum(['light', 'medium', 'heavy']).optional().describe('Most phone work you accept: light keeps only light pieces'),
-    limit: z.number().int().min(1).max(23).optional().describe('Default 5'),
+    limit: z.number().int().min(1).max(100).optional().describe('Default 5'),
   },
   get_related_references: {
     reference_id: z.string().min(1).max(60).describe('The item to start from'),
@@ -106,7 +106,7 @@ export function toolHandlers(ctx: Ctx) {
     get_sections: (a: Record<string, unknown>) => sections.getSections(ctx, drop(a)),
     search_premium: async (a: Record<string, unknown>) => {
       const items = searchPremium(String(a.need ?? ''), drop({ trigger: a.trigger, section: a.section, phone: a.phone, limit: a.limit }) as any);
-      return { items: items.map(({ key, title, summary, interaction, guide, url }) => ({ key, title, summary, interaction, guide, url })), note: 'Our own code: open the url and take the code. Each piece moves only with its trigger; nothing plays by itself. Add ?v=1..6 for other looks.' };
+      return { items: items.map(({ key, title, summary, interaction, guide, url, inspired }) => ({ key, title, summary, interaction, guide, url, ...(inspired ? { inspired_by: inspired } : {}) })), note: 'Our own code: open the url and take the code. Each piece moves only with its trigger; nothing plays by itself. Add ?v=1..6 for other looks.' };
     },
     search_discover: async (a: Record<string, unknown>) => {
       const r = await listDiscover(ctx, drop({ query: a.query, tag: a.tag, motion: a.motion, limit: a.limit ?? 10, offset: a.offset ?? 0 }));

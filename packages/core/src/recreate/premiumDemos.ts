@@ -18,11 +18,18 @@ export interface PremiumDemo {
   built_with: string[];
   /** How people use it. */
   interaction: string;
+  /**
+   * For pieces built from a site in Discover: that site as a secondary reference only. The piece itself is
+   * complete in our library and keeps working if the site changes. `what` says, in our own words, what the
+   * site showed when we looked, and `seen` is the date, so the note still makes sense after the site changes.
+   */
+  inspired?: { site: string; url: string; seen: string; what: string };
 }
 
 const REEL_EFFECTS = 'Reel "10 portfolio components that hit different" (charles.unemployed, 2 Dec 2026)';
 const CREATOR_SITES = 'Ideas the owner liked on creator portfolio sites in Discover (20 Dec 2026); built from his description, nothing of those sites used';
 const REEL_SHOWCASE = 'Reel "10 website effects that don\'t feel like AI slop" (charles.unemployed, 28 Nov 2026), shared 16 Dec 2026';
+const MOTION_SITES = 'A site in Discover with real motion (looked at 20 Dec 2026); our own version of its idea, nothing of the site used';
 const REEL_JELLICO = 'Reel showing an AI agent site with a word-swap headline and a 3D mascot (shared 18 Dec 2026)';
 
 export const PREMIUM_DEMOS: PremiumDemo[] = [
@@ -49,6 +56,16 @@ export const PREMIUM_DEMOS: PremiumDemo[] = [
   { key: 'clip-path-reveal', title: 'Clip-path reveal', from: REEL_SHOWCASE, summary: 'Three big words frame a small window; scrolling slides the words apart while the window opens to full screen on a living artwork.', built_with: ['clip-path', 'Canvas 2D'], interaction: 'Scroll to open it up' },
   { key: 'cylinder-carousel', title: 'Cylinder carousel', from: REEL_SHOWCASE, summary: 'Client marks sit on a 3D cylinder; drag to spin it with momentum while the far side fades.', built_with: ['CSS 3D'], interaction: 'Drag to spin' },
   { key: 'elastic-scroll', title: 'Elastic scroll', from: REEL_SHOWCASE, summary: 'A column of project cards stretches and leans with your scroll speed, each a moment behind the last, then snaps back when you stop.', built_with: ['CSS transforms'], interaction: 'Scroll fast, then stop' },
+  { key: 'staircase-strips', title: 'Staircase strips', from: MOTION_SITES, summary: 'A hero picture seen through rounded vertical strips; scrolling shears the strips into a staircase, then closes the gaps into the full picture.', built_with: ['Canvas 2D'], interaction: 'Scroll to shear the strips',
+    inspired: { site: 'Cyphr', url: 'https://www.cyphr.studio/', seen: '2026-12-20', what: 'The home page opened on a concert photo cut into rounded vertical strips whose lower ends stepped sideways like a staircase, above a very large condensed headline.' } },
+  { key: 'darkroom-develop', title: 'Darkroom develop', from: MOTION_SITES, summary: 'A print develops in a tray of developer as you scroll, shadows first, under a red safelight; the bath ripples while you scroll, and a button turns the room light on.', built_with: ['Canvas 2D'], interaction: 'Scroll to develop, click for the light',
+    inspired: { site: 'darkroom.engineering', url: 'https://darkroom.engineering/', seen: '2026-12-20', what: 'A studio named after a photo darkroom, shown as red text on black like a safelit room, with buttons that switch the whole page between dark, light, red and plain themes.' } },
+  { key: 'material-monogram', title: 'Material monogram', from: MOTION_SITES, summary: 'Four letters in a square, each made in a different craft: pixels, vector paths with anchor points, extruded chrome, halftone print or a blueprint. Pointing at a letter wipes it into the next craft.', built_with: ['Canvas 2D', 'GSAP'], interaction: 'Point at a letter to change its craft',
+    inspired: { site: 'wowww studio', url: 'https://wowww.art/', seen: '2026-12-20', what: 'The opening logo was a block of large letters, each drawn in a different medium: a pixel mosaic, a white vector shape with blue anchor handles and a cursor, and polished chrome.' } },
+  { key: 'fold-send', title: 'Fold and send', from: MOTION_SITES, summary: 'A contact note in three parts: press the button and it folds up, a wax seal stamps it, and it flies off with a confirmation. A demo: nothing is sent.', built_with: ['CSS 3D', 'GSAP'], interaction: 'Write a line, then press Fold and send',
+    inspired: { site: 'wowww studio', url: 'https://wowww.art/', seen: '2026-12-20', what: 'The contact form at the bottom of the page had a send button labelled as folding the message into a letter. We did not send their form, so the fold, the seal and the flight here are our own design.' } },
+  { key: 'digit-roll', title: 'Digit roll', from: MOTION_SITES, summary: 'A studio location shown as big coordinates; pointing at a city rolls every digit like an odometer to the new place, while a marker slides across a dotted globe grid.', built_with: ['GSAP', 'Canvas 2D'], interaction: 'Point at a city',
+    inspired: { site: 'Lué Studio', url: 'https://lue.studio/', seen: '2026-12-20', what: 'The page set two pairs of map coordinates one character per box, the usual set-up for digits that roll. The page did not finish drawing in our browser, so the rolling and the globe grid here are our own design.' } },
 ];
 
 export const premiumDemoUrl = (key: string) => `/demos/${key}.html`;
@@ -95,6 +112,11 @@ export const PREMIUM_GUIDE: Record<string, PremiumGuide> = {
   'clip-path-reveal': { trigger: ['scroll'], use_for: 'A small window that opens to full screen as the headline slides apart, for a hero video or key artwork.', sections: ['hero', 'video reveal', 'section intro'], avoid_when: 'There is no strong picture or video to reveal.', phone_cost: 'light', keywords: ['clip path', 'mask', 'window', 'expand', 'video', 'reveal', 'hero'] },
   'cylinder-carousel': { trigger: ['drag'], use_for: 'A row of client logos or small cards on a 3D drum that people can spin.', sections: ['logos', 'clients', 'testimonials'], avoid_when: 'There are fewer than six items, or every logo must be visible at once.', phone_cost: 'light', keywords: ['carousel', 'logos', 'clients', '3d', 'drum', 'spin', 'slider'] },
   'elastic-scroll': { trigger: ['scroll'], use_for: 'A column of project cards that stretch with scroll speed and snap back, to make a plain list feel physical.', sections: ['project list', 'blog list', 'feed'], avoid_when: 'People with motion sensitivity are a large share of visitors (it calms down for reduced motion).', phone_cost: 'light', keywords: ['elastic', 'stretch', 'skew', 'velocity', 'list', 'cards', 'bounce'] },
+  'staircase-strips': { trigger: ['scroll'], use_for: 'A bold hero for an events, music or culture brand: one strong photo that opens up from strips into a full picture as people scroll.', sections: ['hero', 'section intro'], avoid_when: 'There is no strong photo, or the picture holds detail people must see straight away.', phone_cost: 'light', keywords: ['strips', 'stripes', 'staircase', 'mask', 'photo', 'hero', 'music', 'events', 'reveal'] },
+  'darkroom-develop': { trigger: ['scroll', 'click'], use_for: 'A photographer, film lab or slow-craft studio that wants its work to appear the way a print does.', sections: ['hero', 'portfolio intro', 'about'], avoid_when: 'The brand is bright and cheerful, or the red-only view would hide colours people need to see.', phone_cost: 'medium', keywords: ['photo', 'photography', 'film', 'darkroom', 'develop', 'print', 'red', 'analog'] },
+  'material-monogram': { trigger: ['cursor', 'click'], use_for: 'A design or creative studio logo block that shows the range of what it makes, one craft per letter.', sections: ['hero', 'logo', 'services'], avoid_when: 'The brand needs one consistent mark, or most visitors use touch screens (tap still works, but there is no hover).', phone_cost: 'medium', keywords: ['logo', 'monogram', 'letters', 'pixel', 'chrome', 'vector', 'halftone', 'blueprint', 'services'] },
+  'fold-send': { trigger: ['click'], use_for: 'A contact or newsletter form that rewards the send with a small paper ritual: fold, seal, fly.', sections: ['contact', 'form', 'newsletter'], avoid_when: 'The form is long or business-critical and people need a plain, fast confirmation.', phone_cost: 'light', keywords: ['contact form', 'form', 'send', 'letter', 'envelope', 'fold', 'paper', 'newsletter', 'submit'] },
+  'digit-roll': { trigger: ['cursor', 'click'], use_for: 'A studio, agency or hotel group with several locations, shown as coordinates that roll between offices.', sections: ['locations', 'contact', 'footer', 'about'], avoid_when: 'There is only one location, or exact addresses matter more than the feel.', phone_cost: 'light', keywords: ['coordinates', 'location', 'offices', 'map', 'counter', 'odometer', 'numbers', 'cities'] },
 };
 
 /** Find pieces by need: words in the query are matched against the guide and the piece's own description. */

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Material monogram · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#050505;color:#f2efe9;overflow:hidden}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:crosshair}
+.cap{position:fixed;left:50%;bottom:11vh;transform:translateX(-50%);z-index:3;text-align:center;font:500 12px/1.5 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:#a7a39b;white-space:nowrap}
+.cap b{color:#f2efe9;font-weight:500}
+.chrome{color:#a7a39b}
+</style>
+</head>
+<body data-hint="Point at a letter to change its craft" data-tone="dark">
+<canvas id="c" aria-label="A four-letter monogram, each letter made in a different craft: pixels, vector paths, chrome, halftone or blueprint"></canvas>
+<p class="cap"><span data-v="brand">Lorem studio</span> · <b id="crafts">pixels, paths, chrome, halftone</b></p>
+<div class="chrome mono">
+  <div class="row"><span>Lorem — Studio</span><span>Work · Services · Contact</span></div>
+  <div class="row"><span>(26) Material monogram</span><span>Our own code</span></div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script src="base.js"></script>
+<script src="js/material-monogram.js"></script>
+</body>
+</html>

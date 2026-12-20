@@ -72,3 +72,16 @@ test('no piece plays by itself: no autoplay timers or idle self-demos', () => {
     assert.doesNotMatch(js, /uniform1f\(\s*u\w*,\s*(DEMO\.reduce \? 0 : )?t \/ 1000\)/, `${d.key} drives a shader from wall-clock time`);
   }
 });
+
+test('pieces built from a site are self-contained: the site is only an inspired-by note with a date', () => {
+  for (const d of PREMIUM_DEMOS.filter((x) => x.inspired)) {
+    const i = d.inspired!;
+    assert.match(i.url, /^https:\/\//, d.key);
+    assert.match(i.seen, /^\d{4}-\d{2}-\d{2}$/, d.key);
+    assert.ok(i.what.length > 40, `thin note for ${d.key}`);
+    const html = readFileSync(join(DEMOS, `${d.key}.html`), 'utf8');
+    const host = new URL(i.url).hostname.replace(/^www\./, '');
+    assert.ok(!html.includes(host), `${d.key} page refers to the source site`);
+    assert.doesNotMatch(html, /https?:\/\//, `${d.key} page loads or links something outside`);
+  }
+});

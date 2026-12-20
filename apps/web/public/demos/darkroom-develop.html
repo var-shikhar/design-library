@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Darkroom develop · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#070303;color:#ff3b30;overflow:hidden;transition:background .6s,color .6s}
+body.lit{background:#d9d6cf;color:#151515}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+h1{position:fixed;left:clamp(14px,2vw,30px);top:12vh;margin:0;font-family:Syne,sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(28px,4.4vw,70px);line-height:.88;letter-spacing:-.02em;z-index:3;max-width:7.5em}
+h1 em{font-style:normal;display:block;color:inherit!important}
+.note{position:fixed;left:clamp(14px,2vw,30px);bottom:16vh;max-width:28ch;font:500 12px/1.5 'Space Grotesk',monospace;text-transform:uppercase;letter-spacing:.06em;z-index:3}
+.meter{position:fixed;right:clamp(14px,2vw,30px);top:12vh;z-index:3;text-align:right;font:500 11px/1.6 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase}
+.meter b{display:block;font:800 clamp(28px,4vw,56px)/1 Syne,sans-serif;letter-spacing:-.02em}
+button.light{position:fixed;right:clamp(14px,2vw,30px);bottom:16vh;z-index:5;pointer-events:auto;cursor:pointer;border:1px solid currentColor;background:transparent;color:inherit;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;padding:11px 14px;border-radius:2px}
+button.light:hover{background:currentColor}button.light:hover span{color:#070303}body.lit button.light:hover span{color:#d9d6cf}
+.chrome{color:inherit}
+</style>
+</head>
+<body data-hint="Scroll to develop, click for the light" data-tone="dark" data-v-ownbg>
+<canvas id="c" data-v-keep aria-label="A photographic print developing in a tray as you scroll"></canvas>
+<h1 data-v="h1">Slow light, <em>sharp work</em></h1>
+<p class="note">Lorem ipsum dolor sit amet: a studio developing ideas the slow way, one exposure at a time.</p>
+<div class="meter">Developer bath<b id="sec">0:00</b><span id="stage">Unexposed</span></div>
+<button class="light" type="button" aria-pressed="false"><span>Switch the light on</span></button>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem darkroom</span><span>Work · About · Contact</span></div>
+  <div class="row"><span>(25) Darkroom develop</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/darkroom-develop.js"></script>
+</body>
+</html>

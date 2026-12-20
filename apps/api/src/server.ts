@@ -338,7 +338,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     // Search by need: ?need=scroll effect for a project list (and optionally trigger, section, phone=light|medium|heavy).
     const query = q(req);
     if (query.need || query.trigger || query.section || query.phone) {
-      const items = searchPremium(String(query.need ?? ''), { trigger: query.trigger as string | undefined, section: query.section as string | undefined, phone: query.phone as string | undefined, limit: Math.min(23, Number(query.limit) || 5) });
+      const items = searchPremium(String(query.need ?? ''), { trigger: query.trigger as string | undefined, section: query.section as string | undefined, phone: query.phone as string | undefined, limit: Math.min(PREMIUM_DEMOS.length, Number(query.limit) || 5) });
       return { items, total, note: 'Best matches first. Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself.' };
     }
     if (q(req).flat === '1' || q(req).flat === 'true') {
