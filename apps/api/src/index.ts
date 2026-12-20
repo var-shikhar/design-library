@@ -4,6 +4,7 @@ import { ensureKitStyles } from '#core/services/recreated.ts';
 import { buildServer } from './server.ts';
 import { fillLinkPreviews, fillStyleNotes, GallerySyncBusy, syncGalleryPicks } from '#core/services/discover.ts';
 import { applyPremiumFilter } from '#core/services/discoverQuality.ts';
+import { addReferenceSet } from '#core/services/referenceSets.ts';
 
 /**
  * Starts the REST API. Settings come from the environment (see .env.example).
@@ -29,6 +30,11 @@ await app.listen({ port, host });
 if ((process.env.DIL_DISCOVER_SYNC ?? 'true') !== 'false') {
   void (async () => {
     try {
+      // The Premium section's own components: added once as drafts for review; a second run skips them.
+      try {
+        const p = await addReferenceSet(rt.ctx(), 'premium-motion', { shoot: false });
+        console.log(`premium set: ${p.components.created.length} added, ${p.components.existing.length} already there, ${p.components.failed.length} failed`);
+      } catch (e) { console.error('premium set: skipped', e instanceof Error ? e.message : e); }
       // During a deploy the old server may still be adding picks; wait for it rather than add sites twice.
       let runs: Awaited<ReturnType<typeof syncGalleryPicks>> = [];
       for (let attempt = 1; ; attempt++) {

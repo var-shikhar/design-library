@@ -29,6 +29,8 @@ export const discoverQuery = z.object({
   query: z.string().trim().max(200).optional(),
   tag: slug.optional(),
   include_unapproved: bool.default(false),
+  /** Only sites whose style notes show real motion (3D, GSAP, Lottie, page transitions and the like). */
+  motion: bool.default(false),
   limit: z.coerce.number().int().min(1).max(200).default(60),
   offset: z.coerce.number().int().min(0).max(100_000).default(0),
 }).strict();
@@ -133,6 +135,9 @@ const foundOnOf = (raw: any): DiscoverCard['found_on'] =>
 
 const siteOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
+/** The motion kinds that make a site worth studying for movement; a plain video or canvas does not count. */
+export const MOTION_KINDS = ['3D or WebGL', '3D (Spline)', 'GSAP animation', 'Lottie animation', 'page transitions', 'Framer Motion', 'Rive animation', 'smooth scrolling'];
+
 export async function listDiscover(ctx: Ctx, raw: unknown) {
   const f = discoverQuery.parse(raw ?? {});
   const unapproved = f.include_unapproved && canSeeUnapproved(ctx.actor);
@@ -153,6 +158,7 @@ export async function listDiscover(ctx: Ctx, raw: unknown) {
     }
   }
   if (f.tag) { p.push(f.tag); w.push(`$${p.length} = ANY(r.tags)`); }
+  if (f.motion) { p.push(MOTION_KINDS); w.push(`coalesce(r.analysis->'style'->'motion', '[]'::jsonb) ?| $${p.length}::text[]`); }
   const counted = await many(ctx.db, `SELECT count(*)::int AS n FROM "references" r LEFT JOIN provenance_records pr ON pr.owner_type='reference' AND pr.owner_id=r.id WHERE ${w.join(' AND ')}`, p);
   const total = (counted[0] as any)?.n ?? 0;
   p.push(f.limit, f.offset);

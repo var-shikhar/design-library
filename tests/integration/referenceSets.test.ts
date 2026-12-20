@@ -60,3 +60,23 @@ test('the showcase set adds reference-only entries and original components as dr
   assert.equal(again.components.created.length, 0);
   assert.equal(again.components.existing.length, set.components.length);
 });
+
+test('the premium motion set adds ten original, script-free motion components as drafts', async () => {
+  const set = REFERENCE_SETS['premium-motion']!;
+  assert.equal(set.components.length, 10);
+  const run = await addReferenceSet(ctx(), 'premium-motion', { shoot: false });
+  assert.deepEqual(run.components.failed, []);
+  assert.equal(run.components.created.length, 10);
+  for (const c of set.components) {
+    assert.doesNotMatch(c.html, /<script|https?:\/\/|@import|\bon[a-z]+\s*=/i, c.key);
+    for (const m of c.html.matchAll(/url\(([^)]*)\)/g)) assert.match(m[1]!, /^#[\w-]+$/, `${c.key}: only local filter references`);
+    assert.match(c.html, /lorem/i, c.key);
+    assert.match(c.html, /prefers-reduced-motion/, c.key);
+    assert.ok(c.tags.includes('premium'), c.key);
+  }
+  const rows = (await db.query(`SELECT status, tags FROM components WHERE manifest->>'set_item' LIKE 'dil-set:premium-motion/%'`)).rows;
+  assert.equal(rows.length, 10);
+  assert.ok(rows.every((r) => r.status === 'pending_review' && r.tags.includes('premium')));
+  const again = await addReferenceSet(ctx(), 'premium-motion', { shoot: false });
+  assert.equal(again.components.created.length, 0);
+});

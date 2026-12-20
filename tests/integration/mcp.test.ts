@@ -90,6 +90,11 @@ test('search_discover finds Discover cards by their style note, compact by defau
   assert.ok(!full.json.items[0].tags.includes('link-out'));
   const miss = await call(client, 'search_discover', { query: 'dark sans' });
   assert.equal(miss.json.total, 0);
+  const still = await call(client, 'search_discover', { motion: true });
+  assert.equal(still.json.total, 0);
+  await db.query(`UPDATE "references" SET analysis = jsonb_set(analysis, '{style,motion}', '["GSAP animation"]'::jsonb) WHERE id=$1`, [card.id]);
+  const moving = await call(client, 'search_discover', { motion: true });
+  assert.equal(moving.json.total, 1);
 });
 
 test('preview_references and get_sections give parts first', async () => {

@@ -9,6 +9,7 @@ import { OwnerPanel } from './pages/Owner.tsx';
 import { Discover } from './pages/Discover.tsx';
 import { Home, Gallery } from './pages/Library.tsx';
 import { LinkOuts } from './pages/LinkOuts.tsx';
+import { Premium } from './pages/Premium.tsx';
 import { KnowledgeList } from './pages/Knowledge.tsx';
 import { Worlds, WorldDetail } from './pages/Worlds.tsx';
 import { ItemDetail } from './pages/ItemDetail.tsx';
@@ -21,7 +22,7 @@ import { SignIn, Setup } from './pages/SignIn.tsx';
 import { BrandMark, ThemeToggle, WakeBanner } from './ui.tsx';
 
 /** The people's menu: just the library. Everything for agents and staff sits in the footer and the account menu. */
-const MAIN = [['/components', 'Components'], ['/discover', 'Discover'], ['/patterns', 'Patterns'], ['/explore', 'Search']] as const;
+const MAIN = [['/components', 'Components'], ['/premium', 'Premium'], ['/discover', 'Discover'], ['/patterns', 'Patterns'], ['/explore', 'Search']] as const;
 
 export function App() {
   const { user, signOut, switchWorkspace } = useSession();
@@ -80,6 +81,7 @@ export function App() {
           <Route path="/components/:category" element={<Gallery />} />
           <Route path="/explore" element={<Discover />} />
           <Route path="/discover" element={<LinkOuts />} />
+          <Route path="/premium" element={<Premium />} />
           <Route path="/patterns" element={<KnowledgeList type="pattern" title="Design patterns" intro="Reusable arrangements of components that solve a common layout or flow problem." />} />
           <Route path="/interactions" element={<KnowledgeList type="interaction" title="Interactions" intro="Interaction references described from visual evidence: what changes, when, and how fast. No code runs here." />} />
           <Route path="/anti-patterns" element={<KnowledgeList type="anti_pattern" title="Anti-patterns" intro="Things to avoid, with the reason and a better alternative." />} />

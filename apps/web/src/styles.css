@@ -548,3 +548,12 @@ pre.code.code-wrap { white-space: pre-wrap; word-break: break-word; }
 .lcard-found a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .lcard-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
 .lmore { display: flex; justify-content: center; margin: 1.5rem 0; }
+
+/* Premium */
+.premium section{margin-top:2.5rem}
+.premium h2{font-size:1.35rem;margin:0 0 .75rem}
+.pm-sites{list-style:none;margin:1rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem}
+.pm-sites li{border:1px solid var(--line,#e3e1dc);border-radius:.6rem;padding:.9rem 1rem}
+.pm-sites a{color:inherit;text-decoration:none}
+.pm-sites a:hover strong{text-decoration:underline}
+.pm-sites p{margin:.4rem 0 0}

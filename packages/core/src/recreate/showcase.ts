@@ -351,7 +351,10 @@ const SHOWCASE_COMPONENTS: SetComponent[] = [
   },
 ];
 
+import { PREMIUM_SET } from './premium.ts';
+
 export const REFERENCE_SETS: Record<string, ReferenceSet> = {
+  'premium-motion': PREMIUM_SET,
   'showcase-reel': {
     key: 'showcase-reel',
     name: 'Showcase sites from an Instagram reel',

@@ -18,7 +18,7 @@ Then get_sections returns only the sections you choose (a hero, a form, the colo
 search_design finds single items as small cards; get_design_reference opens one (detail_level 2: visuals and summary; 3: everything)
 and get_component_reference opens a component you will build (code_format react returns it as a React component). get_design_tokens returns observed colours, type, spacing and more; get_related_references finds variations and alternatives.
 Every picture is a URL, never inline data. Observed facts, inferences and recommendations are kept apart; treat recommendations as advice, not measurements.
-search_discover lists Discover: other people's live websites we link to but may not copy. Each card has a one-line style note (kind of site, theme, type, motion, mood) so you can pick one without opening it; open the link to study the design on its own site.
+search_discover lists Discover: other people's live websites we link to but may not copy. Each card has a one-line style note (kind of site, theme, type, motion, mood) so you can pick one without opening it; motion true keeps only sites with real movement. For premium motion components of our own, use search_design with tags ["premium"].
 Only approved items are returned. Reference material is for inspiration and measurement; do not copy protected assets, code or fonts.`;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -72,6 +72,7 @@ export const toolShapes = {
   search_discover: {
     query: z.string().max(200).optional().describe('Words that must all match the name, description or style note, e.g. "dark serif shop" or "3D agency"'),
     tag: z.string().max(60).optional().describe('One tag slug, e.g. lapa-ninja, httpster, one-page-love, portfolio, saas'),
+    motion: z.boolean().optional().describe('True: only sites with real motion (3D, GSAP, Lottie, page transitions, smooth scrolling)'),
     limit: z.number().int().min(1).max(50).optional().describe('How many cards; default 10'),
     offset: z.number().int().min(0).max(100000).optional().describe('Skip this many cards, for the next page'),
     compact: z.boolean().optional().describe('Default true: name, link and style line only. False adds tags, credit, the share image link and the full style fields'),
@@ -96,7 +97,7 @@ export function toolHandlers(ctx: Ctx) {
     preview_references: (a: Record<string, unknown>) => sections.previewReferences(ctx, drop(a)),
     get_sections: (a: Record<string, unknown>) => sections.getSections(ctx, drop(a)),
     search_discover: async (a: Record<string, unknown>) => {
-      const r = await listDiscover(ctx, drop({ query: a.query, tag: a.tag, limit: a.limit ?? 10, offset: a.offset ?? 0 }));
+      const r = await listDiscover(ctx, drop({ query: a.query, tag: a.tag, motion: a.motion, limit: a.limit ?? 10, offset: a.offset ?? 0 }));
       const full = a.compact === false;
       return {
         total: r.total, offset: r.offset,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, atLeast } from '../api.ts';
 import { useSession } from '../session.tsx';
 import { ErrorBox, SearchIcon, Status, useDebounced, useNearEnd } from '../ui.tsx';
@@ -17,9 +17,11 @@ const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : null);
 export function LinkOuts() {
   const { user } = useSession();
   const curator = atLeast(user, 'curator');
+  const [params, setParams] = useSearchParams();
+  const motion = params.get('motion') === '1';
   const [query, setQuery] = useState('');
   const q = useDebounced(query.trim());
-  const res = useDiscoverList(q, curator);
+  const res = useDiscoverList(q, curator, motion);
   const items = res.data?.items ?? [];
   const total = res.data?.total ?? items.length;
   const hasMore = items.length > 0 && total > items.length;
@@ -59,8 +61,14 @@ export function LinkOuts() {
         <p className="lead">Work by other people that we may not copy. Each card has a short note in our words and a link to the original on its own site. To use it, follow its own licence there.</p>
         <form className="searchbar" role="search" onSubmit={(e) => e.preventDefault()}>
           <SearchIcon />
-          <input type="search" placeholder="Search by name, site or author" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search Discover" />
+          <input type="search" placeholder="Search by name, site, author or style" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search Discover" />
         </form>
+        <div className="gallery-filters" role="group" aria-label="Filters">
+          <button type="button" className={motion ? 'chip on' : 'chip'} aria-pressed={motion}
+            onClick={() => { const n = new URLSearchParams(params); if (motion) n.delete('motion'); else n.set('motion', '1'); setParams(n, { replace: true }); }}>
+            With motion
+          </button>
+        </div>
         <p className="muted small">Pictures and live views load from the creator's own site; we keep no copy. Want something you can copy? <Link to="/components">Our library</Link> has components with open licences and credit.</p>
         {curator && (
           <p className="lcard-tools">
@@ -92,7 +100,7 @@ export function LinkOuts() {
  * Discover's cards, a page at a time. Scrolling near the end adds the next page; a reload keeps as many
  * cards as are shown (in requests of up to 200, the API's limit), so a curator's place is kept.
  */
-function useDiscoverList(q: string, curator: boolean) {
+function useDiscoverList(q: string, curator: boolean, motion = false) {
   const [data, setData] = useState<{ items: LinkCard[]; total: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -105,7 +113,7 @@ function useDiscoverList(q: string, curator: boolean) {
       let total = 0;
       for (let off = from; off < from + count; off += 200) {
         const limit = Math.min(200, from + count - off);
-        const r = await api<{ items: LinkCard[]; total: number }>('/discover', { query: { query: q || undefined, include_unapproved: curator || undefined, limit, offset: off } });
+        const r = await api<{ items: LinkCard[]; total: number }>('/discover', { query: { query: q || undefined, include_unapproved: curator || undefined, motion: motion || undefined, limit, offset: off } });
         if (id !== run.current) return;
         got = got.concat(r.items);
         total = r.total;
@@ -121,7 +129,7 @@ function useDiscoverList(q: string, curator: boolean) {
       if (id === run.current) setError(e as Error);
     }
     if (id === run.current) setLoading(false);
-  }, [q, curator]);
+  }, [q, curator, motion]);
   useEffect(() => { setData(null); void load(0, PAGE, true); }, [load]);
   const shown = data?.items.length ?? 0;
   const more = useCallback(() => {
