@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guitar strings · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#0d0b09;color:#efe6d6;overflow:hidden;touch-action:none}
+.glow{position:fixed;inset:0;background:radial-gradient(70% 55% at 50% 72%,rgba(196,120,48,.16),transparent 70%),radial-gradient(40% 40% at 85% 10%,rgba(120,80,200,.10),transparent 70%)}
+.hero{position:fixed;left:0;right:0;top:0;height:46%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(18px,6vw,90px) 2vh;pointer-events:none}
+.hero p.k{margin:0 0 1.6vh;color:#9c8b74}
+h1{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,9vw,150px);line-height:.9;letter-spacing:-.02em}
+h1 em{font-style:italic;color:#e8a25a}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;z-index:5;cursor:crosshair}
+.sound{position:fixed;right:clamp(16px,3vw,28px);top:56px;z-index:21;pointer-events:none;padding:8px 12px;border:1px solid rgba(239,230,214,.22);border-radius:99px;color:#cbb99f;background:rgba(13,11,9,.6);backdrop-filter:blur(6px);transition:color .3s,border-color .3s}
+.sound.on{color:#e8a25a;border-color:rgba(232,162,90,.5)}
+.sound i{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}
+.chrome{color:#9c8b74}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="hero">
+  <p class="k mono">Lorem Ipsum · sound &amp; interaction</p>
+  <h1>Lorem ipsum,<br><em>played</em> by hand.</h1>
+</div>
+<canvas id="c" aria-label="Six strings you can pluck with the cursor"></canvas>
+<div class="sound mono" id="snd"><i></i>Sound off · click to turn on</div>
+<div class="chrome mono">
+  <div class="row"><span>Lorem — Studio</span><span>Open D tuning</span></div>
+  <div class="row"><span>(13) Guitar strings</span><span>Sweep across, or grab and pull</span><span>Our own code · Web Audio</span></div>
+</div>
+<script src="base.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/guitar-strings.js"></script>
+</body>
+</html>

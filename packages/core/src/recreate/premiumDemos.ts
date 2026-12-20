@@ -21,6 +21,7 @@ export interface PremiumDemo {
 }
 
 const REEL_EFFECTS = 'Reel "10 portfolio components that hit different" (charles.unemployed, 2 Dec 2026)';
+const CREATOR_SITES = 'Ideas the owner liked on creator portfolio sites in Discover (20 Dec 2026); built from his description, nothing of those sites used';
 const REEL_JELLICO = 'Reel showing an AI agent site with a word-swap headline and a 3D mascot (shared 18 Dec 2026)';
 
 export const PREMIUM_DEMOS: PremiumDemo[] = [
@@ -35,6 +36,8 @@ export const PREMIUM_DEMOS: PremiumDemo[] = [
   { key: 'warped-grid', title: 'Warped grid', from: REEL_EFFECTS, summary: 'A glowing wireframe landscape flows toward the viewer and dents under the cursor, under a bold engineer\'s intro.', built_with: ['WebGL'], interaction: 'The grid bends under your cursor' },
   { key: 'walkthrough-zoom', title: 'Walkthrough zoom', from: REEL_EFFECTS, summary: 'Scroll walks the camera through a doorway into the next room, and the next, in one continuous zoom.', built_with: ['Canvas 2D', 'GSAP ScrollTrigger', 'Lenis'], interaction: 'Scroll to walk room to room' },
   { key: 'word-swap-hero', title: 'Word-swap hero with a 3D mascot', from: REEL_JELLICO, summary: 'An AI product hero whose last words roll and blur into new ones, beside a soft 3D mascot that watches the cursor and blinks.', built_with: ['WebGL ray marching', 'GSAP'], interaction: 'The mascot watches your cursor' },
+  { key: 'sticker-peel', title: 'Sticker peel', from: CREATOR_SITES, summary: 'Die-cut stickers on a paper page: grab one by its edge, peel it back with a real fold and shadow, lift it off and press it down somewhere new.', built_with: ['Canvas 2D', 'GSAP'], interaction: 'Grab an edge and pull' },
+  { key: 'guitar-strings', title: 'Guitar strings', from: CREATOR_SITES, summary: 'Six strings across the page: sweep the cursor to strum, or grab one and pull until it snaps, with vibration and a synthesized guitar sound.', built_with: ['Canvas 2D', 'Web Audio'], interaction: 'Sweep across, or grab and pull' },
 ];
 
 export const premiumDemoUrl = (key: string) => `/demos/${key}.html`;
