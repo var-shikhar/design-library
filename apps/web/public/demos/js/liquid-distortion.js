@@ -30,7 +30,7 @@
     });
     a.fillStyle = '#121212'; a.textBaseline = 'alphabetic';
     var s = Math.min(w * 0.19, h * 0.36);
-    a.font = '300 ' + s + 'px Fraunces, serif'; a.fillText('Lorem', w * 0.05, h * 0.5);
+    a.font = '300 ' + s + 'px Fraunces, serif'; a.fillText(DEMO.word('Lorem'), w * 0.05, h * 0.5);
     a.font = 'italic 300 ' + s + 'px Fraunces, serif'; a.fillText('ipsum,', w * 0.2, h * 0.5 + s * 0.92);
     a.font = '500 ' + Math.max(14, s * 0.11) + 'px "Space Grotesk", sans-serif'; a.fillText('DOLOR SIT AMET — CONSECTETUR ADIPISCING', w * 0.05, h * 0.9);
     if (update) update(art); else update = q.texture('uTex', art);

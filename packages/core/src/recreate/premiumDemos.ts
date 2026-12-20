@@ -52,3 +52,29 @@ export const PREMIUM_DEMOS: PremiumDemo[] = [
 ];
 
 export const premiumDemoUrl = (key: string) => `/demos/${key}.html`;
+
+/**
+ * Looks: every premium piece can be re-dressed as a different kind of site with ?v=1..6 on its page. A look changes
+ * the brand, the words, the typeface, the palette, light or dark mode and the pace; the effect's code stays the same.
+ * Keep this list in step with DEMO.THEMES in apps/web/public/demos/base.js (a test checks the ids match).
+ */
+export interface PremiumLook {
+  v: number;
+  id: string;
+  name: string;
+  kind: string;
+  mode: 'dark' | 'light';
+  font: string;
+  palette: { bg: string; fg: string; accent: string };
+}
+
+export const PREMIUM_LOOKS: PremiumLook[] = [
+  { v: 1, id: 'noir', name: 'Noir', kind: 'Motion studio', mode: 'dark', font: 'Syne', palette: { bg: '#0c0c0d', fg: '#f1eee8', accent: '#d4ff3a' } },
+  { v: 2, id: 'atelier', name: 'Atelier', kind: 'Architecture practice', mode: 'light', font: 'Fraunces', palette: { bg: '#f3ede2', fg: '#1f1a14', accent: '#b0472c' } },
+  { v: 3, id: 'ledger', name: 'Ledger', kind: 'Fintech product', mode: 'light', font: 'Inter Tight', palette: { bg: '#f4f6fb', fg: '#0e1a2b', accent: '#3355ff' } },
+  { v: 4, id: 'maison', name: 'Maison', kind: 'Fashion label', mode: 'light', font: 'Instrument Serif', palette: { bg: '#f4e4de', fg: '#2a1512', accent: '#e0412b' } },
+  { v: 5, id: 'velo', name: 'Velo', kind: 'Sports brand', mode: 'dark', font: 'Syne', palette: { bg: '#0f1712', fg: '#eaf5e8', accent: '#ff5b1f' } },
+  { v: 6, id: 'rituals', name: 'Rituals', kind: 'Wellness brand', mode: 'light', font: 'Fraunces', palette: { bg: '#e7eee5', fg: '#1d2a22', accent: '#4f8a5b' } },
+];
+
+export const premiumLookUrl = (key: string, v: number) => (v ? `/demos/${key}.html?v=${v}` : premiumDemoUrl(key));

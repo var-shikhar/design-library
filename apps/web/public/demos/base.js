@@ -77,7 +77,7 @@ window.DEMO.vscroll = function (opts) {
   function tick(t) {
     var dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
     if (!DEMO.reduce && opts.auto !== false && t - s.last > (opts.idle || 2600)) {
-      s.target += s.dir * s.speed * s.max * dt;
+      s.target += s.dir * s.speed * (DEMO.pace || 1) * s.max * dt;
       if (!s.loop) { if (s.target >= s.max) { s.target = s.max; s.dir = -1; s.last = t - (opts.idle || 2600) + 900; } else if (s.target <= 0) { s.target = 0; s.dir = 1; s.last = t - (opts.idle || 2600) + 900; } }
     }
     var prev = s.cur; s.cur += (s.target - s.cur) * (opts.ease || .085); s.v = s.cur - prev;
@@ -92,3 +92,42 @@ window.DEMO.fonts = function (list) {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
   return Promise.all((list || ['700 40px Syne', '800 40px Syne', '400 40px "Instrument Serif"', 'italic 400 40px "Instrument Serif"', '500 12px "Space Grotesk"', '400 40px Fraunces', '500 20px "Inter Tight"']).map(function (f) { return document.fonts.load(f).catch(function () {}); }));
 };
+// Variants: ?v=1..6 re-dresses a piece as a different kind of site, with its own brand, words, typeface, palette,
+// light or dark mode and pace. The effect's code stays the same; the look and the copy change.
+window.DEMO.THEMES = [
+  null,
+  { id: 'noir', name: 'Noir', kind: 'Motion studio', mode: 'dark', bg: '#0c0c0d', fg: '#f1eee8', acc: '#d4ff3a', muted: '#8a877f', font: 'Syne', hue: 0, sat: .9, pace: 1.15, brand: 'Nocturne — Studio', words: ['Noir', 'Nocturne'], h1: 'Made for<br><em>the night shift.</em>' },
+  { id: 'atelier', name: 'Atelier', kind: 'Architecture practice', mode: 'light', bg: '#f3ede2', fg: '#1f1a14', acc: '#b0472c', muted: '#8a7f70', font: 'Fraunces', hue: -18, sat: .7, pace: .8, brand: 'Atelier Lorem', words: ['Atelier', 'Lumen'], h1: 'Spaces with a<br><em>quiet pulse.</em>' },
+  { id: 'ledger', name: 'Ledger', kind: 'Fintech product', mode: 'light', bg: '#f4f6fb', fg: '#0e1a2b', acc: '#3355ff', muted: '#6b7a90', font: 'Inter Tight', hue: 200, sat: 1.1, pace: 1, brand: 'Ipsum Pay', words: ['Ledger', 'Ipsum'], h1: 'Money that<br><em>moves with you.</em>' },
+  { id: 'maison', name: 'Maison', kind: 'Fashion label', mode: 'light', bg: '#f4e4de', fg: '#2a1512', acc: '#e0412b', muted: '#9a7d74', font: 'Instrument Serif', hue: 320, sat: .9, pace: .9, brand: 'Maison Dolor', words: ['Maison', 'Couture'], h1: 'Dressed in<br><em>motion.</em>' },
+  { id: 'velo', name: 'Velo', kind: 'Sports brand', mode: 'dark', bg: '#0f1712', fg: '#eaf5e8', acc: '#ff5b1f', muted: '#7f8f84', font: 'Syne', hue: 95, sat: 1.25, pace: 1.35, brand: 'Velo Sit', words: ['Velo', 'Sprint'], h1: 'Faster than<br><em>the scroll.</em>' },
+  { id: 'rituals', name: 'Rituals', kind: 'Wellness brand', mode: 'light', bg: '#e7eee5', fg: '#1d2a22', acc: '#4f8a5b', muted: '#748577', font: 'Fraunces', hue: 115, sat: .6, pace: .7, brand: 'Amet Rituals', words: ['Amet', 'Rituals'], h1: 'Slow down,<br><em>breathe in.</em>' },
+];
+(function () {
+  var m = /[?&]v=(\d+)/.exec(location.search), t = m ? DEMO.THEMES[+m[1]] : null;
+  DEMO.v = t || null;
+  DEMO.word = function (fallback, i) {
+    if (!t) return fallback; var w = t.words[i || 0] || t.words[0];
+    return fallback === fallback.toUpperCase() ? w.toUpperCase() : w;
+  };
+  DEMO.col = function (key, fallback) { return t && t[key] ? t[key] : fallback; };
+  DEMO.pace = t ? t.pace : 1;
+  if (!t) return;
+  var tone = document.body.getAttribute('data-tone') || 'dark';
+  var flip = tone !== t.mode ? 'invert(1) hue-rotate(180deg) ' : '';
+  var filter = (flip + 'hue-rotate(' + t.hue + 'deg) saturate(' + t.sat + ')').trim();
+  var r = document.documentElement.style;
+  r.setProperty('--v-bg', t.bg); r.setProperty('--v-fg', t.fg); r.setProperty('--v-acc', t.acc); r.setProperty('--v-muted', t.muted);
+  var own = document.body.hasAttribute('data-v-ownbg');
+  var css = (own ? '' : 'body{background:' + t.bg + '!important;color:' + t.fg + '!important}.paper,.frame{background:' + t.bg + '!important}') +
+    '.chrome{color:' + t.muted + '!important;mix-blend-mode:normal!important}' +
+    'h1,h2,.w,#big{font-family:"' + t.font + '",serif!important}' +
+    'h1 em,h2 em,.lede em,.hero em{color:' + t.acc + '!important}' +
+    '.lede,.cap,.hero p,.hero h1,.hero .eyebrow,.title,.title small,.hud,.meta p,.info p,.info h1,.head p,.head h1,.side,.k,#intro p,#intro h1,.top h1,.top span,.top b,.t h1,.foot,#idx,#pct,.ui .logo,.ui .hud,.ui .hud span{color:inherit!important}' +
+    'canvas,.tint{filter:' + filter + '}' +
+    '[data-v-keep] canvas,canvas[data-v-keep]{filter:none}.card h2 em,.panel h2 em,[data-v-ownbg] h1 em{color:inherit!important}';
+  var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+  [].forEach.call(document.querySelectorAll('[data-v="brand"]'), function (el) { el.textContent = t.brand; });
+  [].forEach.call(document.querySelectorAll('[data-v="h1"]'), function (el) { el.innerHTML = t.h1; });
+  [].forEach.call(document.querySelectorAll('[data-v="kind"]'), function (el) { el.textContent = t.kind; });
+})();

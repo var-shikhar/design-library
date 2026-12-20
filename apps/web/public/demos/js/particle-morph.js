@@ -16,7 +16,7 @@
   }
   function build() {
     DEMO.fitCanvas(c, g); W = c.clientWidth; H = c.clientHeight;
-    shapes = [fromText('LOREM'), sphere(N, Math.min(W, H) * 0.3), fromText('IPSUM')];
+    shapes = [fromText(DEMO.word('LOREM')), sphere(N, Math.min(W, H) * 0.3), fromText(DEMO.word('IPSUM', 1))];
     if (!parts.length) for (var i = 0; i < N; i++) parts.push({ x: (Math.random() - .5) * W, y: (Math.random() - .5) * H, vx: 0, vy: 0, k: Math.random(), hue: Math.random() < 0.3 });
   }
   var labels = ['Lorem', 'Dolor', 'Ipsum'], cap = document.getElementById('cap');

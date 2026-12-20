@@ -30,3 +30,13 @@ test('premium demo pages load scripts only from this site and run no inline scri
     }
   }
 });
+
+test('the looks in the API match the looks the demo pages know', async () => {
+  const { PREMIUM_LOOKS, premiumLookUrl } = await import('../../packages/core/src/recreate/premiumDemos.ts');
+  const base = readFileSync(join(DEMOS, 'base.js'), 'utf8');
+  const ids = [...base.matchAll(/\{ id: '([a-z]+)', name: '([A-Za-z]+)'/g)].map((m) => m[1]);
+  assert.deepEqual(ids, PREMIUM_LOOKS.map((l) => l.id));
+  PREMIUM_LOOKS.forEach((l, i) => assert.equal(l.v, i + 1));
+  assert.equal(premiumLookUrl('record-wall', 3), '/demos/record-wall.html?v=3');
+  assert.equal(premiumLookUrl('record-wall', 0), '/demos/record-wall.html');
+});

@@ -34,7 +34,7 @@ import { rebuildComponents } from '#core/services/components.ts';
 import { loadRepository } from '#core/adapters/repository.ts';
 import { listDiscover, addLinkOut, refreshLinkPreviews } from '#core/services/discover.ts';
 import { premiumDryRun } from '#core/services/discoverQuality.ts';
-import { PREMIUM_DEMOS, premiumDemoUrl } from '#core/recreate/premiumDemos.ts';
+import { PREMIUM_DEMOS, PREMIUM_LOOKS, premiumDemoUrl, premiumLookUrl } from '#core/recreate/premiumDemos.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
 /**
@@ -327,10 +327,23 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.get('/api/v1/discover', async (req) => listDiscover(ctxOf(req), req.query));
   app.post('/api/v1/discover', async (req, reply) => reply.status(201).send(await addLinkOut(ctxOf(req), req.body)));
   // Premium demos: our own art-directed motion pages, listed for people and agents.
-  app.get('/api/v1/premium', async () => ({
-    items: PREMIUM_DEMOS.map((d) => ({ ...d, url: premiumDemoUrl(d.key) })),
-    note: 'Our own code. Open a demo to see it; its page source is the code to study and reuse with credit.',
-  }));
+  // Premium pieces and their looks. ?flat=1 lists every look of every piece as its own item, for agents choosing a design.
+  app.get('/api/v1/premium', async (req) => {
+    const looks = PREMIUM_LOOKS.map(({ v, id, name, kind, mode, font, palette }) => ({ v, id, name, kind, mode, font, palette }));
+    const total = { pieces: PREMIUM_DEMOS.length, looks: PREMIUM_DEMOS.length * (looks.length + 1) };
+    if (q(req).flat === '1' || q(req).flat === 'true') {
+      const items = PREMIUM_DEMOS.flatMap((d) => [
+        { key: d.key, title: d.title, look: 'Original', summary: d.summary, built_with: d.built_with, interaction: d.interaction, from: d.from, url: premiumDemoUrl(d.key) },
+        ...looks.map((l) => ({ key: d.key, title: `${d.title} · ${l.name}`, look: l.name, kind: l.kind, mode: l.mode, font: l.font, palette: l.palette, summary: d.summary, built_with: d.built_with, interaction: d.interaction, from: d.from, url: premiumLookUrl(d.key, l.v) })),
+      ]);
+      return { items, total };
+    }
+    return {
+      items: PREMIUM_DEMOS.map((d) => ({ ...d, url: premiumDemoUrl(d.key), looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
+      looks, total,
+      note: 'Our own code. Each piece also comes in 6 looks (?v=1..6): a different brand, words, typeface, palette, mode and pace. Use ?flat=1 to list every look.',
+    };
+  });
   // The premium filter as a dry run: what it would keep and hide, and why. Read-only; it changes nothing.
   app.get('/api/v1/discover/quality-dry-run', async (req) => premiumDryRun(ctxOf(req), { sample: Number(q(req).sample) || 20 }));
   app.post('/api/v1/discover/previews', async (req) => refreshLinkPreviews(ctxOf(req)));

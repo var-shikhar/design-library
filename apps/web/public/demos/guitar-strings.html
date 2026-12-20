@@ -19,16 +19,16 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;z-index:5;cursor:crosshai
 .chrome{color:#9c8b74}
 </style>
 </head>
-<body>
+<body data-tone="dark">
 <div class="glow"></div>
 <div class="hero">
   <p class="k mono">Lorem Ipsum · sound &amp; interaction</p>
-  <h1>Lorem ipsum,<br><em>played</em> by hand.</h1>
+  <h1 data-v="h1">Lorem ipsum,<br><em>played</em> by hand.</h1>
 </div>
 <canvas id="c" aria-label="Six strings you can pluck with the cursor"></canvas>
 <div class="sound mono" id="snd"><i></i>Sound off · click to turn on</div>
 <div class="chrome mono">
-  <div class="row"><span>Lorem — Studio</span><span>Open D tuning</span></div>
+  <div class="row"><span data-v="brand">Lorem — Studio</span><span>Open D tuning</span></div>
   <div class="row"><span>(13) Guitar strings</span><span>Sweep across, or grab and pull</span><span>Our own code · Web Audio</span></div>
 </div>
 <script src="base.js"></script>

@@ -6,7 +6,7 @@
     DEMO.fitCanvas(c, g); W = c.clientWidth; H = c.clientHeight;
     step = W < 700 ? 6 : 8;
     var box = { w: Math.round(W * 0.96), h: Math.round(H * 0.6) };
-    var pts = DEMO.textPoints('LOREM', box.w, box.h, step, '800 {s} Syne, sans-serif');
+    var pts = DEMO.textPoints(DEMO.word('LOREM'), box.w, box.h, step, '800 {s} Syne, sans-serif');
     var ox = (W - box.w) / 2, oy = H * 0.06;
     dots = pts.map(function (p) {
       var hx = p[0] + ox, hy = p[1] + oy;

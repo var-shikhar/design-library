@@ -41,7 +41,7 @@
     // headline
     g.fillStyle = alt ? '#f2f2ea' : '#1d1b17'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     var fs = Math.max(30, Math.min(W * .075, 96)); g.font = 'italic 400 ' + fs + 'px "Instrument Serif", serif';
-    g.fillText(alt ? 'on the limit,' : 'Lorem ipsum,', W * .06, H * .86);
+    g.fillText(alt ? 'on the limit,' : DEMO.word('Lorem ipsum') + ',', W * .06, H * .86);
     g.font = '700 ' + fs * .98 + 'px Syne, sans-serif'; g.fillText(alt ? 'every lap.' : 'dolor sit.', W * .06, H * .86 + fs * .95);
     g.font = '500 11px "Space Grotesk", monospace'; g.fillStyle = alt ? '#d4ff3a' : '#6e675c';
     g.fillText(alt ? 'SEASON 27 · LIVERY REVEALED' : 'MOVE THE CURSOR TO REVEAL', W * .06, H * .86 - fs * 1.05);

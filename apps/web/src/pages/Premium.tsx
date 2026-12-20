@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.ts';
 import { ErrorBox, useLoad } from '../ui.tsx';
 
-interface Demo { key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string }
+interface Look { v: number; id: string; name: string; kind: string; mode: string; url: string }
+interface Demo { key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[] }
 interface SiteCard { id: string; name: string; url: string; site: string; style?: { line: string } | null }
 
 /**
@@ -11,7 +12,7 @@ interface SiteCard { id: string; name: string; url: string; site: string; style?
  * live in a sandboxed frame, and real sites to study on their own pages.
  */
 export function Premium() {
-  const demos = useLoad(() => api<{ items: Demo[] }>('/premium'), []);
+  const demos = useLoad(() => api<{ items: Demo[]; total?: { pieces: number; looks: number } }>('/premium'), []);
   const reel = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { tag: 'showcase-reel', limit: 20 } }), []);
   const sites = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { motion: true, limit: 12 } }), []);
   return (
@@ -23,6 +24,7 @@ export function Premium() {
       </header>
       <section aria-labelledby="pm-demos">
         <h2 id="pm-demos">Motion pieces</h2>
+        {demos.data?.total && <p className="muted small">{demos.data.total.pieces} pieces, each in 7 looks: {demos.data.total.looks} designs to choose from. A look re-dresses a piece as another kind of site, with its own brand, words, type, colours and pace.</p>}
         <ErrorBox error={demos.error} />
         <ul className="pm-demos">{(demos.data?.items ?? []).map((d) => <DemoCard key={d.key} d={d} />)}</ul>
       </section>
@@ -61,6 +63,8 @@ function DemoCard({ d }: { d: Demo }) {
   const ref = useRef<HTMLLIElement>(null);
   const [on, setOn] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [look, setLook] = useState(0);
+  const url = look ? (d.looks?.find((l) => l.v === look)?.url ?? d.url) : d.url;
   useEffect(() => {
     const el = ref.current;
     if (!el || !('IntersectionObserver' in window)) { setOn(true); return; }
@@ -70,7 +74,7 @@ function DemoCard({ d }: { d: Demo }) {
   }, []);
   const copy = async () => {
     try {
-      const res = await fetch(d.url);
+      const res = await fetch(url);
       await navigator.clipboard.writeText(await res.text());
       setCopied(true); setTimeout(() => setCopied(false), 1800);
     } catch { /* the button stays as it was */ }
@@ -78,15 +82,21 @@ function DemoCard({ d }: { d: Demo }) {
   return (
     <li className="pm-demo" ref={ref}>
       <div className="pm-frame">
-        {on ? <iframe src={d.url} title={d.title} sandbox="allow-scripts" loading="lazy" referrerPolicy="no-referrer" />
+        {on ? <iframe key={url} src={url} title={d.title} sandbox="allow-scripts" loading="lazy" referrerPolicy="no-referrer" />
           : <div className="pm-wait">{d.title}</div>}
       </div>
       <div className="pm-meta">
         <h3>{d.title}</h3>
         <p className="muted small">{d.summary}</p>
         <p className="pm-tags">{d.built_with.map((b) => <span key={b} className="chip">{b}</span>)}</p>
+        {!!d.looks?.length && (
+          <p className="pm-looks" role="group" aria-label={`Looks for ${d.title}`}>
+            <button type="button" className={look === 0 ? 'on' : ''} aria-pressed={look === 0} onClick={() => setLook(0)}>Original</button>
+            {d.looks.map((l) => <button key={l.v} type="button" className={look === l.v ? 'on' : ''} aria-pressed={look === l.v} title={l.kind} onClick={() => setLook(l.v)}>{l.name}</button>)}
+          </p>
+        )}
         <p className="pm-actions">
-          <a className="button" href={d.url} target="_blank" rel="noopener">Open full screen ↗</a>
+          <a className="button" href={url} target="_blank" rel="noopener">Open full screen ↗</a>
           <button type="button" className="secondary" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
         </p>
         <p className="muted small">From: {d.from}</p>

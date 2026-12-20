@@ -42,7 +42,7 @@
     return cv;
   }
   function paint() {
-    var a = scene(A, true, 'Lorem ipsum', 'dolor sit amet, consectetur', '(01) — LOREM PROJECT'), b = scene(B, false, 'Dolor sit', 'sed do eiusmod tempor', '(02) — DOLOR PROJECT');
+    var a = scene(A, true, DEMO.word('Lorem ipsum'), 'dolor sit amet, consectetur', '(01) — LOREM PROJECT'), b = scene(B, false, DEMO.word('Dolor sit', 1), 'sed do eiusmod tempor', '(02) — DOLOR PROJECT');
     if (upA) { upA(a); upB(b); } else { upA = q.texture('uA', a); upB = q.texture('uB', b); }
   }
   function resize() { DEMO.fitCanvas(c); gl.uniform2f(uRes, c.width, c.height); paint(); }
