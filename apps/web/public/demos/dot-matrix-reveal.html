@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dot matrix reveal · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#070707;color:#efece6}
+#c{position:fixed;inset:0;width:100%;height:100%}
+.chrome .tag{color:#d4ff3a}
+.lede{position:fixed;left:26px;bottom:64px;z-index:10;max-width:30rem;font-family:'Instrument Serif',serif;font-size:clamp(20px,2.6vw,34px);line-height:1.1;color:#cfcbc2}
+.lede em{color:#efece6}
+.hint{opacity:.55}
+@media (max-width:640px){.lede{left:16px;bottom:52px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Lorem ipsum</h1>
+<p class="lede"><em>Lorem ipsum</em> dolor sit amet, a studio for consectetur adipiscing and quiet, exact motion.</p>
+<div class="chrome mono">
+  <div class="row"><span>Lorem Studio</span><span class="tag">● Available 2027</span><span>Index · Work · Info</span></div>
+  <div class="row"><span>(01) Dot matrix reveal</span><span class="hint">Move to disturb · click to replay</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/dot-matrix-reveal.js"></script>
+</body>
+</html>

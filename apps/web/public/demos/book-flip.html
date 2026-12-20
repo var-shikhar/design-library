@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book flip · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:radial-gradient(70% 60% at 50% 45%,#3a2b20 0,#17110c 70%);color:#f1e7d6}
+.scene{position:fixed;inset:0;display:grid;place-items:center;perspective:2200px}
+.book{position:relative;width:min(84vw,1000px);aspect-ratio:1.5;transform:rotateX(18deg);transform-style:preserve-3d}
+.book::after{content:'';position:absolute;left:4%;right:4%;bottom:-9%;height:14%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),transparent 70%);transform:translateZ(-2px);filter:blur(6px)}
+.page{position:absolute;top:0;width:50%;height:100%;padding:5% 6%;background:#f5ecdc;color:#2c2118;overflow:hidden;backface-visibility:hidden;transform-style:preserve-3d}
+.page.left{left:0;border-radius:6px 0 0 6px;box-shadow:inset -30px 0 50px -30px rgba(0,0,0,.35)}
+.leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d}
+.leaf .page{left:0;width:100%;border-radius:0 6px 6px 0;box-shadow:inset 30px 0 50px -30px rgba(0,0,0,.35)}
+.leaf .back{transform:rotateY(180deg);border-radius:6px 0 0 6px;box-shadow:inset -30px 0 50px -30px rgba(0,0,0,.35)}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 40%);opacity:0}
+.num{font-family:Fraunces,serif;font-weight:200;font-size:clamp(60px,11vw,170px);line-height:.8;letter-spacing:-.05em}
+.page h2{font-family:Fraunces,serif;font-weight:400;font-style:italic;font-size:clamp(20px,2.6vw,40px);margin:.4em 0 .3em;letter-spacing:-.02em}
+.page p{font-size:clamp(11px,1vw,15px);line-height:1.5;max-width:22em;color:#5d4c3d;margin:0}
+.plate{position:absolute;right:7%;bottom:8%;width:46%;aspect-ratio:3/4;border-radius:2px;background:var(--art);box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.folio{position:absolute;left:6%;bottom:5%;font-family:'Space Grotesk',monospace;font-size:10px;letter-spacing:.14em;color:#8a7764}
+.chrome{color:#b8a58c}
+</style>
+</head>
+<body>
+<div class="scene"><div class="book" id="book">
+  <div class="page left"><div class="num">L</div><h2>Lorem ipsum, a book of works</h2><p>Dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p><span class="folio">LOREM PRESS — 2027</span></div>
+</div></div>
+<div class="chrome mono">
+  <div class="row"><span>Lorem Press</span><span>Volume IV</span><span>Contents</span></div>
+  <div class="row"><span>(08) Book flip</span><span>Drag a page, or click</span><span>Our own code · GSAP</span></div>
+</div>
+<script src="base.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/book-flip.js"></script>
+</body>
+</html>

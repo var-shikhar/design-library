@@ -325,7 +325,8 @@ export async function addGalleryPicks(ctx: Ctx, key: string, opts: { approve?: b
   const g = GALLERIES[key];
   if (!g) throw notFound('Gallery', key);
   // Archived and rejected cards count as present, so a card the premium filter hid is not added back.
-  const rows = await many(ctx.db, `SELECT url FROM "references" WHERE url IS NOT NULL`);
+  // Only Discover cards count: a library reference with the same address is a different kind of entry.
+  const rows = await many(ctx.db, `SELECT url FROM "references" WHERE url IS NOT NULL AND 'link-out' = ANY(tags)`);
   const have = new Set(rows.map((r: any) => urlKey(r.url)));
   const created: string[] = [];
   const existing: string[] = [];

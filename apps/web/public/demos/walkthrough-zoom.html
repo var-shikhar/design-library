@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walkthrough zoom · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#120d09;color:#f4ece0}
+.track{height:700vh}
+#c{position:fixed;inset:0;width:100%;height:100%}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(10,6,3,.5))}
+.title{position:fixed;left:clamp(16px,5vw,72px);bottom:96px;z-index:6;font-family:'Instrument Serif',serif;font-size:clamp(34px,5.4vw,84px);line-height:.95;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.title small{display:block;font-family:'Space Grotesk',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-top:12px;opacity:.85}
+.hud{position:fixed;right:clamp(16px,5vw,72px);bottom:100px;z-index:6;font-family:'Space Grotesk',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;display:flex;gap:10px;align-items:center}
+.hud .bar{width:140px;height:2px;background:rgba(255,255,255,.3)}
+.hud .bar i{display:block;height:100%;width:0;background:#ffcf8a}
+.chrome{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+</style>
+</head>
+<body class="scroll">
+<div class="track" id="track"></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="vig"></div>
+<div class="title" id="title">Lorem<small>The entrance · Lorem House</small></div>
+<div class="hud"><span id="num">01 / 04</span><div class="bar"><i id="bar"></i></div></div>
+<div class="chrome mono">
+  <div class="row"><span>Lorem House</span><span>Residences · Journal</span><span>Enquire</span></div>
+  <div class="row"><span>(10) Walkthrough zoom</span><span>Scroll to walk room to room</span><span>Our own code · GSAP + Lenis</span></div>
+</div>
+<script src="base.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="js/walkthrough-zoom.js"></script>
+</body>
+</html>

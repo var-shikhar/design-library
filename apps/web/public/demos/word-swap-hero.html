@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word-swap hero with a 3D mascot · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f3f0ea;color:#16151a}
+#m{position:fixed;right:-6vw;top:52%;width:min(54vw,760px);height:min(54vw,760px);transform:translateY(-50%)}
+.hero{position:fixed;left:clamp(16px,5vw,72px);top:50%;transform:translateY(-55%);z-index:5;max-width:54vw}
+.eyebrow{display:inline-flex;gap:.6em;align-items:center;padding:.5em .9em;border:1px solid rgba(22,21,26,.15);border-radius:99px;background:rgba(255,255,255,.6);backdrop-filter:blur(6px)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#7b5cff;box-shadow:0 0 0 4px rgba(123,92,255,.18)}
+h1{margin:.45em 0 .35em;font-family:'Inter Tight',sans-serif;font-weight:600;font-size:clamp(38px,6.6vw,104px);line-height:.98;letter-spacing:-.045em}
+.swap{position:relative;display:inline-block;vertical-align:bottom;height:1.04em;overflow:hidden;padding-right:.08em}
+.swap span{display:block;font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:-.02em;background:linear-gradient(90deg,#7b5cff,#ff6fae 60%,#ff9a3c);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+p.lead{max-width:34rem;font-size:clamp(16px,1.35vw,20px);line-height:1.5;color:#4a4852;margin:0 0 1.6em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{pointer-events:auto;display:inline-flex;align-items:center;gap:.6em;padding:.95em 1.4em;border-radius:99px;font-weight:600;text-decoration:none;color:#fff;background:#16151a;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.btn.ghost{color:#16151a;background:transparent;border:1px solid rgba(22,21,26,.2)}
+.btn:hover{transform:translateY(-2px)}
+@media (max-width:760px){#m{right:-25vw;top:auto;bottom:-10vw;transform:none;width:90vw;height:90vw;opacity:.9}.hero{max-width:none;right:16px;top:18%;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="m" aria-hidden="true"></canvas>
+<section class="hero">
+  <span class="eyebrow mono"><i></i> Lorem agent · now in beta</span>
+  <h1>Your AI teammate for <span class="swap" aria-live="polite"><span id="w">lorem</span></span></h1>
+  <p class="lead">Dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore, so your team can focus.</p>
+  <div class="cta"><a class="btn" href="#">Lorem ipsum →</a><a class="btn ghost" href="#">Watch dolor</a></div>
+</section>
+<div class="chrome mono" style="color:#5c5a63">
+  <div class="row"><span>◐ Lorem</span><span>Product · Pricing · Docs</span><span>Sign in</span></div>
+  <div class="row"><span>(11) Word-swap hero</span><span>The mascot watches your cursor</span><span>Our own code · WebGL</span></div>
+</div>
+<script src="base.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/word-swap-hero.js"></script>
+</body>
+</html>

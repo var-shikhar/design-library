@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Particle morph · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:radial-gradient(80% 70% at 50% 45%,#11122a 0,#05050b 70%);color:#e9ebff}
+#c{position:fixed;inset:0;width:100%;height:100%}
+.chrome .accent{color:#8fd3ff}
+.cap{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:10;text-align:center;font-family:'Instrument Serif',serif;font-size:clamp(18px,2.2vw,28px);color:#b9bce0}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Lorem ipsum</h1>
+<p class="cap" id="cap">Lorem — ipsum — dolor</p>
+<div class="chrome mono">
+  <div class="row"><span>Lorem Lab</span><span class="accent">Interactive</span><span>About · Contact</span></div>
+  <div class="row"><span>(03) Particle morph</span><span>Move through the particles</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/particle-morph.js"></script>
+</body>
+</html>

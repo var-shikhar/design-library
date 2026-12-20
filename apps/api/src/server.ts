@@ -34,6 +34,7 @@ import { rebuildComponents } from '#core/services/components.ts';
 import { loadRepository } from '#core/adapters/repository.ts';
 import { listDiscover, addLinkOut, refreshLinkPreviews } from '#core/services/discover.ts';
 import { premiumDryRun } from '#core/services/discoverQuality.ts';
+import { PREMIUM_DEMOS, premiumDemoUrl } from '#core/recreate/premiumDemos.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
 /**
@@ -84,6 +85,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
 
   app.decorateRequest('actor', null as unknown as Actor);
 
+  const DEMO_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts";
   // Security headers for every answer. The API serves no HTML, so the policy can be strict.
   app.addHook('onSend', async (_req, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');
@@ -93,6 +95,17 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       reply.header('X-Frame-Options', 'SAMEORIGIN');
       reply.header('Content-Security-Policy', PREVIEW_CSP);
       reply.header('Cross-Origin-Resource-Policy', 'same-origin');
+      return;
+    }
+    // Premium demos: our own pages with motion scripts, framed only by this site and always in a sandbox
+    // (no same-origin access, so a demo can never read the portal's session). Scripts load only from here.
+    if (_req.url.startsWith('/demos/') && reply.statusCode < 400) {
+      const isHtml = String(reply.getHeader('content-type') ?? '').startsWith('text/html');
+      reply.header('X-Frame-Options', 'SAMEORIGIN');
+      reply.header('Cross-Origin-Resource-Policy', 'cross-origin');
+      // The sandboxed page has an opaque origin, so its font requests need this to load.
+      if (!isHtml) reply.header('Access-Control-Allow-Origin', '*');
+      reply.header('Content-Security-Policy', isHtml ? DEMO_CSP : "default-src 'none'; frame-ancestors 'none'");
       return;
     }
     reply.header('X-Frame-Options', 'DENY');
@@ -313,6 +326,11 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // Discover: link-out cards for work we may not copy. Nothing of the original is stored or served.
   app.get('/api/v1/discover', async (req) => listDiscover(ctxOf(req), req.query));
   app.post('/api/v1/discover', async (req, reply) => reply.status(201).send(await addLinkOut(ctxOf(req), req.body)));
+  // Premium demos: our own art-directed motion pages, listed for people and agents.
+  app.get('/api/v1/premium', async () => ({
+    items: PREMIUM_DEMOS.map((d) => ({ ...d, url: premiumDemoUrl(d.key) })),
+    note: 'Our own code. Open a demo to see it; its page source is the code to study and reuse with credit.',
+  }));
   // The premium filter as a dry run: what it would keep and hide, and why. Read-only; it changes nothing.
   app.get('/api/v1/discover/quality-dry-run', async (req) => premiumDryRun(ctxOf(req), { sample: Number(q(req).sample) || 20 }));
   app.post('/api/v1/discover/previews', async (req) => refreshLinkPreviews(ctxOf(req)));
@@ -440,6 +458,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       `- [A component's full record](${origin}/api/v1/components/{id}?code_format=both): pictures, measurements, guidance, code and provenance`,
       `- [Reference previews](${origin}/api/v1/previews?limit=5) and [chosen sections](${origin}/api/v1/sections?ids=SEG-0001): parts of whole pages inside a token budget`,
       `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_design, get_component_reference (code_format html, react or both), get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, search_discover`,
+      `- Premium demos (our own motion pages with code): ${origin}/api/v1/premium`,
       '',
       `## Components${total > list.length ? ` (first ${list.length} of ${total})` : ''}`,
       ...(list.length ? list : ['- The list needs public reading, which is off on this server. Use an API key with the endpoints above.']),

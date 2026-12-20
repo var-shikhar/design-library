@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Record wall · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#14110e;color:#efe7da;overflow:hidden}
+.wrap{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;gap:3vh;padding:56px clamp(16px,4vw,56px) 64px}
+h1{margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(40px,8vw,128px);letter-spacing:-.04em;line-height:.85;display:flex;justify-content:space-between;align-items:flex-end}
+h1 small{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:.24em;line-height:1.1;max-width:12em;text-align:right;letter-spacing:0;color:#b9ac98}
+.grid{align-self:center;width:min(100%,calc((100vh - 260px) * 2.1));display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(18px,3vw,44px) clamp(24px,5vw,80px);padding-right:6vw;perspective:1200px}
+.item{position:relative;aspect-ratio:1;cursor:pointer}
+.disc{position:absolute;inset:3%;border-radius:50%;background:radial-gradient(circle,var(--lab) 0 15%,#0b0b0b 15.5% 17%,transparent 17.5%),repeating-radial-gradient(circle,#121212 0 1.5px,#1f1f1f 1.5px 3px);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.disc::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 20%,rgba(255,255,255,.12) 25%,transparent 32% 70%,rgba(255,255,255,.08) 76%,transparent 82%)}
+.disc::after{content:'';position:absolute;inset:48.5%;border-radius:50%;background:#14110e}
+.sleeve{position:absolute;inset:0;border-radius:3px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45);transform-style:preserve-3d;will-change:transform}
+.sleeve .art{position:absolute;inset:0}
+.sleeve .t{position:absolute;left:10%;bottom:9%;right:10%;font-family:Syne,sans-serif;font-weight:700;font-size:clamp(11px,1.2vw,17px);line-height:1;letter-spacing:-.01em;color:var(--ink,#fff);mix-blend-mode:normal}
+.sleeve .n{position:absolute;left:10%;top:9%;font-family:'Space Grotesk',monospace;font-size:10px;letter-spacing:.14em;color:var(--ink,#fff);opacity:.8}
+.sleeve .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);opacity:0;mix-blend-mode:screen}
+.chrome{color:#b9ac98}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,1fr);padding-right:20vw}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lorem records <small>Twelve projects, pressed on wax</small></h1>
+  <div class="grid" id="g"></div>
+</div>
+<div class="chrome mono">
+  <div class="row"><span></span><span>Archive · 2019 — 2027</span><span></span></div>
+  <div class="row"><span>(04) Record wall</span><span>Point at a sleeve</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/record-wall.js"></script>
+</body>
+</html>

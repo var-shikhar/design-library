@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warped grid · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#07060d;color:#f2efff}
+#c{position:fixed;inset:0;width:100%;height:100%}
+.hero{position:fixed;left:clamp(16px,5vw,72px);top:18vh;z-index:5;pointer-events:none}
+h1{margin:0;font-family:'Inter Tight',sans-serif;font-weight:600;font-size:clamp(40px,7.4vw,124px);line-height:.92;letter-spacing:-.05em}
+h1 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:-.02em;color:#c9b8ff}
+.hero p{max-width:30rem;margin:1.4em 0 0;color:#a7a0c4;font-size:clamp(15px,1.25vw,19px);line-height:1.5}
+.chrome{color:#8f88ad}
+.chrome .accent{color:#7ef0ff}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<section class="hero"><h1>Lorem ipsum.<br><em>Then dolor sit.</em></h1><p>Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna.</p></section>
+<div class="chrome mono">
+  <div class="row"><span>Lorem/Engineer</span><span class="accent">● Open to work</span><span>Work · Writing · CV</span></div>
+  <div class="row"><span>(09) Warped grid</span><span>The grid bends under your cursor</span><span>Our own code · WebGL</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/warped-grid.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rift transition · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#05060a;color:#f2efe9}
+#c{position:fixed;inset:0;width:100%;height:100%;cursor:pointer}
+.chrome .accent{color:#ff9a3c}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Lorem ipsum, then dolor sit amet</h1>
+<div class="chrome mono">
+  <div class="row"><span>Lorem Works</span><span class="accent" id="idx">01 / 02</span><span>Projects</span></div>
+  <div class="row"><span>(05) Rift transition</span><span>Click to tear through</span><span>Our own code · WebGL</span></div>
+</div>
+<script src="base.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/rift-transition.js"></script>
+</body>
+</html>

@@ -1,51 +1,96 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, atLeast } from '../api.ts';
-import { useSession } from '../session.tsx';
+import { api } from '../api.ts';
 import { ErrorBox, useLoad } from '../ui.tsx';
-import { ComponentCard, useCategoryNames } from './Library.tsx';
-import type { Card } from '../api.ts';
 
+interface Demo { key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string }
 interface SiteCard { id: string; name: string; url: string; site: string; style?: { line: string } | null }
 
 /**
- * Premium: UI that does not look like every other AI-made site. Our own motion components (CSS and SVG
- * only, quick to load), and live sites with real movement to study on their own pages.
+ * Premium: UI that does not look like every other AI-made site. Full motion demos of our own, each one
+ * live in a sandboxed frame, and real sites to study on their own pages.
  */
 export function Premium() {
-  const { user } = useSession();
-  const curator = atLeast(user, 'curator');
-  const label = useCategoryNames();
-  const ours = useLoad(() => api<{ items: Card[]; total: number }>('/components', { query: { tags: 'premium', has_code: true, include_unapproved: curator || undefined, limit: 100 } }), [curator]);
+  const demos = useLoad(() => api<{ items: Demo[] }>('/premium'), []);
+  const reel = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { tag: 'showcase-reel', limit: 20 } }), []);
   const sites = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { motion: true, limit: 12 } }), []);
-  const items = ours.data?.items ?? [];
-  const waiting = items.filter((c: any) => c.status && c.status !== 'approved').length;
   return (
     <div className="linkouts premium">
       <header className="gallery-head">
         <p className="eyebrow">Premium</p>
         <h1>UI that does not look like everyone else's</h1>
-        <p className="lead">Signature motion for portfolios and brand sites: our own components to copy, and live sites to study. Every effect here is plain CSS or SVG, so it loads fast and calms down for people who ask for less motion.</p>
+        <p className="lead">Full motion pieces of our own: WebGL, GSAP and smooth scrolling, with bold type and art direction. Each one rebuilds an idea from a reel, in our own code. Point, drag and scroll inside them.</p>
       </header>
-      <section aria-labelledby="pm-ours">
-        <h2 id="pm-ours">Our premium components</h2>
-        {curator && waiting > 0 && <p className="muted small">{waiting} still wait in the <Link to="/curation">review queue</Link>; visitors see them once approved.</p>}
-        <ErrorBox error={ours.error} />
-        {items.length ? <ul className="cgrid">{items.map((c, i) => <ComponentCard key={c.id} c={c} label={label} i={i} />)}</ul>
-          : !ours.loading && <p className="muted">The first premium components are on their way.</p>}
+      <section aria-labelledby="pm-demos">
+        <h2 id="pm-demos">Motion pieces</h2>
+        <ErrorBox error={demos.error} />
+        <ul className="pm-demos">{(demos.data?.items ?? []).map((d) => <DemoCard key={d.key} d={d} />)}</ul>
       </section>
+      {!!reel.data?.items.length && (
+        <section aria-labelledby="pm-reel">
+          <h2 id="pm-reel">Sites from the showcase reel</h2>
+          <p className="muted small">The real sites behind the reel, to study on their own pages. We link to them; we copy nothing.</p>
+          <SiteList items={reel.data.items} />
+        </section>
+      )}
       <section aria-labelledby="pm-sites">
         <h2 id="pm-sites">Sites with real motion</h2>
-        <p className="muted small">{sites.data?.total ?? ''} sites in Discover use 3D, GSAP, Lottie, page transitions or smooth scrolling. Study them on their own sites; we copy nothing. <Link to="/discover?motion=1">See them all</Link>.</p>
+        <p className="muted small">{sites.data?.total ?? ''} sites in Discover use 3D, GSAP, Lottie, page transitions or smooth scrolling. <Link to="/discover?motion=1">See them all</Link>.</p>
         <ErrorBox error={sites.error} />
-        <ul className="pm-sites">
-          {(sites.data?.items ?? []).map((s) => (
-            <li key={s.id}>
-              <a href={s.url} target="_blank" rel="noreferrer noopener nofollow"><strong>{s.name}</strong> <span className="muted small">{s.site} ↗</span></a>
-              {s.style?.line && <p className="muted small">{s.style.line}</p>}
-            </li>
-          ))}
-        </ul>
+        <SiteList items={sites.data?.items ?? []} />
       </section>
     </div>
+  );
+}
+
+function SiteList({ items }: { items: SiteCard[] }) {
+  return (
+    <ul className="pm-sites">
+      {items.map((s) => (
+        <li key={s.id}>
+          <a href={s.url} target="_blank" rel="noreferrer noopener nofollow"><strong>{s.name}</strong> <span className="muted small">{s.site} ↗</span></a>
+          {s.style?.line && <p className="muted small">{s.style.line}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One demo, drawn live only while it is on screen, so a page of eleven stays light. */
+function DemoCard({ d }: { d: Demo }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const [on, setOn] = useState(false);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) { setOn(true); return; }
+    const io = new IntersectionObserver(([e]) => setOn(!!e?.isIntersecting), { rootMargin: '200px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const copy = async () => {
+    try {
+      const res = await fetch(d.url);
+      await navigator.clipboard.writeText(await res.text());
+      setCopied(true); setTimeout(() => setCopied(false), 1800);
+    } catch { /* the button stays as it was */ }
+  };
+  return (
+    <li className="pm-demo" ref={ref}>
+      <div className="pm-frame">
+        {on ? <iframe src={d.url} title={d.title} sandbox="allow-scripts" loading="lazy" referrerPolicy="no-referrer" />
+          : <div className="pm-wait">{d.title}</div>}
+      </div>
+      <div className="pm-meta">
+        <h3>{d.title}</h3>
+        <p className="muted small">{d.summary}</p>
+        <p className="pm-tags">{d.built_with.map((b) => <span key={b} className="chip">{b}</span>)}</p>
+        <p className="pm-actions">
+          <a className="button" href={d.url} target="_blank" rel="noopener">Open full screen ↗</a>
+          <button type="button" className="secondary" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
+        </p>
+        <p className="muted small">From: {d.from}</p>
+      </div>
+    </li>
   );
 }
