@@ -30,7 +30,8 @@
     for (var r = RINGS - 1; r >= 0; r--) {
       var z = (r + 1) * (DEPTH / RINGS) - z0; if (z <= .03) continue;
       var rad = R0 / z, rad2 = R0 / (z + DEPTH / RINGS * .9);
-      var stretch = 1 + s * 9, inner = Math.max(rad2, rad / stretch);
+      // At rest a tile fills its ring (rad2 to rad); speed pulls its inner edge toward the centre into a streak.
+      var stretch = 1 + s * 6, inner = rad2 / stretch;
       var alpha = Math.min(1, (DEPTH - z) / .5) * Math.min(1, z * 3);
       for (var i = 0; i < PER; i++) {
         var w = r + off, a = (i / PER) * Math.PI * 2 + w * .37, img = tiles[(((w * PER + i) % tiles.length) + tiles.length) % tiles.length];
