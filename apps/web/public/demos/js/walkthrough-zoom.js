@@ -65,11 +65,4 @@
   gsap.ticker.add(function (t) { lenis.raf(t * 1000); }); gsap.ticker.lagSmoothing(0);
   var scrolled = false;
   gsap.to(cam, { p: rooms.length, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: '#track', start: 'top top', end: 'bottom bottom', scrub: 1.2, onUpdate: function (st) { if (st.progress > 0) scrolled = true; } } });
-  // With nobody scrolling (for example in a small preview), walk on our own: a step, a pause, the next step.
-  if (!DEMO.reduce) {
-    var auto = gsap.timeline({ repeat: -1, onRepeat: function () { cam.p = 0; } });
-    for (var i = 0; i < rooms.length; i++) auto.to(cam, { p: i + 1, duration: 2.4, ease: 'power2.inOut', onUpdate: function () { if (!scrolled) draw(); } }).to({}, { duration: 1 });
-    addEventListener('wheel', function () { scrolled = true; auto.pause(); }, { passive: true });
-    addEventListener('touchstart', function () { scrolled = true; auto.pause(); }, { passive: true });
-  }
 })();

@@ -76,9 +76,11 @@
     tg.globalCompositeOperation = 'lighter';
     var pts = [], steps = last ? Math.min(12, Math.ceil(Math.hypot(x - last.x, y - last.y) * 60)) : 1;
     for (var i = 1; i <= steps; i++) pts.push(last ? { x: last.x + (x - last.x) * i / steps, y: last.y + (y - last.y) * i / steps } : { x: x, y: y });
+    // Paint only where the person actually moves the pointer; untouched, the page stays as it is.
+    if (!p.active) pts = [];
     pts.forEach(function (q) { var r = 26, gr = tg.createRadialGradient(q.x * 256, q.y * 256, 0, q.x * 256, q.y * 256, r); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); tg.fillStyle = gr; tg.fillRect(0, 0, 256, 256); });
     last = { x: x, y: y };
-    if (gl) { updT(T); gl.gl.uniform1f(uTime, t / 1000); gl.gl.uniform2f(uRes, W, H); gl.draw(); }
+    if (gl) { updT(T); gl.gl.uniform1f(uTime, DEMO.time() / 1000); gl.gl.uniform2f(uRes, W, H); gl.draw(); }
     requestAnimationFrame(frame);
   }
   DEMO.fonts().then(function () {

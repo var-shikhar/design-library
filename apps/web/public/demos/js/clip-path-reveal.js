@@ -29,7 +29,7 @@
     w1.style.transform = 'translate(' + (-spread) + 'px,' + (-e * 40) + 'px)'; w2.style.transform = 'translate(' + spread + 'px,0)'; w3.style.transform = 'translate(' + (-spread * .8) + 'px,' + (e * 40) + 'px)';
     [w1, w2, w3].forEach(function (w) { w.style.opacity = (1 - e * 1.1).toFixed(3); });
     inner.style.opacity = Math.max(0, (p - .7) / .3).toFixed(3); inner.style.transform = 'translateY(' + (1 - Math.max(0, (p - .7) / .3)) * 30 + 'px)';
-    paint(t);
+    paint(DEMO.time());
     requestAnimationFrame(frame);
   }
   function resize() { W = innerWidth; H = innerHeight; dpr = DEMO.fitCanvas(art, g); }

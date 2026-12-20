@@ -34,7 +34,7 @@ import { rebuildComponents } from '#core/services/components.ts';
 import { loadRepository } from '#core/adapters/repository.ts';
 import { listDiscover, addLinkOut, refreshLinkPreviews } from '#core/services/discover.ts';
 import { premiumDryRun } from '#core/services/discoverQuality.ts';
-import { PREMIUM_DEMOS, PREMIUM_LOOKS, premiumDemoUrl, premiumLookUrl } from '#core/recreate/premiumDemos.ts';
+import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumDemoUrl, premiumLookUrl, searchPremium } from '#core/recreate/premiumDemos.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
 /**
@@ -100,7 +100,9 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     // Premium demos: our own pages with motion scripts, framed only by this site and always in a sandbox
     // (no same-origin access, so a demo can never read the portal's session). Scripts load only from here.
     if (_req.url.startsWith('/demos/') && reply.statusCode < 400) {
-      const isHtml = String(reply.getHeader('content-type') ?? '').startsWith('text/html');
+      // Decide by the file name, not the content type: a 304 "not changed" reply carries no content type,
+      // and the browser merges its headers into the cached page, so a wrong guess here broke repeat visits.
+      const isHtml = /\.html$/i.test(_req.url.split(/[?#]/)[0]);
       reply.header('X-Frame-Options', 'SAMEORIGIN');
       reply.header('Cross-Origin-Resource-Policy', 'cross-origin');
       // The sandboxed page has an opaque origin, so its font requests need this to load.
@@ -109,7 +111,9 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       return;
     }
     reply.header('X-Frame-Options', 'DENY');
-    const html = String(reply.getHeader('content-type') ?? '').startsWith('text/html');
+    const ctype = String(reply.getHeader('content-type') ?? '');
+    // Same 304 case for the app's own pages: with no content type, judge by the path (a page has no file extension).
+    const html = ctype.startsWith('text/html') || (!ctype && reply.statusCode === 304 && /(\.html|\/[^./]*)$/i.test(_req.url.split(/[?#]/)[0]));
     reply.header('Content-Security-Policy', html
       ? "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
       : "default-src 'none'; img-src 'self'; frame-ancestors 'none'");
@@ -331,17 +335,23 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.get('/api/v1/premium', async (req) => {
     const looks = PREMIUM_LOOKS.map(({ v, id, name, kind, mode, font, palette }) => ({ v, id, name, kind, mode, font, palette }));
     const total = { pieces: PREMIUM_DEMOS.length, looks: PREMIUM_DEMOS.length * (looks.length + 1) };
+    // Search by need: ?need=scroll effect for a project list (and optionally trigger, section, phone=light|medium|heavy).
+    const query = q(req);
+    if (query.need || query.trigger || query.section || query.phone) {
+      const items = searchPremium(String(query.need ?? ''), { trigger: query.trigger as string | undefined, section: query.section as string | undefined, phone: query.phone as string | undefined, limit: Math.min(23, Number(query.limit) || 5) });
+      return { items, total, note: 'Best matches first. Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself.' };
+    }
     if (q(req).flat === '1' || q(req).flat === 'true') {
       const items = PREMIUM_DEMOS.flatMap((d) => [
-        { key: d.key, title: d.title, look: 'Original', summary: d.summary, built_with: d.built_with, interaction: d.interaction, from: d.from, url: premiumDemoUrl(d.key) },
-        ...looks.map((l) => ({ key: d.key, title: `${d.title} · ${l.name}`, look: l.name, kind: l.kind, mode: l.mode, font: l.font, palette: l.palette, summary: d.summary, built_with: d.built_with, interaction: d.interaction, from: d.from, url: premiumLookUrl(d.key, l.v) })),
+        { key: d.key, title: d.title, look: 'Original', summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], from: d.from, url: premiumDemoUrl(d.key) },
+        ...looks.map((l) => ({ key: d.key, title: `${d.title} · ${l.name}`, look: l.name, kind: l.kind, mode: l.mode, font: l.font, palette: l.palette, summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], from: d.from, url: premiumLookUrl(d.key, l.v) })),
       ]);
       return { items, total };
     }
     return {
-      items: PREMIUM_DEMOS.map((d) => ({ ...d, url: premiumDemoUrl(d.key), looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
+      items: PREMIUM_DEMOS.map((d) => ({ ...d, guide: PREMIUM_GUIDE[d.key], url: premiumDemoUrl(d.key), looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
       looks, total,
-      note: 'Our own code. Each piece also comes in 6 looks (?v=1..6): a different brand, words, typeface, palette, mode and pace. Use ?flat=1 to list every look.',
+      note: 'Our own code. Each piece has a guide (trigger, use_for, sections, avoid_when, phone_cost) and comes in 6 looks (?v=1..6). Use ?flat=1 to list every look, or ?need=<words> to search by need.',
     };
   });
   // The premium filter as a dry run: what it would keep and hide, and why. Read-only; it changes nothing.
@@ -470,8 +480,8 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       `- [Discover](${origin}/api/v1/discover): link-out cards for work on other sites that has no open licence. Point people to the link; never copy it`,
       `- [A component's full record](${origin}/api/v1/components/{id}?code_format=both): pictures, measurements, guidance, code and provenance`,
       `- [Reference previews](${origin}/api/v1/previews?limit=5) and [chosen sections](${origin}/api/v1/sections?ids=SEG-0001): parts of whole pages inside a token budget`,
-      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_design, get_component_reference (code_format html, react or both), get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, search_discover`,
-      `- Premium demos (our own motion pages with code): ${origin}/api/v1/premium`,
+      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_design, get_component_reference (code_format html, react or both), get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, search_discover, search_premium`,
+      `- Premium demos (our own motion pages with code): ${origin}/api/v1/premium (each has a when-to-use guide; search by need with ?need=scroll effect for a project list)`,
       '',
       `## Components${total > list.length ? ` (first ${list.length} of ${total})` : ''}`,
       ...(list.length ? list : ['- The list needs public reading, which is off on this server. Use an API key with the endpoints above.']),

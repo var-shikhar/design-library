@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PREMIUM_DEMOS, premiumDemoUrl } from '../../packages/core/src/recreate/premiumDemos.ts';
+import { PREMIUM_DEMOS, PREMIUM_GUIDE, premiumDemoUrl, searchPremium } from '../../packages/core/src/recreate/premiumDemos.ts';
 
 const DEMOS = join(import.meta.dirname, '..', '..', 'apps', 'web', 'public', 'demos');
 
@@ -39,4 +39,36 @@ test('the looks in the API match the looks the demo pages know', async () => {
   PREMIUM_LOOKS.forEach((l, i) => assert.equal(l.v, i + 1));
   assert.equal(premiumLookUrl('record-wall', 3), '/demos/record-wall.html?v=3');
   assert.equal(premiumLookUrl('record-wall', 0), '/demos/record-wall.html');
+});
+
+test('every premium piece has a when-to-use guide, and its page shows the same gesture hint', () => {
+  assert.deepEqual(Object.keys(PREMIUM_GUIDE).sort(), PREMIUM_DEMOS.map((d) => d.key).sort());
+  for (const d of PREMIUM_DEMOS) {
+    const g = PREMIUM_GUIDE[d.key];
+    assert.ok(g.trigger.length > 0 && g.sections.length > 0 && g.keywords.length >= 3, d.key);
+    assert.ok(g.use_for.length > 30 && g.avoid_when.length > 20, `thin guide for ${d.key}`);
+    assert.ok(['light', 'medium', 'heavy'].includes(g.phone_cost), d.key);
+    const html = readFileSync(join(DEMOS, `${d.key}.html`), 'utf8');
+    const hint = html.match(/<body[^>]*data-hint="([^"]*)"/)?.[1]?.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    assert.equal(hint, d.interaction, `hint on ${d.key}.html is out of step`);
+  }
+});
+
+test('search by need ranks the fitting piece first', () => {
+  assert.equal(searchPremium('client logos')[0].key, 'cylinder-carousel');
+  assert.equal(searchPremium('product with colour variants')[0].key, 'product-flip');
+  assert.ok(searchPremium('scroll effect for a project list').some((r) => r.key === 'genie-scroll'));
+  assert.equal(searchPremium('zzzz qqqq').length, 0);
+});
+
+test('no piece plays by itself: no autoplay timers or idle self-demos', () => {
+  const base = readFileSync(join(DEMOS, 'base.js'), 'utf8');
+  assert.doesNotMatch(base, /opts\.auto|Math\.cos\(t \/ 2100\)/, 'base.js drifts the pointer or auto-scrolls');
+  for (const d of PREMIUM_DEMOS) {
+    const js = readFileSync(join(DEMOS, 'js', `${d.key}.js`), 'utf8');
+    // The word-swap headline rotates its words by design (that is the component); everything else waits for input.
+    if (d.key !== 'word-swap-hero') assert.doesNotMatch(js, /setInterval\(/, `${d.key} runs on a timer`);
+    assert.doesNotMatch(js, /\bstartAuto\(\)(?!\s*\{)/, `${d.key} starts an autoplay`);
+    assert.doesNotMatch(js, /uniform1f\(\s*u\w*,\s*(DEMO\.reduce \? 0 : )?t \/ 1000\)/, `${d.key} drives a shader from wall-clock time`);
+  }
 });

@@ -47,7 +47,7 @@
   function frame() {
     var i = Math.max(0, Math.min(FLAV.length - 1, Math.floor(sc.cur + .5)));
     if (i !== cur) go(i);
-    var p = DEMO.pointer; spin += .35;
+    var p = DEMO.pointer; spin += sc.v * 260;
     can.style.transform = 'rotateX(' + (flip.x + (p.sy / innerHeight - .5) * -14) + 'deg) rotateY(' + (spin + (p.sx / innerWidth - .5) * 40) + 'deg) rotateZ(' + (-8) + 'deg)';
     requestAnimationFrame(frame);
   }

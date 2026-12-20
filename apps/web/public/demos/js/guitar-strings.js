@@ -144,7 +144,6 @@
       var f = floats[i]; f.life -= dt * .9; f.y -= dt * 38; if (f.life <= 0) { floats.splice(i, 1); continue; }
       ctx.font = 'italic 400 ' + (18 + (1 - f.life) * 6) + 'px "Instrument Serif", serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(232,162,90,' + f.life * .85 + ')'; ctx.fillText(f.text, f.x, f.y);
     }
-    if (!held && !auto && !(audio && audio.state === 'running') && !DEMO.reduce && now - lastInteract > 2600) startAuto();
     requestAnimationFrame(frame);
   }
   function resize() { W = innerWidth; H = innerHeight; dpr = DEMO.fitCanvas(c, ctx); layout(); }

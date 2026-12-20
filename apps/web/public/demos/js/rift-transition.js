@@ -53,9 +53,9 @@
       .to(s, { open: 1, duration: 1.6, ease: 'expo.inOut', onComplete: function () { idx.textContent = '02 / 02'; } })
       .to(s, { open: 0, duration: 1.4, ease: 'expo.inOut', delay: 1.4, onStart: function () { idx.textContent = '01 / 02'; } });
   }
-  function frame(t) { gl.uniform1f(uOpen, s.open); gl.uniform1f(uTime, t / 1000); q.draw(); requestAnimationFrame(frame); }
+  function frame(t) { gl.uniform1f(uOpen, s.open); gl.uniform1f(uTime, DEMO.time() / 1000); q.draw(); requestAnimationFrame(frame); }
   Promise.all([document.fonts.load('800 100px Syne'), document.fonts.load('italic 40px "Instrument Serif"'), document.fonts.load('500 20px "Space Grotesk"')])
-    .then(function () { resize(); requestAnimationFrame(frame); setTimeout(tear, 900); setInterval(tear, 6500); });
+    .then(function () { resize(); requestAnimationFrame(frame); });
   addEventListener('resize', resize);
   c.addEventListener('click', tear);
 })();

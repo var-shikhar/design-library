@@ -61,7 +61,7 @@
     var tx = Math.max(-1, Math.min(1, (P.sx - cx) / (innerWidth * .4))), ty = Math.max(-1, Math.min(1, -(P.sy - cy) / (innerHeight * .4)));
     look.x += (tx - look.x) * .08; look.y += (ty - look.y) * .08;
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(uTime, DEMO.reduce ? 0 : t / 1000); gl.uniform2f(uLook, look.x, look.y); gl.uniform1f(uBlink, blink.v);
+    gl.uniform1f(uTime, DEMO.reduce ? 0 : DEMO.time() / 1000); gl.uniform2f(uLook, look.x, look.y); gl.uniform1f(uBlink, blink.v);
     q.draw(); requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

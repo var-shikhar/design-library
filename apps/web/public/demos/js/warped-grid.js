@@ -47,7 +47,7 @@
   resize(); addEventListener('resize', resize);
   function frame(t) {
     gl.clearColor(.027, .024, .05, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(uT, DEMO.reduce ? 0 : t / 1000);
+    gl.uniform1f(uT, DEMO.reduce ? 0 : DEMO.time() / 1000);
     gl.uniform2f(uM, (P.sx / innerWidth - .5) * 2, 1 - P.sy / innerHeight);
     gl.drawArrays(gl.LINES, 0, v.length / 2);
     requestAnimationFrame(frame);

@@ -30,7 +30,7 @@
     base = { y: oy + sh, w: sw };
   }
   function frame(t) {
-    var p = Math.max(0, Math.min(1, sc.cur)), time = t / 1000;
+    var p = Math.max(0, Math.min(1, sc.cur)), time = DEMO.time() / 1000;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     // plinth with a glowing ring
     var py = base.y + H * .04, pw = base.w * .9;

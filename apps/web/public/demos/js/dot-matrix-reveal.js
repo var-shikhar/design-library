@@ -49,5 +49,4 @@
   document.fonts.load('800 100px Syne').then(function () { build(); replay(); requestAnimationFrame(frame); });
   addEventListener('resize', build);
   addEventListener('click', replay);
-  if (!DEMO.reduce) setInterval(replay, 9000);
 })();

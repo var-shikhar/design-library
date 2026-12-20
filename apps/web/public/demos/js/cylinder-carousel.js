@@ -13,7 +13,7 @@
     el.innerHTML = '<span class="m" style="font-family:\'' + m[1] + '\';font-weight:' + m[2] + ';color:' + m[3] + '">' + (m[4] ? '<i>' + m[4] + '</i>' : '') + m[0] + '</span>';
     cyl.appendChild(el); cards.push(el);
   });
-  var R = 0, rot = 0, vel = -.12, drag = null;
+  var R = 0, rot = 0, vel = 0, drag = null;
   function layout() {
     var w = Math.min(innerWidth * .22, 240); R = Math.max(220, Math.min(innerWidth * .3, 400));
     cards.forEach(function (el, i) { el.style.width = w + 'px'; el.style.height = w * .62 + 'px'; el.style.marginLeft = -w / 2 + 'px'; el.style.marginTop = -w * .31 + 'px'; el._a = i * 360 / N; });
@@ -22,7 +22,7 @@
   addEventListener('pointermove', function (e) { if (!drag) return; var now = performance.now(); vel = (e.clientX - drag.lx) * .25 / Math.max(1, (now - drag.t) / 16); drag.t = now; drag.lx = e.clientX; rot = drag.r + (e.clientX - drag.x) * .25; });
   addEventListener('pointerup', function () { drag = null; });
   function frame() {
-    if (!drag) { rot += vel; vel += (-.12 - vel) * .02; }
+    if (!drag) { rot += vel; vel *= .95; if (Math.abs(vel) < .002) vel = 0; }
     var tilt = (DEMO.pointer.sy / innerHeight - .5) * -8;
     cyl.style.transform = 'translateZ(' + (-R) + 'px) rotateX(' + tilt + 'deg) rotateY(' + rot + 'deg)';
     cards.forEach(function (el) {

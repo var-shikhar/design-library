@@ -38,7 +38,6 @@
     Flip.from(state, { duration: 1.25, ease: 'expo.inOut', stagger: .03, absolute: true, onEnter: function (e) { return gsap.fromTo(e, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .8 }); }, onLeave: function (e) { return gsap.to(e, { opacity: 0, scale: .8, duration: .5 }); } });
   }
   s.addEventListener('click', shuffle);
-  if (!DEMO.reduce) setInterval(shuffle, 4200);
   // A gentle parallax inside each tile, following the pointer.
   var P = DEMO.pointer;
   gsap.ticker.add(function () {

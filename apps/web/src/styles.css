@@ -566,6 +566,12 @@ pre.code.code-wrap { white-space: pre-wrap; word-break: break-word; }
 .pm-meta p{margin:.35rem 0 0}
 .pm-tags{display:flex;flex-wrap:wrap;gap:.4rem}
 .pm-tags .chip{font-size:.75rem;padding:.15rem .55rem}
+.pm-guide{border:1px solid var(--line,#e5e2dc);border-radius:10px;padding:.45rem .7rem;font-size:.85rem}
+.pm-guide summary{cursor:pointer;font-weight:600}
+.pm-guide dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem .8rem;margin:.6rem 0 .2rem}
+.pm-guide dt{font-weight:600;opacity:.7}
+.pm-guide dd{margin:0}
+.pm-cost.light{color:#2f7d4f}.pm-cost.medium{color:#a46a12}.pm-cost.heavy{color:#b3412f}
 .pm-looks{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 0}
 .pm-looks button{font:inherit;font-size:.75rem;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--line,#d9d6cf);background:transparent;color:inherit;cursor:pointer}
 .pm-looks button.on{background:var(--ink,#141414);color:var(--bg,#fff);border-color:transparent}

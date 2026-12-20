@@ -14,16 +14,18 @@
   }
   for (var k = 0; k < 24; k++) tiles.push(tile(PALS[k % PALS.length], k));
   var sc = DEMO.vscroll({ max: 1, loop: true, speed: .05, wheel: .0004 });
-  var lastCur = 0, idleT = 0;
+  var lastCur = 0, vel = 0, step = DEPTH / RINGS, zAbs = 0;
   function frame(t) {
     var v = sc.cur - lastCur; lastCur = sc.cur;
-    speed += (Math.min(.6, Math.abs(v) * 14 + .004) - speed) * .08;
-    // when nobody scrolls, cruise with an occasional warp burst
-    idleT = (t % 7000) / 7000; var burst = (performance.now() - sc.last > 2600 && idleT > .55 && idleT < .75) ? Math.sin((idleT - .55) / .2 * Math.PI) * .35 : 0;
-    var s = Math.max(speed, burst + .006);
-    z0 = (z0 + s * .5) % (DEPTH / RINGS * 1);
+    // Signed: scroll down flies in, scroll up flies back out. With no scrolling it eases to a full stop.
+    vel += (Math.max(-.6, Math.min(.6, v * 14)) - vel) * .08;
+    if (Math.abs(vel) < .0004) vel = 0;
+    var s = Math.abs(vel);
+    // zAbs is the distance travelled; off keeps each ring's tiles and angle the same as it passes by.
+    zAbs += vel * .5; z0 = ((zAbs % step) + step) % step; var off = Math.floor(zAbs / step);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = 'rgba(242,239,233,' + (s > .1 ? .35 : 1) + ')'; g.fillRect(0, 0, W, H);
+    // Trails fade in smoothly with speed (no on/off switch, which read as a flicker).
+    g.fillStyle = 'rgba(242,239,233,' + (1 - Math.min(.65, s * 3.2)) + ')'; g.fillRect(0, 0, W, H);
     var cx = W / 2 + (DEMO.pointer.sx - W / 2) * .06, cy = H / 2 + (DEMO.pointer.sy - H / 2) * .06, R0 = Math.max(W, H) * .16;
     for (var r = RINGS - 1; r >= 0; r--) {
       var z = (r + 1) * (DEPTH / RINGS) - z0; if (z <= .03) continue;
@@ -31,7 +33,7 @@
       var stretch = 1 + s * 9, inner = Math.max(rad2, rad / stretch);
       var alpha = Math.min(1, (DEPTH - z) / .5) * Math.min(1, z * 3);
       for (var i = 0; i < PER; i++) {
-        var a = (i / PER) * Math.PI * 2 + r * .37, img = tiles[(r * PER + i) % tiles.length];
+        var w = r + off, a = (i / PER) * Math.PI * 2 + w * .37, img = tiles[(((w * PER + i) % tiles.length) + tiles.length) % tiles.length];
         var arc = (Math.PI * 2 / PER) * inner * .92;
         g.save(); g.translate(cx, cy); g.rotate(a); g.globalAlpha = alpha;
         g.drawImage(img, inner, -arc / 2, Math.max(2, rad - inner), arc);

@@ -208,7 +208,6 @@
       else { var l = st.lift || 0; setShadow(5 + l * 30, l * 6, 2 + l * 22, .2 + l * .1); drawImg(st); noShadow(); }
       ctx.restore();
     });
-    if (!active && !auto && now - lastInteract > 2600) startAuto();
     requestAnimationFrame(frame);
   }
 

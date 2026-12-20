@@ -9,9 +9,14 @@
     N = Math.round(Math.min(34, Math.max(16, W * H / 26000)));
     for (var i = 0; i < N; i++) {
       var r = S * (.045 + Math.random() * .03);
-      bodies.push({ x: W * (.15 + Math.random() * .7), y: H * (.2 + Math.random() * .6), vx: 0, vy: 0, a: Math.random() * 6.28, va: (Math.random() - .5) * .01, r: r, tilt: Math.random() * 6.28, vt: (Math.random() - .5) * .01, col: COLS[i % 3], hx: 0, hy: 0 });
+      bodies.push({ x: W * (.15 + Math.random() * .7), y: H * (.2 + Math.random() * .6), vx: 0, vy: 0, a: Math.random() * 6.28, va: 0, r: r, tilt: Math.random() * 6.28, vt: 0, col: COLS[i % 3], hx: 0, hy: 0 });
     }
-    bodies.forEach(function (b) { b.hx = b.x; b.hy = b.y; });
+    // Spread overlapping shapes apart before they get a home, so at rest nothing pushes on anything and all holds still.
+    for (var it = 0; it < 120; it++) for (var p = 0; p < N; p++) for (var q = p + 1; q < N; q++) {
+      var A = bodies[p], B = bodies[q], ex = B.x - A.x, ey = B.y - A.y, dd = Math.hypot(ex, ey) || 1, mn = (A.r + B.r) * .9;
+      if (dd < mn) { var push = (mn - dd) / 2; A.x -= ex / dd * push; A.y -= ey / dd * push; B.x += ex / dd * push; B.y += ey / dd * push; }
+    }
+    bodies.forEach(function (b) { b.x = Math.max(b.r, Math.min(W - b.r, b.x)); b.y = Math.max(b.r, Math.min(H - b.r, b.y)); b.hx = b.x; b.hy = b.y; });
   }
   // one tube of the jack: a capsule with a lit side and an open end
   function arm(len, rad, col, light) {
@@ -47,9 +52,11 @@
       // a soft spring home, a push away from the cursor, and damping
       b.vx += (b.hx - b.x) * .0016; b.vy += (b.hy - b.y) * .0016;
       var dx = b.x - p.sx, dy = b.y - p.sy, d = Math.hypot(dx, dy) + 1, R = b.r * 2.4;
-      if (d < R) { b.vx += dx / d * (R - d) * .02; b.vy += dy / d * (R - d) * .02; b.va += .002; }
-      b.vx *= .965; b.vy *= .965; b.va *= .985; b.vt *= .985; b.va += (Math.random() - .5) * .0004;
-      b.x += b.vx; b.y += b.vy; b.a += b.va; b.tilt += b.vt + .004;
+      if (d < R && p.active) { b.vx += dx / d * (R - d) * .02; b.vy += dy / d * (R - d) * .02; b.va += .002; }
+      b.vx *= .965; b.vy *= .965; b.va *= .985; b.vt *= .985; 
+      if (Math.abs(b.vx) + Math.abs(b.vy) < .01 && Math.hypot(b.hx - b.x, b.hy - b.y) < .3) { b.vx = b.vy = 0; }
+      if (Math.abs(b.va) < .0002) b.va = 0; if (Math.abs(b.vt) < .0002) b.vt = 0;
+      b.x += b.vx; b.y += b.vy; b.a += b.va; b.tilt += b.vt;
       if (b.x < b.r) { b.x = b.r; b.vx *= -.6; } if (b.x > W - b.r) { b.x = W - b.r; b.vx *= -.6; }
       if (b.y < b.r) { b.y = b.r; b.vy *= -.6; } if (b.y > H - b.r) { b.y = H - b.r; b.vy *= -.6; }
     }
@@ -63,8 +70,6 @@
   }
   function frame(t) {
     if (!DEMO.reduce) step();
-    // autoplay: a burst every few seconds when nobody clicks
-    if (t - lastClick > 3200) { lastClick = t; burst(W * (.3 + Math.random() * .4), H * (.35 + Math.random() * .3), .8); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     var order = bodies.slice().sort(function (a, b) { return a.r - b.r; });
     order.forEach(drawBody);

@@ -39,7 +39,7 @@
   var amp = DEMO.reduce ? 0 : 1;
   function frame(t) {
     gl.uniform2f(uMouse, P.sx / innerWidth, 1 - P.sy / innerHeight);
-    gl.uniform2f(uVel, P.vx, -P.vy); gl.uniform1f(uTime, t / 1000); gl.uniform1f(uAmp, amp);
+    gl.uniform2f(uVel, P.vx, -P.vy); gl.uniform1f(uTime, DEMO.time() / 1000); gl.uniform1f(uAmp, amp);
     q.draw(); if (!DEMO.reduce) requestAnimationFrame(frame);
   }
   Promise.all([document.fonts.load('300 100px Fraunces'), document.fonts.load('italic 300 100px Fraunces'), document.fonts.load('500 20px "Space Grotesk"')])

@@ -35,5 +35,4 @@
   var P = DEMO.pointer;
   gsap.ticker.add(function () { gsap.set(book, { rotationX: 18 + (P.sy / innerHeight - .5) * -8, rotationY: (P.sx / innerWidth - .5) * 10 }); });
   gsap.from(book, { y: 80, rotationX: 50, opacity: 0, duration: 1.6, ease: 'expo.out' });
-  if (!DEMO.reduce) setInterval(function () { turn(1); }, 2600);
 })();

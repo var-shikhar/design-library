@@ -278,6 +278,9 @@ test('serves the portal with its own page policy, and keeps API and missing file
   await mkdir(path.join(dist, 'assets'));
   await writeFile(path.join(dist, 'index.html'), '<!doctype html><div id="root"></div><script type="module" src="/assets/app.js"></script>');
   await writeFile(path.join(dist, 'assets', 'app.js'), 'console.log(1)');
+  await mkdir(path.join(dist, 'demos'));
+  await writeFile(path.join(dist, 'demos', 'x.html'), '<!doctype html><title>x</title><script src="base.js"></script>');
+  await writeFile(path.join(dist, 'demos', 'base.css'), 'body{}');
   const portal = await buildServer(rt, { webDist: dist, logger: false });
   try {
     for (const url of ['/', '/curation', '/item/REF-0001']) {
@@ -297,5 +300,17 @@ test('serves the portal with its own page policy, and keeps API and missing file
     }
     const api = await portal.inject({ method: 'GET', url: '/api/v1/health' });
     assert.match(String(api.headers['content-security-policy']), /default-src 'none'/);
+    // A repeat visit gets "304 not changed" with no content type; the page must keep its own rules,
+    // or the browser blocks every script and style (the "open in a new tab needs a reload" bug).
+    const first = await portal.inject({ method: 'GET', url: '/demos/x.html' });
+    assert.equal(first.statusCode, 200);
+    const again = await portal.inject({ method: 'GET', url: '/demos/x.html', headers: { 'if-none-match': String(first.headers.etag) } });
+    assert.equal(again.statusCode, 304);
+    for (const res of [first, again]) {
+      assert.match(String(res.headers['content-security-policy']), /script-src 'self'/);
+      assert.match(String(res.headers['content-security-policy']), /frame-ancestors 'self'/);
+    }
+    const css = await portal.inject({ method: 'GET', url: '/demos/base.css?v=2' });
+    assert.match(String(css.headers['content-security-policy']), /default-src 'none'; frame-ancestors 'none'/);
   } finally { await portal.close(); }
 });

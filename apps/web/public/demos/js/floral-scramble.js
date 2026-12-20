@@ -20,7 +20,6 @@
   var words = [].slice.call(document.querySelectorAll('h1 .w'));
   if (!DEMO.reduce) {
     words.forEach(function (w, i) { setTimeout(function () { scramble(w, 1400); }, 250 + i * 260); w.addEventListener('pointerenter', function () { scramble(w, 900); }); });
-    var k = 0; setInterval(function () { scramble(words[(k++) % words.length], 1000); }, 2600);
     gsap.from('.meta', { opacity: 0, y: 20, duration: 1.2, delay: 1.2, ease: 'expo.out' });
   }
 
@@ -37,11 +36,13 @@
   }
   function frame(t) {
     g.clearRect(0, 0, W, H);
+    // Petals fall and swirl only while someone moves the pointer, then settle in place.
+    var k = DEMO.input.rate, tt = DEMO.time();
     for (var i = 0; i < petals.length; i++) {
       var p = petals[i], dx = p.x - P.sx, dy = p.y - P.sy, d = Math.sqrt(dx * dx + dy * dy) + .01;
-      if (d < 180 && !DEMO.reduce) { p.vx += (-dy / d) * 0.6 + dx / d * 0.25; p.vy += (dx / d) * 0.6 + dy / d * 0.25; }
+      if (d < 180 && !DEMO.reduce && k > 0) { p.vx += (-dy / d) * 0.6 + dx / d * 0.25; p.vy += (dx / d) * 0.6 + dy / d * 0.25; }
       p.vx *= .94; p.vy *= .94;
-      p.x += p.vx + Math.sin(t / 1400 + i) * .35; p.y += p.vy + p.s; p.a += .01 + p.vx * .01;
+      p.x += p.vx + Math.sin(tt / 1400 + i) * .35 * k; p.y += p.vy + p.s * k; p.a += (.01 + p.vx * .01) * k;
       if (p.y > H + 30) { p.y = -30; p.x = Math.random() * W; } if (p.x < -30) p.x = W + 30; if (p.x > W + 30) p.x = -30;
       petal(p);
     }

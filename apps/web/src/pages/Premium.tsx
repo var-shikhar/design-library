@@ -4,7 +4,9 @@ import { api } from '../api.ts';
 import { ErrorBox, useLoad } from '../ui.tsx';
 
 interface Look { v: number; id: string; name: string; kind: string; mode: string; url: string }
-interface Demo { key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[] }
+interface Guide { trigger: string[]; use_for: string; sections: string[]; avoid_when: string; phone_cost: 'light' | 'medium' | 'heavy' }
+interface Demo { key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[]; guide?: Guide }
+const PHONE: Record<Guide['phone_cost'], string> = { light: 'Light on phones', medium: 'Medium on phones', heavy: 'Heavy on phones' };
 interface SiteCard { id: string; name: string; url: string; site: string; style?: { line: string } | null }
 
 /**
@@ -24,7 +26,7 @@ export function Premium() {
       </header>
       <section aria-labelledby="pm-demos">
         <h2 id="pm-demos">Motion pieces</h2>
-        {demos.data?.total && <p className="muted small">{demos.data.total.pieces} pieces, each in 7 looks: {demos.data.total.looks} designs to choose from. A look re-dresses a piece as another kind of site, with its own brand, words, type, colours and pace.</p>}
+        {demos.data?.total && <p className="muted small">{demos.data.total.pieces} pieces, each in 7 looks: {demos.data.total.looks} designs to choose from. A look re-dresses a piece as another kind of site, with its own brand, words, type, colours and pace. Each piece moves only when you scroll, point, click or drag it.</p>}
         <ErrorBox error={demos.error} />
         <ul className="pm-demos">{(demos.data?.items ?? []).map((d) => <DemoCard key={d.key} d={d} />)}</ul>
       </section>
@@ -89,6 +91,17 @@ function DemoCard({ d }: { d: Demo }) {
         <h3>{d.title}</h3>
         <p className="muted small">{d.summary}</p>
         <p className="pm-tags">{d.built_with.map((b) => <span key={b} className="chip">{b}</span>)}</p>
+        {d.guide && (
+          <details className="pm-guide">
+            <summary>When to use · <span className="muted">{d.interaction}</span></summary>
+            <dl>
+              <dt>Use for</dt><dd>{d.guide.use_for}</dd>
+              <dt>Sections</dt><dd>{d.guide.sections.join(', ')}</dd>
+              <dt>Avoid when</dt><dd>{d.guide.avoid_when}</dd>
+              <dt>Phone cost</dt><dd className={`pm-cost ${d.guide.phone_cost}`}>{PHONE[d.guide.phone_cost]}</dd>
+            </dl>
+          </details>
+        )}
         {!!d.looks?.length && (
           <p className="pm-looks" role="group" aria-label={`Looks for ${d.title}`}>
             <button type="button" className={look === 0 ? 'on' : ''} aria-pressed={look === 0} onClick={() => setLook(0)}>Original</button>

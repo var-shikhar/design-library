@@ -49,5 +49,4 @@
   gsap.from(items, { y: 60, opacity: 0, rotationX: -25, duration: 1.1, ease: 'expo.out', stagger: .07 });
   // In a preview with nobody pointing, walk through the wall on its own.
   var k = 0;
-  if (!DEMO.reduce) setInterval(function () { if (!user) open(items[(k++) % items.length]); }, 1900);
 })();

@@ -61,9 +61,9 @@ before(async () => {
 });
 after(async () => { await client.close(); await db.end(); });
 
-test('lists exactly the eight read-only tools, with instructions', async () => {
+test('lists exactly the nine read-only tools, with instructions', async () => {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'get_sections', 'preview_references', 'search_design', 'search_discover']);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['get_component_reference', 'get_design_reference', 'get_design_tokens', 'get_related_references', 'get_sections', 'preview_references', 'search_design', 'search_discover', 'search_premium']);
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, t.name);
     assert.equal(t.annotations?.destructiveHint, false, t.name);
@@ -95,6 +95,23 @@ test('search_discover finds Discover cards by their style note, compact by defau
   await db.query(`UPDATE "references" SET analysis = jsonb_set(analysis, '{style,motion}', '["GSAP animation"]'::jsonb) WHERE id=$1`, [card.id]);
   const moving = await call(client, 'search_discover', { motion: true });
   assert.equal(moving.json.total, 1);
+});
+
+test('search_premium finds our own motion pieces by need, with a when-to-use guide', async () => {
+  const r = await call(client, 'search_premium', { need: 'scroll effect for a project list' });
+  assert.equal(r.error, false, r.text);
+  const keys = r.json.items.map((i: any) => i.key);
+  assert.ok(keys.includes('genie-scroll'), keys.join(','));
+  for (const i of r.json.items) {
+    assert.match(i.url, /^\/demos\/[a-z-]+\.html$/);
+    for (const f of ['trigger', 'use_for', 'sections', 'avoid_when', 'phone_cost']) assert.ok(f in i.guide, f);
+  }
+  const logos = await call(client, 'search_premium', { need: 'client logos' });
+  assert.equal(logos.json.items[0].key, 'cylinder-carousel');
+  const light = await call(client, 'search_premium', { section: 'hero', phone: 'light', limit: 23 });
+  assert.ok(light.json.items.length > 0 && light.json.items.every((i: any) => i.guide.phone_cost === 'light'));
+  const drag = await call(client, 'search_premium', { trigger: 'drag', limit: 23 });
+  assert.ok(drag.json.items.every((i: any) => i.guide.trigger.includes('drag')));
 });
 
 test('preview_references and get_sections give parts first', async () => {

@@ -2,16 +2,28 @@
 window.DEMO = (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var pointer = { x: innerWidth / 2, y: innerHeight / 2, sx: innerWidth / 2, sy: innerHeight / 2, vx: 0, vy: 0, active: false };
-  addEventListener('pointermove', function (e) { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });
+  // Pieces react only to real input. "last" is when the person last moved, clicked, scrolled, touched or typed;
+  // "time" is a clock that runs only while they do (and eases to a stop a moment after), so any ambient motion
+  // (shader flow, drifting particles) holds still when nobody interacts. Nothing plays by itself.
+  var input = { last: -1e9, time: 0, rate: 0 };
+  function touched() { input.last = performance.now(); }
+  addEventListener('pointermove', function (e) { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; touched(); }, { passive: true });
   addEventListener('pointerleave', function () { pointer.active = false; });
-  // When nobody moves the pointer (or in a small preview tile), drift it on a slow loop so the effect still shows.
+  ['pointerdown', 'wheel', 'touchstart', 'touchmove', 'keydown'].forEach(function (ev) { addEventListener(ev, touched, { passive: true }); });
+  var lastT = performance.now();
   function tick(t) {
-    if (!pointer.active) { pointer.x = innerWidth * (0.5 + 0.32 * Math.cos(t / 2100)); pointer.y = innerHeight * (0.5 + 0.22 * Math.sin(t / 1700)); }
+    var dt = Math.min(50, t - lastT); lastT = t;
+    input.rate += ((t - input.last < 1200 ? 1 : 0) - input.rate) * 0.06;
+    if (input.rate < 0.002) input.rate = 0;
+    input.time += dt * input.rate;
     var nx = pointer.sx + (pointer.x - pointer.sx) * 0.12, ny = pointer.sy + (pointer.y - pointer.sy) * 0.12;
     pointer.vx = nx - pointer.sx; pointer.vy = ny - pointer.sy; pointer.sx = nx; pointer.sy = ny;
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+  // ms of "someone is interacting" time, for ambient motion; and how long since the last input.
+  function time() { return input.time; }
+  function idleFor() { return performance.now() - input.last; }
   function fitCanvas(c, ctx2d) {
     var dpr = Math.min(devicePixelRatio || 1, 2);
     c.width = Math.round(c.clientWidth * dpr); c.height = Math.round(c.clientHeight * dpr);
@@ -29,7 +41,7 @@ window.DEMO = (function () {
     for (var y = 0; y < h; y += step) for (var x = 0; x < w; x += step) if (d[(y * w + x) * 4 + 3] > 128) pts.push([x, y]);
     return pts;
   }
-  return { reduce: reduce, pointer: pointer, fitCanvas: fitCanvas, textPoints: textPoints };
+  return { reduce: reduce, pointer: pointer, input: input, time: time, idleFor: idleFor, fitCanvas: fitCanvas, textPoints: textPoints };
 })();
 // A tiny WebGL helper: one full-screen quad and a fragment shader, plus textures drawn on 2D canvases.
 window.GLQ = function (canvas, fragSrc) {
@@ -61,7 +73,7 @@ window.GLQ = function (canvas, fragSrc) {
   };
 };
 // A smooth "virtual scroll" for pieces that live in a fixed frame: wheel, touch drag and arrow keys move a
-// target, the value eases toward it, and when nobody touches it for a while it scrolls itself (so previews move).
+// target and the value eases toward it. It never scrolls by itself.
 window.DEMO.vscroll = function (opts) {
   opts = opts || {};
   var s = { target: 0, cur: 0, v: 0, max: opts.max || 1, loop: !!opts.loop, last: -1e9, dir: 1, speed: opts.speed || .12 };
@@ -76,10 +88,6 @@ window.DEMO.vscroll = function (opts) {
   var lastT = performance.now();
   function tick(t) {
     var dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
-    if (!DEMO.reduce && opts.auto !== false && t - s.last > (opts.idle || 2600)) {
-      s.target += s.dir * s.speed * (DEMO.pace || 1) * s.max * dt;
-      if (!s.loop) { if (s.target >= s.max) { s.target = s.max; s.dir = -1; s.last = t - (opts.idle || 2600) + 900; } else if (s.target <= 0) { s.target = 0; s.dir = 1; s.last = t - (opts.idle || 2600) + 900; } }
-    }
     var prev = s.cur; s.cur += (s.target - s.cur) * (opts.ease || .085); s.v = s.cur - prev;
     requestAnimationFrame(tick);
   }
@@ -130,4 +138,17 @@ window.DEMO.THEMES = [
   [].forEach.call(document.querySelectorAll('[data-v="brand"]'), function (el) { el.textContent = t.brand; });
   [].forEach.call(document.querySelectorAll('[data-v="h1"]'), function (el) { el.innerHTML = t.h1; });
   [].forEach.call(document.querySelectorAll('[data-v="kind"]'), function (el) { el.textContent = t.kind; });
+})();
+// A small hint of the one gesture that moves the piece (from data-hint on <body>). It fades out at the first
+// real interaction; nothing on the page moves until then.
+(function () {
+  var text = document.body && document.body.getAttribute('data-hint');
+  if (!text) return;
+  var el = document.createElement('div'); el.className = 'demo-hint'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<i></i><span></span>'; el.querySelector('span').textContent = text;
+  document.body.appendChild(el);
+  var gone = false;
+  function hide() { if (gone) return; gone = true; el.classList.add('is-gone'); setTimeout(function () { el.remove(); }, 900); }
+  ['wheel', 'pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, hide, { passive: true, once: true }); });
+  var moved = 0; addEventListener('pointermove', function (e) { moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); if (moved > 260) hide(); }, { passive: true });
 })();
