@@ -5,7 +5,7 @@ import { DilError } from '#core/errors.ts';
 import * as retrieval from '#core/services/retrieval.ts';
 import * as sections from '#core/services/sections.ts';
 import { listDiscover } from '#core/services/discover.ts';
-import { searchPremium } from '#core/recreate/premiumDemos.ts';
+import { premiumCredit, searchPremium } from '#core/recreate/premiumDemos.ts';
 
 /**
  * The read-only MCP tools. Each one wraps the same retrieval service as the REST API, so an
@@ -106,7 +106,7 @@ export function toolHandlers(ctx: Ctx) {
     get_sections: (a: Record<string, unknown>) => sections.getSections(ctx, drop(a)),
     search_premium: async (a: Record<string, unknown>) => {
       const items = searchPremium(String(a.need ?? ''), drop({ trigger: a.trigger, section: a.section, phone: a.phone, limit: a.limit }) as any);
-      return { items: items.map(({ key, title, summary, interaction, guide, url, inspired }) => ({ key, title, summary, interaction, guide, url, ...(inspired ? { inspired_by: inspired } : {}) })), note: 'Our own code: open the url and take the code. Each piece moves only with its trigger; nothing plays by itself. Add ?v=1..6 for other looks.' };
+      return { items: items.map((d) => ({ key: d.key, title: d.title, summary: d.summary, interaction: d.interaction, guide: d.guide, url: d.url, credit: premiumCredit(d) })), note: 'Our own code: open the url and take the code. Each piece moves only with its trigger; nothing plays by itself. Add ?v=1..6 for other looks.' };
     },
     search_discover: async (a: Record<string, unknown>) => {
       const r = await listDiscover(ctx, drop({ query: a.query, tag: a.tag, motion: a.motion, limit: a.limit ?? 10, offset: a.offset ?? 0 }));

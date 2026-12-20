@@ -5,7 +5,8 @@ import { ErrorBox, useLoad } from '../ui.tsx';
 
 interface Look { v: number; id: string; name: string; kind: string; mode: string; url: string }
 interface Guide { trigger: string[]; use_for: string; sections: string[]; avoid_when: string; phone_cost: 'light' | 'medium' | 'heavy' }
-interface Demo { key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[]; guide?: Guide; inspired?: { site: string; url: string; seen: string; what: string } }
+interface Credit { site?: { name: string; url: string }; reel?: { url: string; by?: string; title?: string }; note: string }
+interface Demo { credit?: Credit; key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[]; guide?: Guide; inspired?: { site: string; url: string; seen: string; what: string } }
 const PHONE: Record<Guide['phone_cost'], string> = { light: 'Light on phones', medium: 'Medium on phones', heavy: 'Heavy on phones' };
 interface SiteCard { id: string; name: string; url: string; site: string; style?: { line: string } | null }
 
@@ -112,9 +113,15 @@ function DemoCard({ d }: { d: Demo }) {
           <a className="button" href={url} target="_blank" rel="noopener">Open full screen ↗</a>
           <button type="button" className="secondary" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
         </p>
-        {d.inspired ? (
-          <p className="muted small pm-inspired">Inspired by <a href={d.inspired.url} target="_blank" rel="noopener noreferrer">{d.inspired.site} ↗</a>, seen {new Date(d.inspired.seen + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}: {d.inspired.what} This piece is our own and works without that site.</p>
-        ) : <p className="muted small">From: {d.from}</p>}
+        {d.credit && (
+          <div className="pm-credit">
+            <p><b>Idea from:</b>{' '}
+              {d.credit.site ? <a href={d.credit.site.url} target="_blank" rel="noopener noreferrer">{d.credit.site.name}: see it in real action ↗</a> : <span>{d.credit.reel ? 'a site the reel does not link' : 'a creator site, to be confirmed'}</span>}
+              {d.credit.reel && <> · <a href={d.credit.reel.url} target="_blank" rel="noopener noreferrer">reel{d.credit.reel.by ? ` by @${d.credit.reel.by}` : ''} ↗</a></>}
+            </p>
+            <p className="muted small">{d.credit.note} Our piece is our own code and works on its own.</p>
+          </div>
+        )}
       </div>
     </li>
   );

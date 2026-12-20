@@ -70,6 +70,48 @@ export const PREMIUM_DEMOS: PremiumDemo[] = [
 
 export const premiumDemoUrl = (key: string) => `/demos/${key}.html`;
 
+/**
+ * Where each piece's idea came from, shown on its card and its page. `site` is where the idea can be seen in real
+ * action (sites change, so it may look different later; our piece does not depend on it). `reel` is the video the
+ * idea came from, when it came from one. `note` says, in our words, how sure the link is.
+ */
+export interface PremiumCredit {
+  site?: { name: string; url: string };
+  reel?: { url: string; by?: string; title?: string };
+  note: string;
+}
+const R16 = { url: 'https://www.instagram.com/reel/DgS-GIaSB0z/', by: 'charles.unemployed', title: "10 website effects that don't feel like AI slop" };
+const R20 = { url: 'https://www.instagram.com/reel/Dgdf7OCBXHL/', by: 'charles.unemployed', title: '10 portfolio components that hit different' };
+const RJ = { url: 'https://www.instagram.com/reel/DhApeXPherq/' };
+const R20_NOTE = 'The reel credits Viktor Oddy, Mr Black Studio, Brice Deguigne, Damir Sokolovsky, aron and The Layout District, but does not say which site shows which effect, and its site links are only sent by direct message, so the original site link is not public.';
+const NAMED = 'The reel names this site for the effect. Sites change, so it may look different now; our piece works on its own.';
+const UNNAMED = 'The reel shows this effect without naming the site, so the original site link is not public.';
+const CREATOR = 'You pointed this out on a creator portfolio site in Discover on 20 Dec 2026. Which site it was is not confirmed yet, so there is no link to it here.';
+export const PREMIUM_CREDITS: Record<string, PremiumCredit> = {
+  'dot-matrix-reveal': { reel: R20, note: R20_NOTE }, 'liquid-distortion': { reel: R20, note: R20_NOTE }, 'particle-morph': { reel: R20, note: R20_NOTE },
+  'record-wall': { reel: R20, note: R20_NOTE }, 'rift-transition': { reel: R20, note: R20_NOTE }, 'floral-scramble': { reel: R20, note: R20_NOTE },
+  'grid-collage': { reel: R20, note: R20_NOTE }, 'book-flip': { reel: R20, note: R20_NOTE }, 'warped-grid': { reel: R20, note: R20_NOTE },
+  'walkthrough-zoom': { reel: R20, note: R20_NOTE },
+  'word-swap-hero': { reel: RJ, note: 'The reel shows an AI agent site called Jellico. It gives no link, so the original site link is not public.' },
+  'sticker-peel': { note: CREATOR }, 'guitar-strings': { note: CREATOR },
+  'liquid-cursor-reveal': { site: { name: 'Lando Norris', url: 'https://landonorris.com/' }, reel: R16, note: NAMED },
+  'page-flythrough': { reel: R16, note: UNNAMED },
+  'click-momentum': { site: { name: 'Lusion', url: 'https://lusion.co/' }, reel: R16, note: NAMED },
+  'particle-disintegration': { site: { name: 'Igloo Inc.', url: 'https://igloo.inc/' }, reel: R16, note: NAMED },
+  'genie-scroll': { reel: R16, note: UNNAMED },
+  'product-flip': { site: { name: 'Mana Yerba Mate', url: 'https://manayerbamate.com/' }, reel: R16, note: NAMED },
+  'hyperspace-tunnel': { site: { name: 'Jhey Tompkins', url: 'https://jhey.dev/' }, reel: R16, note: NAMED },
+  'clip-path-reveal': { reel: R16, note: 'The reel calls this one "We make interfaces" but gives no site link, so the original site link is not public.' },
+  'cylinder-carousel': { reel: R16, note: UNNAMED },
+  'elastic-scroll': { site: { name: 'Outpace Studios', url: 'https://outpacestudios.com/' }, reel: R16, note: 'The reel shows this on Outpace Studios. Sites change, so it may look different now; our piece works on its own.' },
+};
+/** Credit for any piece: the table above, or the site a motion-site piece was built from. */
+export function premiumCredit(d: PremiumDemo): PremiumCredit {
+  if (PREMIUM_CREDITS[d.key]) return PREMIUM_CREDITS[d.key];
+  if (d.inspired) return { site: { name: d.inspired.site, url: d.inspired.url }, note: `Seen on ${d.inspired.seen}: ${d.inspired.what}` };
+  return { note: d.from };
+}
+
 /** What sets a piece moving. Pieces never play by themselves: only this input moves them. */
 export type PremiumTrigger = 'scroll' | 'cursor' | 'click' | 'drag';
 

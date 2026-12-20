@@ -152,3 +152,16 @@ window.DEMO.THEMES = [
   ['wheel', 'pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, hide, { passive: true, once: true }); });
   var moved = 0; addEventListener('pointermove', function (e) { moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); if (moved > 260) hide(); }, { passive: true });
 })();
+// Where the idea came from, from data-credit-* on <body>: the site to see it in real action, and the reel it was
+// shown in. Plain links in the same tab (the page has no pop-ups); nothing is loaded from those sites.
+(function () {
+  var b = document.body; if (!b) return;
+  var site = b.getAttribute('data-credit-site'), url = b.getAttribute('data-credit-url'), reel = b.getAttribute('data-credit-reel'), by = b.getAttribute('data-credit-by');
+  if (!site && !reel) return;
+  var el = document.createElement('div'); el.className = 'demo-credit';
+  function link(href, text) { var a = document.createElement('a'); a.href = href; a.rel = 'noopener noreferrer'; a.textContent = text; return a; }
+  el.appendChild(document.createTextNode('Idea from '));
+  if (site && url) el.appendChild(link(url, site + ' ↗')); else el.appendChild(document.createTextNode(site || 'a reel'));
+  if (reel) { el.appendChild(document.createTextNode(' · ')); el.appendChild(link(reel, 'reel' + (by ? ' by @' + by : '') + ' ↗')); }
+  b.appendChild(el);
+})();

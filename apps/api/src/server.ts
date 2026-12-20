@@ -34,7 +34,7 @@ import { rebuildComponents } from '#core/services/components.ts';
 import { loadRepository } from '#core/adapters/repository.ts';
 import { listDiscover, addLinkOut, refreshLinkPreviews } from '#core/services/discover.ts';
 import { premiumDryRun } from '#core/services/discoverQuality.ts';
-import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumDemoUrl, premiumLookUrl, searchPremium } from '#core/recreate/premiumDemos.ts';
+import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumCredit, premiumDemoUrl, premiumLookUrl, searchPremium } from '#core/recreate/premiumDemos.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
 /**
@@ -339,17 +339,17 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     const query = q(req);
     if (query.need || query.trigger || query.section || query.phone) {
       const items = searchPremium(String(query.need ?? ''), { trigger: query.trigger as string | undefined, section: query.section as string | undefined, phone: query.phone as string | undefined, limit: Math.min(PREMIUM_DEMOS.length, Number(query.limit) || 5) });
-      return { items, total, note: 'Best matches first. Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself.' };
+      return { items: items.map((it) => ({ ...it, credit: premiumCredit(it) })), total, note: 'Best matches first. Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself.' };
     }
     if (q(req).flat === '1' || q(req).flat === 'true') {
       const items = PREMIUM_DEMOS.flatMap((d) => [
-        { key: d.key, title: d.title, look: 'Original', summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], from: d.from, url: premiumDemoUrl(d.key) },
-        ...looks.map((l) => ({ key: d.key, title: `${d.title} · ${l.name}`, look: l.name, kind: l.kind, mode: l.mode, font: l.font, palette: l.palette, summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], from: d.from, url: premiumLookUrl(d.key, l.v) })),
+        { key: d.key, title: d.title, look: 'Original', summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumDemoUrl(d.key) },
+        ...looks.map((l) => ({ key: d.key, title: `${d.title} · ${l.name}`, look: l.name, kind: l.kind, mode: l.mode, font: l.font, palette: l.palette, summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumLookUrl(d.key, l.v) })),
       ]);
       return { items, total };
     }
     return {
-      items: PREMIUM_DEMOS.map((d) => ({ ...d, guide: PREMIUM_GUIDE[d.key], url: premiumDemoUrl(d.key), looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
+      items: PREMIUM_DEMOS.map((d) => ({ ...d, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), url: premiumDemoUrl(d.key), looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
       looks, total,
       note: 'Our own code. Each piece has a guide (trigger, use_for, sections, avoid_when, phone_cost) and comes in 6 looks (?v=1..6). Use ?flat=1 to list every look, or ?need=<words> to search by need.',
     };

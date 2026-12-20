@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PREMIUM_DEMOS, PREMIUM_GUIDE, premiumDemoUrl, searchPremium } from '../../packages/core/src/recreate/premiumDemos.ts';
+import { PREMIUM_DEMOS, PREMIUM_GUIDE, premiumCredit, premiumDemoUrl, searchPremium } from '../../packages/core/src/recreate/premiumDemos.ts';
 
 const DEMOS = join(import.meta.dirname, '..', '..', 'apps', 'web', 'public', 'demos');
 
@@ -79,9 +79,24 @@ test('pieces built from a site are self-contained: the site is only an inspired-
     assert.match(i.url, /^https:\/\//, d.key);
     assert.match(i.seen, /^\d{4}-\d{2}-\d{2}$/, d.key);
     assert.ok(i.what.length > 40, `thin note for ${d.key}`);
-    const html = readFileSync(join(DEMOS, `${d.key}.html`), 'utf8');
+    // the credit line may name the source; nothing else on the page may load or link it
+    const html = readFileSync(join(DEMOS, `${d.key}.html`), 'utf8').replace(/\sdata-credit-[a-z]+="[^"]*"/g, '');
     const host = new URL(i.url).hostname.replace(/^www\./, '');
     assert.ok(!html.includes(host), `${d.key} page refers to the source site`);
     assert.doesNotMatch(html, /https?:\/\//, `${d.key} page loads or links something outside`);
+  }
+});
+
+test('every piece says where its idea came from, on its card data and on its own page', () => {
+  for (const d of PREMIUM_DEMOS) {
+    const c = premiumCredit(d);
+    assert.ok(c.note.length > 20, `no credit note for ${d.key}`);
+    if (c.site) assert.match(c.site.url, /^https:\/\/[a-z0-9.-]+\//, d.key);
+    if (c.reel) assert.match(c.reel.url, /^https:\/\/www\.instagram\.com\/reel\/[A-Za-z0-9_-]+\/$/, d.key);
+    const body = readFileSync(join(DEMOS, `${d.key}.html`), 'utf8').match(/<body[^>]*>/)![0];
+    const attr = (n: string) => body.match(new RegExp(`data-credit-${n}="([^"]*)"`))?.[1]?.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    if (c.site) { assert.equal(attr('site'), c.site.name, d.key); assert.equal(attr('url'), c.site.url, d.key); }
+    if (c.reel) assert.equal(attr('reel'), c.reel.url, d.key);
+    assert.ok(attr('site') || attr('reel'), `${d.key} page shows no credit`);
   }
 });
