@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Still life, lit by you · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#d9cfc1;color:#221c16;overflow:hidden}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:crosshair}
+h1{position:fixed;left:clamp(16px,5vw,80px);top:clamp(70px,13vh,130px);margin:0;font:400 clamp(34px,5vw,80px)/.98 'Instrument Serif',serif;letter-spacing:-.015em;z-index:3;pointer-events:none;max-width:9em}
+h1 em{font-style:italic}
+.cap{position:fixed;right:clamp(16px,5vw,80px);top:clamp(80px,14vh,140px);max-width:16em;font:500 11px/1.6 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:#6f665a;z-index:3;pointer-events:none;text-align:right}
+.chrome{color:#6f665a}
+</style>
+</head>
+<body data-credit-site="130 Studio" data-credit-url="https://130studio.com/" data-hint="Move the lamp, click an object" data-tone="light">
+<canvas id="c" aria-label="A still life of five objects on a table. Move the pointer to move the lamp; click an object to rock it."></canvas>
+<h1 data-v="h1">Lorem objects, <em>lit by you.</em></h1>
+<p class="cap" id="cap">Lamp · 3200 K<br>Five objects, one table</p>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem still</span><span>Objects · Studio · Visit</span></div>
+  <div class="row"><span>(31) Still life, lit by you</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/still-life-light.js"></script>
+</body>
+</html>
