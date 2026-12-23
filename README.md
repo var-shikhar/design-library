@@ -3,7 +3,17 @@
 A small, human-reviewed library of design references for coding agents. People import web pages and
 pictures, the library captures screenshots, cuts pages into components, measures design tokens and writes
 an analysis, and a curator approves what is good. Agents then ask for **the smallest amount of relevant
-design intelligence** through a REST API or eight read-only MCP tools.
+design intelligence** through a REST API or nine read-only MCP tools.
+
+Live at https://design-library-api.onrender.com (Render free plan with a Neon database). It has three parts:
+
+- **Library:** reviewed references and components. 27 components can be copied as HTML or React.
+- **Premium:** 31 motion pieces of our own code (WebGL, GSAP, canvas, smooth scrolling), each in the
+  original look and 6 more looks, so 217 designs. Each piece moves only when you scroll, point, click or
+  drag, has a when-to-use guide for agents, and credits the site or reel its idea came from, with a link.
+  The pieces are self-contained pages in `apps/web/public/demos`; nothing from the credited sites is used.
+- **Discover:** 2,425 live websites we link to but do not copy, each with a one-line style note in our own
+  words. A motion filter lists the ones that use 3D, GSAP, Lottie, page transitions or smooth scrolling.
 
 **Parts first.** An agent first gets a set of references, each with a one-line look, a picture link and
 a list of its sections (hero, form, footer, colours, type…) with their sizes in tokens. It then asks for
@@ -20,8 +30,9 @@ runner or website cloner. Nothing imported is executed for anyone, and pictures 
 | Core | `packages/core` | Database, import adapters, capture (Playwright + Cheerio), analysis, curation, retrieval, auth |
 | API | `apps/api` | Fastify REST API under `/api/v1`, media under `/media`, MCP over HTTP at `/mcp`, and the portal |
 | Worker | `apps/worker` | Runs import, analysis and component jobs from a PostgreSQL-backed queue |
-| MCP (stdio) | `apps/mcp` | The same eight tools for agents that start a local process |
-| Portal | `apps/web` | React + Vite, 12 pages: Discover, Components, Design patterns, Interactions, Design worlds, Reference detail, Design systems and tokens, Anti-patterns, Import centre, Curation studio, Agent integration, Administration |
+| MCP (stdio) | `apps/mcp` | The same nine tools for agents that start a local process |
+| Portal | `apps/web` | React + Vite: Components, Premium, Discover, Design patterns, Interactions, Anti-patterns, Design worlds, Search, Item detail, Design tokens, Import centre, Curation studio, For AI agents, Administration, Workspace, Owner, sign-in and sign-up pages, About and Plans |
+| Premium demos | `apps/web/public/demos` | 31 self-contained motion pages served at `/demos/*`, with a shared helper (`base.js`), vendored GSAP and Lenis, and open-licence fonts |
 | CLI | `apps/cli` | Migrate, seed, import, run the worker once, create users and API keys |
 | Taxonomy | `knowledge/taxonomy` | 16 design worlds and the term lists, editable without code changes |
 | Fixtures | `knowledge/fixtures/sites` | Three fictional websites used by tests and the demo. They are sample data |
@@ -150,6 +161,10 @@ MCP tools (all read-only):
 | `get_component_reference` | `component_id, viewport, include_behaviour, include_guidance` |
 | `get_design_tokens` | `reference_id, token_type, compact` |
 | `get_related_references` | `reference_id, relationship_type, limit` |
+| `preview_references` | Light previews and section lists of several references (see "Parts first") |
+| `get_sections` | Only the chosen sections, inside a token budget |
+| `search_discover` | `query, tag, motion, limit, offset, compact`: Discover cards with their style line |
+| `search_premium` | `need, trigger, section, phone, limit`: premium pieces that fit a need, with guide and credit |
 
 Connect over HTTP (any MCP client that supports streamable HTTP):
 
@@ -212,7 +227,7 @@ holds data.
 
 ```bash
 npm run typecheck
-npm test           # unit, integration and end-to-end; needs PostgreSQL (dil_test database)
+npm test           # unit, integration and end-to-end (227 tests); needs PostgreSQL (dil_test database)
 ```
 
 Tests use only the local fixture sites; none depend on outside websites. The end-to-end test

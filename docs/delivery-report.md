@@ -1,11 +1,20 @@
 # Delivery report: Agent Design Library
 
-Date: 2026-12-15. Brief: the lighter "Agent Design Library" master prompt (code rebuilding and the composer
-are out of scope). State at commit after Milestone 11.
+Date: 2026-12-23. Brief: the lighter "Agent Design Library" master prompt, then the owner's later asks
+(a SaaS with sign-up and plans, Discover link-outs, and a Premium section of our own motion pieces).
+State at the final commit of 23 Dec 2026.
 
-**Checks at this commit:** `npm run typecheck` clean; `npm test` 141 of 141 passing (unit, integration and
-one end-to-end test), all against local fixtures and a local PostgreSQL 16. The portal was opened in
-Chromium page by page with sample data loaded.
+**Checks at this commit:** `npm run typecheck` clean; `npm test` 227 of 227 passing (unit, integration and
+one end-to-end test), all against local fixtures and a local PostgreSQL 16. Every premium piece was opened
+in Chromium: all 31 react to their input, go still when left alone (the word-swap hero keeps swapping its
+words, which is the piece itself) and show their credit line.
+
+**Live at https://design-library-api.onrender.com** (Render free plan, Neon database). Checked by browser on
+23 Dec 2026: health (database up), the Premium page (31 pieces, 217 designs, credit on every card), the
+Components page (27 components to copy), `GET /api/v1/discover` (2,425 cards), `GET /api/v1/premium?need=`
+search, search totals for patterns (5), interactions (8) and anti-patterns (14), and that `/mcp` answers.
+MCP tool calls were not made against the live server (the checking browser cannot send POST); they are
+covered over HTTP by the integration and end-to-end tests.
 
 ## Implemented and tested
 
@@ -30,13 +39,27 @@ Chromium page by page with sample data loaded.
   `get_sections`). Each reference is split into parts and style groups with sizes; agents ask for only the
   parts they want inside a token budget. Preview formats were measured (see the README); the text outline
   is the default. Size limits are checked in `tests/integration/sections.test.ts`.
-- **MCP:** seven read-only tools (the brief's five plus `preview_references` and `get_sections`), over
-  stdio and over HTTP at `/mcp`, with the same access rules.
+- **MCP:** nine read-only tools (the brief's five plus `preview_references`, `get_sections`,
+  `search_discover` and `search_premium`), over stdio and over HTTP at `/mcp`, with the same access rules.
+- **Discover (Dec 16-19):** 2,425 live websites as link-out cards (from One Page Love, Httpster, Lapa
+  Ninja and showcase reels), each with a one-line style note in our own words and a motion filter. Nothing
+  of the sites is copied. A premium filter hid cards with dead links or no share picture on 18 Dec; hidden
+  cards are archived and can be restored.
+- **Premium (Dec 20-23):** 31 motion pieces of our own code, each in the original look and 6 more, so 217
+  designs. Each one moves only with its trigger (scroll, cursor, click or drag), shows a small hint, has a
+  when-to-use guide (`use_for, sections, avoid_when, phone_cost`) for agents, and credits the site or reel
+  its idea came from with a link, on its card and on its own page. Pieces are self-contained pages; their
+  copy, pictures and code are ours. Tests check the guide, the credit, that no piece plays by itself, and
+  that no credited site's address appears in a piece's code.
+- **SaaS:** sign-up with email check, password reset, invites, workspaces, plans with a daily request
+  allowance, usage metering and an owner panel (`tests/integration/saas.test.ts`).
+- **Components to copy:** components with an open licence can be copied as HTML or React
+  (`GET /components/:id/code`).
 - **Security:** API keys (hashed, shown once), email and password sign-in (scrypt), roles, CSRF, rate
   limits, strict headers, media visibility rules, audit trail.
 - **Taxonomy:** 16 design worlds and term lists, editable from the portal without code changes.
 - **Knowledge:** 5 design patterns, 8 interaction references and 14 anti-patterns written for the library.
-- **Portal:** all 12 pages, served by the API.
+- **Portal:** every page of the brief plus Premium, Discover, Search, Workspace, Owner, sign-up and plans, served by the API.
 - **Operations:** `.env.example`, backup and restore scripts (round trip tested into an empty database).
 - **End-to-end:** `tests/e2e/flow.test.ts` covers add → screenshots → categories → analysis → approval →
   search → REST → MCP → related → compact over real HTTP.
@@ -54,6 +77,16 @@ Chromium page by page with sample data loaded.
   every page for a manual check. Narrow (phone) layouts were not checked by eye.
 - Reference-level analysis has observed and inferred sections; the recommended section is on components.
 - Git imports cover public repositories only.
+- The live site uses the static capture engine and Render's local disk for files. Render wipes that disk on
+  every restart and deploy, so live screenshots and uploads do not last. Switching `DIL_STORAGE_DRIVER` to
+  `r2` (or `b2`, `supabase`) with the bucket's keys fixes this.
+- Two premium pieces, Sticker peel and Guitar strings, credit "a creator site, to be confirmed": the owner
+  pointed the ideas out on a site that has not been named yet, so they have no source link.
+- The live review queue holds 10 components and 1 reference waiting for a curator (health check, 23 Dec).
+  The Uiverse pilot (34 drafts) was left for the owner to run and approve; which items are in the queue
+  could not be seen without signing in.
+- Pieces with an opening animation (floral scramble, page flythrough, click momentum) take a few seconds
+  to settle after the page loads, then stay still.
 
 ## Mocked or sample
 
@@ -71,7 +104,6 @@ Chromium page by page with sample data loaded.
 - AI review with Anthropic or an OpenAI-compatible server: `DIL_AI_PROVIDER`, `DIL_AI_API_KEY`.
 - A Neon project: `DATABASE_URL` and `DATABASE_DIRECT_URL`.
 - Hosted storage: a free Cloudflare R2, Backblaze B2 or Supabase bucket and its keys (`DIL_STORAGE_DRIVER` and the settings in `.env.example`).
-- Publishing the code to a GitHub repository.
 
 ## Not externally verified
 
@@ -81,7 +113,5 @@ Chromium page by page with sample data loaded.
 - Storage against real Cloudflare R2, Backblaze B2 or Supabase buckets. The signing matches an independent
   reference (botocore) for all three endpoint shapes, and the full import-to-search flow passed against a
   local S3 server that checks signatures, but no real provider account was used.
-- A real Neon database. The pooler-safe migrations were tested on a local PostgreSQL; the connection
-  settings follow Neon's documentation but no Neon project was used.
 - Live AI providers.
 - MCP with agent clients other than the official MCP TypeScript SDK client.

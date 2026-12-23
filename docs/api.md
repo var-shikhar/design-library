@@ -27,11 +27,14 @@ unreviewed items), `admin` (people, keys, worlds, taxonomy, audit). Agents can n
 | `GET /references`, `GET /references/:id?detail_level=1-3` | Page-level references. Level 2 leaves the full interaction list for level 3 and the `interactions` section |
 | `GET /references/:id/related`, `GET /components/:id/related` | `relationship_type, limit` |
 | `GET /components`, `GET /components/:id?detail_level=1-3` | Component references; `category, device` filters |
+| `GET /components/:id/code?format=html\|react`, `GET /components/:id/react` | The component's code to copy, for components whose licence allows it |
 | `GET /worlds`, `GET /worlds/:id`, `GET /worlds/:id/profile` | The 16 design worlds |
 | `GET /tokens`, `GET /tokens/:id` | Token sets observed on references; `token_type, compact` |
 | `GET /patterns`, `GET /interactions`, `GET /anti-patterns`, `GET /knowledge/:id` | Knowledge entries |
 | `GET /discover` | Discover: live websites we link to but may not copy. `query` (every word must match the name, description or style note), `tag`, `motion` (true: only sites whose style notes show 3D, GSAP, Lottie, page transitions or smooth scrolling), `limit ≤ 200`, `offset`. Each card has `style`: a one-line `line` in our own words (kind of site, theme, type, motion, mood marked as inferred) and its fields, read once from the page's own code; null until checked. Returns `{ items, total, offset, note }` |
+| `GET /premium` | Premium: our own motion pieces. Each has `summary, built_with, interaction, url`, a `guide` (`trigger, use_for, sections, avoid_when, phone_cost, keywords`), a `credit` (the site and/or reel its idea came from, with links and a note in our own words) and its `looks` (`?v=1..6`). `?flat=1` lists every look as its own item. `?need=<words>` searches by need, with optional `trigger` (scroll, cursor, click, drag), `section`, `phone` (light, medium, heavy) and `limit`. Returns `{ items, total: { pieces, looks }, note }` |
 | `GET /taxonomy?kind=…` | Term lists (industries, component categories, …) |
+| `GET /plans` | The plans and their daily request allowance (public) |
 | `GET /media/<key>` | Screenshots and crops (PNG, JPEG, WebP only) |
 
 Detail levels: 1 = a few lines (id, name, summary, thumbnail link); 2 = adds structure, tokens summary and
@@ -69,6 +72,18 @@ is_sample, allow_duplicate`. Imports return 202; the worker does the work.
 | `GET/POST /relations`, `DELETE /relations/:id` | Links between items |
 | `PUT /knowledge` | Add or edit patterns, interactions and anti-patterns |
 
+## Workspaces and plans (signed in)
+
+`GET /workspaces`, `POST /workspaces`, `PATCH /workspace`, `GET /workspace/usage` (requests used today
+against the plan's allowance). Sign-up, email check and password reset are under `/auth/` (`signup`,
+`verify`, `verify/resend`, `reset/request`, `reset`, invites).
+
+## Discover upkeep
+
+`POST /discover` adds a link-out card and `POST /discover/:id/preview` reads its share picture and style
+note again; both need a curator. `GET /discover/quality-dry-run` shows what the premium filter would keep
+or hide, and changes nothing.
+
 ## Administration (admin)
 
 `GET/POST/PATCH /admin/users`, `GET/POST/DELETE /admin/api-keys` (a new key is shown once),
@@ -84,5 +99,7 @@ is_sample, allow_duplicate`. Imports return 202; the worker does the work.
 
 `POST /mcp` speaks the MCP streamable HTTP transport (stateless, JSON responses) with the same keys and
 visibility rules. Tools: `search_design`, `get_design_reference`, `get_component_reference`,
-`get_design_tokens`, `get_related_references`, `preview_references`, `get_sections` and `search_discover`
-(Discover cards with their style line; `query, tag, motion, limit ≤ 50, offset, compact`). All are read-only.
+`get_design_tokens`, `get_related_references`, `preview_references`, `get_sections`, `search_discover`
+(Discover cards with their style line; `query, tag, motion, limit ≤ 50, offset, compact`) and
+`search_premium` (premium pieces that fit a need, with guide and credit; `need, trigger, section, phone,
+limit ≤ 100`). All nine are read-only. `GET /mcp` answers with a note to use POST.
