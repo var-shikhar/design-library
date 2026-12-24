@@ -69,7 +69,7 @@ test('maintenance actions are owner-only, need a typed confirmation and are audi
   const st = await app.inject({ method: 'GET', url: '/api/v1/owner/ops', headers: as(owner) });
   assert.equal(st.statusCode, 200, st.body);
   const d = st.json();
-  assert.deepEqual(d.actions.map((a: any) => a.name), ['migrate', 'seed', 'release-stuck-jobs', 'add-showcase-references', 'copy-hyperui-pilot', 'copy-uiverse-pilot', 'add-gallery-picks']);
+  assert.deepEqual(d.actions.map((a: any) => a.name), ['migrate', 'seed', 'release-stuck-jobs', 'add-showcase-references', 'copy-hyperui-pilot', 'copy-uiverse-pilot', 'add-gallery-picks', 'restore-archived-components']);
   assert.equal(d.migrations.pending.length, 0);
   assert.equal(d.library.worlds, 0);
   assert.equal(typeof d.settings.inline_worker, 'boolean');
@@ -104,6 +104,35 @@ test('maintenance actions are owner-only, need a typed confirmation and are audi
   const audit = (await db.query(`SELECT action, detail FROM audit_log WHERE action LIKE 'owner.op.%' ORDER BY id`)).rows;
   assert.deepEqual(audit.map((a) => a.action), ['owner.op.seed', 'owner.op.seed', 'owner.op.migrate', 'owner.op.release-stuck-jobs']);
   assert.equal(audit[0].detail.ok, true);
+});
+
+test('retiring the component gallery archives only the library\'s components, and the owner can restore them', async () => {
+  // Migration 006 already ran on this empty database, so run its data steps again over components made here.
+  const sql = await import('node:fs/promises').then((f) => f.readFile(new URL('../../packages/core/src/db/migrations/006_archive_components.sql', import.meta.url), 'utf8'));
+  const dataSteps = sql.replace(/^--.*$/gm, '').split(/;\s*\n/).map((x) => x.trim()).filter((x) => x && !/^CREATE TABLE/i.test(x));
+  await db.query(`INSERT INTO workspaces (id, name, slug) VALUES ('WSP-T9', 'Customer', 'customer-t9') ON CONFLICT DO NOTHING`);
+  const mk = async (name: string, status: string, ws: string) => (await db.query(
+    `INSERT INTO components (name, category, status, reconstruction_status, workspace_id) VALUES ($1, 'hero', $2, 'human_authored', $3) RETURNING id`, [name, status, ws])).rows[0].id as string;
+  const approved = await mk('Library hero', 'approved', 'WSP-0001');
+  const pending = await mk('Library draft', 'pending_review', 'WSP-0001');
+  const customer = await mk('Customer hero', 'approved', 'WSP-T9');
+  for (const step of dataSteps) await db.query(step);
+  const status = async (id: string) => (await db.query('SELECT status FROM components WHERE id=$1', [id])).rows[0].status;
+  assert.equal(await status(approved), 'archived');
+  assert.equal(await status(pending), 'archived');
+  assert.equal(await status(customer), 'approved', 'a customer workspace keeps its components');
+  const ev = await db.query(`SELECT from_status FROM review_events WHERE target_id=$1 AND to_status='archived'`, [pending]);
+  assert.equal(ev.rows[0]?.from_status, 'pending_review');
+  const pub = await app.inject({ method: 'GET', url: `/api/v1/components/${approved}` });
+  assert.equal(pub.statusCode, 404, 'an archived component is no longer served to the public');
+
+  const run = await app.inject({ method: 'POST', url: '/api/v1/owner/ops/restore-archived-components', headers: as(owner), payload: { confirm: 'restore-archived-components' } });
+  assert.equal(run.statusCode, 200, run.body);
+  assert.equal(run.json().restored, 2);
+  assert.equal(await status(approved), 'approved');
+  assert.equal(await status(pending), 'pending_review');
+  const again = await app.inject({ method: 'POST', url: '/api/v1/owner/ops/restore-archived-components', headers: as(owner), payload: { confirm: 'restore-archived-components' } });
+  assert.equal(again.json().restored, 0);
 });
 
 test('a sent screenshot keeps its source address and the sender’s note for the reviewer', async () => {

@@ -69,7 +69,7 @@ export function LinkOuts() {
             With motion
           </button>
         </div>
-        <p className="muted small">Pictures and live views load from the creator's own site; we keep no copy. Want something you can copy? <Link to="/components">Our library</Link> has components with open licences and credit.</p>
+        <p className="muted small">Pictures and live views load from the creator's own site; we keep no copy. Want something you can copy? <Link to="/premium">Premium</Link> has motion pieces of our own, each with its credit.</p>
         {curator && (
           <p className="lcard-tools">
             <button type="button" className="secondary" onClick={checkAll} disabled={!!checking}>{checking ?? 'Check previews for new links'}</button>{' '}

@@ -4,7 +4,7 @@ Date: 2026-12-23. Brief: the lighter "Agent Design Library" master prompt, then 
 (a SaaS with sign-up and plans, Discover link-outs, and a Premium section of our own motion pieces).
 State at the final commit of 23 Dec 2026.
 
-**Checks at this commit:** `npm run typecheck` clean; `npm test` 227 of 227 passing (unit, integration and
+**Checks at this commit:** `npm run typecheck` clean; `npm test` 228 of 228 passing (unit, integration and
 one end-to-end test), all against local fixtures and a local PostgreSQL 16. Every premium piece was opened
 in Chromium: all 31 react to their input, go still when left alone (the word-swap hero keeps swapping its
 words, which is the piece itself) and show their credit line.
@@ -53,8 +53,11 @@ covered over HTTP by the integration and end-to-end tests.
   that no credited site's address appears in a piece's code.
 - **SaaS:** sign-up with email check, password reset, invites, workspaces, plans with a daily request
   allowance, usage metering and an owner panel (`tests/integration/saas.test.ts`).
-- **Components to copy:** components with an open licence can be copied as HTML or React
-  (`GET /components/:id/code`).
+- **Components to copy (retired 24 Dec 2026):** the owner asked to remove the Components tab and its
+  components. Migration `006_archive_components.sql` archives the library's components once and keeps each
+  one's earlier status in `component_archive`; Owner > Maintenance > "Restore the archived components" puts
+  them back. Customers' workspaces keep theirs. The home page and the agent guide now lead to Premium and
+  Discover, and old component links open Premium (curators can still open an archived component).
 - **Security:** API keys (hashed, shown once), email and password sign-in (scrypt), roles, CSRF, rate
   limits, strict headers, media visibility rules, audit trail.
 - **Taxonomy:** 16 design worlds and term lists, editable from the portal without code changes.
@@ -82,9 +85,8 @@ covered over HTTP by the integration and end-to-end tests.
   `r2` (or `b2`, `supabase`) with the bucket's keys fixes this.
 - Two premium pieces, Sticker peel and Guitar strings, credit "a creator site, to be confirmed": the owner
   pointed the ideas out on a site that has not been named yet, so they have no source link.
-- The live review queue holds 10 components and 1 reference waiting for a curator (health check, 23 Dec).
-  The Uiverse pilot (34 drafts) was left for the owner to run and approve; which items are in the queue
-  could not be seen without signing in.
+- The 10 components that were waiting for review on 23 Dec were archived with the rest on 24 Dec; 1
+  reference still waits for a curator.
 - Pieces with an opening animation (floral scramble, page flythrough, click momentum) take a few seconds
   to settle after the page loads, then stay still.
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from './session.tsx';
 import { atLeast } from './api.ts';
 import { SignUp, Verify, Reset, Invite, VerifyBanner } from './pages/Account.tsx';
@@ -7,7 +7,7 @@ import { Welcome, Pricing } from './pages/Marketing.tsx';
 import { WorkspacePage } from './pages/Workspace.tsx';
 import { OwnerPanel } from './pages/Owner.tsx';
 import { Discover } from './pages/Discover.tsx';
-import { Home, Gallery } from './pages/Library.tsx';
+import { Home } from './pages/Home.tsx';
 import { LinkOuts } from './pages/LinkOuts.tsx';
 import { Premium } from './pages/Premium.tsx';
 import { KnowledgeList } from './pages/Knowledge.tsx';
@@ -22,7 +22,7 @@ import { SignIn, Setup } from './pages/SignIn.tsx';
 import { BrandMark, ThemeToggle, WakeBanner } from './ui.tsx';
 
 /** The people's menu: just the library. Everything for agents and staff sits in the footer and the account menu. */
-const MAIN = [['/components', 'Components'], ['/premium', 'Premium'], ['/discover', 'Discover'], ['/patterns', 'Patterns'], ['/explore', 'Search']] as const;
+const MAIN = [['/premium', 'Premium'], ['/discover', 'Discover'], ['/patterns', 'Patterns'], ['/explore', 'Search']] as const;
 
 export function App() {
   const { user, signOut, switchWorkspace } = useSession();
@@ -77,8 +77,9 @@ export function App() {
         <div className="route" key={pathname}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/components" element={<Gallery />} />
-          <Route path="/components/:category" element={<Gallery />} />
+          {/* The component gallery was retired on 24 Dec 2026 at the owner's request; old links land on Premium. */}
+          <Route path="/components" element={<Navigate to="/premium" replace />} />
+          <Route path="/components/:category" element={<Navigate to="/premium" replace />} />
           <Route path="/explore" element={<Discover />} />
           <Route path="/discover" element={<LinkOuts />} />
           <Route path="/premium" element={<Premium />} />
@@ -105,7 +106,7 @@ export function App() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/workspace" element={<WorkspacePage />} />
           <Route path="/owner" element={<OwnerPanel />} />
-          <Route path="*" element={<p>This page does not exist. <Link to="/components">Browse the components</Link>.</p>} />
+          <Route path="*" element={<p>This page does not exist. <Link to="/premium">Browse Premium</Link>.</p>} />
         </Routes>
         </div>
       </main>
@@ -113,11 +114,11 @@ export function App() {
         <div className="foot-in">
           <div className="foot-brand">
             <Link to="/" className="brand"><BrandMark /><span>Design Library</span></Link>
-            <p className="muted">Free UI components to copy as HTML or React. Each one names its source and licence.</p>
+            <p className="muted">Motion pieces of our own and a gallery of live sites, for people and AI agents. Each piece names where its idea came from.</p>
           </div>
           <nav aria-label="Library links">
             <div className="nav-label">Library</div>
-            <Link to="/components">Components</Link>
+            <Link to="/premium">Premium</Link>
             <Link to="/discover">Discover</Link>
             <Link to="/patterns">Design patterns</Link>
             <Link to="/interactions">Interactions</Link>

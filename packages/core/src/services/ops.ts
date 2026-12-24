@@ -34,6 +34,7 @@ export const OPS = [
   { name: 'copy-hyperui-pilot', label: 'Copy the HyperUI pilot', detail: 'Copies 20 HyperUI components (MIT licence) with placeholder text, pictures and logos. Each one waits in the review queue as a draft. Running it again skips the ones already copied, and saves the styles their live previews need.' },
   { name: 'copy-uiverse-pilot', label: 'Copy the Uiverse pilot', detail: `Copies ${UIVERSE_PILOT.length} plain HTML and CSS elements (buttons, toggles, checkboxes, inputs, loaders and more) from Uiverse.io's open repository (MIT licence), each with its author's credit and words replaced. It adds the categories they need first. Each one waits in the review queue as a draft. Running it again skips the ones already copied.` },
   { name: 'add-gallery-picks', label: 'Add the gallery picks to Discover', detail: `Adds the ${GALLERY_PICK_COUNT} websites we list from design galleries and our own search as their own Discover cards: each site's name, its own link, its genres and a credit (with a link to the gallery's review where there is one). Nothing is copied. They go live in Discover at once, with no review step. The site also does this by itself on every start. Running it again skips sites already in the library.` },
+  { name: 'restore-archived-components', label: 'Restore the archived components', detail: 'Brings back the components archived when the component gallery was retired on 24 Dec 2026, each to the status it had before. The gallery page itself stays retired, so they show again in search, the API and the review queue only.' },
 ] as const;
 export type OpName = (typeof OPS)[number]['name'];
 
@@ -48,7 +49,8 @@ export async function opsStatus(ctx: Ctx) {
   const counts = await one(ctx.db, `SELECT
       (SELECT count(*)::int FROM design_worlds) AS worlds,
       (SELECT count(*)::int FROM taxonomy_terms) AS terms,
-      (SELECT count(*)::int FROM knowledge_entries) AS knowledge`).catch(() => null);
+      (SELECT count(*)::int FROM knowledge_entries) AS knowledge,
+      (SELECT count(*)::int FROM component_archive) AS archived_components`).catch(() => null);
   const c = ctx.config;
   return {
     actions: OPS,
@@ -118,6 +120,9 @@ export async function runOp(ctx: Ctx, name: string, raw: unknown, hooks: OpsHook
         created, already_there: existing, approved, failed,
         message: `Added ${created} Discover cards from ${runs.length} source${runs.length === 1 ? '' : 's'}${existing ? `; ${existing} were already there` : ''}${failed.length ? `; ${failed.length} failed` : ''}. ${approved} more are now live. Press "Check previews" to load their share images.`,
       };
+    } else if (op.name === 'restore-archived-components') {
+      const restored = await restoreArchivedComponents(ctx);
+      result = { restored, message: restored ? `Restored ${restored} component(s) to their earlier status` : 'No archived components were waiting to be restored' };
     } else {
       const n = await releaseStale(ctx.db);
       result = { released: n, message: n ? `Released ${n} stuck job(s)` : 'No jobs were stuck' };
@@ -129,6 +134,32 @@ export async function runOp(ctx: Ctx, name: string, raw: unknown, hooks: OpsHook
     throw e;
   } finally {
     running = null;
+  }
+}
+
+/**
+ * Undoes migration 006: each component archived when the gallery was retired goes back to the status it had,
+ * unless someone has changed it since. Its row in component_archive is then removed, so a second run does nothing.
+ */
+async function restoreArchivedComponents(ctx: Ctx): Promise<number> {
+  const c = await ctx.db.connect();
+  try {
+    await c.query('BEGIN');
+    const rows = await c.query(`SELECT a.component_id, a.prior_status FROM component_archive a JOIN components x ON x.id = a.component_id
+                                 WHERE x.status = 'archived' FOR UPDATE OF x`);
+    for (const r of rows.rows) {
+      await c.query(`UPDATE components SET status=$2, updated_at=now() WHERE id=$1`, [r.component_id, r.prior_status]);
+      await c.query('INSERT INTO review_events (target_type, target_id, from_status, to_status, actor, note) VALUES ($1,$2,$3,$4,$5,$6)',
+        ['component', r.component_id, 'archived', r.prior_status, ctx.actor.id, 'Restored from the retired component gallery (Owner > Maintenance)']);
+    }
+    await c.query('DELETE FROM component_archive');
+    await c.query('COMMIT');
+    return rows.rows.length;
+  } catch (e) {
+    await c.query('ROLLBACK').catch(() => {});
+    throw e;
+  } finally {
+    c.release();
   }
 }
 

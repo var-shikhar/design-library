@@ -28,6 +28,9 @@ unreviewed items), `admin` (people, keys, worlds, taxonomy, audit). Agents can n
 | `GET /references/:id/related`, `GET /components/:id/related` | `relationship_type, limit` |
 | `GET /components`, `GET /components/:id?detail_level=1-3` | Component references; `category, device` filters |
 | `GET /components/:id/code?format=html\|react`, `GET /components/:id/react` | The component's code to copy, for components whose licence allows it |
+
+The public component gallery was retired on 24 Dec 2026: the library's components are archived, so these
+component routes now return only a workspace's own components (and archived ones to curators).
 | `GET /worlds`, `GET /worlds/:id`, `GET /worlds/:id/profile` | The 16 design worlds |
 | `GET /tokens`, `GET /tokens/:id` | Token sets observed on references; `token_type, compact` |
 | `GET /patterns`, `GET /interactions`, `GET /anti-patterns`, `GET /knowledge/:id` | Knowledge entries |

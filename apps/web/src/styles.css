@@ -579,3 +579,10 @@ pre.code.code-wrap { white-space: pre-wrap; word-break: break-word; }
 .pm-looks button{font:inherit;font-size:.75rem;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--line,#d9d6cf);background:transparent;color:inherit;cursor:pointer}
 .pm-looks button.on{background:var(--ink,#141414);color:var(--bg,#fff);border-color:transparent}
 .pm-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.7rem!important}
+
+/* Home: picks from Premium (24 Dec 2026, when the component gallery was retired) */
+.home-hero .buttons { display: flex; gap: .6rem; flex-wrap: wrap; margin: 0 0 .4rem; }
+.home-pm { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.home-pm li { border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.1rem 1rem; background: var(--panel); }
+.home-pm h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.home-pm p { margin: .35rem 0 0; }

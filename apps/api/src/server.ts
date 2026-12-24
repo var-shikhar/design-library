@@ -457,40 +457,35 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // pages everywhere else; nothing changes by who is asking.
   app.get('/llms.txt', async (req, reply) => {
     const origin = `${req.protocol}://${req.host}`;
-    let list: string[] = [];
-    let total = 0;
-    try {
-      const r: any = await retrieval.searchDesign(ctxOf(req), { reference_type: 'component', has_code: true, limit: 50 });
-      total = r.total;
-      list = r.items.map((c: any) => `- [${c.name}](${origin}/api/v1/components/${c.id}/react): ${c.category ?? 'component'}. Page for people: ${origin}/item/${c.id}`);
-    } catch { /* the list needs public reading; the rest of the map still helps */ }
+    // The public component gallery was retired on 24 Dec 2026 at the owner's request; Premium is the part to build from.
+    const pieces = PREMIUM_DEMOS.map((d) => {
+      const c = premiumCredit(d);
+      const from = c.site ? ` Idea from ${c.site.name} (${c.site.url}).` : c.reel ? ` Idea from a reel (${c.reel.url}).` : '';
+      return `- [${d.title}](${origin}${premiumDemoUrl(d.key)}): ${d.summary} Trigger: ${d.interaction}.${from}`;
+    });
     const text = [
       '# Design Library (Agent Design Library)',
       '',
-      `> Free, human-reviewed UI components with live previews, served as HTML or React. People browse them at ${origin}. Agents read the same library through a REST API and an MCP server. Every component names its source and licence.`,
+      `> Premium motion pieces of our own code, each a self-contained page with a when-to-use guide and a credit to where its idea came from, plus Discover: live websites to study, each with a one-line style note. People browse them at ${origin}. Agents read the same library through a REST API and an MCP server.`,
       '',
       'Take only what you need: searches return small cards, and each item opens at the detail you ask for.',
       '',
       '## Start here',
       `- [Agent guide](${origin}/agents): connecting over MCP and REST, with examples`,
-      `- [Components with code](${origin}/api/v1/components?has_code=true&limit=50): JSON cards; add query=pricing or category=pricing`,
-      `- [Categories](${origin}/api/v1/taxonomy?kind=component_category): the category slugs`,
-      `- [A component as React](${origin}/api/v1/components/{id}/react): a ready .jsx file, plus a .css file when the component has its own styles`,
-      `- [A component as HTML](${origin}/api/v1/components/{id}/code?format=html)`,
-      `- [Discover](${origin}/api/v1/discover): link-out cards for work on other sites that has no open licence. Point people to the link; never copy it`,
-      `- [A component's full record](${origin}/api/v1/components/{id}?code_format=both): pictures, measurements, guidance, code and provenance`,
+      `- [Premium by need](${origin}/api/v1/premium?need=scroll%20effect%20for%20a%20project%20list): the best pieces for a need, each with its guide (use_for, sections, avoid_when, phone_cost), its page and its credit. Add trigger=scroll|cursor|click|drag, section= or phone=light`,
+      `- [Every premium piece and look](${origin}/api/v1/premium?flat=1)`,
+      `- [Discover](${origin}/api/v1/discover?limit=20): live websites we link to but do not copy; add query=dark serif or motion=true. Point people to the link; never copy the site`,
       `- [Reference previews](${origin}/api/v1/previews?limit=5) and [chosen sections](${origin}/api/v1/sections?ids=SEG-0001): parts of whole pages inside a token budget`,
-      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_design, get_component_reference (code_format html, react or both), get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, search_discover, search_premium`,
-      `- Premium demos (our own motion pages with code): ${origin}/api/v1/premium (each has a when-to-use guide; search by need with ?need=scroll effect for a project list)`,
+      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_premium, search_discover, search_design, get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, get_component_reference (a workspace's own components only)`,
       '',
-      `## Components${total > list.length ? ` (first ${list.length} of ${total})` : ''}`,
-      ...(list.length ? list : ['- The list needs public reading, which is off on this server. Use an API key with the endpoints above.']),
+      `## Premium pieces (${PREMIUM_DEMOS.length}, each in ${PREMIUM_LOOKS.length + 1} looks with ?v=1..${PREMIUM_LOOKS.length})`,
+      ...pieces,
       '',
       '## Rules',
-      '- Only items a person has approved are served.',
-      '- Keep the credit and licence line that comes with each component.',
+      '- Only items a person has approved are served; premium pieces are our own code.',
+      '- Keep the credit that comes with each piece and card.',
       '- "observed" is measured, "inferred" is a best guess, "recommended" is advice.',
-      '- Reference entries are for inspiration and measurement. Do not copy their protected assets, code or fonts.',
+      '- Discover sites and reference entries are for inspiration and measurement. Do not copy their protected assets, code or fonts.',
       '',
     ].join('\n');
     reply.header('Content-Type', 'text/plain; charset=utf-8').header('Cache-Control', 'public, max-age=300');

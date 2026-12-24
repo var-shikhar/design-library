@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { api, atLeast, mediaSrc } from '../api.ts';
 import { useSession } from '../session.tsx';
 import { formatHtml } from '../formatHtml.ts';
@@ -11,9 +11,13 @@ const VIEWPORTS: Device[] = ['desktop', 'tablet', 'mobile'];
 /** Reference detail: one component, reference or knowledge entry, with evidence kept apart from inference and advice. */
 export function ItemDetail() {
   const { id = '' } = useParams();
-  const { user } = useSession();
+  const { user, ready } = useSession();
   const isComponent = id.startsWith('CMP-');
   const isReference = id.startsWith('REF-');
+  // The component gallery was retired on 24 Dec 2026; its components are archived. Curators can still open
+  // one (to review or restore it); everyone else lands on Premium.
+  if (isComponent && !ready) return <DetailSkeleton />;
+  if (isComponent && !atLeast(user, 'curator')) return <Navigate to="/premium" replace />;
   if (isComponent) return <ComponentPage key={id} id={id} />;
   return <OtherItem key={id} id={id} isReference={isReference} user={user} />;
 }

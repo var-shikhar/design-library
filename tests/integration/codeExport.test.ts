@@ -118,7 +118,9 @@ test('llms.txt maps the library for agents in plain text', async () => {
   assert.match(String(res.headers['content-type']), /^text\/plain/);
   const body = res.body;
   assert.match(body, /^# Design Library/);
-  for (const want of ['## Start here', '## Components', '## Rules', '/api/v1/components/{id}/react', '/mcp', 'code_format']) assert.ok(body.includes(want), want);
-  assert.match(body, /\/api\/v1\/components\/CMP-\d{4}\/react/);
+  for (const want of ['## Start here', '## Premium pieces', '## Rules', '/api/v1/premium?need=', 'search_premium', '/mcp']) assert.ok(body.includes(want), want);
+  // The public component gallery was retired on 24 Dec 2026: the map lists premium pages, not components.
+  assert.match(body, /\/demos\/[a-z-]+\.html/);
+  assert.ok(!body.includes('## Components'));
   assert.ok(!/localhost/.test(body));
 });
