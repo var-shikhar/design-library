@@ -100,3 +100,28 @@ test('every piece says where its idea came from, on its card data and on its own
     assert.ok(attr('site') || attr('reel'), `${d.key} page shows no credit`);
   }
 });
+
+test('top sites are linked references with a reason, each pointing at a real piece where one was built', async () => {
+  const { PREMIUM_SITES } = await import('../../packages/core/src/recreate/premiumSites.ts');
+  assert.ok(PREMIUM_SITES.length > 0);
+  const ids = new Set<string>();
+  for (const s of PREMIUM_SITES) {
+    assert.match(s.url, /^https:\/\//, `${s.name} url`);
+    assert.match(s.discover_id, /^REF-\d{4}$/, `${s.name} discover id`);
+    assert.ok(!ids.has(s.discover_id), `duplicate ${s.discover_id}`); ids.add(s.discover_id);
+    assert.match(s.seen, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(s.why.length > 60, `${s.name} needs a why`);
+    if (s.piece) {
+      const d = PREMIUM_DEMOS.find((x) => x.key === s.piece);
+      assert.ok(d, `${s.name} piece ${s.piece} exists`);
+      assert.equal(d!.inspired?.url, s.url, `${s.piece} credits ${s.name}`);
+    }
+  }
+});
+
+test('pieces built from top sites explain why their layout works', () => {
+  for (const d of PREMIUM_DEMOS.filter((x) => x.from.startsWith('A top site'))) {
+    assert.ok(d.layout_why && d.layout_why.length > 80, `${d.key} needs layout_why`);
+    assert.doesNotMatch(d.layout_why!, /\d+\s?%/, `${d.key} layout_why should not quote figures`);
+  }
+});

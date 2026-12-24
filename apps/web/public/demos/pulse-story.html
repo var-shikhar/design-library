@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse story · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#efede6;color:#161616;overflow:hidden}
+.wrap{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(64px,10vh,96px) clamp(18px,5vw,72px) clamp(56px,9vh,80px);gap:clamp(14px,3vh,28px)}
+.head{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:24px;border-bottom:1px solid currentColor;padding-bottom:14px}
+.num{font:500 clamp(40px,7vw,96px)/.9 'Space Grotesk',monospace;letter-spacing:-.04em}
+.head h1{margin:0;font:500 clamp(22px,3vw,42px)/1.05 'Inter Tight',sans-serif;letter-spacing:-.025em;max-width:24ch}
+.head h1 em{font-style:normal;color:var(--v-acc,#d43c2a)}
+.head .of{font:500 11px/1.4 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;text-align:right;color:var(--v-muted,#6f6b62)}
+.trace{position:relative;min-height:0}
+#c{position:absolute;inset:0;width:100%;height:100%}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,3vw,40px);border-top:1px solid currentColor;padding-top:14px}
+.facts div{font:500 11px/1.5 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--v-muted,#6f6b62)}
+.facts b{display:block;margin-top:6px;font:500 clamp(18px,2.2vw,30px)/1.1 'Inter Tight',sans-serif;letter-spacing:-.02em;text-transform:none;color:var(--v-fg,#161616)}
+.steps{position:fixed;left:50%;bottom:clamp(20px,3.4vh,30px);transform:translateX(-50%);display:flex;gap:6px;z-index:3}
+.steps i{width:26px;height:3px;background:currentColor;opacity:.18}
+.steps i.on{opacity:1}
+.chrome{color:var(--v-muted,#6f6b62)}
+.chrome .row:last-child{opacity:0}
+@media (max-width:640px){.head{grid-template-columns:auto 1fr}.head .of{display:none}.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(3){display:none}}
+</style>
+</head>
+<body data-credit-site="Heartbeat Drum Machine" data-credit-url="https://www.heartbeatdrummachine.com/" data-hint="Scroll to draw the trace" data-tone="light">
+<div class="wrap">
+  <header class="head"><span class="num" id="num">01</span><h1 id="title" data-v="h1">Lorem ipsum, <em>steady</em> as a heartbeat.</h1><span class="of" id="of">Chapter 1 of 4</span></header>
+  <div class="trace" data-v-keep><canvas id="c" aria-label="A trace line that draws itself across the panel as you scroll"></canvas></div>
+  <section class="facts" id="facts"></section>
+</div>
+<div class="steps" id="steps" aria-hidden="true"></div>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem Instruments</span><span>(34) Pulse story</span></div>
+  <div class="row"><span>.</span><span>.</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/pulse-story.js"></script>
+</body>
+</html>

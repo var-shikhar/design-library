@@ -34,6 +34,7 @@ import { rebuildComponents } from '#core/services/components.ts';
 import { loadRepository } from '#core/adapters/repository.ts';
 import { listDiscover, addLinkOut, refreshLinkPreviews } from '#core/services/discover.ts';
 import { premiumDryRun } from '#core/services/discoverQuality.ts';
+import { PREMIUM_SITES } from '#core/recreate/premiumSites.ts';
 import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumCredit, premiumDemoUrl, premiumLookUrl, searchPremium } from '#core/recreate/premiumDemos.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
@@ -343,7 +344,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     }
     if (q(req).flat === '1' || q(req).flat === 'true') {
       const items = PREMIUM_DEMOS.flatMap((d) => [
-        { key: d.key, title: d.title, look: 'Original', summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumDemoUrl(d.key) },
+        { key: d.key, title: d.title, look: 'Original', summary: d.summary, built_with: d.built_with, interaction: d.interaction, layout_why: d.layout_why, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumDemoUrl(d.key) },
         ...looks.map((l) => ({ key: d.key, title: `${d.title} · ${l.name}`, look: l.name, kind: l.kind, mode: l.mode, font: l.font, palette: l.palette, summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumLookUrl(d.key, l.v) })),
       ]);
       return { items, total };
@@ -351,7 +352,8 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     return {
       items: PREMIUM_DEMOS.map((d) => ({ ...d, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), url: premiumDemoUrl(d.key), looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
       looks, total,
-      note: 'Our own code. Each piece has a guide (trigger, use_for, sections, avoid_when, phone_cost) and comes in 6 looks (?v=1..6). Use ?flat=1 to list every look, or ?need=<words> to search by need.',
+      sites: PREMIUM_SITES.map((st) => ({ ...st, piece_url: st.piece ? premiumDemoUrl(st.piece) : null })),
+      note: 'Our own code. sites are top sites from Discover, linked only, each with why its layout works. Each piece has a guide (trigger, use_for, sections, avoid_when, phone_cost) and comes in 6 looks (?v=1..6). Use ?flat=1 to list every look, or ?need=<words> to search by need.',
     };
   });
   // The premium filter as a dry run: what it would keep and hide, and why. Read-only; it changes nothing.
@@ -480,6 +482,10 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       '',
       `## Premium pieces (${PREMIUM_DEMOS.length}, each in ${PREMIUM_LOOKS.length + 1} looks with ?v=1..${PREMIUM_LOOKS.length})`,
       ...pieces,
+      '',
+      `## Top sites from Discover (${PREMIUM_SITES.length}, linked only)`,
+      'Picked by looking at each site for a distinct look and content placed with intent. Study them on their own pages; never copy them.',
+      ...PREMIUM_SITES.map((st) => `- [${st.name}](${st.url}): ${st.why}${st.piece ? ` Our own piece from the idea: ${origin}${premiumDemoUrl(st.piece)}` : ''}`),
       '',
       '## Rules',
       '- Only items a person has approved are served; premium pieces are our own code.',

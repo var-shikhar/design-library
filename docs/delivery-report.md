@@ -2,16 +2,15 @@
 
 Date: 2026-12-23. Brief: the lighter "Agent Design Library" master prompt, then the owner's later asks
 (a SaaS with sign-up and plans, Discover link-outs, and a Premium section of our own motion pieces).
-State at the final commit of 23 Dec 2026.
+State at the commit of 24 Dec 2026 (Discover-to-Premium, batch 1).
 
-**Checks at this commit:** `npm run typecheck` clean; `npm test` 228 of 228 passing (unit, integration and
+**Checks at this commit:** `npm run typecheck` clean; `npm test` 230 of 230 passing (unit, integration and
 one end-to-end test), all against local fixtures and a local PostgreSQL 16. Every premium piece was opened
-in Chromium: all 31 react to their input, go still when left alone (the word-swap hero keeps swapping its
+in Chromium: all 35 react to their input, go still when left alone (the word-swap hero keeps swapping its
 words, which is the piece itself) and show their credit line.
 
 **Live at https://design-library-api.onrender.com** (Render free plan, Neon database). Checked by browser on
-23 Dec 2026: health (database up), the Premium page (31 pieces, 217 designs, credit on every card), the
-Components page (27 components to copy), `GET /api/v1/discover` (2,425 cards), `GET /api/v1/premium?need=`
+23 Dec 2026: health (database up), the Premium page (31 pieces, 217 designs, credit on every card), `GET /api/v1/discover` (2,425 cards), `GET /api/v1/premium?need=`
 search, search totals for patterns (5), interactions (8) and anti-patterns (14), and that `/mcp` answers.
 MCP tool calls were not made against the live server (the checking browser cannot send POST); they are
 covered over HTTP by the integration and end-to-end tests.
@@ -45,8 +44,10 @@ covered over HTTP by the integration and end-to-end tests.
   Ninja and showcase reels), each with a one-line style note in our own words and a motion filter. Nothing
   of the sites is copied. A premium filter hid cards with dead links or no share picture on 18 Dec; hidden
   cards are archived and can be restored.
-- **Premium (Dec 20-23):** 31 motion pieces of our own code, each in the original look and 6 more, so 217
-  designs. Each one moves only with its trigger (scroll, cursor, click or drag), shows a small hint, has a
+- **Premium (Dec 20-24):** 35 motion pieces of our own code, each in the original look and 6 more, so 245
+  designs. On 24 Dec, 4 top sites from Discover (Cosmos, Bauhaus Clock, Heartbeat Drum Machine, Snøhetta)
+  joined Premium as linked references with a "why the layout works" note, and 4 pieces were built from their
+  ideas (search cloud, proof wall, pulse story, focus ladder). Each one moves only with its trigger (scroll, cursor, click or drag), shows a small hint, has a
   when-to-use guide (`use_for, sections, avoid_when, phone_cost`) for agents, and credits the site or reel
   its idea came from with a link, on its card and on its own page. Pieces are self-contained pages; their
   copy, pictures and code are ours. Tests check the guide, the credit, that no piece plays by itself, and

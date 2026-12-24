@@ -6,7 +6,8 @@ import { ErrorBox, useLoad } from '../ui.tsx';
 interface Look { v: number; id: string; name: string; kind: string; mode: string; url: string }
 interface Guide { trigger: string[]; use_for: string; sections: string[]; avoid_when: string; phone_cost: 'light' | 'medium' | 'heavy' }
 interface Credit { site?: { name: string; url: string }; reel?: { url: string; by?: string; title?: string }; note: string }
-interface Demo { credit?: Credit; key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[]; guide?: Guide; inspired?: { site: string; url: string; seen: string; what: string } }
+interface TopSite { name: string; url: string; discover_id: string; seen: string; why: string; piece?: string; piece_url?: string | null }
+interface Demo { layout_why?: string; credit?: Credit; key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[]; guide?: Guide; inspired?: { site: string; url: string; seen: string; what: string } }
 const PHONE: Record<Guide['phone_cost'], string> = { light: 'Light on phones', medium: 'Medium on phones', heavy: 'Heavy on phones' };
 interface SiteCard { id: string; name: string; url: string; site: string; style?: { line: string } | null }
 
@@ -15,7 +16,7 @@ interface SiteCard { id: string; name: string; url: string; site: string; style?
  * live in a sandboxed frame, and real sites to study on their own pages.
  */
 export function Premium() {
-  const demos = useLoad(() => api<{ items: Demo[]; total?: { pieces: number; looks: number } }>('/premium'), []);
+  const demos = useLoad(() => api<{ items: Demo[]; total?: { pieces: number; looks: number }; sites?: TopSite[] }>('/premium'), []);
   const reel = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { tag: 'showcase-reel', limit: 20 } }), []);
   const sites = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { motion: true, limit: 12 } }), []);
   return (
@@ -31,6 +32,21 @@ export function Premium() {
         <ErrorBox error={demos.error} />
         <ul className="pm-demos">{(demos.data?.items ?? []).map((d) => <DemoCard key={d.key} d={d} />)}</ul>
       </section>
+      {!!demos.data?.sites?.length && (
+        <section aria-labelledby="pm-top">
+          <h2 id="pm-top">Top sites from Discover</h2>
+          <p className="muted small">Picked by looking at each site: a look of its own, and content placed with intent. Linked only; we copy nothing. Where we built our own piece from the idea, it is linked too.</p>
+          <ul className="pm-sites pm-top">
+            {demos.data.sites.map((s) => (
+              <li key={s.discover_id}>
+                <a href={s.url} target="_blank" rel="noreferrer noopener nofollow"><strong>{s.name}</strong> <span className="muted small">{new URL(s.url).hostname.replace(/^www\./, '')} ↗</span></a>
+                <p className="small"><b>Why the layout works:</b> {s.why}</p>
+                {s.piece_url && <p className="muted small">Our piece from the idea: <a href={s.piece_url} target="_blank" rel="noopener">{demos.data?.items.find((d) => d.key === s.piece)?.title ?? s.piece} ↗</a></p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!!reel.data?.items.length && (
         <section aria-labelledby="pm-reel">
           <h2 id="pm-reel">Sites from the showcase reel</h2>
@@ -97,6 +113,7 @@ function DemoCard({ d }: { d: Demo }) {
             <summary>When to use · <span className="muted">{d.interaction}</span></summary>
             <dl>
               <dt>Use for</dt><dd>{d.guide.use_for}</dd>
+              {d.layout_why && <><dt>Why the layout works</dt><dd>{d.layout_why}</dd></>}
               <dt>Sections</dt><dd>{d.guide.sections.join(', ')}</dd>
               <dt>Avoid when</dt><dd>{d.guide.avoid_when}</dd>
               <dt>Phone cost</dt><dd className={`pm-cost ${d.guide.phone_cost}`}>{PHONE[d.guide.phone_cost]}</dd>

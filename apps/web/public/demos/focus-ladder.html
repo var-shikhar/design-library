@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus ladder · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#fff;color:#111;overflow:hidden}
+.top{position:fixed;left:clamp(16px,2.8vw,40px);right:clamp(16px,2.8vw,40px);top:clamp(70px,11vh,120px);z-index:3}
+.top h1{margin:0;font:400 clamp(28px,4.2vw,62px)/1.08 'Inter Tight',sans-serif;letter-spacing:-.03em;max-width:22ch}
+.top h1 em{font-style:normal}
+#row{position:fixed;left:0;right:0;z-index:2}
+.p{position:absolute;top:0;left:0;overflow:hidden;cursor:pointer;background:#ddd;will-change:transform,width,height}
+.p canvas{width:100%;height:100%}
+.cap{position:fixed;z-index:3;max-width:min(80vw,520px)}
+.cap b{display:block;font:500 17px/1.3 'Inter Tight',sans-serif}
+.cap span{display:block;font:400 17px/1.4 'Inter Tight',sans-serif;color:var(--v-muted,#9a9a9a)}
+.bar{position:fixed;left:clamp(16px,2.8vw,40px);right:clamp(16px,2.8vw,40px);top:22px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;z-index:4;font:400 19px/1 'Inter Tight',sans-serif}
+.bar span:nth-child(2){text-align:left}
+.bar span:last-child{text-align:right;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--v-muted,#9a9a9a)}
+@media (max-width:640px){.bar span:nth-child(2){display:none}.bar{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body data-credit-site="Snøhetta" data-credit-url="https://www.snohetta.com/" data-hint="Scroll, drag or click to move the focus" data-tone="light">
+<div class="bar"><span data-v="brand">Lorem</span><span>Menu</span><span id="idx">01 / 09</span></div>
+<div class="top"><h1 data-v="h1">Lorem is a small practice, working on <em>places of every size.</em></h1></div>
+<div id="row" aria-label="Projects" data-v-keep></div>
+<div class="cap" id="cap" aria-live="polite"><b></b><span></span></div>
+<script src="base.js"></script>
+<script src="js/focus-ladder.js"></script>
+</body>
+</html>

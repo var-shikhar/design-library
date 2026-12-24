@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof wall · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#eeede8;color:#141414;overflow:hidden}
+.side{position:fixed;left:clamp(16px,5vw,80px);top:50%;transform:translateY(-50%);width:min(24vw,300px);z-index:3}
+.side .k{font:500 11px/1.5 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--v-muted,#7a766d);margin:0 0 14px}
+.side h1{margin:0;font:400 clamp(30px,3.4vw,52px)/1.02 'Instrument Serif',serif;letter-spacing:-.01em}
+.side h1 em{font-style:italic}
+.side p.n{margin:18px 0 0;font:500 12px/1.5 'Space Grotesk',monospace;color:var(--v-muted,#7a766d)}
+.stage{position:fixed;left:min(36vw,440px);right:clamp(60px,8vw,120px);top:0;bottom:0;z-index:2;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%)}
+.track{position:absolute;left:0;right:0;top:50%;will-change:transform}
+.q{position:absolute;left:0;right:0;transform-origin:0 50%;transition:none}
+.q blockquote{margin:0;font:500 clamp(24px,2.7vw,44px)/1.12 'Inter Tight',sans-serif;letter-spacing:-.025em;max-width:22ch}
+.who{display:flex;align-items:center;gap:12px;margin-top:16px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 'Space Grotesk',monospace;color:#fff;flex:none}
+.who b{display:block;font:600 14px/1.2 'Inter Tight',sans-serif}
+.who span{display:block;font:400 13px/1.3 'Inter Tight',sans-serif;color:var(--v-muted,#7a766d)}
+.rail{position:fixed;right:clamp(18px,3vw,44px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:4}
+.rail button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:var(--v-muted,#c9c5bb);opacity:.55;cursor:pointer;transition:transform .3s,background .3s}
+.rail button[aria-current="true"]{background:var(--v-fg,#141414);opacity:1;transform:scale(1.5)}
+.buy{position:fixed;right:clamp(16px,3vw,40px);top:clamp(14px,2.4vh,24px);z-index:5;pointer-events:auto;display:flex;align-items:center;gap:10px;border:0;cursor:pointer;
+  background:var(--v-fg,#141414);color:var(--v-bg,#f4f2ec);border-radius:99px;padding:12px 18px 12px 14px;font:600 14px/1 'Inter Tight',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.buy i{width:9px;height:9px;border-radius:50%;background:var(--v-acc,#3ad0a0);box-shadow:0 0 0 4px rgba(58,208,160,.18)}
+.buy small{font:500 11px/1 'Space Grotesk',monospace;opacity:.6;margin-left:4px}
+.chrome{color:#7a766d}
+.chrome .row:first-child span:last-child{visibility:hidden}
+@media (max-width:760px){.side{left:16px;right:16px;width:auto;top:70px;transform:none}.side h1{font-size:28px}.side p.n{display:none}
+  .stage{left:16px;right:44px;top:150px}.q blockquote{font-size:24px}}
+</style>
+</head>
+<body data-credit-site="Bauhaus Clock" data-credit-url="https://bauhausclock.com/" data-hint="Scroll through the quotes, or press a dot" data-tone="light">
+<div class="side">
+  <p class="k">Notes from people who notice</p>
+  <h1 data-v="h1">Small object, <em>loud praise.</em></h1>
+  <p class="n" id="count"></p>
+</div>
+<div class="stage" aria-live="polite"><div class="track" id="track"></div></div>
+<nav class="rail" id="rail" aria-label="Quotes"></nav>
+<button class="buy" type="button" aria-label="Buy (demo button)"><i></i>Get it — $24<small>once</small></button>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem objects</span><span>.</span></div>
+  <div class="row"><span>(32) Proof wall</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/proof-wall.js"></script>
+</body>
+</html>

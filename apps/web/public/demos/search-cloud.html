@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search cloud · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f1f0ec;color:#121212;overflow:hidden}
+#cloud{position:fixed;inset:0;z-index:1;perspective:900px}
+.tile{position:absolute;left:0;top:0;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(20,18,12,.14);will-change:transform}
+.tile canvas{width:100%;height:100%}
+.tile b{position:absolute;left:8px;bottom:7px;font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.35);padding:4px 6px;border-radius:6px;opacity:0;transition:opacity .3s}
+.tile.hit b{opacity:1}
+.mid{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(92vw,720px);text-align:center}
+.mid .k{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--v-muted,#77736a);margin:0 0 18px}
+.mid h1{margin:0;font:600 clamp(36px,5.6vw,78px)/1.02 'Inter Tight',sans-serif;letter-spacing:-.04em}
+.mid h1 em{font-style:normal}
+.line2{display:inline-flex;align-items:center;gap:.18em;white-space:nowrap}
+.chip{display:inline-block;width:1.25em;height:.84em;border-radius:.18em;vertical-align:-.06em;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.chip canvas{width:100%;height:100%}
+#word{color:var(--v-acc,#121212)}
+.search{margin:28px auto 0;display:flex;align-items:center;gap:10px;width:min(100%,460px);background:var(--v-bg,#fff);border-radius:99px;padding:6px 6px 6px 18px;box-shadow:0 16px 40px rgba(20,18,12,.16),0 0 0 1px rgba(0,0,0,.06)}
+.search input{flex:1;border:0;outline:0;background:transparent;font:500 16px/1.2 'Inter Tight',sans-serif;color:inherit;min-width:0}
+.search button{border:0;border-radius:99px;padding:11px 16px;background:var(--v-fg,#121212);color:var(--v-bg,#fff);font:600 14px/1 'Inter Tight',sans-serif;cursor:pointer}
+.sugs{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sugs button{border:1px solid rgba(0,0,0,.12);background:transparent;color:inherit;border-radius:99px;padding:7px 12px;font:500 13px/1 'Inter Tight',sans-serif;cursor:pointer}
+.sugs button[aria-pressed="true"]{background:var(--v-fg,#121212);color:var(--v-bg,#fff);border-color:transparent}
+.halo{position:fixed;left:50%;top:50%;width:min(96vw,820px);height:min(70vh,520px);transform:translate(-50%,-50%);z-index:4;border-radius:50%;background:radial-gradient(closest-side,var(--v-bg,#f1f0ec) 55%,transparent);pointer-events:none}
+.chrome{color:var(--v-muted,#77736a)}
+@media (max-width:640px){.sugs button:nth-child(n+4){display:none}}
+</style>
+</head>
+<body data-credit-site="Cosmos" data-credit-url="https://www.cosmos.so/" data-hint="Point to tilt, type to search" data-tone="light">
+<div id="cloud" aria-hidden="true" data-v-keep></div>
+<div class="halo"></div>
+<main class="mid">
+  <p class="k">Lorem collections</p>
+  <h1><span>Find your next</span><br><span class="line2"><span class="chip" id="chip" data-v-keep></span><em id="word">reading nook</em></span></h1>
+  <form class="search" id="form" role="search">
+    <input id="q" type="search" autocomplete="off" placeholder="Search ideas, places, objects" aria-label="Search ideas">
+    <button type="submit">Search</button>
+  </form>
+  <div class="sugs" id="sugs" aria-label="Suggestions"></div>
+</main>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem</span><span>Log in</span></div>
+  <div class="row"><span>(33) Search cloud</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/search-cloud.js"></script>
+</body>
+</html>
