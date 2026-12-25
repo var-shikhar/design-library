@@ -2,11 +2,11 @@
 
 Date: 2026-12-23. Brief: the lighter "Agent Design Library" master prompt, then the owner's later asks
 (a SaaS with sign-up and plans, Discover link-outs, and a Premium section of our own motion pieces).
-State at the commit of 24 Dec 2026 (Discover-to-Premium, batch 1).
+State at the commit of 25 Dec 2026 (Premium patterns and Discover-to-Premium, batch 2).
 
-**Checks at this commit:** `npm run typecheck` clean; `npm test` 230 of 230 passing (unit, integration and
+**Checks at this commit:** `npm run typecheck` clean; `npm test` 232 of 232 passing (unit, integration and
 one end-to-end test), all against local fixtures and a local PostgreSQL 16. Every premium piece was opened
-in Chromium: all 35 react to their input, go still when left alone (the word-swap hero keeps swapping its
+in Chromium: all 36 react to their input, go still when left alone (the word-swap hero keeps swapping its
 words, which is the piece itself) and show their credit line.
 
 **Live at https://design-library-api.onrender.com** (Render free plan, Neon database). Checked by browser on
@@ -44,8 +44,10 @@ covered over HTTP by the integration and end-to-end tests.
   Ninja and showcase reels), each with a one-line style note in our own words and a motion filter. Nothing
   of the sites is copied. A premium filter hid cards with dead links or no share picture on 18 Dec; hidden
   cards are archived and can be restored.
-- **Premium (Dec 20-24):** 35 motion pieces of our own code, each in the original look and 6 more, so 245
-  designs. On 24 Dec, 4 top sites from Discover (Cosmos, Bauhaus Clock, Heartbeat Drum Machine, Snøhetta)
+- **Premium (Dec 20-25):** 36 motion pieces of our own code, each in the original look and 6 more, so 252
+  designs. On 25 Dec every piece got a named Premium pattern (9 design ideas, browsable on the Premium page and
+  through the API, MCP and llms.txt); the thinnest patterns led to batch 2: a pricing piece (price ladder) from
+  Linear's pricing page, which also joined the top sites. On 24 Dec, 4 top sites from Discover (Cosmos, Bauhaus Clock, Heartbeat Drum Machine, Snøhetta)
   joined Premium as linked references with a "why the layout works" note, and 4 pieces were built from their
   ideas (search cloud, proof wall, pulse story, focus ladder). Each one moves only with its trigger (scroll, cursor, click or drag), shows a small hint, has a
   when-to-use guide (`use_for, sections, avoid_when, phone_cost`) for agents, and credits the site or reel

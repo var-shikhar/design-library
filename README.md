@@ -10,8 +10,10 @@ Live at https://design-library-api.onrender.com (Render free plan with a Neon da
 - **Library:** reviewed references, design patterns, interactions and anti-patterns. The public component
   gallery was retired on 24 Dec 2026 at the owner's request: its components are archived (not deleted) and
   can be restored from Owner > Maintenance > "Restore the archived components". Old `/components` links open Premium.
-- **Premium:** 35 motion pieces of our own code (WebGL, GSAP, canvas, smooth scrolling), each in the
-  original look and 6 more looks, so 245 designs. Each piece moves only when you scroll, point, click or
+- **Premium:** 36 motion pieces of our own code (WebGL, GSAP, canvas, smooth scrolling), each in the
+  original look and 6 more looks, so 252 designs. Each piece names its Premium pattern, the design idea it uses
+  (9 patterns, such as One in focus or Instant answer, in `packages/core/src/recreate/premiumPatterns.ts`), so
+  people and agents can browse by idea (`/premium?pattern=`, `GET /api/v1/premium/patterns`). Each piece moves only when you scroll, point, click or
   drag, has a when-to-use guide for agents, and credits the site or reel its idea came from, with a link.
   The pieces are self-contained pages in `apps/web/public/demos`; nothing from the credited sites is used.
   Premium also lists top sites from Discover (`packages/core/src/recreate/premiumSites.ts`), picked by looking at
@@ -37,7 +39,7 @@ runner or website cloner. Nothing imported is executed for anyone, and pictures 
 | Worker | `apps/worker` | Runs import, analysis and component jobs from a PostgreSQL-backed queue |
 | MCP (stdio) | `apps/mcp` | The same nine tools for agents that start a local process |
 | Portal | `apps/web` | React + Vite: Home, Premium, Discover, Design patterns, Interactions, Anti-patterns, Design worlds, Search, Item detail, Design tokens, Import centre, Curation studio, For AI agents, Administration, Workspace, Owner, sign-in and sign-up pages, About and Plans |
-| Premium demos | `apps/web/public/demos` | 35 self-contained motion pages served at `/demos/*`, with a shared helper (`base.js`), vendored GSAP and Lenis, and open-licence fonts |
+| Premium demos | `apps/web/public/demos` | 36 self-contained motion pages served at `/demos/*`, with a shared helper (`base.js`), vendored GSAP and Lenis, and open-licence fonts |
 | CLI | `apps/cli` | Migrate, seed, import, run the worker once, create users and API keys |
 | Taxonomy | `knowledge/taxonomy` | 16 design worlds and the term lists, editable without code changes |
 | Fixtures | `knowledge/fixtures/sites` | Three fictional websites used by tests and the demo. They are sample data |
@@ -232,7 +234,7 @@ holds data.
 
 ```bash
 npm run typecheck
-npm test           # unit, integration and end-to-end (230 tests); needs PostgreSQL (dil_test database)
+npm test           # unit, integration and end-to-end (232 tests); needs PostgreSQL (dil_test database)
 ```
 
 Tests use only the local fixture sites; none depend on outside websites. The end-to-end test

@@ -125,3 +125,27 @@ test('pieces built from top sites explain why their layout works', () => {
     assert.doesNotMatch(d.layout_why!, /\d+\s?%/, `${d.key} layout_why should not quote figures`);
   }
 });
+
+test('every piece has Premium patterns from the catalogue, and every pattern is used', async () => {
+  const { PREMIUM_PATTERNS } = await import('../../packages/core/src/recreate/premiumPatterns.ts');
+  const ids = new Set(PREMIUM_PATTERNS.map((p) => p.id));
+  assert.equal(ids.size, PREMIUM_PATTERNS.length, 'pattern ids are unique');
+  for (const p of PREMIUM_PATTERNS) {
+    assert.doesNotMatch(p.name, /^(hero|card|section|footer)$/i, `${p.id} names an idea, not a page part`);
+    assert.ok(p.idea.length > 30 && p.why.length > 40, `${p.id} has an idea and a why`);
+  }
+  const used = new Set<string>();
+  for (const d of PREMIUM_DEMOS) {
+    const pats = PREMIUM_GUIDE[d.key].patterns;
+    assert.ok(pats.length >= 1, `${d.key} has a pattern`);
+    for (const id of pats) { assert.ok(ids.has(id), `${d.key}: unknown pattern ${id}`); used.add(id); }
+  }
+  for (const id of ids) assert.ok(used.has(id), `pattern ${id} is used by a piece`);
+});
+
+test('search can filter by pattern, and a piece made for a section ranks first for it', () => {
+  const focus = searchPremium('', { pattern: 'one-in-focus', limit: 50 });
+  assert.ok(focus.length >= 2);
+  assert.ok(focus.every((r) => r.guide.patterns.includes('one-in-focus')));
+  assert.equal(searchPremium('testimonials')[0]?.key, 'proof-wall');
+});

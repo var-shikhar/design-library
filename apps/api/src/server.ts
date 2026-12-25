@@ -35,6 +35,7 @@ import { loadRepository } from '#core/adapters/repository.ts';
 import { listDiscover, addLinkOut, refreshLinkPreviews } from '#core/services/discover.ts';
 import { premiumDryRun } from '#core/services/discoverQuality.ts';
 import { PREMIUM_SITES } from '#core/recreate/premiumSites.ts';
+import { PREMIUM_PATTERNS } from '#core/recreate/premiumPatterns.ts';
 import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumCredit, premiumDemoUrl, premiumLookUrl, searchPremium } from '#core/recreate/premiumDemos.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
@@ -333,13 +334,20 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.post('/api/v1/discover', async (req, reply) => reply.status(201).send(await addLinkOut(ctxOf(req), req.body)));
   // Premium demos: our own art-directed motion pages, listed for people and agents.
   // Premium pieces and their looks. ?flat=1 lists every look of every piece as its own item, for agents choosing a design.
+  // Premium patterns: the named design ideas behind the pieces, with the pieces and top sites that use each.
+  const premiumPatternIndex = () => PREMIUM_PATTERNS.map((pt) => ({
+    ...pt,
+    pieces: PREMIUM_DEMOS.filter((d) => PREMIUM_GUIDE[d.key].patterns.includes(pt.id)).map((d) => ({ key: d.key, title: d.title, main: PREMIUM_GUIDE[d.key].patterns[0] === pt.id, url: premiumDemoUrl(d.key) })),
+    sites: PREMIUM_SITES.filter((st) => st.patterns?.includes(pt.id)).map((st) => ({ name: st.name, url: st.url })),
+  }));
+  app.get('/api/v1/premium/patterns', async () => ({ items: premiumPatternIndex(), total: PREMIUM_PATTERNS.length, note: 'Each pattern is a design idea; filter pieces with GET /api/v1/premium?pattern=<id>.' }));
   app.get('/api/v1/premium', async (req) => {
     const looks = PREMIUM_LOOKS.map(({ v, id, name, kind, mode, font, palette }) => ({ v, id, name, kind, mode, font, palette }));
     const total = { pieces: PREMIUM_DEMOS.length, looks: PREMIUM_DEMOS.length * (looks.length + 1) };
     // Search by need: ?need=scroll effect for a project list (and optionally trigger, section, phone=light|medium|heavy).
     const query = q(req);
-    if (query.need || query.trigger || query.section || query.phone) {
-      const items = searchPremium(String(query.need ?? ''), { trigger: query.trigger as string | undefined, section: query.section as string | undefined, phone: query.phone as string | undefined, limit: Math.min(PREMIUM_DEMOS.length, Number(query.limit) || 5) });
+    if (query.need || query.trigger || query.section || query.phone || query.pattern) {
+      const items = searchPremium(String(query.need ?? ''), { trigger: query.trigger as string | undefined, section: query.section as string | undefined, phone: query.phone as string | undefined, pattern: query.pattern as string | undefined, limit: Math.min(PREMIUM_DEMOS.length, Number(query.limit) || (query.pattern && !query.need ? PREMIUM_DEMOS.length : 5)) });
       return { items: items.map((it) => ({ ...it, credit: premiumCredit(it) })), total, note: 'Best matches first. Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself.' };
     }
     if (q(req).flat === '1' || q(req).flat === 'true') {
@@ -353,6 +361,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       items: PREMIUM_DEMOS.map((d) => ({ ...d, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), url: premiumDemoUrl(d.key), looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
       looks, total,
       sites: PREMIUM_SITES.map((st) => ({ ...st, piece_url: st.piece ? premiumDemoUrl(st.piece) : null })),
+      patterns: PREMIUM_PATTERNS.map((pt) => ({ id: pt.id, name: pt.name, idea: pt.idea, why: pt.why, count: PREMIUM_DEMOS.filter((d) => PREMIUM_GUIDE[d.key].patterns.includes(pt.id)).length })),
       note: 'Our own code. sites are top sites from Discover, linked only, each with why its layout works. Each piece has a guide (trigger, use_for, sections, avoid_when, phone_cost) and comes in 6 looks (?v=1..6). Use ?flat=1 to list every look, or ?need=<words> to search by need.',
     };
   });
@@ -462,8 +471,9 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     // The public component gallery was retired on 24 Dec 2026 at the owner's request; Premium is the part to build from.
     const pieces = PREMIUM_DEMOS.map((d) => {
       const c = premiumCredit(d);
+      const pats = PREMIUM_GUIDE[d.key].patterns.map((id) => PREMIUM_PATTERNS.find((pt) => pt.id === id)?.name).filter(Boolean).join(', ');
       const from = c.site ? ` Idea from ${c.site.name} (${c.site.url}).` : c.reel ? ` Idea from a reel (${c.reel.url}).` : '';
-      return `- [${d.title}](${origin}${premiumDemoUrl(d.key)}): ${d.summary} Trigger: ${d.interaction}.${from}`;
+      return `- [${d.title}](${origin}${premiumDemoUrl(d.key)}): ${d.summary} Trigger: ${d.interaction}. Pattern: ${pats}.${from}`;
     });
     const text = [
       '# Design Library (Agent Design Library)',
@@ -486,6 +496,10 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       `## Top sites from Discover (${PREMIUM_SITES.length}, linked only)`,
       'Picked by looking at each site for a distinct look and content placed with intent. Study them on their own pages; never copy them.',
       ...PREMIUM_SITES.map((st) => `- [${st.name}](${st.url}): ${st.why}${st.piece ? ` Our own piece from the idea: ${origin}${premiumDemoUrl(st.piece)}` : ''}`),
+      '',
+      `## Premium patterns (${PREMIUM_PATTERNS.length}): the design idea behind each piece`,
+      `Filter with ${origin}/api/v1/premium?pattern=<id>, or list them with ${origin}/api/v1/premium/patterns.`,
+      ...premiumPatternIndex().map((pt) => `- ${pt.name} (\`${pt.id}\`): ${pt.idea} Why it works: ${pt.why} Pieces: ${pt.pieces.map((x) => x.key).join(', ')}.`),
       '',
       '## Rules',
       '- Only items a person has approved are served; premium pieces are our own code.',

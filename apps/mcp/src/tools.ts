@@ -6,6 +6,7 @@ import * as retrieval from '#core/services/retrieval.ts';
 import * as sections from '#core/services/sections.ts';
 import { listDiscover } from '#core/services/discover.ts';
 import { premiumCredit, searchPremium } from '#core/recreate/premiumDemos.ts';
+import { PREMIUM_PATTERNS } from '#core/recreate/premiumPatterns.ts';
 
 /**
  * The read-only MCP tools. Each one wraps the same retrieval service as the REST API, so an
@@ -83,6 +84,7 @@ export const toolShapes = {
     trigger: z.enum(['scroll', 'cursor', 'click', 'drag']).optional().describe('Only pieces moved by this input'),
     section: z.string().max(40).optional().describe('Page section, e.g. hero, project list, logos, product showcase, footer'),
     phone: z.enum(['light', 'medium', 'heavy']).optional().describe('Most phone work you accept: light keeps only light pieces'),
+    pattern: z.string().max(40).optional().describe('Only pieces that use this Premium pattern (design idea), by id, e.g. one-in-focus, living-headline. Every result lists the pattern ids, with names and ideas'),
     limit: z.number().int().min(1).max(100).optional().describe('Default 5'),
   },
   get_related_references: {
@@ -105,8 +107,9 @@ export function toolHandlers(ctx: Ctx) {
     preview_references: (a: Record<string, unknown>) => sections.previewReferences(ctx, drop(a)),
     get_sections: (a: Record<string, unknown>) => sections.getSections(ctx, drop(a)),
     search_premium: async (a: Record<string, unknown>) => {
-      const items = searchPremium(String(a.need ?? ''), drop({ trigger: a.trigger, section: a.section, phone: a.phone, limit: a.limit }) as any);
-      return { items: items.map((d) => ({ key: d.key, title: d.title, summary: d.summary, interaction: d.interaction, guide: d.guide, url: d.url, credit: premiumCredit(d) })), note: 'Our own code: open the url and take the code. Each piece moves only with its trigger; nothing plays by itself. Add ?v=1..6 for other looks.' };
+      const items = searchPremium(String(a.need ?? ''), drop({ trigger: a.trigger, section: a.section, phone: a.phone, pattern: a.pattern, limit: a.limit ?? (a.pattern && !a.need ? 50 : undefined) }) as any);
+      const patterns = PREMIUM_PATTERNS.map((p) => ({ id: p.id, name: p.name, idea: p.idea }));
+      return { items: items.map((d) => ({ key: d.key, title: d.title, summary: d.summary, interaction: d.interaction, layout_why: d.layout_why, guide: d.guide, url: d.url, credit: premiumCredit(d) })), patterns, note: 'Our own code: open the url and take the code. Each piece moves only with its trigger; nothing plays by itself. Add ?v=1..6 for other looks.' };
     },
     search_discover: async (a: Record<string, unknown>) => {
       const r = await listDiscover(ctx, drop({ query: a.query, tag: a.tag, motion: a.motion, limit: a.limit ?? 10, offset: a.offset ?? 0 }));
@@ -130,7 +133,7 @@ const DESCRIPTIONS: Record<keyof typeof toolShapes, [string, string]> = {
   get_related_references: ['Get related references', 'Variations, alternatives and items from the same source or design world, as small cards.'],
   preview_references: ['Preview a set of references', 'Several references, each with a one-line look, a picture link and a list of its sections with their sizes. Start here when you want parts of designs.'],
   search_discover: ['Search Discover websites', 'Live websites we link to for inspiration, each with a one-line style note in our words (kind, theme, type, motion, mood). Search by words or a tag and page through them. Link only: nothing of the site is copied.'],
-  search_premium: ['Search premium motion pieces by need', 'Our own premium motion components (scroll, cursor, click or drag effects). Describe the need in plain words; each result has a when-to-use guide (use for, page sections, avoid when, phone cost) and a link to the working page.'],
+  search_premium: ['Search premium motion pieces by need', 'Our own premium motion components (scroll, cursor, click or drag effects). Describe the need in plain words; each result has a when-to-use guide (use for, page sections, avoid when, phone cost, patterns) and a link to the working page. Pass pattern to browse one design idea; the answer lists every pattern with its idea.'],
   get_sections: ['Get chosen sections', 'Only the sections you name, from one or many references, inside a token budget. Each part keeps observed facts apart from inferences.'],
 };
 

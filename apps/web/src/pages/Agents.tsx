@@ -5,7 +5,7 @@ import { useSession } from '../session.tsx';
 import { Section, PageHead } from '../ui.tsx';
 
 const TOOLS = [
-  ['search_premium', 'need, trigger, section, phone, limit', 'Premium motion pieces that fit a need, each with a when-to-use guide, its page and its credit. Start here for motion.'],
+  ['search_premium', 'need, trigger, section, phone, pattern, limit', 'Premium motion pieces that fit a need, each with a when-to-use guide, its design pattern, its page and its credit. Pass pattern to browse one design idea. Start here for motion.'],
   ['search_discover', 'query, tag, motion, limit, offset, compact', 'Live websites to study, each with a one-line style note.'],
   ['preview_references', 'ids or query, category, design_world, industry, limit, preview, max_tokens', 'A set of references with a light preview and their sections. Start here for parts.'],
   ['get_sections', 'ids, detail, viewport, max_tokens', 'Only the sections you choose, inside a token budget.'],
@@ -35,7 +35,7 @@ export function AgentIntegration() {
       </div>
       <Section title="How agents should use it">
         <ol>
-          <li>For motion, call <code>search_premium</code> with a need, such as "scroll effect for a project list" (or <code>GET /api/v1/premium?need=…</code>). Each result has a guide, its page under <code>/demos/</code> and its credit.</li>
+          <li>For motion, call <code>search_premium</code> with a need, such as "scroll effect for a project list" (or <code>GET /api/v1/premium?need=…</code>). Each result has a guide, its pattern, its page under <code>/demos/</code> and its credit. To browse by design idea, list the patterns with <code>GET /api/v1/premium/patterns</code> and filter with <code>?pattern=</code>.</li>
           <li>To study real sites, call <code>search_discover</code> with words like "dark serif shop", or set <code>motion</code> to true.</li>
           <li>For whole pages, call <code>preview_references</code>, then <code>get_sections</code> with only the sections you want, inside a token budget.</li>
           <li>Treat “observed” as measured, “inferred” as a best guess, and “recommended” as advice.</li>

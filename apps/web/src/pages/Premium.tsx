@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api.ts';
 import { ErrorBox, useLoad } from '../ui.tsx';
 
 interface Look { v: number; id: string; name: string; kind: string; mode: string; url: string }
-interface Guide { trigger: string[]; use_for: string; sections: string[]; avoid_when: string; phone_cost: 'light' | 'medium' | 'heavy' }
+interface Pattern { id: string; name: string; idea: string; why: string; count: number }
+interface Guide { patterns?: string[]; trigger: string[]; use_for: string; sections: string[]; avoid_when: string; phone_cost: 'light' | 'medium' | 'heavy' }
 interface Credit { site?: { name: string; url: string }; reel?: { url: string; by?: string; title?: string }; note: string }
 interface TopSite { name: string; url: string; discover_id: string; seen: string; why: string; piece?: string; piece_url?: string | null }
 interface Demo { layout_why?: string; credit?: Credit; key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[]; guide?: Guide; inspired?: { site: string; url: string; seen: string; what: string } }
@@ -16,8 +17,14 @@ interface SiteCard { id: string; name: string; url: string; site: string; style?
  * live in a sandboxed frame, and real sites to study on their own pages.
  */
 export function Premium() {
-  const demos = useLoad(() => api<{ items: Demo[]; total?: { pieces: number; looks: number }; sites?: TopSite[] }>('/premium'), []);
+  const demos = useLoad(() => api<{ items: Demo[]; total?: { pieces: number; looks: number }; sites?: TopSite[]; patterns?: Pattern[] }>('/premium'), []);
   const reel = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { tag: 'showcase-reel', limit: 20 } }), []);
+  const [params, setParams] = useSearchParams();
+  const pat = params.get('pattern') ?? '';
+  const patterns = demos.data?.patterns ?? [];
+  const chosen = patterns.find((p) => p.id === pat);
+  const shown = (demos.data?.items ?? []).filter((d) => !pat || d.guide?.patterns?.includes(pat));
+  const pick = (id: string) => { const n = new URLSearchParams(params); if (id && id !== pat) n.set('pattern', id); else n.delete('pattern'); setParams(n, { replace: true }); };
   const sites = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { motion: true, limit: 12 } }), []);
   return (
     <div className="linkouts premium">
@@ -30,7 +37,17 @@ export function Premium() {
         <h2 id="pm-demos">Motion pieces</h2>
         {demos.data?.total && <p className="muted small">{demos.data.total.pieces} pieces, each in 7 looks: {demos.data.total.looks} designs to choose from. A look re-dresses a piece as another kind of site, with its own brand, words, type, colours and pace. Each piece moves only when you scroll, point, click or drag it.</p>}
         <ErrorBox error={demos.error} />
-        <ul className="pm-demos">{(demos.data?.items ?? []).map((d) => <DemoCard key={d.key} d={d} />)}</ul>
+        {!!patterns.length && (
+          <div className="pm-patterns">
+            <p className="small"><b>Browse by pattern:</b> the design idea behind each piece.</p>
+            <p className="pm-looks" role="group" aria-label="Patterns">
+              <button type="button" className={!pat ? 'on' : ''} aria-pressed={!pat} onClick={() => pick('')}>All {demos.data?.items.length}</button>
+              {patterns.map((p) => <button key={p.id} type="button" className={pat === p.id ? 'on' : ''} aria-pressed={pat === p.id} title={p.idea} onClick={() => pick(p.id)}>{p.name} {p.count}</button>)}
+            </p>
+            {chosen && <p className="muted small">{chosen.idea} <b>Why it works:</b> {chosen.why}</p>}
+          </div>
+        )}
+        <ul className="pm-demos">{shown.map((d) => <DemoCard key={d.key} d={d} patterns={patterns} onPattern={pick} />)}</ul>
       </section>
       {!!demos.data?.sites?.length && (
         <section aria-labelledby="pm-top">
@@ -78,7 +95,7 @@ function SiteList({ items }: { items: SiteCard[] }) {
 }
 
 /** One demo, drawn live only while it is on screen, so a page of eleven stays light. */
-function DemoCard({ d }: { d: Demo }) {
+function DemoCard({ d, patterns = [], onPattern }: { d: Demo; patterns?: Pattern[]; onPattern?: (id: string) => void }) {
   const ref = useRef<HTMLLIElement>(null);
   const [on, setOn] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -108,6 +125,12 @@ function DemoCard({ d }: { d: Demo }) {
         <h3>{d.title}</h3>
         <p className="muted small">{d.summary}</p>
         <p className="pm-tags">{d.built_with.map((b) => <span key={b} className="chip">{b}</span>)}</p>
+        {!!d.guide?.patterns?.length && (
+          <p className="small pm-pat">Pattern: {d.guide.patterns.map((id, i) => {
+            const p = patterns.find((x) => x.id === id);
+            return <span key={id}>{i ? ', ' : ''}<button type="button" className="linklike" onClick={() => onPattern?.(id)}>{p?.name ?? id}</button></span>;
+          })}</p>
+        )}
         {d.guide && (
           <details className="pm-guide">
             <summary>When to use · <span className="muted">{d.interaction}</span></summary>

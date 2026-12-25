@@ -586,3 +586,7 @@ pre.code.code-wrap { white-space: pre-wrap; word-break: break-word; }
 .home-pm li { border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.1rem 1rem; background: var(--panel); }
 .home-pm h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
 .home-pm p { margin: .35rem 0 0; }
+.pm-patterns{margin:.5rem 0 1rem}
+.pm-patterns .pm-looks{flex-wrap:wrap}
+.pm-pat{margin:.3rem 0}
+.linklike{background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font:inherit}
