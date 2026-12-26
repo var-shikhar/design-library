@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goal switch · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#f6f1e6);--fg:var(--v-fg,#1d1d1f);--acc:var(--v-acc,#ff7a59);--teal:var(--v-acc,#1fa39c);--mut:var(--v-muted,#7d786f);--pad:clamp(18px,3.2vw,52px)}
+body{background:var(--bg);color:var(--fg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.hdr{position:fixed;left:0;right:0;top:0;height:68px;display:flex;align-items:center;gap:clamp(12px,2.2vw,32px);padding:0 var(--pad);z-index:3}
+.logo{display:inline-flex;align-items:center;gap:9px;font:700 18px/1 'Inter Tight',sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.logo i{width:26px;height:26px;border:2px solid var(--fg);border-radius:7px 7px 4px 4px;background:var(--teal);box-shadow:3px 3px 0 var(--fg);display:inline-block;position:relative}
+.logo i::after{content:'';position:absolute;left:6px;right:6px;bottom:-2px;height:9px;border:2px solid var(--fg);border-bottom:0;border-radius:4px 4px 0 0;background:var(--bg)}
+nav{display:flex;gap:clamp(12px,1.8vw,26px);font:500 13px/1 'Inter Tight',sans-serif;opacity:.75}
+.sp{flex:1}
+.visit{padding:10px 16px;border:2px solid var(--fg);border-radius:99px;background:var(--fg);color:var(--bg);font:600 12.5px/1 'Inter Tight',sans-serif;box-shadow:3px 3px 0 var(--acc);white-space:nowrap}
+/* left: the headline, the three points and the slider */
+.hero{position:fixed;left:var(--pad);top:clamp(86px,15vh,120px);width:min(48vw,620px);bottom:clamp(44px,7vh,64px);display:flex;flex-direction:column;justify-content:space-between;z-index:2}
+.eyebrow{opacity:.62}
+h1{margin:clamp(6px,1.2vh,12px) 0 0;font:700 clamp(32px,min(5.5vw,9.2vh),90px)/.98 'Inter Tight',sans-serif;letter-spacing:-.045em}
+.kw{position:relative;display:inline-block;vertical-align:bottom;height:1.16em;overflow:hidden;transition:width .55s cubic-bezier(.6,0,.2,1);padding-right:.06em}
+.roll{display:flex;flex-direction:column;transition:transform .6s cubic-bezier(.65,0,.2,1)}
+.roll b{display:block;height:1.16em;line-height:1.08;font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:1.22em;letter-spacing:-.02em;white-space:nowrap;color:var(--acc)}
+#uline{position:absolute;left:0;bottom:.02em;width:100%;height:.22em;overflow:visible}
+#uline path{fill:none;stroke:var(--fg);stroke-width:3.2;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.lede{margin:clamp(10px,1.8vh,18px) 0 0;max-width:430px;font:400 clamp(13.5px,1.1vw,16px)/1.5 'Inter Tight',sans-serif;opacity:.78}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(12px,2.4vh,24px)}
+.chips span{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:2px solid var(--fg);border-radius:99px;background:color-mix(in srgb,#fffdf6 60%,var(--bg));font:600 12px/1 'Inter Tight',sans-serif;box-shadow:3px 3px 0 var(--fg)}
+.chips i{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+@media (max-height:620px){.chips{display:none}}
+.pts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.6vw,22px)}
+.pts li{opacity:.42;transition:opacity .4s}
+.pts li.on{opacity:1}
+.pts .n{font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.12em}
+.pts b{display:block;margin:7px 0 5px;font:700 clamp(15px,1.3vw,19px)/1.1 'Inter Tight',sans-serif;letter-spacing:-.02em}
+.pts span.t{display:block;font:400 clamp(12px,.95vw,13.5px)/1.4 'Inter Tight',sans-serif;opacity:.8;min-height:3.9em}
+.bar{display:block;position:relative;height:5px;margin-top:10px;border:1.5px solid var(--fg);border-radius:99px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc)}
+.pts li:nth-child(1) .bar i{background:var(--acc)}.pts li:nth-child(2) .bar i{background:var(--teal)}.pts li:nth-child(3) .bar i{background:#ffd166}
+/* the three-stop slider */
+.slider{position:relative;height:58px;margin-top:clamp(12px,2vh,22px);cursor:pointer;touch-action:none}
+.track{position:absolute;left:14px;right:14px;top:16px;height:10px;border:2px solid var(--fg);border-radius:99px;background:color-mix(in srgb,var(--fg) 6%,var(--bg))}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--fg);width:0}
+.stop{position:absolute;top:13px;width:16px;height:16px;margin-left:-8px;border:2px solid var(--fg);border-radius:50%;background:var(--bg)}
+.lab{position:absolute;top:38px;transform:translateX(-50%);font:600 10.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.5;transition:opacity .3s;white-space:nowrap}
+.lab.on{opacity:1}
+#knob{position:absolute;top:5px;width:32px;height:32px;margin-left:-16px;border:2px solid var(--fg);border-radius:50%;background:var(--acc);box-shadow:3px 3px 0 var(--fg);cursor:grab}
+#knob::after{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--bg)}
+.slider:focus{outline:none}.slider:focus-visible{outline:2px dashed var(--fg);outline-offset:4px}
+.slider.drag #knob{cursor:grabbing;transform:scale(1.08)}
+/* right: the scene panel */
+.panel{position:fixed;right:calc(var(--pad) + 8px);top:clamp(80px,13vh,104px);bottom:clamp(44px,7vh,64px);width:min(40vw,560px);border:2px solid var(--fg);border-radius:22px;background:#fffdf6;box-shadow:10px 10px 0 var(--fg);overflow:hidden;z-index:2}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.sticker{position:absolute;left:16px;top:14px;padding:7px 11px;border:2px solid var(--fg);border-radius:99px;background:#ffd166;color:#1d1d1f;font:600 10.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;box-shadow:3px 3px 0 var(--fg);transform:rotate(-3deg)}
+.scap{position:absolute;right:16px;bottom:14px;padding:7px 11px;border-radius:99px;background:var(--fg);color:var(--bg);font:600 10.5px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase}
+.chrome{color:inherit;opacity:.55;z-index:4}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:820px){nav{display:none}.hero{width:auto;right:var(--pad);bottom:auto;height:58vh}.panel{left:var(--pad);right:var(--pad);width:auto;top:auto;height:30vh;bottom:44px}.pts span.t{display:none}}
+</style>
+</head>
+<body data-credit-site="Spaag" data-credit-url="https://www.spaag.fr/en/homepage" data-hint="Drag the slider or press 1, 2, 3" data-tone="light" data-v-ownbg>
+<header class="hdr"><span class="logo"><i></i><span data-v="brand">plumwick</span></span><nav><span>How it works</span><span>Grants</span><span>Stories</span><span>Prices</span></nav><span class="sp"></span><span class="visit">Book a home visit</span></header>
+<section class="hero">
+  <div>
+    <span class="eyebrow mono">Home energy advice · one visit, one plan</span>
+    <h1 aria-live="polite">Make your home<br><span class="kw" id="kw"><span class="roll" id="roll"><b>warmer.</b><b>cheaper.</b><b>quieter.</b></span><svg id="uline" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path id="ulp" d="M3 12 C 40 4, 80 16, 120 9 S 180 6, 197 11"/></svg></span></h1>
+    <p class="lede">We walk every room with you, measure where the heat, the money and the noise slip out, and hand you a plan in the order that pays back first.</p>
+    <div class="chips"><span><i></i>Next free visit: Thursday</span><span>Grants checked for you</span></div>
+  </div>
+  <div>
+    <ol class="pts" id="pts">
+      <li class="on"><span class="n mono">01</span><b>Warmer</b><span class="t">Seal the draughts, then balance every radiator.</span><i class="bar"><i></i></i></li>
+      <li><span class="n mono">02</span><b>Cheaper</b><span class="t">Cut the standing waste before you change supplier.</span><i class="bar"><i></i></i></li>
+      <li><span class="n mono">03</span><b>Quieter</b><span class="t">Seal the window frames, then line the curtains.</span><i class="bar"><i></i></i></li>
+    </ol>
+    <div class="slider" id="slider" role="slider" tabindex="0" aria-label="Goal" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Warmer">
+      <div class="track"><i id="fill"></i></div>
+      <span class="stop" style="left:14px"></span><span class="stop" style="left:50%"></span><span class="stop" style="left:calc(100% - 14px)"></span>
+      <span class="lab on" style="left:0;transform:none">1 · Warmer</span><span class="lab" style="left:50%">2 · Cheaper</span><span class="lab" style="left:auto;right:0;transform:none">3 · Quieter</span>
+      <span id="knob" style="left:14px"></span>
+    </div>
+  </div>
+</section>
+<aside class="panel" aria-hidden="true"><canvas id="scene" data-v-keep></canvas><span class="sticker" id="sticker">Goal 01 / 03</span><span class="scap" id="cap">Radiator · thermostat</span></aside>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(68) Goal switch</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/goal-switch.js"></script>
+</body>
+</html>

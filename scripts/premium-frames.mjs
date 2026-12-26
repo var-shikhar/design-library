@@ -337,6 +337,21 @@ const SPECS = {
     async (p) => { await wheel(p, 700); await wait(1500); },
     async (p) => { await wheel(p, 1100); await wait(1200); await path(p, [[W * .55, H * .6]], 12); await wait(1100); },
   ] },
+  'slope-settle': { first: 1500, acts: [
+    async (p) => { await path(p, [[W * .5, H * .7]], 6); await wheel(p, 900); await wait(1500); },
+    async (p) => { await wheel(p, 900); await wait(1500); },
+    async (p) => { await wheel(p, 1400); await wait(1600); },
+  ] },
+  'two-worlds': { first: 1500, acts: [
+    async (p) => { const [x, y] = await centre(p, '#sw'); await p.mouse.click(x, y); await wait(760); },
+    async () => { await wait(2400); },
+    async (p) => { const [x, y] = await centre(p, '#sw'); await p.mouse.click(x, y); await wait(700); },
+  ] },
+  'goal-switch': { first: 1500, acts: [
+    async (p) => { const b = await p.locator('.track').boundingBox(); await p.mouse.move(b.x + 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + b.width * .31, b.y + b.height / 2, { steps: 10 }); await wait(500); },
+    async (p) => { await p.mouse.up(); await wait(1500); },
+    async (p) => { await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('3'); await wait(1700); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

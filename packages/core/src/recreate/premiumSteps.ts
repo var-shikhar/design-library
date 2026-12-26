@@ -407,6 +407,26 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Point at a word: a blot of brighter colour blooms inside it and its letters fill a little further.',
     'When the last letter is full, the On Air lamp lights.',
   ],
+  'slope-settle': [
+    'A mustard band under an ink-blue page holds the line "If it rolls, ___ fixes it." with its letters lying on a steep dashed slope, half sunk below the edge.',
+    'Scroll: the letters lift off the slope one after another into two level lines, each with a small overshoot, and the gears on the corner turn.',
+    'A dashed slot waits empty at the start of the second line while the last letters settle; the wrench rocks each time a letter lands.',
+    'At the end a red stencil name stamp drops in from above, lands with a thud and pushes the rest of the line apart to make room.',
+    'Scroll back and the stamp lifts away and the letters slide down the slope again.',
+  ],
+  'two-worlds': [
+    'A crisp white tea and ceramics shop shows a sage hero with a drawn teapot under the sun, three drawn pots and a header switch reading Hours: Day / Night.',
+    'Click the switch (or press N): ink tendrils grow out from it along the header, over the hero arch and around every product frame, opening leaves as they pass.',
+    'The page sinks into indigo and amber, the sun sets and a moon rises in the hero, and the pots catch a soft glow.',
+    'The geometric wordmark fades while a hand-lettered italic draws itself in its place, and every line of copy swaps to its night twin.',
+    'Click again (or press D) and the tendrils retract along the same paths as the day world comes back.',
+  ],
+  'goal-switch': [
+    'A split hero reads "Make your home warmer." beside a tall panel with a flat, hard-shadow radiator, thermometer and sun.',
+    'Drag the slider toward Cheaper: the radiator comes apart and its fins, pipe and thermometer travel and turn into bars of a falling bill, an axis and a meter.',
+    'Let go and the slider snaps to the stop, the keyword rolls to "cheaper." and its underline draws again, and the bar under Cheaper is full.',
+    'Press 3 (or scroll on): the shapes rebuild into a window with curtains, a moon and a plant, and the sound waves in the pane shrink.',
+  ],
 };
 
 /** How many still frames each piece has. */
