@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumCredit, premiumDemoUrl, premiumLookUrl } from './premiumDemos.ts';
 import { PREMIUM_PATTERNS } from './premiumPatterns.ts';
 import { PREMIUM_STEPS, premiumFrames } from './premiumSteps.ts';
+import { PREMIUM_TYPES, premiumTypesOf } from './premiumTypes.ts';
 
 /** Where the demo pages live in this repository (apps/web/public/demos). */
 export const PREMIUM_DEMOS_DIR = fileURLToPath(new URL('../../../../apps/web/public/demos/', import.meta.url));
@@ -53,6 +54,7 @@ export function premiumContext(key: string, opts: { origin?: string } = {}): str
     `- Interaction: ${d.interaction}`,
     `- Trigger: ${g?.trigger.join(', ') ?? 'n/a'}. It moves only with this input; nothing plays by itself.`,
     `- Built with: ${d.built_with.join(', ')}`,
+    `- Types (what kind of UI, main first): ${premiumTypesOf(d.key).map((id) => `${PREMIUM_TYPES.find((t) => t.id === id)?.name ?? id} (\`${id}\`)`).join(', ') || 'none yet'}`,
     '',
   ];
   if (pats.length) {

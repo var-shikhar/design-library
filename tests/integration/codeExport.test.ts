@@ -149,3 +149,44 @@ test('Copy for AI: GET /api/v1/premium/:key/context gives one piece as Markdown 
   const llms = await app.inject({ method: 'GET', url: '/llms.txt', headers: { host: 'lib.test' } });
   assert.ok(llms.body.includes('/api/v1/premium/record-wall/context'));
 });
+
+test('the Premium catalogue, the types and the type filter tell an agent how many pieces of each kind there are', async () => {
+  const { PREMIUM_DEMOS } = await import('#core/recreate/premiumDemos.ts');
+  const md = await app.inject({ method: 'GET', url: '/api/v1/premium/catalogue', headers: { host: 'lib.test' } });
+  assert.equal(md.statusCode, 200);
+  assert.match(md.headers['content-type'] as string, /text\/markdown/);
+  for (const want of [`# Premium catalogue (${PREMIUM_DEMOS.length} pieces)`, '## By type', '## Every piece', '## How to choose', '`record-wall`', 'http://lib.test/api/v1/premium/<key>/context']) assert.ok(md.body.includes(want), want);
+  const json = await app.inject({ method: 'GET', url: '/api/v1/premium/catalogue?format=json' });
+  const c = json.json();
+  assert.equal(c.total, PREMIUM_DEMOS.length);
+  assert.equal(c.pieces.length, PREMIUM_DEMOS.length);
+  const card = c.by_type.find((t: any) => t.id === 'card');
+  assert.ok(card.count >= 5);
+
+  const types = await app.inject({ method: 'GET', url: '/api/v1/premium/types' });
+  assert.equal(types.statusCode, 200);
+  const cardType = types.json().items.find((t: any) => t.id === 'card');
+  assert.equal(cardType.count, card.count);
+  assert.equal(cardType.pieces.length, card.count);
+
+  const filtered = await app.inject({ method: 'GET', url: '/api/v1/premium?type=card' });
+  const f = filtered.json();
+  assert.equal(f.total, card.count);
+  assert.equal(f.shown, f.items.length);
+  assert.ok(f.items.every((it: any) => it.types.includes('card')));
+  assert.equal(f.library.pieces, PREMIUM_DEMOS.length);
+  const page = (await app.inject({ method: 'GET', url: '/api/v1/premium?need=card&limit=3' })).json();
+  assert.ok(page.total > 3 && page.shown === 3 && page.offset === 0 && page.next_offset === 3);
+  assert.match(page.more, /offset=3/);
+  const next = (await app.inject({ method: 'GET', url: '/api/v1/premium?need=card&limit=3&offset=3' })).json();
+  assert.equal(next.offset, 3);
+  assert.ok(!next.items.some((it: any) => page.items.some((p: any) => p.key === it.key)));
+  // Every listing carries the types, and llms.txt points to the catalogue near the top.
+  const list = (await app.inject({ method: 'GET', url: '/api/v1/premium' })).json();
+  assert.ok(list.items.every((it: any) => Array.isArray(it.types)) && list.types.length > 10);
+  const flat = (await app.inject({ method: 'GET', url: '/api/v1/premium?flat=1' })).json();
+  assert.ok(flat.items.every((it: any) => Array.isArray(it.types)));
+  const llms = await app.inject({ method: 'GET', url: '/llms.txt', headers: { host: 'lib.test' } });
+  const at = llms.body.indexOf('/api/v1/premium/catalogue');
+  assert.ok(at > 0 && at < llms.body.indexOf('## Premium pieces'));
+});

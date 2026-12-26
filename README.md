@@ -24,8 +24,18 @@ Live at https://design-library-api.onrender.com (Render free plan with a Neon da
   pages by `node scripts/premium-frames.mjs [key ...]` (serve `apps/web/public` on port 8767 first), and a
   "Copy for AI" button that copies `GET /api/v1/premium/<key>/context`: Markdown with the guide, patterns, steps,
   frames, credit, looks and the page's code (also `search_premium` with `key` over MCP).
+  **Types and the catalogue.** Each piece also has 1-3 types, main first: what kind of UI it is (cards, list, menu,
+  headline, hero scene, gallery, product showcase, pricing and so on; `packages/core/src/recreate/premiumTypes.ts`,
+  a new piece needs its types there). Agents read `GET /api/v1/premium/catalogue` first (Markdown, or `?format=json`;
+  `search_premium` with `catalogue: true` over MCP): counts per type, section and pattern, every piece on one line,
+  and how to choose. `GET /api/v1/premium/types` lists the types; `?type=card` filters, and type words in a search
+  ("card design for a product list") rank pieces of that type first. Every search answer says `total` (how many
+  match), `shown`, `offset` and `more`. The Premium page has a matching "Browse by type" chip row (`?type=`).
 - **Discover:** 2,425 live websites we link to but do not copy, each with a one-line style note in our own
   words. A motion filter lists the ones that use 3D, GSAP, Lottie, page transitions or smooth scrolling.
+  A Discover card whose site is already in Premium (the credited site of a piece, or a top site) is a duplicate, so
+  the start-up filter hides it (`in_premium` in `packages/core/src/services/discoverQuality.ts`), again after a
+  restore; Premium shows that site with its credit and link. New pieces' sources are hidden at the next start.
 
 **Parts first.** An agent first gets a set of references, each with a one-line look, a picture link and
 a list of its sections (hero, form, footer, colours, type…) with their sizes in tokens. It then asks for
@@ -176,7 +186,7 @@ MCP tools (all read-only):
 | `preview_references` | Light previews and section lists of several references (see "Parts first") |
 | `get_sections` | Only the chosen sections, inside a token budget |
 | `search_discover` | `query, tag, motion, limit, offset, compact`: Discover cards with their style line |
-| `search_premium` | `need, trigger, section, phone, limit`: premium pieces that fit a need, with guide and credit |
+| `search_premium` | `catalogue, need, type, trigger, section, phone, pattern, limit, offset, key`: the catalogue, or premium pieces that fit a need, with types, guide, credit and the total that match |
 
 Connect over HTTP (any MCP client that supports streamable HTTP):
 

@@ -43,7 +43,8 @@ if ((process.env.DIL_DISCOVER_SYNC ?? 'true') !== 'false') {
         console.log(`discover ${r.gallery}: ${r.created.length} added, ${r.approved.length} approved, ${r.existing.length} already there, ${r.failed.length} failed`);
       }
       console.log(`discover previews: ${await fillLinkPreviews(rt.ctx())} checked`);
-      // The owner's premium filter: hide (archive) dead cards, and older or builder-hosted ones that also look weak.
+      // The owner's premium filter: hide (archive) dead cards, older or builder-hosted ones that also look weak, and
+      // sites already in Premium (a duplicate there, shown with credit and link; new pieces' sources are hidden here too).
       if ((process.env.DIL_DISCOVER_FILTER ?? 'true') !== 'false') {
         const f = await applyPremiumFilter(rt.ctx());
         console.log(`discover premium filter: ${f.archived_total} hidden, ${f.kept} kept, ${f.not_checked_yet} not checked yet`);

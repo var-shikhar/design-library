@@ -2,6 +2,8 @@ import type { Ctx } from '../context.ts';
 import { many, one } from '../db/index.ts';
 import { review } from './curation.ts';
 import { LAPA_POSITION } from '../recreate/galleryPositions.ts';
+import { PREMIUM_DEMOS, premiumCredit } from '../recreate/premiumDemos.ts';
+import { PREMIUM_SITES } from '../recreate/premiumSites.ts';
 
 /**
  * The premium filter for Discover, as a dry run: it sorts the live link-out cards into keep and would-hide,
@@ -10,7 +12,7 @@ import { LAPA_POSITION } from '../recreate/galleryPositions.ts';
  * WebGL pages. A card is never hidden for being 3D. Hiding, when the owner agrees, archives a card; it is not deleted.
  */
 
-export type HideReason = 'dead' | 'old' | 'builder' | 'taken_over';
+export type HideReason = 'dead' | 'old' | 'builder' | 'taken_over' | 'in_premium';
 
 export interface QualityInput {
   url: string;
@@ -41,6 +43,35 @@ export const TAKEN_OVER: Record<string, string> = {
   'marcoicecream.com': 'The address no longer shows the ice cream shop: on 26 Dec 2026 it showed a gambling page, and later a plain refusal.',
 };
 
+/**
+ * Hosts that are never a site match for the in-Premium rule: social, video, code and design-community sites, and
+ * free builder hosts, where one address holds many unrelated sites (a reel credit is not the site itself).
+ */
+const NOT_A_SITE = ['instagram.com', 'youtube.com', 'youtu.be', 'vimeo.com', 'tiktok.com', 'x.com', 'twitter.com', 'github.com', 'codepen.io',
+  'dribbble.com', 'behance.net', 'webflow.io', 'framer.website', 'linkedin.com', 'facebook.com', 'pinterest.com', 'medium.com'];
+const sharedHost = (h: string) => NOT_A_SITE.some((b) => h === b || h.endsWith(`.${b}`));
+
+/**
+ * Discover sites whose design is already in Premium, by host, with the Premium pieces that cover each: the credited
+ * site of every Premium piece and every top site shown in Premium. A Discover card at one of these is a duplicate
+ * of Premium, which shows the same site with its credit and link, so it is hidden from Discover at every start
+ * (even after a restore). It derives from the Premium catalogue, so a new piece's source is hidden at the next start.
+ */
+export function premiumHosts(): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  const add = (url: string | undefined, label: string) => {
+    const h = url ? hostOf(url) : '';
+    if (!h || sharedHost(h)) return;
+    (out[h] ??= []).includes(label) || out[h]!.push(label);
+  };
+  for (const d of PREMIUM_DEMOS) add(premiumCredit(d).site?.url, `${d.title} (${d.key})`);
+  for (const st of PREMIUM_SITES) add(st.url, `top site ${st.name}${st.piece ? `, with our piece ${st.piece}` : ''}`);
+  return out;
+}
+let hostsCache: Record<string, string[]> | null = null;
+/** premiumHosts(), worked out once per process (the Premium catalogue is code, so it only changes with a deploy). */
+const PREMIUM_HOSTS = () => (hostsCache ??= premiumHosts());
+
 /** Lapa Ninja started listing sites in 2016; its long categories run newest first back to then. */
 const GALLERY_START = 2016;
 const NOW = 2026;
@@ -51,10 +82,12 @@ const LONG_CATEGORY = 20;
 const hostOf = (u: string) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
 export const positionKey = (u: string) => u.trim().toLowerCase().split(/[?#]/)[0]!.replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
 
-export function judgeCard(c: QualityInput, positions: Record<string, [string, number, number]> = LAPA_POSITION): QualityVerdict {
+export function judgeCard(c: QualityInput, positions: Record<string, [string, number, number]> = LAPA_POSITION, inPremium: Record<string, string[]> = PREMIUM_HOSTS()): QualityVerdict {
   const checked = !!c.preview;
   const takenOver = TAKEN_OVER[hostOf(c.url)];
   if (takenOver) return { verdict: 'hide', reason: 'taken_over', why: takenOver, checked };
+  const covered = inPremium[hostOf(c.url)];
+  if (covered?.length) return { verdict: 'hide', reason: 'in_premium', why: `Already in Premium, which shows this site with its credit and link: ${covered.join('; ')}.`, checked };
   const note = c.preview?.note ?? '';
   const status = /HTTP (\d{3})/.exec(note)?.[1];
   if (status && (status === '404' || status === '410' || status.startsWith('5'))) {
@@ -117,7 +150,7 @@ async function liveLinkOuts(ctx: Ctx) {
 
 function sortCards(rows: any[]) {
   const keep: DryRunCard[] = [];
-  const hide: Record<HideReason, DryRunCard[]> = { dead: [], old: [], builder: [], taken_over: [] };
+  const hide: Record<HideReason, DryRunCard[]> = { dead: [], old: [], builder: [], taken_over: [], in_premium: [] };
   let unchecked = 0;
   for (const r of rows as any[]) {
     const v = judgeCard({ url: r.url, tags: r.tags ?? [], preview: r.link_preview && typeof r.link_preview === 'object' ? r.link_preview : null });
@@ -132,7 +165,7 @@ export async function premiumDryRun(ctx: Ctx, opts: { sample?: number } = {}) {
   const n = Math.min(Math.max(opts.sample ?? 20, 1), 100);
   const rows = await liveLinkOuts(ctx);
   const { keep, hide, unchecked } = sortCards(rows as any[]);
-  const hideCount = hide.dead.length + hide.old.length + hide.builder.length + hide.taken_over.length;
+  const hideCount = hide.dead.length + hide.old.length + hide.builder.length + hide.taken_over.length + hide.in_premium.length;
   // The hide sample takes from each reason in turn, so every kind of cut shows up.
   const pools = (Object.keys(hide) as HideReason[]).map((k) => spread(hide[k], n));
   const hideSample: DryRunCard[] = [];
@@ -142,7 +175,7 @@ export async function premiumDryRun(ctx: Ctx, opts: { sample?: number } = {}) {
     total: rows.length,
     keep: keep.length,
     hide: hideCount,
-    hide_by_reason: { dead: hide.dead.length, old: hide.old.length, builder: hide.builder.length, taken_over: hide.taken_over.length },
+    hide_by_reason: { dead: hide.dead.length, old: hide.old.length, builder: hide.builder.length, taken_over: hide.taken_over.length, in_premium: hide.in_premium.length },
     not_checked_yet: unchecked,
     kept_sample: spread(keep, n),
     hidden_sample: hideSample,
@@ -161,18 +194,19 @@ const LAST_RUN = 'discover.premium_filter_last';
 export async function applyPremiumFilter(ctx: Ctx) {
   const rows = await liveLinkOuts(ctx);
   const { keep, hide, unchecked } = sortCards(rows as any[]);
-  const marked = [...hide.taken_over, ...hide.dead, ...hide.old, ...hide.builder];
+  const marked = [...hide.taken_over, ...hide.in_premium, ...hide.dead, ...hide.old, ...hide.builder];
   const before = marked.length ? new Set((await many(ctx.db,
     `SELECT DISTINCT target_id FROM review_events WHERE target_type = 'reference' AND to_status = 'archived' AND target_id = ANY($1)`,
     [marked.map((c) => c.id)])).map((r: any) => r.target_id)) : new Set<string>();
-  const archived: Record<HideReason, number> = { dead: 0, old: 0, builder: 0, taken_over: 0 };
+  const archived: Record<HideReason, number> = { dead: 0, old: 0, builder: 0, taken_over: 0, in_premium: 0 };
   let skipped = 0, failed = 0;
   for (const c of marked) {
-    // A taken-over site is hidden again even after a restore: its link is no longer safe to show.
-    if (before.has(c.id) && c.reason !== 'taken_over') { skipped++; continue; }
+    // A taken-over site is hidden again even after a restore: its link is no longer safe to show. A site already
+    // in Premium is hidden again too: Premium shows it with its credit and link, so the Discover card is a duplicate.
+    if (before.has(c.id) && c.reason !== 'taken_over' && c.reason !== 'in_premium') { skipped++; continue; }
     try { await review(ctx, 'reference', c.id, 'archive', `Premium filter: ${c.why}`); archived[c.reason!]++; } catch { failed++; }
   }
-  const result = { at: new Date().toISOString(), checked_cards: rows.length, archived, archived_total: archived.dead + archived.old + archived.builder + archived.taken_over,
+  const result = { at: new Date().toISOString(), checked_cards: rows.length, archived, archived_total: archived.dead + archived.old + archived.builder + archived.taken_over + archived.in_premium,
     kept: keep.length, not_checked_yet: unchecked, skipped_restored: skipped, failed };
   await ctx.db.query(`INSERT INTO settings (key, value, updated_at) VALUES ($1, $2::jsonb, now())
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`, [LAST_RUN, JSON.stringify(result)]);

@@ -206,3 +206,19 @@ test('MCP over HTTP uses the caller\'s API key', async () => {
     assert.equal((await app.inject({ method: 'GET', url: '/mcp', headers: { authorization: `Bearer ${key}` } })).statusCode, 405);
   } finally { await app.close(); }
 });
+
+test('search_premium gives the catalogue, filters by type and says how many match', async () => {
+  const cat: any = await client.callTool({ name: 'search_premium', arguments: { catalogue: true } });
+  assert.ok(!cat.isError, cat.content[0].text);
+  const md = cat.content[0].text as string;
+  for (const want of ['# Premium catalogue', '## By type', '## Every piece', '`record-wall`', 'https://adl.test/api/v1/premium/<key>/context']) assert.ok(md.includes(want), want);
+  const cards = await call(client, 'search_premium', { type: 'card' });
+  assert.equal(cards.error, false, cards.text);
+  assert.ok(cards.json.total >= 5 && cards.json.shown === cards.json.items.length);
+  assert.ok(cards.json.items.every((i: any) => i.types.includes('card')));
+  const need = await call(client, 'search_premium', { need: 'card design for a product list', limit: 2 });
+  assert.ok(need.json.total > 2 && need.json.shown === 2 && need.json.next_offset === 2, need.text.slice(0, 200));
+  assert.ok(['card', 'product-showcase'].some((t) => need.json.items[0].types.includes(t)));
+  assert.match(need.json.more, /offset=2/);
+  assert.ok(need.json.types.some((t: any) => t.id === 'card'));
+});

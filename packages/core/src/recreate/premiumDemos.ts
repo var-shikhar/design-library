@@ -8,6 +8,7 @@
  */
 
 import { PREMIUM_PATTERNS } from './premiumPatterns.ts';
+import { PREMIUM_TYPES, findPremiumType, premiumTypesInQuery, premiumTypesOf } from './premiumTypes.ts';
 
 export interface PremiumDemo {
   key: string;
@@ -436,14 +437,36 @@ export const PREMIUM_GUIDE: Record<string, PremiumGuide> = {
   'counted-sentence': { trigger: ['click', 'scroll', 'cursor'], patterns: ['instant-answer', 'one-in-focus'], use_for: 'An index, catalogue or rental, library or shop home whose menu is written as one sentence with live counts after each word, where filters re-count with rolling numbers and the words filter one big picture with captions in its corners.', sections: ['menu', 'catalogue', 'project list', 'hero', 'navigation'], avoid_when: 'There are more than about six categories (the sentence gets too long), the counts cannot be kept true, or visitors need to compare many items side by side.', phone_cost: 'light', keywords: ['sentence menu', 'navigation', 'counts', 'superscript', 'odometer', 'rolling numbers', 'filters', 'chips', 'catalogue', 'index', 'rental', 'library', 'tools', 'corner captions', 'slideshow'] },
 };
 
-/** Find pieces by need: words in the query are matched against the guide and the piece's own description. */
-export function searchPremium(query: string, opts: { trigger?: string; section?: string; phone?: string; pattern?: string; limit?: number } = {}) {
+export interface PremiumSearchOptions { trigger?: string; section?: string; phone?: string; pattern?: string; type?: string; limit?: number; offset?: number }
+/** Paging facts that come with every search: how many pieces match in all, how many are in this answer, and how to get the rest. */
+export interface PremiumPageInfo {
+  total: number;
+  shown: number;
+  offset: number;
+  next_offset: number | null;
+  /** A plain hint on how to get the rest (the next offset, or a filter to narrow by). */
+  more: string;
+  /** The types the query words asked for (e.g. "card design" asks for card); pieces of those types rank first. */
+  types_asked: string[];
+}
+
+/**
+ * Find pieces by need: words in the query are matched against the guide, the piece's types and its own description.
+ * Types named in the query (by id, name or synonym, e.g. "cards", "pricing", "before and after") weigh strongly, so
+ * "card design for a product list" puts pieces typed card and product-showcase first. The answer is the page of
+ * results as an array (best first), with the paging facts (total, shown, offset, next_offset, more) on it.
+ */
+export function searchPremium(query: string, opts: PremiumSearchOptions = {}) {
   const words = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !STOP.has(w));
+  const asked = premiumTypesInQuery(query);
+  const typeFilter = opts.type ? (findPremiumType(opts.type)?.id ?? opts.type.toLowerCase()) : '';
   const out = PREMIUM_DEMOS.map((d) => {
     const g = PREMIUM_GUIDE[d.key];
+    const types = premiumTypesOf(d.key);
     const pats = g.patterns.map((id) => PREMIUM_PATTERNS.find((p) => p.id === id)!).filter(Boolean);
+    const typeNames = types.map((id) => PREMIUM_TYPES.find((t) => t.id === id)?.name ?? id);
     const hay = {
-      strong: [d.title, ...g.keywords, ...g.sections, ...g.trigger, ...pats.map((p) => p.name)].join(' ').toLowerCase(),
+      strong: [d.title, ...g.keywords, ...g.sections, ...g.trigger, ...pats.map((p) => p.name), ...typeNames].join(' ').toLowerCase(),
       weak: [d.summary, g.use_for, d.interaction, ...pats.flatMap((p) => p.keywords)].join(' ').toLowerCase(),
       main: (g.sections[0] ?? '').toLowerCase(),
     };
@@ -454,18 +477,31 @@ export function searchPremium(query: string, opts: { trigger?: string; section?:
       if (hit(hay.strong)) score += 3; else if (hit(hay.weak)) score += 1;
       if (stem.length >= 3 && hay.main.includes(stem)) score += 1; // the piece's main section fits best
     }
-    return { d, g, score };
+    // A type the query asks for counts strongly, most of all when it is the piece's main type.
+    for (const t of asked) if (types.includes(t)) score += types[0] === t ? 5 : 4;
+    return { d, g, types, score };
   })
     .filter((r) => !opts.trigger || r.g.trigger.includes(opts.trigger as PremiumTrigger))
     .filter((r) => !opts.section || r.g.sections.some((s) => s.includes(opts.section!.toLowerCase())))
     .filter((r) => !opts.phone || ORDER[r.g.phone_cost] <= (ORDER[opts.phone as keyof typeof ORDER] ?? 2))
     .filter((r) => !opts.pattern || r.g.patterns.includes(opts.pattern))
+    .filter((r) => !typeFilter || r.types.includes(typeFilter))
     .filter((r) => words.length === 0 || r.score > 0)
     .sort((a, b) => b.score - a.score);
-  return out.slice(0, opts.limit ?? 5).map((r) => ({ ...r.d, guide: r.g, url: premiumDemoUrl(r.d.key), score: r.score }));
+  const total = out.length;
+  const offset = Math.max(0, Math.floor(opts.offset ?? 0));
+  const page = out.slice(offset, offset + Math.max(1, opts.limit ?? 5));
+  const shown = page.length;
+  const next = offset + shown < total ? offset + shown : null;
+  const more = total === 0 ? 'Nothing matches. Try fewer or other words, or browse by type in the catalogue (GET /api/v1/premium/catalogue, or search_premium with catalogue true).'
+    : next === null ? (offset >= total ? `Offset ${offset} is past the end: ${total} match in all.` : `That is all ${total}.`)
+    : `Showing ${offset + 1}-${offset + shown} of ${total}. ${total - next} more: repeat with offset=${next} (or a bigger limit), or narrow with type=<id>, section= or pattern=.`;
+  const items = page.map((r) => ({ ...r.d, types: r.types, guide: r.g, url: premiumDemoUrl(r.d.key), score: r.score }));
+  const info: PremiumPageInfo = { total, shown, offset, next_offset: next, more, types_asked: asked };
+  return Object.assign(items, info);
 }
 const ORDER = { light: 0, medium: 1, heavy: 2 } as const;
-const STOP = new Set(['an', 'of', 'to', 'in', 'on', 'my', 'we', 'it', 'is', 'be', 'or', 'me', 'us', 'the', 'and', 'for', 'with', 'that', 'this', 'effect', 'want', 'need', 'something', 'like', 'page', 'website', 'site', 'component']);
+const STOP = new Set(['an', 'of', 'to', 'in', 'on', 'my', 'we', 'it', 'is', 'be', 'or', 'me', 'us', 'the', 'and', 'for', 'with', 'that', 'this', 'effect', 'want', 'need', 'something', 'like', 'page', 'website', 'site', 'component', 'components', 'design', 'designs', 'ui']);
 
 /**
  * Looks: every premium piece can be re-dressed as a different kind of site with ?v=1..6 on its page. A look changes

@@ -175,3 +175,27 @@ test('the premium filter archives weak cards once, a restore sticks, and a sync 
   const dry = (await import('#core/services/discoverQuality.ts')).premiumDryRun;
   assert.equal((await dry(ctx(ANONYMOUS))).last_run !== null, true);
 });
+
+test('a Discover card whose site is already in Premium is hidden as in_premium, and stays hidden after a restore', async () => {
+  const { applyPremiumFilter, premiumDryRun } = await import('#core/services/discoverQuality.ts');
+  const dup = await addLinkOut(ctx(curator), { name: 'Cosmos', url: 'https://www.cosmos.so/', description: 'A picture search site whose idea is already a Premium piece.' }, { inspect: false });
+  const other = await addLinkOut(ctx(curator), { name: 'Unrelated studio', url: 'https://unrelated-studio.example/', description: 'A studio site with no Premium piece.' }, { inspect: false });
+  for (const id of [dup.id, other.id]) await review(ctx(curator), 'reference', id, 'approve', 'test');
+  const live = JSON.stringify({ image: 'https://cdn.example/og.png', frameable: false, checked_at: '2026-12-18T00:00:00Z' });
+  for (const id of [dup.id, other.id]) await db.query(`UPDATE "references" SET analysis = jsonb_set(analysis, '{link_preview}', $2::jsonb) WHERE id=$1`, [id, live]);
+  const dry = await premiumDryRun(ctx(ANONYMOUS), { sample: 50 });
+  assert.ok(dry.hide_by_reason.in_premium >= 1);
+  assert.ok(dry.hidden_sample.some((c) => c.id === dup.id && c.reason === 'in_premium' && /Search cloud/.test(c.why)));
+  const status = async (id: string) => (await db.query(`SELECT status FROM "references" WHERE id=$1`, [id])).rows[0].status;
+  const first = await applyPremiumFilter(ctx());
+  assert.ok(first.archived.in_premium >= 1);
+  assert.equal(await status(dup.id), 'archived');
+  assert.equal(await status(other.id), 'approved');
+  assert.equal((await listDiscover(ctx(ANONYMOUS), { query: 'Cosmos' })).items.some((c: any) => c.id === dup.id), false);
+  // Restored by hand, it is still a duplicate of Premium, so the next start hides it again.
+  await review(ctx(curator), 'reference', dup.id, 'restore');
+  await review(ctx(curator), 'reference', dup.id, 'approve', 'restored');
+  const second = await applyPremiumFilter(ctx());
+  assert.equal(await status(dup.id), 'archived');
+  assert.ok(second.archived.in_premium >= 1);
+});
