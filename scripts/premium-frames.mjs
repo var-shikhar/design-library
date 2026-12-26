@@ -403,6 +403,21 @@ const SPECS = {
     async (p) => { await p.mouse.up(); await wait(700); await p.mouse.move(W * .7, H * .5, { steps: 8 }); await p.mouse.down(); await wait(620); },
     async (p) => { await p.mouse.up(); await wait(200); for (const [x, y] of [[.62, .78], [.86, .36], [.52, .2]]) { await p.mouse.move(W * x, H * y, { steps: 4 }); await p.mouse.down(); await wait(560); await p.mouse.up(); await wait(120); } const c = await centre(p, '#pass'); await p.mouse.move(c[0], c[1] + 30, { steps: 4 }); await wait(500); },
   ] },
+  'three-make-one': { first: 1500, acts: [
+    async (p) => { const c = await centre(p, '#board .cell', 7); await path(p, [c], 12); await wait(700); },
+    async (p) => { const c = await centre(p, '#board .cell', 7); await p.mouse.click(c[0], c[1]); await wait(2400); },
+    async (p) => { const a = await centre(p, '#board .cell', 0); await p.mouse.click(a[0], a[1]); await wait(500); const c = await centre(p, '#board .cell', 13); await path(p, [c], 10); await wait(300); await p.mouse.click(c[0], c[1]); await wait(2700); await path(p, [[W * .2, H * .9]], 6); await wait(400); },
+  ] },
+  'brace-yourself': { first: 1500, acts: [
+    async (p) => { const c = await centre(p, '#ready'); await p.mouse.move(c[0], c[1]); await p.mouse.down(); await p.waitForFunction(() => /translate/.test(document.getElementById('gate').style.transform), null, { timeout: 5000 }); await wait(260); },
+    async (p) => { await p.mouse.up(); await wait(1300); },
+    async (p) => { await p.mouse.move(W * .75, H * .5); await p.mouse.down(); await p.mouse.move(W * .3, H * .5, { steps: 10 }); await p.mouse.up(); await wait(140); },
+  ] },
+  'layer-the-park': { first: 1500, acts: [
+    async (p) => { const c = await centre(p, '#tg button', 0); await p.mouse.click(c[0], c[1]); await wait(650); },
+    async (p) => { await p.keyboard.press('2'); await p.keyboard.press('3'); await wait(1600); },
+    async (p) => { await p.keyboard.press('4'); await p.keyboard.press('5'); await wait(1500); await p.keyboard.press(' '); await wait(260); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

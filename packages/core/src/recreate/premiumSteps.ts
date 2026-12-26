@@ -486,6 +486,27 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Press and hold: a ring fills as the stamp comes down; let go and it prints there, slightly turned, in wet ink that dries.',
     'Each print knocks the pass so it sways, the tally counts up and Clear sheet lifts every stamp off.',
   ],
+  'three-make-one': [
+    'A 5 by 4 board of soil squares with a few seeds, sprouts, herb pots and a raised bed already growing, a dashed ring marked "try here" and the next seed packet in the tray below.',
+    'Point at an empty square: a faint copy of the packet appears, the pieces that would join lean toward it and a tag says what it would grow into.',
+    'Click to plant: three or more of the same stage that touch slide into that square and it pops up one stage with a burst of leaves; merges chain, so the first seed grows into a raised bed.',
+    'The score, the stage ladder and the next packet update; make three raised beds touch and they become a greenhouse, which fills the harvest counter.',
+    'Arrow keys and Enter plant too, Reset plot restores the board, and the tool strips at the edges slide with the scroll wheel.',
+  ],
+  'brace-yourself': [
+    'A sky-blue gate asks "This page gets windy. Ready?" above two big pills, Ready and Calm please, and three comfort toggles that change the text size and contrast at once.',
+    'Press and hold Ready: the word stretches letter by letter toward "Reaaaaaaaaady" while orange fills the pill from left to right; let go early and it snaps back.',
+    'Hold until it is full: the gate blows away like a flag with streamers, the first kite card fills the screen and the toggles move to the top right.',
+    'Drag sideways, scroll or press an arrow: each step is a hard cut to the next of twelve kites with a fast wipe, streamers, a new count and a turn of the wind dial.',
+    'Calm please, or Less motion at any time, shows all twelve kites as a still, even grid with no cuts.',
+  ],
+  'layer-the-park': [
+    'A drawn park at golden hour stands still, with five round toggles below it (Birds, Fountain, Bikes, Picnic chat and Wind) and a Mix counter at 0 of 5.',
+    'Press a toggle or its number key: its layer joins the picture, such as birds flying in to the trees and hopping on the lawn with little notes, or the fountain\'s jets rising with ripples.',
+    'Add more: bikes roll along the path calling "ding", picnic blankets pop onto the grass with chat bubbles, and wind sways the trees, flaps the flag, blows leaves and lifts a kite.',
+    'Press Space or click the bandstand to ring its bell, which swings and sends out rings; Sound on adds a soft loop made in code for each layer.',
+    'Press a toggle again to stop its layer, or Clear mix to return to the still park.',
+  ],
 };
 
 /** How many still frames each piece has. */
