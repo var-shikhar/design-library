@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Many hands · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--paper:var(--v-bg,#efe6d6);--ink:var(--v-fg,#2a2420);--clay:var(--v-acc,#c45a35);--glaze:var(--v-acc,#2f5d8c);--soft:var(--v-muted,#8a7a68)}
+body{background:var(--paper);color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none}
+#wall{position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:manipulation}
+.side{position:fixed;z-index:3;left:clamp(18px,4.6vw,72px);top:clamp(70px,15vh,150px);width:clamp(240px,29vw,430px);pointer-events:none}
+.side .mono{margin:0;color:var(--clay);opacity:.95}
+.side h1{margin:clamp(10px,2vh,20px) 0 0;font:800 clamp(38px,5.1vw,84px)/.9 'Inter Tight',sans-serif;letter-spacing:-.045em;text-transform:lowercase}
+.side h1 em{font-style:normal;color:var(--clay)}
+.note{margin:clamp(14px,2.4vh,24px) 0 0;max-width:34ch;font:400 clamp(13px,1.05vw,16px)/1.5 'Inter Tight',sans-serif;opacity:.78}
+.count{margin-top:clamp(18px,4vh,44px);display:flex;align-items:flex-end;gap:14px}
+.num{display:flex;font:800 clamp(64px,8.4vw,140px)/.82 'Inter Tight',sans-serif;letter-spacing:-.05em;color:var(--ink);height:.82em;overflow:hidden}
+.num .d{display:flex;justify-content:center;align-items:flex-start;height:.82em;overflow:hidden;transition:width .7s cubic-bezier(.2,.9,.2,1)}
+.num .d i{display:flex;flex-direction:column;align-items:center;font-style:normal;transition:transform .7s cubic-bezier(.2,.9,.2,1)}
+.num .d i b{display:block;height:.82em;font-weight:inherit}
+.lab{padding-bottom:.4em;font:500 11px/1.45 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;max-width:15ch}
+.lab b{display:block;color:var(--clay);font-weight:600}
+.years{position:fixed;z-index:4;left:38vw;right:clamp(18px,3.4vw,52px);top:clamp(64px,11vh,110px);display:flex;align-items:flex-end;gap:clamp(4px,.6vw,10px)}
+.years .t{margin-right:auto;padding-bottom:9px;font:500 11px/1.3 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.6;white-space:nowrap}
+.chip{appearance:none;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:inherit;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.06em}
+.chip .bar{width:clamp(18px,2.2vw,30px);background:color-mix(in srgb,var(--ink) 16%,transparent);border-radius:3px 3px 0 0;transition:background .3s,transform .3s;transform-origin:50% 100%}
+.chip span{padding:7px clamp(5px,.6vw,9px);border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:99px;transition:background .3s,color .3s,border-color .3s}
+.chip.all span{padding:7px 12px}
+.chip.on span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.on .bar{background:var(--clay);transform:scaleY(1.08)}
+.chip.lock::after{content:'';position:absolute;left:50%;bottom:-10px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--clay)}
+.chip:focus-visible span{outline:2px solid var(--clay);outline-offset:3px}
+#tag{position:fixed;z-index:6;left:0;top:0;pointer-events:none;padding:10px 13px 11px;border-radius:12px;background:var(--ink);color:var(--paper);min-width:150px;opacity:0;transform:translateY(6px) scale(.96);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.2,1);box-shadow:0 14px 30px -12px rgba(0,0,0,.45)}
+#tag.on{opacity:1;transform:none}
+#tag b{display:block;font:700 16px/1.1 'Inter Tight',sans-serif;letter-spacing:-.01em}
+#tag span{display:block;margin-top:4px;font:400 13px/1.3 'Inter Tight',sans-serif;opacity:.82}
+#tag small{display:flex;align-items:center;gap:7px;margin-top:7px;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+#tag small i{width:8px;height:8px;border-radius:50%;background:var(--clay)}
+#tag::after{content:'';position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.chrome{color:var(--soft);z-index:5}
+.chrome .row:first-child{justify-content:flex-end}
+.chrome .row:first-child span:first-child{display:none}
+@media (max-width:1120px){.years .t{display:none}.years{justify-content:flex-end}.chip{font-size:10px}.chip span{padding:6px 5px}}
+@media (max-width:760px){
+  .side{top:56px;width:auto;right:18px}.side h1{font-size:38px}.note{display:none}
+  .count{position:fixed;right:18px;top:60px;margin:0;flex-direction:column;align-items:flex-end;gap:4px}.num{font-size:54px}.lab{text-align:right;padding:0}
+  .years{left:14px;right:14px;top:auto;bottom:64px;overflow-x:auto}.years .t{display:none}
+}
+</style>
+</head>
+<body data-credit-site="Selfmade" data-credit-url="https://www.beselfmade.co/" data-hint="Point at a year, or at a face" data-tone="light" data-v-ownbg>
+<canvas id="wall" data-v-keep aria-label="A crowd of drawn faces, one for each person who shaped the studio; choosing a year lights the people who joined that year"></canvas>
+<div class="side">
+  <p class="mono" data-v="brand">Lorem Clay Studio</p>
+  <h1 data-v="h1">Ten years<br><em>of kiln fires.</em></h1>
+  <p class="note">Nobody throws a studio alone. These are the people who wedged, fired, glazed, taught, packed and kept turning up. Point at a year to see who joined, or at a face to meet them.</p>
+  <div class="count"><div class="num" id="num" aria-live="polite"></div><div class="lab" id="lab"></div></div>
+</div>
+<div class="years" id="years"><span class="t">Who joined when</span></div>
+<div id="tag" aria-hidden="true"><b></b><span></span><small><i></i><em></em></small></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span><span>Pots · Classes · Visit</span></div>
+  <div class="row"><span>(54) Many hands</span><span>Point at a year</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/many-hands.js"></script>
+</body>
+</html>

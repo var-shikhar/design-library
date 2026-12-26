@@ -67,6 +67,21 @@ const SPECS = {
     async (p) => { const t = await centre(p, '.tab', 2); await p.mouse.click(t[0], t[1]); await wait(820); },
     async (p) => { await wait(1300); const r = await centre(p, '.row', 2); await path(p, [r], 10); await wait(1300); },
   ] },
+  'many-hands': { first: 1500, acts: [
+    async (p) => { const c = await centre(p, '.chip', 1); await path(p, [c], 10); await wait(1100); },
+    async (p) => { await path(p, [[W * .67, H * .58]], 12); await wait(900); },
+    async (p) => { const c = await centre(p, '.chip', 9); await path(p, [c], 10); await p.mouse.click(c[0], c[1]); await wait(1100); },
+  ] },
+  'signal-from-noise': { first: 1500, acts: [
+    async (p) => { await wheel(p, 780); await wait(1500); },
+    async (p) => { await wheel(p, 410); await wait(2600); },
+    async (p) => { await wheel(p, 1190); await wait(2800); },
+  ] },
+  'clear-skies': { first: 1500, acts: [
+    async (p) => { await wheel(p, 700); await wait(1400); },
+    async (p) => { await wheel(p, 640); await wait(1500); },
+    async (p) => { await wheel(p, 900); await wait(1900); await path(p, [[W * .3, H * .75], [W * .45, H * .82]], 10); await wait(500); },
+  ] },
   'sound-fan': { first: 800, acts: [
     async (p) => { await wheel(p, 700); await wait(1500); },
     async (p) => { await p.mouse.move(330, 150); await path(p, [[560, 40], [860, 150]], 9); await wait(40); },

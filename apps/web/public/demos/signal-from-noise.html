@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal from noise · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#0e1730);--fg:var(--v-fg,#f2ede1);--hot:var(--v-acc,#ef4b3a);--wheat:var(--v-muted,#e9c46a)}
+body{background:var(--bg);color:var(--fg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:1}
+.intro{position:fixed;z-index:3;left:clamp(18px,5vw,80px);top:clamp(70px,13vh,130px);max-width:min(760px,86vw);pointer-events:none}
+.yr{display:inline-block;padding:6px 10px;border:1.5px solid currentColor;font:600 12px/1 'Space Grotesk',monospace;letter-spacing:.18em}
+.yr b{color:var(--hot);font-weight:600;margin-right:8px}
+.intro h1{margin:clamp(14px,2.4vh,26px) 0 0;font:700 clamp(46px,7.2vw,124px)/.86 'Inter Tight',sans-serif;letter-spacing:-.05em;text-transform:uppercase}
+.intro h1 em{font-style:normal;color:var(--wheat)}
+.intro p{margin:clamp(14px,2.4vh,24px) 0 0;max-width:46ch;font:400 clamp(14px,1.15vw,17px)/1.5 'Inter Tight',sans-serif;opacity:.78}
+.ch{position:fixed;z-index:3;left:clamp(18px,5vw,80px);top:clamp(80px,17vh,170px);width:min(40vw,560px);pointer-events:none;opacity:0;will-change:transform,opacity}
+.ch .mono{margin:0;opacity:.62}
+.ch h2{margin:clamp(14px,2.6vh,28px) 0 0;font:600 clamp(30px,3.7vw,62px)/.98 'Inter Tight',sans-serif;letter-spacing:-.035em}
+.ch h2 .st{color:var(--hot);transition:color .2s}
+.ch h2 .st.px{color:transparent}
+.ch .fig{margin:clamp(18px,3.4vh,36px) 0 0;display:flex;align-items:baseline;gap:12px;font:500 12px/1.4 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase}
+.ch .fig b{font:600 clamp(26px,2.4vw,38px)/1 'Space Grotesk',monospace;letter-spacing:-.02em;color:var(--hot);font-variant-numeric:tabular-nums}
+.ch .cap{margin:10px 0 0;max-width:38ch;font:400 clamp(13px,1.05vw,16px)/1.5 'Inter Tight',sans-serif;opacity:.8}
+.ch .src{margin:14px 0 0;font:500 10px/1.4 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.5}
+.key{position:fixed;z-index:3;right:clamp(18px,3.4vw,52px);top:clamp(62px,10vh,100px);display:flex;gap:16px;align-items:center;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
+.key i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.key .y i{background:var(--hot)}.key .n i{background:var(--wheat)}
+.key .pl{padding:5px 8px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);border-radius:99px;opacity:.75}
+#tip{position:fixed;z-index:6;left:0;top:0;pointer-events:none;padding:9px 12px 10px;border-radius:8px;background:var(--fg);color:var(--bg);opacity:0;transform:translateY(4px);transition:opacity .18s,transform .2s;font:400 13px/1.35 'Inter Tight',sans-serif;white-space:nowrap}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+#tip small{display:block;margin-top:5px;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+.chrome{color:var(--fg);opacity:.55;z-index:5}
+.chrome .row:first-child{visibility:hidden}
+@media (max-width:760px){.ch{width:auto;right:18px;top:64px}.ch .cap{display:none}.key{top:auto;bottom:64px;left:18px;right:auto}.intro h1{font-size:44px}}
+</style>
+</head>
+<body data-credit-site="thoughtbot healthcare report" data-credit-url="https://thoughtbot.com/healthcare-software-delivery-report" data-hint="Scroll through the findings" data-tone="dark" data-v-ownbg>
+<canvas id="fx" data-v-keep aria-label="Two hundred and forty dots, one per farm in the survey, that gather into each chapter's figure"></canvas>
+<div class="intro" id="intro">
+  <span class="yr"><b>●</b>Field report 2026</span>
+  <h1 data-v="h1">The state of<br><em>small farms.</em></h1>
+  <p>Lorem Growers Co-op asked 240 small farms how the year went. Every dot below is one of them. Scroll and watch them answer.</p>
+</div>
+<section class="ch"><p class="mono">01 / 03 · Weather</p><h2>Seven in ten farms say <span class="st">drought</span> changed what they plant.</h2><p class="fig"><b>170</b>of 240 farms</p><p class="cap">Changed at least one crop after a dry season, most often to something that needs less water.</p><p class="src">Lorem Growers survey, spring 2026 · Figures are placeholders</p></section>
+<section class="ch"><p class="mono">02 / 03 · Money</p><h2>More than half carry <span class="st">debt</span> they expect to keep past 2030.</h2><p class="fig"><b>130</b>of 240 farms</p><p class="cap">Owe more now than five years ago, mostly on machines and land.</p><p class="src">Lorem Growers survey, spring 2026 · Figures are placeholders</p></section>
+<section class="ch"><p class="mono">03 / 03 · People</p><h2>One in three farmers works the land <span class="st">alone</span>.</h2><p class="fig"><b>79</b>of 240 farms</p><p class="cap">Have no regular help in the field from family, staff or neighbours.</p><p class="src">Lorem Growers survey, spring 2026 · Figures are placeholders</p></section>
+<div class="key"><span class="y"><i></i>Said yes</span><span class="n"><i></i>Said no</span><span class="pl">Figures are placeholders</span></div>
+<div id="tip" aria-hidden="true"><b></b><span></span><small>One dot = one farm</small></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(55) Signal from noise</span><span>Scroll through the findings</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/signal-from-noise.js"></script>
+</body>
+</html>

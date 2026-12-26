@@ -327,6 +327,24 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Pick another section (a tab, the wheel or the arrow keys): the rows lift away and the underline slides to the new tab.',
     'The new rows come in one after another: the name appears, the dotted leader runs to the price and the price is stamped down with a ring; house picks get a red seal.',
   ],
+  'many-hands': [
+    'A crowd of drawn faces fills a honeycomb beside a big 126 counter, with a row of year chips above it, each with a small bar for how many joined.',
+    'Point at a year chip: the people who joined that year lift with a ring and keep their colour, the rest fade to pencil outlines, and the counter rolls to that year.',
+    'Point at a face: a tag gives a made-up name, role, team and years, and dotted lines curve to the rest of that team.',
+    'Click a chip to keep it, step through the years with the arrow keys or the wheel, and choose All to bring everyone back in colour.',
+  ],
+  'signal-from-noise': [
+    'A dark page shows the report title over 240 dots laid out as furrow rows of a field, with a key and a note that the figures are placeholders.',
+    'Scroll: the dots lift and scatter, then pack into a dot-matrix of the first figure while the claim slides in with its loaded word in chunky pixels.',
+    'As the dots settle, the word sharpens into clean type, red rises through the figure to the share that said yes, and the count beside the claim climbs.',
+    'Keep scrolling: the dots break up and form the next figure; scroll back and it all runs in reverse. Point at a dot to see its farm and answer.',
+  ],
+  'clear-skies': [
+    'A grey-lilac dawn: soft painted clouds hide most of the page, with the promise and a button on the left and the top of a card peeking from the cloud bank.',
+    'Scroll: the cloud layers part outward at different speeds, the sky warms to blue and the sun comes through as the card rises and straightens.',
+    'With the card fully in view, its bills tick off one by one, each amount is struck through and the unsettled total runs down to zero.',
+    'The card turns green and reads All square; move the pointer and nearby clouds drift aside. Scroll back and the clouds close in again.',
+  ],
 };
 
 /** How many still frames each piece has. */
