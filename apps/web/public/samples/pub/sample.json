@@ -1,0 +1,106 @@
+{
+  "id": "pub",
+  "title": "The Lamplighter · live music and quiz nights",
+  "industry": "Pub",
+  "business": "A made-up corner pub with a small stage, a fireplace, live music Thursday to Saturday, an open mic and a Tuesday quiz.",
+  "visitor_goal": "Feel the atmosphere, see what's on this week, then find the place.",
+  "motion_level": "bold",
+  "why_this_level": "A pub with live music sells a night out, so the site can be loud: a sign made of bulbs, a week that plays like a tape, a room you light up layer by layer and karaoke lines on an old TV. Motion still only answers the visitor (pointer, scroll, click), and the listings, food, hours and map stay readable and still.",
+  "palette": [
+    "#120d0b",
+    "#1e1612",
+    "#2a1f19",
+    "#ffb547",
+    "#ffd98a",
+    "#d4553a",
+    "#4fc1b0",
+    "#f5e8d2",
+    "#bba890"
+  ],
+  "type": "Syne 800 in capitals for headings and the sign, for a loud poster feel; Inter Tight for reading text; Space Grotesk for labels, times and counters.",
+  "sections": [
+    {
+      "name": "Header",
+      "purpose": "Name, links to each part of the night and a This week button.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain sticky bar on the night colour; the logo bulb glows softly."
+    },
+    {
+      "name": "Hero sign",
+      "purpose": "Make the name feel like a lit pub sign and invite play straight away.",
+      "piece": "dot-matrix-reveal",
+      "patterns": [
+        "living-headline",
+        "pointer-as-tool"
+      ],
+      "how": "The LED dots became warm bulbs on a dark board with a brass frame and a marquee border. The sign starts lit (no reveal on load); bulbs near the pointer scatter on springs and burn white-hot, Flick the sign or a click switches it off and relights it in a wave, and the border chases only as you scroll. Scoped to a canvas inside the hero; a real h1 carries the name."
+    },
+    {
+      "name": "What's on",
+      "purpose": "See this week's events, night by night.",
+      "piece": "mixtape-meter",
+      "patterns": [
+        "scroll-scrubbed-reveal",
+        "living-headline",
+        "pointer-as-tool"
+      ],
+      "how": "The track list became the week's listings and the tape counter shows the day and time. A sticky frame inside a tall section turns its scroll progress into the tape position (no wheel capture): the reel turns, a poster, ticket stub, starburst, speaker card or note is slapped on the collage for each night, and the letters of THIS WEEK fill like level meters with peak lines; pointing at a letter pumps it. The Side button flips to next week."
+    },
+    {
+      "name": "The room",
+      "purpose": "Feel the atmosphere: lights, fire, band, crowd and quiz.",
+      "piece": "layer-the-park",
+      "patterns": [
+        "handle-it",
+        "instant-answer"
+      ],
+      "how": "The park became the pub's main room drawn in code; the five layers are festoon lights, the fire, the band, the crowd with chat bubbles and the quiz screen, switched by round toggles or keys 1 to 5 with a Mix counter. Lights start on so the room reads. Layers move on the input clock (only while the visitor moves, scrolls or clicks); the sound loops were left out."
+    },
+    {
+      "name": "Food",
+      "purpose": "Show the short menu and prices clearly.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain card grid with line icons and prices; only a warm glow on hover, because food choices need easy reading even on a loud site."
+    },
+    {
+      "name": "Quiz & open mic",
+      "purpose": "Explain the quiz and open mic nights in a playful voice.",
+      "piece": "sing-along-subtitles",
+      "patterns": [
+        "scroll-scrubbed-reveal",
+        "chapter-by-chapter"
+      ],
+      "how": "Same old TV with dusk gradient, orbs, scan lines and an extruded title (Quiz & Mic) in pub colours. The section's own scroll progress fills each line word by word with a hopping ball; the second language line became a short detail line. Prev and Next scroll the page to the end of a line. Words wipe one by one so a line can wrap on phones. The chime was dropped."
+    },
+    {
+      "name": "Find us",
+      "purpose": "Address, opening hours and how to get there.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain address, hours table and a still drawn map; finding the pub must be instant."
+    },
+    {
+      "name": "Footer",
+      "purpose": "Sample notice and design credits.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain dark footer; credits link each piece to its library page and name where its idea came from."
+    }
+  ],
+  "avoid": [
+    "Calm, corporate restraint that makes a music pub feel empty",
+    "Drink brands, drinking games or promotions that push alcohol",
+    "Motion that plays by itself or loops forever with nobody there",
+    "Burying this week's listings, hours or the address under effects",
+    "Sound that starts without the visitor turning it on",
+    "Low-contrast text over the glow: keep listings cream on near-black"
+  ],
+  "pieces_used": [
+    "dot-matrix-reveal",
+    "mixtape-meter",
+    "layer-the-park",
+    "sing-along-subtitles"
+  ]
+}

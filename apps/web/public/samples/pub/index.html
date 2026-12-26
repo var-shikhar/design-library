@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lamplighter · live music and quiz nights (sample site)</title>
+<meta name="description" content="A sample pub site from the design library: a made-up neighbourhood pub with live music and a quiz night.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#whatson">Skip to what's on</a>
+<p class="sample-bar">Sample site · The Lamplighter is a made-up pub, built to show which library designs suit a pub.</p>
+<header class="hdr">
+  <a class="logo" href="#top" aria-label="The Lamplighter, back to top">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4"/><path d="M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11z"/><path d="M12 28h8"/><path d="M14 16l2 3 2-3"/></svg>
+    <span>The Lamplighter</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="#whatson">What's on</a><a href="#room">The room</a><a href="#food">Food</a><a href="#quiz">Quiz &amp; mic</a><a href="#find">Find us</a>
+  </nav>
+  <a class="btn btn-glow" href="#whatson">This week</a>
+</header>
+
+<main>
+  <!-- HERO · dot-matrix-reveal: the name is a sign made of bulbs -->
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <h1 id="hero-h" class="sr">The Lamplighter</h1>
+    <div class="sign-wrap">
+      <canvas id="sign" aria-hidden="true"></canvas>
+    </div>
+    <div class="hero-copy wrap">
+      <p class="lede">A corner pub on Foundry Yard with a small stage, a big fire and a <em>quiz every Tuesday.</em> Live music Thursday to Saturday, open till late.</p>
+      <div class="actions">
+        <a class="btn btn-glow" href="#whatson">See what's on</a>
+        <button class="btn btn-line" type="button" id="flick">Flick the sign</button>
+      </div>
+    </div>
+    <p class="hint" aria-hidden="true">Move over the bulbs · press the switch</p>
+  </section>
+
+  <!-- WHAT'S ON · mixtape-meter: scrolling plays the week like a tape -->
+  <section class="whatson" id="whatson" aria-labelledby="wo-h">
+    <div class="wo-stick">
+      <div class="wo-grid wrap">
+        <div class="wo-left">
+          <div class="wo-nav">
+            <svg id="reel" viewBox="0 0 100 100" aria-hidden="true"></svg>
+            <div class="pills" aria-hidden="true"><span>Gigs</span><span>Quiz</span><span>Open mic</span><span>Sessions</span></div>
+          </div>
+          <canvas id="collage" aria-hidden="true"></canvas>
+          <p class="hint wo-hint" aria-hidden="true">Scroll to play the week · point at the letters</p>
+        </div>
+        <div class="wo-right">
+          <h2 id="wo-h">What's on <em>this week</em></h2>
+          <div class="count"><button type="button" class="side" id="side" aria-label="Show next week">Side A · this week</button><b id="tapeTime">MON</b></div>
+          <ol id="tracks" aria-label="Events this week"></ol>
+        </div>
+      </div>
+      <canvas id="meter" aria-hidden="true"></canvas>
+    </div>
+  </section>
+
+  <!-- THE ROOM · layer-the-park: switch the night on, layer by layer -->
+  <section class="room" id="room" aria-labelledby="room-h">
+    <div class="wrap room-head">
+      <p class="eyebrow">The room</p>
+      <h2 id="room-h">Build the night.</h2>
+      <p class="lede">Forty seats, a stage the size of a rug and a fire that's lit from October. Switch it on, one layer at a time.</p>
+    </div>
+    <div class="scene-wrap wrap">
+      <canvas id="scene" role="img" aria-label="A drawing of the pub's main room: a bar counter, a small stage, a fireplace and tables, with layers you can switch on."></canvas>
+      <div class="dock">
+        <div class="mix"><b>Mix <i id="mixN">0</i> / 5</b><span class="bars" id="mixBars"><span></span><span></span><span></span><span></span><span></span></span></div>
+        <div class="tg" id="toggles" role="group" aria-label="Layers"></div>
+        <button type="button" class="btn btn-line small" id="clearMix">All off</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOD · plain: a short list that's easy to read -->
+  <section class="food" id="food" aria-labelledby="food-h">
+    <div class="wrap">
+      <p class="eyebrow">Food · served 12:00 – 21:00</p>
+      <h2 id="food-h">Proper pub food, <em>nothing fussy.</em></h2>
+      <ul class="dishes">
+        <li><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 38h44l-4 10H12z"/><path d="M14 38c0-10 7-16 16-16s16 6 16 16"/><path d="M22 30h16"/></svg><h3>Steak &amp; onion pie</h3><p>Slow-cooked beef, onion gravy, mash and greens.</p><b>£15</b></li>
+        <li><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 34c6-10 16-14 26-12l12-6-2 12c4 2 6 6 6 6s-10 8-24 6c-8-1-14-3-18-6z"/><circle cx="40" cy="28" r="1.6"/></svg><h3>Fish, chips &amp; peas</h3><p>Crisp batter, crushed peas, tartare sauce.</p><b>£16</b></li>
+        <li><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 30h40"/><path d="M12 30c2 12 10 18 18 18s16-6 18-18"/><path d="M20 22c0-4 4-4 4-8M30 22c0-4 4-4 4-8M40 22c0-4 4-4 4-8"/></svg><h3>Soup of the day</h3><p>With bread from the bakery round the corner.</p><b>£7</b></li>
+        <li><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 26h40v6H10zM12 32h36l-2 6H14zM12 26c2-10 34-10 36 0"/><path d="M12 42h36"/></svg><h3>Lamplighter burger</h3><p>Smoked cheese, pickles, burger sauce, chips.</p><b>£15</b></li>
+        <li><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="22" cy="34" r="12"/><circle cx="38" cy="30" r="10"/><path d="M30 14c4 2 6 6 6 10"/></svg><h3>Bar snacks</h3><p>Sausage rolls, scotch eggs, salted nuts. For quiz nights.</p><b>from £4</b></li>
+        <li><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M14 46l8-30h16l8 30z"/><path d="M18 32h24"/><path d="M26 10c0 4 8 2 8 6"/></svg><h3>Sticky toffee pudding</h3><p>Toffee sauce, vanilla ice cream.</p><b>£7</b></li>
+      </ul>
+      <p class="note">Sunday roasts from 13:00. Tell us about allergies; there's always a vegetarian pie.</p>
+    </div>
+  </section>
+
+  <!-- QUIZ & MIC · sing-along-subtitles: karaoke lines on an old TV, filled as you scroll -->
+  <section class="quiz" id="quiz" aria-labelledby="quiz-h">
+    <h2 id="quiz-h" class="sr">Quiz night and open mic</h2>
+    <div class="quiz-stick">
+      <div class="tv">
+        <canvas id="scr" role="img" aria-label="An old TV screen in dusk colours with soft orbs and a big lettered title: Quiz and Mic."></canvas>
+        <div class="osd tl"><span id="mode">STOP ■</span><small>Tuesdays · Thursdays</small></div>
+        <div class="osd tr"><span id="clock">SP 0:00:00</span><small id="lineN">Line 1 / 5</small>
+          <span class="steps"><button type="button" id="prevLine" aria-label="Previous line">◀</button><button type="button" id="nextLine" aria-label="Next line">▶</button></span>
+        </div>
+        <div class="subs" aria-live="polite">
+          <p class="en"><span class="ly" id="enBase"></span><span class="ly fill" id="enFill" aria-hidden="true"></span><i id="ball"></i></p>
+          <p class="en2" id="en2"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIND US · plain -->
+  <section class="find" id="find" aria-labelledby="find-h">
+    <div class="wrap find-grid">
+      <div>
+        <p class="eyebrow">Find us</p>
+        <h2 id="find-h">Look for the sign on the corner.</h2>
+        <address><b>The Lamplighter</b><br>3 Foundry Yard, Northgate<br>Five minutes from Northgate station; bus 12 stops outside.</address>
+        <table class="hours">
+          <caption class="sr">Opening hours</caption>
+          <tbody>
+            <tr><th scope="row">Mon – Wed</th><td>12:00 – 23:00</td></tr>
+            <tr><th scope="row">Thu – Sat</th><td>12:00 – 00:30</td></tr>
+            <tr><th scope="row">Sunday</th><td>12:00 – 22:30</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Step-free through the yard door. Dogs welcome in the front bar.</p>
+      </div>
+      <svg class="map" viewBox="0 0 400 300" role="img" aria-label="A simple map: The Lamplighter is on the corner of Foundry Yard and Mill Road, five minutes from Northgate station.">
+        <rect width="400" height="300" rx="18" class="m-bg"/>
+        <path class="m-road" d="M0 120H400M210 0V300M0 250L210 120"/>
+        <path class="m-canal" d="M0 40C120 60 260 20 400 50"/>
+        <text x="300" y="112" class="m-t">Mill Road</text>
+        <text x="220" y="230" class="m-t">Foundry Yard</text>
+        <text x="20" y="34" class="m-t">Canal path</text>
+        <text x="30" y="280" class="m-t">To Northgate station</text>
+        <g class="m-pin" transform="translate(236 140)"><circle r="22" class="m-halo"/><circle r="9"/></g>
+      </svg>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="logo foot-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4"/><path d="M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11z"/><path d="M12 28h8"/><path d="M14 16l2 3 2-3"/></svg><span>The Lamplighter</span></p>
+      <p>3 Foundry Yard, Northgate · open every day</p>
+      <p class="small">Sample site. The Lamplighter, its bands, events, menu, address and map are made up; every drawing is made in code.</p>
+    </div>
+    <div class="credits">
+      <h2 class="label">Design credits</h2>
+      <ul>
+        <li><a href="/demos/dot-matrix-reveal.html">Dot matrix reveal</a> (hero sign) · idea from the reel "10 portfolio components that hit different" by charles.unemployed (<a href="https://www.instagram.com/reel/Dgdf7OCBXHL/" rel="noopener">reel</a>)</li>
+        <li><a href="/demos/mixtape-meter.html">Mixtape meter</a> (what's on) · idea from <a href="https://www.cassettemusic.com/" rel="noopener">Cassette</a></li>
+        <li><a href="/demos/layer-the-park.html">Layer the park</a> (the room) · idea from <a href="https://www.imreallyatrex.com/jam" rel="noopener">ImReallyATRex</a></li>
+        <li><a href="/demos/sing-along-subtitles.html">Sing-along subtitles</a> (quiz &amp; mic) · idea from <a href="https://www.malaproject.com/" rel="noopener">MÁLÀ Project</a></li>
+      </ul>
+      <p class="small">Our own versions of those ideas, from the design library's Premium pieces.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="util.js"></script>
+<script src="sign.js"></script>
+<script src="whatson.js"></script>
+<script src="room.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>
