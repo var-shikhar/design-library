@@ -37,6 +37,8 @@ import { premiumDryRun } from '#core/services/discoverQuality.ts';
 import { PREMIUM_SITES } from '#core/recreate/premiumSites.ts';
 import { PREMIUM_PATTERNS } from '#core/recreate/premiumPatterns.ts';
 import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumCredit, premiumDemoUrl, premiumLookUrl, searchPremium } from '#core/recreate/premiumDemos.ts';
+import { PREMIUM_STEPS, premiumFrames } from '#core/recreate/premiumSteps.ts';
+import { premiumContext } from '#core/recreate/premiumContext.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
 /**
@@ -348,22 +350,31 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     const query = q(req);
     if (query.need || query.trigger || query.section || query.phone || query.pattern) {
       const items = searchPremium(String(query.need ?? ''), { trigger: query.trigger as string | undefined, section: query.section as string | undefined, phone: query.phone as string | undefined, pattern: query.pattern as string | undefined, limit: Math.min(PREMIUM_DEMOS.length, Number(query.limit) || (query.pattern && !query.need ? PREMIUM_DEMOS.length : 5)) });
-      return { items: items.map((it) => ({ ...it, credit: premiumCredit(it) })), total, note: 'Best matches first. Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself.' };
+      return { items: items.map((it) => ({ ...it, credit: premiumCredit(it), steps: PREMIUM_STEPS[it.key] ?? [], frames: premiumFrames(it.key) })), total, note: 'Best matches first. Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself.' };
     }
     if (q(req).flat === '1' || q(req).flat === 'true') {
       const items = PREMIUM_DEMOS.flatMap((d) => [
-        { key: d.key, title: d.title, look: 'Original', summary: d.summary, built_with: d.built_with, interaction: d.interaction, layout_why: d.layout_why, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumDemoUrl(d.key) },
+        { key: d.key, title: d.title, look: 'Original', summary: d.summary, built_with: d.built_with, interaction: d.interaction, layout_why: d.layout_why, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumDemoUrl(d.key), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key) },
         ...looks.map((l) => ({ key: d.key, title: `${d.title} · ${l.name}`, look: l.name, kind: l.kind, mode: l.mode, font: l.font, palette: l.palette, summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumLookUrl(d.key, l.v) })),
       ]);
       return { items, total };
     }
     return {
-      items: PREMIUM_DEMOS.map((d) => ({ ...d, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), url: premiumDemoUrl(d.key), looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
+      items: PREMIUM_DEMOS.map((d) => ({ ...d, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), url: premiumDemoUrl(d.key), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key), context_url: `/api/v1/premium/${d.key}/context`, looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
       looks, total,
       sites: PREMIUM_SITES.map((st) => ({ ...st, piece_url: st.piece ? premiumDemoUrl(st.piece) : null })),
       patterns: PREMIUM_PATTERNS.map((pt) => ({ id: pt.id, name: pt.name, idea: pt.idea, why: pt.why, count: PREMIUM_DEMOS.filter((d) => PREMIUM_GUIDE[d.key].patterns.includes(pt.id)).length })),
       note: 'Our own code. sites are top sites from Discover, linked only, each with why its layout works. Each piece has a guide (trigger, use_for, sections, avoid_when, phone_cost) and comes in 6 looks (?v=1..6). Use ?flat=1 to list every look, or ?need=<words> to search by need.',
     };
+  });
+  // Copy for AI: one piece as a Markdown bundle (guide, patterns, steps, frames, credit, looks and its own code).
+  // The key must be one of PREMIUM_DEMOS; premiumContext returns null for anything else.
+  app.get('/api/v1/premium/:key/context', async (req, reply) => {
+    const key = String(p(req).key ?? '');
+    const text = /^[a-z0-9-]{1,60}$/.test(key) ? premiumContext(key, { origin: `${req.protocol}://${req.host}` }) : null;
+    if (!text) throw notFound('Premium piece', key.slice(0, 60));
+    reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
+    return reply.send(text);
   });
   // The premium filter as a dry run: what it would keep and hide, and why. Read-only; it changes nothing.
   app.get('/api/v1/discover/quality-dry-run', async (req) => premiumDryRun(ctxOf(req), { sample: Number(q(req).sample) || 20 }));
@@ -473,7 +484,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       const c = premiumCredit(d);
       const pats = PREMIUM_GUIDE[d.key].patterns.map((id) => PREMIUM_PATTERNS.find((pt) => pt.id === id)?.name).filter(Boolean).join(', ');
       const from = c.site ? ` Idea from ${c.site.name} (${c.site.url}).` : c.reel ? ` Idea from a reel (${c.reel.url}).` : '';
-      return `- [${d.title}](${origin}${premiumDemoUrl(d.key)}): ${d.summary} Trigger: ${d.interaction}. Pattern: ${pats}.${from}`;
+      return `- [${d.title}](${origin}${premiumDemoUrl(d.key)}): ${d.summary} Trigger: ${d.interaction}. Pattern: ${pats}.${from} Copy for AI: ${origin}/api/v1/premium/${d.key}/context`;
     });
     const text = [
       '# Design Library (Agent Design Library)',
@@ -486,6 +497,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       `- [Agent guide](${origin}/agents): connecting over MCP and REST, with examples`,
       `- [Premium by need](${origin}/api/v1/premium?need=scroll%20effect%20for%20a%20project%20list): the best pieces for a need, each with its guide (use_for, sections, avoid_when, phone_cost), its page and its credit. Add trigger=scroll|cursor|click|drag, section= or phone=light`,
       `- [Every premium piece and look](${origin}/api/v1/premium?flat=1)`,
+      `- [Copy for AI: one piece with its code](${origin}/api/v1/premium/record-wall/context): Markdown with the guide, patterns, what happens step by step, still frames, credit, looks and the page's own code. Use /api/v1/premium/<key>/context, or search_premium with key over MCP`,
       `- [Discover](${origin}/api/v1/discover?limit=20): live websites we link to but do not copy; add query=dark serif or motion=true. Point people to the link; never copy the site`,
       `- [Reference previews](${origin}/api/v1/previews?limit=5) and [chosen sections](${origin}/api/v1/sections?ids=SEG-0001): parts of whole pages inside a token budget`,
       `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_premium, search_discover, search_design, get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, get_component_reference (a workspace's own components only)`,

@@ -8,9 +8,33 @@ interface Pattern { id: string; name: string; idea: string; why: string; count: 
 interface Guide { patterns?: string[]; trigger: string[]; use_for: string; sections: string[]; avoid_when: string; phone_cost: 'light' | 'medium' | 'heavy' }
 interface Credit { site?: { name: string; url: string }; reel?: { url: string; by?: string; title?: string }; note: string }
 interface TopSite { name: string; url: string; discover_id: string; seen: string; why: string; piece?: string; piece_url?: string | null }
-interface Demo { layout_why?: string; credit?: Credit; key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[]; guide?: Guide; inspired?: { site: string; url: string; seen: string; what: string } }
+interface Demo { steps?: string[]; frames?: string[]; layout_why?: string; credit?: Credit; key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[]; guide?: Guide; inspired?: { site: string; url: string; seen: string; what: string } }
 const PHONE: Record<Guide['phone_cost'], string> = { light: 'Light on phones', medium: 'Medium on phones', heavy: 'Heavy on phones' };
 interface SiteCard { id: string; name: string; url: string; site: string; style?: { line: string } | null }
+
+/** The section chips: a short list of page parts, each matching the sections named in a piece's guide. */
+const SECTIONS: { id: string; label: string; match: string[] }[] = [
+  { id: 'hero', label: 'Hero', match: ['hero', 'intro', 'landing page', 'background', 'feature banner'] },
+  { id: 'pricing', label: 'Pricing', match: ['pricing', 'plans', 'comparison'] },
+  { id: 'testimonials', label: 'Testimonials', match: ['testimonials', 'social proof', 'reviews', 'logos', 'clients'] },
+  { id: 'projects', label: 'Project list', match: ['project', 'portfolio', 'work', 'case stud'] },
+  { id: 'story', label: 'Story', match: ['story', 'tour', 'process', 'report', 'features', 'reveal'] },
+  { id: 'product', label: 'Product', match: ['product', 'variants', 'catalogue', 'lookbook'] },
+  { id: 'menu', label: 'Menu', match: ['menu', 'navigation', 'index', 'footer links'] },
+  { id: 'contact', label: 'Contact', match: ['contact', 'form', 'newsletter', 'locations'] },
+  { id: 'footer', label: 'Footer', match: ['footer', 'divider'] },
+  { id: 'gallery', label: 'Gallery', match: ['gallery', 'archive', 'lookbook', 'catalogue'] },
+];
+const inSection = (d: Demo, id: string) => { const s = SECTIONS.find((x) => x.id === id); return !s || !!d.guide?.sections.some((g) => s.match.some((m) => g.includes(m))); };
+
+/** Copy text fetched from a URL. Hands the clipboard a pending blob where it can, so Safari keeps the click's permission. */
+async function copyFrom(url: string) {
+  const load = fetch(url).then(async (r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); });
+  if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+    try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': load.then((t) => new Blob([t], { type: 'text/plain' })) })]); return; } catch { /* fall back below */ }
+  }
+  await navigator.clipboard.writeText(await load);
+}
 
 /**
  * Premium: UI that does not look like every other AI-made site. Full motion demos of our own, each one
@@ -23,8 +47,31 @@ export function Premium() {
   const pat = params.get('pattern') ?? '';
   const patterns = demos.data?.patterns ?? [];
   const chosen = patterns.find((p) => p.id === pat);
-  const shown = (demos.data?.items ?? []).filter((d) => !pat || d.guide?.patterns?.includes(pat));
-  const pick = (id: string) => { const n = new URLSearchParams(params); if (id && id !== pat) n.set('pattern', id); else n.delete('pattern'); setParams(n, { replace: true }); };
+  const q = params.get('q') ?? '';
+  const sec = params.get('section') ?? '';
+  const [text, setText] = useState(q);
+  const [ranked, setRanked] = useState<string[] | null>(null);
+  const [searchError, setSearchError] = useState<Error | null>(null);
+  const setParam = (k: string, v: string) => { const n = new URLSearchParams(params); if (v) n.set(k, v); else n.delete(k); setParams(n, { replace: true }); };
+  // Typing waits a moment before it searches, and the words go in the URL (?q=) so a search can be shared.
+  useEffect(() => { if (text.trim() === q) return; const t = setTimeout(() => setParam('q', text.trim()), 300); return () => clearTimeout(t); }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setText((t) => (t.trim() === q ? t : q)); }, [q]);
+  useEffect(() => {
+    if (!q) { setRanked(null); setSearchError(null); return; }
+    let live = true;
+    api<{ items: { key: string }[] }>('/premium', { query: { need: q, limit: 100 } })
+      .then((r) => { if (live) { setRanked(r.items.map((it) => it.key)); setSearchError(null); } })
+      .catch((e) => { if (live) setSearchError(e as Error); });
+    return () => { live = false; };
+  }, [q]);
+  const all = demos.data?.items ?? [];
+  // Search ranks (best first), then the pattern and the section narrow it down; they all combine.
+  const searched = ranked ? ranked.map((k) => all.find((d) => d.key === k)).filter((d): d is Demo => !!d) : all;
+  const byPattern = searched.filter((d) => !pat || d.guide?.patterns?.includes(pat));
+  const shown = byPattern.filter((d) => !sec || inSection(d, sec));
+  const bySection = searched.filter((d) => !sec || inSection(d, sec));
+  const pick = (id: string) => setParam('pattern', id && id !== pat ? id : '');
+  const pickSection = (id: string) => setParam('section', id && id !== sec ? id : '');
   const sites = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { motion: true, limit: 12 } }), []);
   return (
     <div className="linkouts premium">
@@ -37,15 +84,33 @@ export function Premium() {
         <h2 id="pm-demos">Motion pieces</h2>
         {demos.data?.total && <p className="muted small">{demos.data.total.pieces} pieces, each in 7 looks: {demos.data.total.looks} designs to choose from. A look re-dresses a piece as another kind of site, with its own brand, words, type, colours and pace. Each piece moves only when you scroll, point, click or drag it.</p>}
         <ErrorBox error={demos.error} />
+        <form className="pm-search" role="search" onSubmit={(e) => { e.preventDefault(); setParam('q', text.trim()); }}>
+          <label htmlFor="pm-q">Search Premium</label>
+          <input id="pm-q" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search by need, e.g. calm pricing section" autoComplete="off" />
+          {q && <button type="button" className="secondary" onClick={() => { setText(''); setParam('q', ''); }}>Clear</button>}
+        </form>
+        <ErrorBox error={searchError} />
+        {!!all.length && (
+          <div className="pm-patterns">
+            <p className="small"><b>Browse by section:</b> the part of the page a piece is made for.</p>
+            <p className="pm-looks" role="group" aria-label="Sections">
+              <button type="button" className={!sec ? 'on' : ''} aria-pressed={!sec} onClick={() => pickSection('')}>All {byPattern.length}</button>
+              {SECTIONS.map((s) => <button key={s.id} type="button" className={sec === s.id ? 'on' : ''} aria-pressed={sec === s.id} onClick={() => pickSection(s.id)}>{s.label} {byPattern.filter((d) => inSection(d, s.id)).length}</button>)}
+            </p>
+          </div>
+        )}
         {!!patterns.length && (
           <div className="pm-patterns">
             <p className="small"><b>Browse by pattern:</b> the design idea behind each piece.</p>
             <p className="pm-looks" role="group" aria-label="Patterns">
-              <button type="button" className={!pat ? 'on' : ''} aria-pressed={!pat} onClick={() => pick('')}>All {demos.data?.items.length}</button>
-              {patterns.map((p) => <button key={p.id} type="button" className={pat === p.id ? 'on' : ''} aria-pressed={pat === p.id} title={p.idea} onClick={() => pick(p.id)}>{p.name} {p.count}</button>)}
+              <button type="button" className={!pat ? 'on' : ''} aria-pressed={!pat} onClick={() => pick('')}>All {bySection.length}</button>
+              {patterns.map((p) => <button key={p.id} type="button" className={pat === p.id ? 'on' : ''} aria-pressed={pat === p.id} title={p.idea} onClick={() => pick(p.id)}>{p.name} {bySection.filter((d) => d.guide?.patterns?.includes(p.id)).length}</button>)}
             </p>
             {chosen && <p className="muted small">{chosen.idea} <b>Why it works:</b> {chosen.why}</p>}
           </div>
+        )}
+        {(q || pat || sec) && all.length > 0 && (
+          <p className="muted small" aria-live="polite">{shown.length ? `${shown.length} of ${all.length} pieces${q ? `, best match first for "${q}"` : ''}.` : 'No piece fits all of these. Try other words, or clear a filter.'}</p>
         )}
         <ul className="pm-demos">{shown.map((d) => <DemoCard key={d.key} d={d} patterns={patterns} onPattern={pick} />)}</ul>
       </section>
@@ -99,6 +164,7 @@ function DemoCard({ d, patterns = [], onPattern }: { d: Demo; patterns?: Pattern
   const ref = useRef<HTMLLIElement>(null);
   const [on, setOn] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedAi, setCopiedAi] = useState(false);
   const [look, setLook] = useState(0);
   const url = look ? (d.looks?.find((l) => l.v === look)?.url ?? d.url) : d.url;
   useEffect(() => {
@@ -113,6 +179,12 @@ function DemoCard({ d, patterns = [], onPattern }: { d: Demo; patterns?: Pattern
       const res = await fetch(url);
       await navigator.clipboard.writeText(await res.text());
       setCopied(true); setTimeout(() => setCopied(false), 1800);
+    } catch { /* the button stays as it was */ }
+  };
+  const copyAi = async () => {
+    try {
+      await copyFrom(`/api/v1/premium/${encodeURIComponent(d.key)}/context`);
+      setCopiedAi(true); setTimeout(() => setCopiedAi(false), 1800);
     } catch { /* the button stays as it was */ }
   };
   return (
@@ -143,6 +215,17 @@ function DemoCard({ d, patterns = [], onPattern }: { d: Demo; patterns?: Pattern
             </dl>
           </details>
         )}
+        {!!d.steps?.length && (
+          <details className="pm-guide pm-steps">
+            <summary>What happens</summary>
+            {!!d.frames?.length && (
+              <div className="pm-frames">
+                {d.frames.map((f, i) => <img key={f} src={f} alt={`${d.title}, frame ${i + 1} of ${d.frames!.length}`} loading="lazy" width={160} height={100} />)}
+              </div>
+            )}
+            <ol>{d.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+          </details>
+        )}
         {!!d.looks?.length && (
           <p className="pm-looks" role="group" aria-label={`Looks for ${d.title}`}>
             <button type="button" className={look === 0 ? 'on' : ''} aria-pressed={look === 0} onClick={() => setLook(0)}>Original</button>
@@ -152,6 +235,7 @@ function DemoCard({ d, patterns = [], onPattern }: { d: Demo; patterns?: Pattern
         <p className="pm-actions">
           <a className="button" href={url} target="_blank" rel="noopener">Open full screen ↗</a>
           <button type="button" className="secondary" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
+          <button type="button" className="secondary" onClick={copyAi} title="Copies a Markdown brief for a coding agent: guide, patterns, steps, credit and the code">{copiedAi ? 'Copied' : 'Copy for AI'}</button>
         </p>
         {d.credit && (
           <div className="pm-credit">

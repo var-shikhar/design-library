@@ -124,3 +124,28 @@ test('llms.txt maps the library for agents in plain text', async () => {
   assert.ok(!body.includes('## Components'));
   assert.ok(!/localhost/.test(body));
 });
+
+test('Copy for AI: GET /api/v1/premium/:key/context gives one piece as Markdown with its code, and 404 for anything else', async () => {
+  const res = await app.inject({ method: 'GET', url: '/api/v1/premium/record-wall/context', headers: { host: 'lib.test' } });
+  assert.equal(res.statusCode, 200);
+  assert.match(String(res.headers['content-type']), /^text\/markdown/);
+  const body = res.body;
+  assert.match(body, /^# Record wall/);
+  for (const want of ['http://lib.test/demos/record-wall.html', '## When to use', '## Patterns', '## What happens', '## Credit', '## Looks', '## Code',
+    'http://lib.test/frames/record-wall-1.jpg', 'http://lib.test/demos/record-wall.html?v=6', '```html', '```js', 'instagram.com/reel/', 'base.js']) assert.ok(body.includes(want), want);
+  assert.ok(body.includes('data-hint="Point at a sleeve"'), 'the page html is included');
+  for (const url of ['/api/v1/premium/not-a-piece/context', '/api/v1/premium/..%2F..%2Fpackage/context', '/api/v1/premium/patterns/context']) {
+    const r = await app.inject({ method: 'GET', url, headers: { host: 'lib.test' } });
+    assert.equal(r.statusCode, 404, url);
+    assert.equal(r.json().error.code, 'not_found', url);
+  }
+  // The listing points to it and carries the steps and still frames.
+  const list = await app.inject({ method: 'GET', url: '/api/v1/premium' });
+  const wall = list.json().items.find((d: any) => d.key === 'record-wall');
+  assert.equal(wall.context_url, '/api/v1/premium/record-wall/context');
+  assert.ok(wall.steps.length >= 3 && wall.frames.length === 4);
+  const found = await app.inject({ method: 'GET', url: '/api/v1/premium?need=pricing&section=pricing&limit=50' });
+  assert.ok(found.json().items.length > 0 && found.json().items.every((d: any) => d.guide.sections.some((s: string) => s.includes('pricing')) && d.frames.length === 4));
+  const llms = await app.inject({ method: 'GET', url: '/llms.txt', headers: { host: 'lib.test' } });
+  assert.ok(llms.body.includes('/api/v1/premium/record-wall/context'));
+});

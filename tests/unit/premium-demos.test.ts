@@ -149,3 +149,40 @@ test('search can filter by pattern, and a piece made for a section ranks first f
   assert.ok(focus.every((r) => r.guide.patterns.includes('one-in-focus')));
   assert.equal(searchPremium('testimonials')[0]?.key, 'proof-wall');
 });
+
+test('every piece says what happens in 3-5 steps and has 4 still frames on disk', async () => {
+  const { PREMIUM_STEPS, premiumFrames, PREMIUM_FRAME_COUNT } = await import('../../packages/core/src/recreate/premiumSteps.ts');
+  const keys = new Set(PREMIUM_DEMOS.map((d) => d.key));
+  for (const k of Object.keys(PREMIUM_STEPS)) assert.ok(keys.has(k), `steps for unknown piece ${k}`);
+  const PUBLIC = join(DEMOS, '..');
+  for (const d of PREMIUM_DEMOS) {
+    const steps = PREMIUM_STEPS[d.key];
+    assert.ok(steps && steps.length >= 3 && steps.length <= 5, `${d.key} needs 3-5 steps`);
+    for (const s of steps) assert.ok(s.length > 15 && s.length < 200 && /[.)]$/.test(s), `${d.key}: "${s}"`);
+    const frames = premiumFrames(d.key);
+    assert.equal(frames.length, PREMIUM_FRAME_COUNT);
+    frames.forEach((f, i) => {
+      assert.equal(f, `/frames/${d.key}-${i + 1}.jpg`);
+      assert.ok(existsSync(join(PUBLIC, f)), `missing frame ${f} (run node scripts/premium-frames.mjs ${d.key})`);
+    });
+  }
+});
+
+test('the Copy for AI bundle has the guide, steps, credit, looks and the piece\'s own code, and only for real keys', async () => {
+  const { premiumContext } = await import('../../packages/core/src/recreate/premiumContext.ts');
+  for (const d of PREMIUM_DEMOS) {
+    const md = premiumContext(d.key, { origin: 'https://lib.test' })!;
+    assert.ok(md, d.key);
+    assert.ok(md.startsWith(`# ${d.title}`), d.key);
+    const js = readFileSync(join(DEMOS, 'js', `${d.key}.js`), 'utf8').trim();
+    assert.ok(md.includes(js.slice(0, 200)) && md.includes(js.slice(-120)), `${d.key} bundle has its script`);
+    assert.ok(md.includes(`data-hint="`), `${d.key} bundle has its page`);
+    const c = premiumCredit(d);
+    if (c.site) assert.ok(md.includes(c.site.url), `${d.key} credit site`);
+    if (c.reel) assert.ok(md.includes(c.reel.url), `${d.key} credit reel`);
+    assert.ok(md.includes(c.note.slice(0, 40)), `${d.key} credit note`);
+    assert.equal((md.match(/https:\/\/lib\.test\/demos\/[a-z-]+\.html(\?v=\d)?\n/g) ?? []).length >= 7, true, `${d.key} lists 7 looks`);
+    assert.ok(md.includes('## What happens') && md.includes(`https://lib.test/frames/${d.key}-4.jpg`), `${d.key} steps and frames`);
+  }
+  for (const bad of ['', 'nope', '../package', 'record-wall/../../x', 'RECORD-WALL']) assert.equal(premiumContext(bad), null, bad);
+});

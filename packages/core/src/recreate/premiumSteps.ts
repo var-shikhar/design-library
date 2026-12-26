@@ -1,0 +1,228 @@
+/**
+ * What happens in each Premium piece, step by step, in plain words: what the visitor does and what visibly changes.
+ * Written from each piece's own page and script (apps/web/public/demos/<key>.html and js/<key>.js); it describes
+ * only what that code does. The four still frames per piece (apps/web/public/frames/<key>-<n>.jpg, made by
+ * scripts/premium-frames.mjs from our own pages) show the same interaction in order.
+ */
+
+export const PREMIUM_STEPS: Record<string, string[]> = {
+  'dot-matrix-reveal': [
+    'On load, a giant headline builds itself from small round dots in a wave from left to right.',
+    'Move the cursor through the headline: the dots near it scatter away and glow lime.',
+    'Stop moving and the dots spring back to their places and fade back to white.',
+    'Click anywhere to replay the build from an empty screen.',
+  ],
+  'liquid-distortion': [
+    'The page shows a serif headline over soft lime, violet and orange colour fields.',
+    'Move the cursor: rings ripple out from it like liquid and the type bends with them.',
+    'Move faster: the ripples grow and the colours split into red, green and blue edges.',
+    'Stop and the surface calms down and holds still.',
+  ],
+  'particle-morph': [
+    'On load, thousands of glowing particles fly in and settle into a word.',
+    'Click: the particles leave one after another, arc through the air and form a sphere that turns.',
+    'Move the cursor through the particles and they part around it, then close again.',
+    'Click again to morph into a second word, and again to go back to the first.',
+  ],
+  'record-wall': [
+    'A wall of record sleeves fades and rises into place.',
+    'Point at a sleeve: its record slides out to the side and starts to spin, and the other sleeves dim.',
+    'Move across the sleeve: it tilts in 3D toward the cursor and a sheen slides over it.',
+    'Point at another sleeve and the first record slides back in; leave the wall and all sleeves return.',
+  ],
+  'rift-transition': [
+    'One project fills the screen: a big title, a subtitle and a project number.',
+    'Click: the picture tears open along a jagged, glowing, flickering seam.',
+    'The tear widens until the next project fills the screen and the counter reads 02 / 02.',
+    'A moment later the seam closes again and the first project returns.',
+  ],
+  'floral-scramble': [
+    'On load, each word of the headline flickers through random letters and flower glyphs.',
+    'The words land one letter at a time, left to right, and the details fade in.',
+    'Point at a word and it scrambles through flowers again before it settles.',
+    'Move the cursor and the petals around the page swirl around it, then settle when you stop.',
+  ],
+  'grid-collage': [
+    'An archive collage of picture tiles and a title fades into a grid.',
+    'Click: every tile flies smoothly to a new place and size in a different layout.',
+    'Tiles that are not in the new layout fade out, and others fade in.',
+    'Move the cursor and the picture inside each tile shifts a little, more in some tiles than others.',
+  ],
+  'book-flip': [
+    'A book lies open on a lit table and tilts toward the cursor.',
+    'Click the book or drag a page to the left: the page lifts, bends and turns over in 3D.',
+    'A shadow moves across the page as it turns, and the next spread appears.',
+    'Drag to the right to turn back; after the last page a click turns back again.',
+  ],
+  'warped-grid': [
+    'A glowing wireframe landscape lies under a bold intro.',
+    'Move the cursor: the grid dents downward under it and the dent glows brighter.',
+    'While you move, the grid flows toward you in waves; when you stop, it holds still.',
+  ],
+  'walkthrough-zoom': [
+    'The screen shows a room drawn in perspective, with a doorway in the middle of the back wall.',
+    'Scroll down: the camera walks through the doorway into the next room in one continuous zoom.',
+    'The room name and number change as each room arrives, and a bar shows how far you are.',
+    'Keep scrolling to pass through all four rooms; scroll up to walk back.',
+  ],
+  'word-swap-hero': [
+    'A product headline sits beside a soft 3D mascot.',
+    'Every couple of seconds the last words of the headline roll up and blur into new ones.',
+    'Move the cursor: the mascot turns its head and eyes to follow it, and blinks now and then.',
+  ],
+  'sticker-peel': [
+    'Die-cut stickers sit on a paper page around a headline.',
+    'Press near a sticker\'s edge and pull: it peels back with a folded corner and a shadow.',
+    'Pull further and it lifts off the page, a little bigger, leaving a faint mark behind.',
+    'Let go and it presses down where you dropped it; let go early and the peel springs back.',
+  ],
+  'guitar-strings': [
+    'Six strings run across the page.',
+    'Sweep the cursor across them: each string you cross vibrates (sound plays only after a first click).',
+    'Press on a string and pull: it bends with the cursor.',
+    'Pull far enough and it snaps free and vibrates hard, then settles.',
+  ],
+  'liquid-cursor-reveal': [
+    'A plain light page shows a helmet, a big number and a headline.',
+    'Move the cursor: it leaves a fluid trail, and inside the trail a dark second version of the page shows through.',
+    'The edge of the trail wobbles and glows lime.',
+    'Stop moving and the trail fades away, back to the plain page.',
+  ],
+  'page-flythrough': [
+    'An intro sits in front of a row of panels hanging in space, one behind another.',
+    'Scroll down: the camera flies forward and the first panel comes close and passes by.',
+    'Each next panel comes out of the distance in turn, and a bar at the top fills up.',
+    'Move the cursor to tilt the whole space a little; scroll up to fly back.',
+  ],
+  'click-momentum': [
+    'A cloud of soft 3D shapes rests in the frame.',
+    'Click: the shapes near the click burst away, spinning, and a ring spreads from the click.',
+    'They bump into each other and the walls, slow down and drift back to where they were.',
+    'Moving the cursor close to a shape nudges it out of the way.',
+  ],
+  'particle-disintegration': [
+    'A faceted sculpture stands on a glowing plinth, with a counter at 000%.',
+    'Scroll down: the sculpture breaks into dust from left to right and the dust drifts away.',
+    'The counter climbs as more of it breaks apart.',
+    'Scroll back up and the dust gathers into the sculpture again.',
+  ],
+  'genie-scroll': [
+    'A column of project cards sits on the page, with a round dock icon in the top corner.',
+    'Scroll down: the top card narrows and pours into the dock like a window being minimised.',
+    'The dock counts the cards it has swallowed and swells a little as you scroll.',
+    'Scroll back up and the cards pour back out of the dock.',
+  ],
+  'product-flip': [
+    'A drinks can stands in the middle of a coloured page with a big flavour name.',
+    'Scroll: the can turns, then flips over into the next flavour with a new label.',
+    'The background colour, the big name and the counter change with it.',
+    'Move the cursor to turn the can a little toward it.',
+  ],
+  'hyperspace-tunnel': [
+    'Project tiles line the walls of a round tunnel, with a small badge at the far end.',
+    'Scroll down fast: you fly into the tunnel and the tiles stretch into warp-speed streaks.',
+    'Stop and the flight eases to a halt; the tiles go back to their normal shape.',
+    'Scroll up to fly back out the other way.',
+  ],
+  'clip-path-reveal': [
+    'Three big words frame a small rounded window with an artwork inside.',
+    'Scroll down: the words slide apart and fade while the window grows.',
+    'The window opens to the full screen on flowing ribbons of light.',
+    'Near the end a second headline rises into view; scroll up to close it again.',
+  ],
+  'cylinder-carousel': [
+    'Client marks sit on a 3D cylinder; the marks at the back are faded.',
+    'Drag sideways: the cylinder spins with your hand.',
+    'Let go and it keeps spinning with momentum, then slows to a stop.',
+    'Move the cursor up or down to tilt the cylinder a little.',
+  ],
+  'elastic-scroll': [
+    'A column of project cards sits on the page.',
+    'Scroll fast: the cards stretch and lean with the speed, each a moment behind the one above.',
+    'Stop and they spring back to their normal shape.',
+    'Scroll the other way and they lean the other way.',
+  ],
+  'staircase-strips': [
+    'A concert picture shows through rounded vertical strips above a big headline.',
+    'Scroll down: the lower parts of each strip shift sideways in steps, like a staircase.',
+    'Keep scrolling: the steps straighten and the gaps close.',
+    'At the end the strips join into the full picture; scroll up to undo it.',
+  ],
+  'darkroom-develop': [
+    'A blank print lies in a tray of developer under a red safelight.',
+    'Scroll down: the picture appears on the paper, shadows first, then the midtones.',
+    'While you scroll, the bath ripples over the print; when you stop, it goes still.',
+    'Press the light button to see the print in plain black and white; press again for the red light.',
+  ],
+  'material-monogram': [
+    'Four letters fill a square, each made in a different craft: pixels, vector paths, chrome, halftone or a blueprint.',
+    'Point at a letter: it wipes into the next craft.',
+    'Point at the other letters to change each one in turn.',
+    'The chrome letter reflects where the cursor is.',
+  ],
+  'fold-send': [
+    'A contact note in three parts, with a line to write and a Fold and send button.',
+    'Press Fold and send: the bottom part folds up and the top part folds down over it.',
+    'A wax seal stamps the folded note shut.',
+    'The note flies off the top of the screen and a sent message appears (a demo: nothing is sent).',
+  ],
+  'digit-roll': [
+    'A studio location shows as big map coordinates over a dotted globe grid, with a list of cities.',
+    'Point at a city: every digit rolls like an odometer to the new coordinates.',
+    'A marker slides across the grid to the new place, and the city and time zone line updates.',
+    'Point at another city to roll again.',
+  ],
+  'fanned-cards': [
+    'Three tilted, overlapping picture cards sit like a hand of postcards.',
+    'Point at a card: it stands upright and comes forward while the others lean away.',
+    'Move over the card and it tilts a little toward the cursor.',
+    'Click it and it opens to the full screen with its name; Back (or Escape) closes it.',
+  ],
+  'letter-roll-menu': [
+    'A full-screen menu shows a few huge words.',
+    'Point at a word: its letters roll up one after another into an outlined version in the accent colour.',
+    'The other words dim, and a preview picture opens beside the word and follows the pointer up and down.',
+    'Point at another word to switch; leave the menu and the letters roll back.',
+  ],
+  'still-life-light': [
+    'Five simple objects stand on a table, lit by a lamp on the wall behind them.',
+    'Move the cursor: it is the lamp, so the highlights slide across the objects.',
+    'The shadows swing round to the other side as the lamp moves.',
+    'Click an object: a ball hops and bounces, the others rock and settle.',
+  ],
+  'proof-wall': [
+    'One short quote from a named person sits on a reading line in large type; the buy button with its price stays at the top.',
+    'Scroll down: the column moves up and the next quote comes onto the line at full strength.',
+    'The quotes off the line fade, shrink and blur, and a rail of dots shows where you are.',
+    'Press a dot to jump to that quote.',
+  ],
+  'search-cloud': [
+    'One promise sits in the middle with a search box under it, inside a cloud of picture tiles.',
+    'Move the cursor: the cloud tilts, and near tiles move more than far ones.',
+    'Type in the search box: the last words of the promise change to the matching topic.',
+    'The matching tiles come forward while the others step back; a suggestion button does the same.',
+  ],
+  'pulse-story': [
+    'One chapter fills the screen: a big number, one line of story and three facts, over chart paper.',
+    'Scroll down: a trace draws itself across the chart paper, with a dot and a percentage at its tip.',
+    'Keep scrolling: the next chapter replaces the number, the line, the facts and the shape of the trace.',
+    'Scroll up to go back a chapter.',
+  ],
+  'focus-ladder': [
+    'One calm sentence sits above a row of pictures that step up in size toward the middle.',
+    'Scroll, drag or use the arrow keys: the row slides and the next picture grows into the focus.',
+    'Only the picture in the focus has a caption, and the counter shows which one it is.',
+    'Click a picture at the side to bring it to the focus.',
+  ],
+  'price-ladder': [
+    'Four plans sit in calm columns, each listing only what it adds to the one before.',
+    'Move the team-size slider: the prices roll to new numbers and a monthly total appears.',
+    'The plan that fits your team is lifted with a "Fits your team" tag, while the others step back.',
+    'Flip yearly billing and the prices roll again.',
+  ],
+};
+
+/** How many still frames each piece has. */
+export const PREMIUM_FRAME_COUNT = 4;
+/** The URLs of a piece's still frames, in order. */
+export const premiumFrames = (key: string) => Array.from({ length: PREMIUM_FRAME_COUNT }, (_, i) => `/frames/${key}-${i + 1}.jpg`);

@@ -19,6 +19,11 @@ Live at https://design-library-api.onrender.com (Render free plan with a Neon da
   Premium also lists top sites from Discover (`packages/core/src/recreate/premiumSites.ts`), picked by looking at
   each site for a distinct look and content placed with intent, as linked references with a "why the layout
   works" note; pieces built from them carry the same note (`layout_why`).
+  The Premium page has a search box (`?q=`) and section chips (`?section=`) that combine with `?pattern=`. Each card
+  has a "What happens" list (`premiumSteps.ts`) with four still frames in `apps/web/public/frames`, made from our own
+  pages by `node scripts/premium-frames.mjs [key ...]` (serve `apps/web/public` on port 8767 first), and a
+  "Copy for AI" button that copies `GET /api/v1/premium/<key>/context`: Markdown with the guide, patterns, steps,
+  frames, credit, looks and the page's code (also `search_premium` with `key` over MCP).
 - **Discover:** 2,425 live websites we link to but do not copy, each with a one-line style note in our own
   words. A motion filter lists the ones that use 3D, GSAP, Lottie, page transitions or smooth scrolling.
 

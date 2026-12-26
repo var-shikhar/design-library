@@ -114,6 +114,19 @@ test('search_premium finds our own motion pieces by need, with a when-to-use gui
   assert.ok(drag.json.items.every((i: any) => i.guide.trigger.includes('drag')));
 });
 
+test('search_premium with a key returns that piece as Markdown with its code; results carry steps and frames', async () => {
+  const r: any = await client.callTool({ name: 'search_premium', arguments: { key: 'price-ladder' } });
+  assert.ok(!r.isError, r.content[0].text);
+  const md = r.content[0].text as string;
+  assert.match(md, /^# Price ladder/);
+  for (const want of ['https://adl.test/demos/price-ladder.html', '## What happens', '## Credit', 'https://linear.app/pricing', '### demos/js/price-ladder.js']) assert.ok(md.includes(want), want);
+  const missing: any = await client.callTool({ name: 'search_premium', arguments: { key: 'no-such-piece' } });
+  assert.ok(missing.isError);
+  assert.match(missing.content[0].text, /^not_found/);
+  const found = await call(client, 'search_premium', { need: 'pricing' });
+  assert.ok(found.json.items.every((i: any) => i.steps.length >= 3 && i.frames.length === 4));
+});
+
 test('preview_references and get_sections give parts first', async () => {
   const set = await call(client, 'preview_references', { ids: [refId, pendingId.replace('CMP', 'REF')] });
   assert.equal(set.error, false, set.text);
