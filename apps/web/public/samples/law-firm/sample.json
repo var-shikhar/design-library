@@ -1,0 +1,31 @@
+{
+  "id": "law-firm",
+  "title": "Marsh & Okoro, family and property lawyers",
+  "industry": "Legal services (small law firm)",
+  "business": "A made-up four-solicitor firm in a mid-size town (Kellbridge) handling divorce and separation, children, home buying and selling, wills and probate, and landlord and tenant work, on fixed fees.",
+  "visitor_goal": "Understand what the firm handles and what it costs, trust the people, and book a free first call.",
+  "motion_level": "calm",
+  "why_this_level": "Visitors arrive worried and want facts: what the firm does, the price and who they will deal with. Motion is kept to what helps reading (folders that stack into an index, rows that settle into a price list, one quote at a time). No 3D, no effects for show, nothing moves by itself.",
+  "palette": ["#f6f4ef", "#efece4", "#1b2430", "#59626e", "#2c5e52"],
+  "type": "Fraunces (a warm, bookish serif) for headings and prices, Inter Tight for all reading text; one green accent.",
+  "sections": [
+    { "name": "Header", "purpose": "Clear menu, the firm's name and one booking button always in reach.", "piece": null, "patterns": [], "how": "Plain sticky bar; on phones a Menu button opens a full-width list. The current section is underlined as you scroll." },
+    { "name": "Hero", "purpose": "A plain promise, who they help and two next steps.", "piece": null, "patterns": [], "how": "Plain on purpose: a serif headline, a short paragraph, two buttons and three facts. No animation, so the promise reads in one glance." },
+    { "name": "What we handle", "purpose": "Show the five practice areas, what each covers and a typical fixed fee.", "piece": "filed-under", "patterns": ["chapter-by-chapter", "momentum-list"], "how": "Each area is a case-file folder that rises and sticks just below the one before, so the tabs pile up as an index you can click to go back. Calmed down: no tilt, no doodles, no stamps, no peeking flap; muted paper tints; links go to the contact form and to that area's fees." },
+    { "name": "How it works", "purpose": "Explain the four steps from first call to finished matter.", "piece": null, "patterns": [], "how": "Plain numbered columns with a quiet fade-up the first time they scroll into view (off for reduced motion)." },
+    { "name": "Fees", "purpose": "Publish the fixed fees in full and say what each one includes.", "piece": "leader-menu", "patterns": ["one-in-focus", "instant-answer"], "how": "A printed price list inside a double rule with dotted leaders from each service to its price, and tabs for Family, Property, Wills and probate, Tenancies. Calmed down: the dots run and the price fades in, with no stamp and no ring; the page scrolls normally (no wheel capture). Pointing at, focusing or tapping a row lists what that fee includes beside it." },
+    { "name": "Team", "purpose": "Show who handles the file, with roles and a line each.", "piece": null, "patterns": [], "how": "Plain grid with drawn initials instead of stock photos; nothing moves." },
+    { "name": "What clients say", "purpose": "Build trust with short quotes from named clients, with booking one tap away.", "piece": "proof-wall", "patterns": ["one-in-focus"], "how": "One quote on a reading line, the rest faded back; the section's own scroll moves the column and a rail of dots jumps to each quote. The booking button stays pinned inside the section. Calmed down: no blur and a smaller scale step." },
+    { "name": "Contact", "purpose": "Book the free 30-minute call.", "piece": null, "patterns": [], "how": "Plain labelled form (name, email, phone, matter, a few lines, best time) beside the address and hours. A sample: nothing is sent." },
+    { "name": "Footer", "purpose": "Firm details, a clear sample notice and the design credits.", "piece": null, "patterns": [], "how": "Plain dark footer; credits link to each library piece and the site its idea came from." }
+  ],
+  "avoid": [
+    "3D, particles, shaders or a moving hero: they read as showing off and slow down a worried visitor.",
+    "Hiding fees or key facts behind hover-only effects or animations that must finish before text is readable.",
+    "Price ladders and slider calculators: legal fees here are fixed one-off amounts, which the price-ladder piece itself says to avoid.",
+    "Playful touches such as redaction bars, stamps, stickers or doodles that make serious matters feel like a game.",
+    "Stock photos of gavels and handshakes, or a crowd of colours: one calm accent builds more trust.",
+    "Anything that plays by itself, sound, or scroll hijacking that stops the page from scrolling normally."
+  ],
+  "pieces_used": ["filed-under", "leader-menu", "proof-wall"]
+}

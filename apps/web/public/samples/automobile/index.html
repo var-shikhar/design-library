@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orrin Tessel GT · Electric grand tourer (sample site)</title>
+<meta name="description" content="A sample website for a made-up electric car, built for a design reference library. Orrin and the Tessel GT are invented.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Orrin and the Tessel GT are made up, shown in a design library. Prices and figures are invented.</p>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="logo" href="#hero" aria-label="Orrin, back to the top">
+      <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg>
+      <span>ORRIN</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#configure">Configure</a>
+      <a href="#specs">Specs</a>
+      <a href="#engineering">Engineering</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#drive">Test drive</a>
+    </nav>
+    <a class="btn btn-acc bar-cta" href="#drive">Book a test drive</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Hero: Clip-path reveal. A hairline of the car's world opens to full screen as the words slide apart. -->
+  <section class="hero" id="hero" aria-labelledby="hero-h">
+    <div class="hero-stage">
+      <span class="k k1 mono" aria-hidden="true">(Model year 2027)</span>
+      <span class="k k2 mono" aria-hidden="true">Orrin — Tessel GT</span>
+      <span class="k k3 mono" aria-hidden="true">Scroll to open</span>
+      <p class="hw" id="w1" aria-hidden="true">Quiet.</p>
+      <p class="hw" id="w2" aria-hidden="true">Quick.</p>
+      <p class="hw" id="w3" aria-hidden="true">Electric.</p>
+      <div class="win" id="win">
+        <canvas id="art" aria-hidden="true"></canvas>
+        <svg class="hero-car" id="heroCar" viewBox="0 0 1000 340" role="img" aria-label="The Tessel GT in Ember orange, side view"></svg>
+        <div class="inner" id="inner">
+          <p class="mono">Orrin Tessel GT · from £89,400</p>
+          <h1 id="hero-h">An electric grand tourer, <em>built to be driven.</em></h1>
+          <div class="inner-actions">
+            <a class="btn btn-acc" href="#drive">Book a test drive</a>
+            <a class="btn btn-line" href="#configure">Choose your colour</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Configure: Finish roll. One car stays in view while the paint changes. -->
+  <section class="config" id="configure" aria-labelledby="config-h">
+    <div class="giant" aria-hidden="true"><div class="word" id="wA"></div><div class="word" id="wB"></div></div>
+    <div class="cfg-head">
+      <p class="eyebrow">Configure</p>
+      <h2 id="config-h">Five paints. <em>One shape.</em></h2>
+    </div>
+    <div class="frame">
+      <svg class="diag" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true"><line x1="0" y1="100" x2="100" y2="0" stroke="currentColor" stroke-opacity=".18" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+      <span class="code" aria-hidden="true">TS·GT</span>
+      <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+      <svg id="cfgCar" viewBox="0 0 1000 340" role="img" aria-label="The Tessel GT in the chosen paint"></svg>
+      <span class="dims mono" aria-hidden="true">4,710 mm · 1,960 kg</span>
+    </div>
+    <div class="cfg-low">
+      <div class="mat">
+        <p class="mono">Paint <b id="finName">EMBER</b> · <span id="finNo">01</span> / 05</p>
+        <p class="mat-name" id="matName" aria-live="polite"><span>Ember orange, metallic</span></p>
+        <ul id="cfgSpecs" class="cfg-specs"></ul>
+      </div>
+      <div class="rail">
+        <p class="mono"><span>Choose a paint</span><b>← → keys</b></p>
+        <ul id="sw" class="sw" aria-label="Paint colours"></ul>
+        <a class="cfg-link" href="#drive" id="cfgLink">Test drive one in Ember</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Specs: plain on purpose; numbers people compare must read at once. -->
+  <section class="specs" id="specs" aria-labelledby="specs-h">
+    <div class="wrap">
+      <p class="eyebrow">Specs</p>
+      <h2 id="specs-h">The numbers, <em>without the small print.</em></h2>
+      <ul class="figs">
+        <li><b>3.4<small>s</small></b><span>0 to 100 km/h</span></li>
+        <li><b>610<small>km</small></b><span>Range, mixed driving</span></li>
+        <li><b>18<small>min</small></b><span>10 to 80% on a fast charger</span></li>
+        <li><b>580<small>kW</small></b><span>Two motors, all-wheel drive</span></li>
+      </ul>
+      <table class="spec-table">
+        <caption class="vh">Tessel GT technical data</caption>
+        <tbody>
+          <tr><th scope="row">Battery</th><td>104 kWh usable, 18 modules in the floor</td></tr>
+          <tr><th scope="row">Charging</th><td>Up to 350 kW DC, 22 kW AC at home</td></tr>
+          <tr><th scope="row">Top speed</th><td>260 km/h, limited</td></tr>
+          <tr><th scope="row">Seats</th><td>Four, with a 420-litre boot and a front trunk</td></tr>
+          <tr><th scope="row">Length · width · height</th><td>4,710 · 1,960 · 1,320 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Engineering: Exploded view, linked to its parts list. -->
+  <section class="eng" id="engineering" aria-labelledby="eng-h">
+    <div class="eng-stage">
+      <div class="eng-grid" aria-hidden="true"></div>
+      <div class="eng-head">
+        <p class="eyebrow">Engineering</p>
+        <h2 id="eng-h">Nine parts, <em>one flat floor.</em></h2>
+      </div>
+      <svg id="eng" class="eng-svg" viewBox="0 0 1000 540" role="img" aria-label="The Tessel GT drawn as parts that open out into an exploded view"></svg>
+      <aside class="bom" aria-label="Bill of materials">
+        <header><span>Parts list</span><span>Tessel GT · rev. C</span></header>
+        <table><thead><tr><th>No.</th><th>Part</th><th class="m">Made of</th><th class="q">Qty</th></tr></thead><tbody id="bomRows"></tbody></table>
+      </aside>
+      <div class="ctl">
+        <span class="lbl mono">Explode</span>
+        <div id="track" class="track" tabindex="0" role="slider" aria-label="Explode the car into parts" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="rail-l"></i><i class="fill" id="fill"></i><i class="knob" id="knob"></i></div>
+        <span id="pct" class="pct">0%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery: Focus ladder. One picture in focus, the rest step down in size. -->
+  <section class="gallery" id="gallery" aria-labelledby="gal-h">
+    <div class="wrap gal-head">
+      <div>
+        <p class="eyebrow">Gallery</p>
+        <h2 id="gal-h">Seven looks at the Tessel, <em>one at a time.</em></h2>
+      </div>
+      <div class="gal-nav">
+        <span class="mono" id="galIdx">04 / 07</span>
+        <button type="button" class="circ" id="galPrev" aria-label="Previous picture">←</button>
+        <button type="button" class="circ" id="galNext" aria-label="Next picture">→</button>
+      </div>
+    </div>
+    <div class="gal-row" id="galRow" tabindex="0" aria-label="Gallery: drag, click a picture or use the arrow keys" aria-roledescription="carousel"></div>
+    <div class="gal-cap" id="galCap" aria-live="polite"><b></b><span></span></div>
+  </section>
+
+  <!-- Test drive: a plain booking form. -->
+  <section class="drive" id="drive" aria-labelledby="drive-h">
+    <div class="wrap drive-in">
+      <div>
+        <p class="eyebrow">Test drive</p>
+        <h2 id="drive-h">Drive it for an hour, <em>on your roads.</em></h2>
+        <p class="drive-lede">Pick a studio and a day. A product specialist brings the car, rides along if you like, and answers every question. No sales pitch.</p>
+        <ul class="studios">
+          <li><b>Thames Wharf</b><span>London · open 7 days</span></li>
+          <li><b>Mill Yard</b><span>Manchester · closed Mondays</span></li>
+          <li><b>Harbourside</b><span>Bristol · open 7 days</span></li>
+        </ul>
+      </div>
+      <form class="form" id="form" novalidate>
+        <div class="f2">
+          <label>Your name<input name="name" type="text" autocomplete="name" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <div class="f2">
+          <label>Studio<select name="studio"><option>Thames Wharf, London</option><option>Mill Yard, Manchester</option><option>Harbourside, Bristol</option></select></label>
+          <label>Day<input name="day" type="date"></label>
+        </div>
+        <fieldset class="times"><legend>Paint you would like to drive</legend><div id="paintPick" class="paint-pick"></div></fieldset>
+        <button class="btn btn-acc" type="submit">Request my test drive</button>
+        <p class="form-status" id="formStatus" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="logo"><span>ORRIN</span></p>
+      <p class="small">A made-up car brand in a sample site for a design reference library. The car, figures, prices and studios are invented; the drawings are our own code.</p>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Bold on purpose: four library pieces carry the product, plain sections carry the facts.</p>
+      <ul>
+        <li><a href="/demos/clip-path-reveal.html">Clip-path reveal</a> for the opening, from an idea shown in a <a href="https://www.instagram.com/reel/DgS-GIaSB0z/" rel="noopener noreferrer">reel by charles.unemployed</a> (no site named)</li>
+        <li><a href="/demos/finish-roll.html">Finish roll</a> for "Configure", from an idea seen on <a href="https://www.duten.com/en/" rel="noopener noreferrer">Duten</a></li>
+        <li><a href="/demos/exploded-view.html">Exploded view</a> for "Engineering", from an idea seen on <a href="https://www.standardequipment.ca/" rel="noopener noreferrer">Standard Equipment</a></li>
+        <li><a href="/demos/focus-ladder.html">Focus ladder</a> for "Gallery", from an idea seen on <a href="https://www.snohetta.com/" rel="noopener noreferrer">Snøhetta</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="car.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
