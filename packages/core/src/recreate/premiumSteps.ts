@@ -250,6 +250,24 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Move the pointer across the block: the ice thins where you pass and the object inside shows through clearly, and the thaw bar fills.',
     'Click: the object changes and the block freezes over again.',
   ],
+  'sound-fan': [
+    'A drawn microphone sits in the middle of a short fan of tapered blades on a dark field, with a huge headline at the bottom left.',
+    'Scroll down: the fan opens further round the object, every blade grows and the volume number climbs; scroll up to turn it down.',
+    'Sweep the pointer across the blades: the ones under it shoot out longer and brighter, then settle back.',
+    'Click: the track changes, the object becomes headphones or a speaker, the blades take a new colour run and the fan opens again.',
+  ],
+  'dial-spiral': [
+    'A spiral of thin dials with needles shrinks into a point on lab paper, and one dial is marked in orange with its field name.',
+    'Scroll down: the dials grow and slide outward along the spiral, new ones come out of the centre and the needles turn in a wave.',
+    'As each dial passes the reading size it turns orange, its field is named beside it and lights up in the list.',
+    'Move the pointer: the needles near it turn to face it; click to line every needle up along the spiral, click again to free them.',
+  ],
+  'copy-pile': [
+    'A band of black-and-white photocopied collage sits under a bold italic statement, with two colour prints pinned on it.',
+    'Scroll down: the next print flies in, turns, lands with a small bounce and a strip of masking tape slaps onto it.',
+    'Keep scrolling to fill the wall, and the counter at the top right goes up; scroll back to lift the newest prints off.',
+    'Drag any print: it lifts with a deeper shadow, follows the pointer and stays where you drop it, on top of the pile.',
+  ],
 };
 
 /** How many still frames each piece has. */

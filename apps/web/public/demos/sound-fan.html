@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound fan · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#0b0d18;color:#f3f1ea;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#fan{position:fixed;inset:0;width:100%;height:100%}
+.info{position:fixed;left:clamp(18px,4vw,60px);bottom:clamp(58px,9vh,92px);z-index:3;pointer-events:none;max-width:min(64vw,900px)}
+.info .mono{opacity:.7;margin:0 0 10px}
+.info h1{margin:0;font:800 clamp(44px,8.4vw,150px)/.84 'Inter Tight',sans-serif;letter-spacing:-.045em;text-transform:lowercase}
+.info h1 em{font-style:normal;color:var(--run,var(--v-acc,#e8ff6a));transition:color .5s}
+#tracks{position:fixed;right:clamp(18px,4vw,60px);top:clamp(70px,12vh,120px);z-index:3;pointer-events:none;margin:0;padding:0;list-style:none;text-align:right}
+#tracks li{font:500 12px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;padding:7px 0;opacity:.38;transition:opacity .35s,transform .35s}
+#tracks li b{font-weight:500;margin-right:10px;opacity:.6}
+#tracks li.on{opacity:1;transform:translateX(-8px)}
+#tracks li.on b{color:var(--run,var(--v-acc,#e8ff6a));opacity:1}
+#tracks,#vol{text-shadow:0 0 14px var(--v-bg,#0b0d18),0 0 4px var(--v-bg,#0b0d18)}
+#vol{position:fixed;right:clamp(18px,4vw,60px);bottom:clamp(58px,9vh,92px);z-index:3;pointer-events:none;text-align:right}
+#vol .n{display:block;font:800 clamp(40px,5vw,76px)/.9 'Inter Tight',sans-serif;letter-spacing:-.05em}
+#vol .mono{opacity:.6}
+.chrome{color:#8c8fa6}
+@media (max-width:760px){#tracks{display:none}.info{max-width:90vw}#vol{top:clamp(60px,10vh,90px);bottom:auto}}
+</style>
+</head>
+<body data-credit-site="Muse Group" data-credit-url="https://www.mu.se/" data-hint="Scroll to turn it up, sweep across the fan, click to change track" data-tone="dark" data-v-ownbg>
+<canvas id="fan" data-v-keep aria-hidden="true"></canvas>
+<ul id="tracks" aria-label="Tracks">
+  <li class="on"><b>01</b>Lorem live</li>
+  <li><b>02</b>Ipsum room</li>
+  <li><b>03</b>Dolor deep</li>
+</ul>
+<div class="info"><p class="mono" id="eyebrow">Lorem Sound · tools for players</p><h1 data-v="h1">lorem sound.<br><em>turn it up</em></h1></div>
+<div id="vol"><span class="n" id="voln">04</span><span class="mono">Volume / 11</span></div>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem Sound</span><span>Apps · Players · Careers</span></div>
+  <div class="row"><span>(42) Sound fan</span><span>Scroll up the volume, sweep the blades</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/sound-fan.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copy-shop pile · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f4f2ec;color:#111;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.head{position:fixed;left:clamp(18px,5vw,80px);right:clamp(18px,5vw,80px);top:clamp(56px,9vh,86px);z-index:4;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.head h1{margin:0;font:800 clamp(30px,4.6vw,74px)/.95 'Inter Tight',sans-serif;font-style:italic;letter-spacing:-.035em;text-transform:uppercase}
+.head h1 em{color:var(--v-acc,#111);font-style:italic}
+#count{font:500 11px/1.5 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;text-align:right;white-space:nowrap}
+#count b{display:block;font:800 clamp(30px,3.4vw,50px)/1 'Inter Tight',sans-serif;font-style:italic;letter-spacing:-.04em}
+#band{position:fixed;left:0;right:0;bottom:0;overflow:hidden;border-top:3px solid currentColor}
+#wall{position:absolute;inset:0;width:100%;height:100%}
+.print{position:absolute;left:0;top:0;background:#fbfaf6;padding:calc(var(--pw,200px)*.06) calc(var(--pw,200px)*.06) 0;border-radius:3px;box-shadow:0 2px 3px rgba(0,0,0,.18),0 14px 30px -10px rgba(0,0,0,.45);cursor:grab;will-change:transform;transform-origin:50% 50%;touch-action:none}
+.print.lift{cursor:grabbing;box-shadow:0 4px 6px rgba(0,0,0,.18),0 34px 50px -16px rgba(0,0,0,.55)}
+.print canvas{display:block;width:100%;aspect-ratio:1/1;background:#ddd}
+.print p{margin:0;height:calc(var(--pw,200px)*.2);display:flex;align-items:center;justify-content:center;font:italic 400 calc(var(--pw,200px)*.09)/1 'Instrument Serif',serif;color:#2a2622}
+.tape{position:absolute;left:50%;top:-7%;width:44%;height:13%;margin-left:-22%;background:rgba(222,206,168,.82);box-shadow:0 1px 2px rgba(0,0,0,.12);clip-path:polygon(3% 0,97% 4%,100% 22%,96% 44%,100% 70%,97% 100%,2% 96%,0 76%,4% 52%,0 26%);transform-origin:50% 50%}
+.chrome{color:#55524b}
+@media (max-width:700px){.head{flex-direction:column;align-items:flex-start}#count{text-align:left}}
+</style>
+</head>
+<body data-credit-site="Funsize" data-credit-url="https://www.funsize.co/" data-hint="Scroll to pin the next print, drag a print to move it" data-tone="light">
+<div class="head"><h1 data-v="h1">We make ideas<br><em>people pin up.</em></h1><div id="count"><b id="countn">02 / 08</b>prints on the wall</div></div>
+<div id="band"><canvas id="wall" aria-hidden="true"></canvas><div id="pile"></div></div>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem Copy Co.</span><span>Work · Studio · Say hi</span></div>
+  <div class="row"><span>(44) Copy-shop pile</span><span>Scroll to pin the next print</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/copy-pile.js"></script>
+</body>
+</html>

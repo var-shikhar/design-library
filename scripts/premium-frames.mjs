@@ -52,6 +52,11 @@ function moving(page, to, steps = 30) { return page.mouse.move(to[0], to[1], { s
  * Each act leaves the page ready for its picture. Keep them in step with the "what happens" steps in premiumSteps.ts.
  */
 const SPECS = {
+  'sound-fan': { first: 800, acts: [
+    async (p) => { await wheel(p, 700); await wait(1500); },
+    async (p) => { await p.mouse.move(330, 150); await path(p, [[560, 40], [860, 150]], 9); await wait(40); },
+    async (p) => { await p.mouse.click(880, 540); await wait(1600); },
+  ] },
   'dot-matrix-reveal': { first: 700, acts: [
     async () => wait(2800),
     async (p) => { await path(p, [[120, 230], [480, 200]], 10); await path(p, [[760, 240]], 8); await wait(60); },

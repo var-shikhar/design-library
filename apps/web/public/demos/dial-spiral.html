@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dial spiral · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#eeebe3;color:#16181d;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#dials{position:fixed;inset:0;width:100%;height:100%}
+.info{position:fixed;left:clamp(18px,4.5vw,72px);bottom:clamp(60px,10vh,100px);z-index:3;pointer-events:none;max-width:min(52vw,760px)}
+.info .mono{margin:0 0 14px;opacity:.65}
+.info h1{margin:0;font:500 clamp(40px,6.6vw,112px)/.92 'Inter Tight',sans-serif;letter-spacing:-.05em}
+.info h1 em{font-style:normal;color:var(--v-acc,#ff4a1c)}
+.info p{margin:18px 0 0;max-width:38ch;font:400 clamp(13px,1.1vw,16px)/1.45 'Inter Tight',sans-serif;opacity:.72}
+#fields{position:fixed;left:clamp(18px,4.5vw,72px);top:clamp(64px,11vh,110px);z-index:3;pointer-events:none;margin:0;padding:0;list-style:none;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+#fields li{display:flex;gap:10px;flex-direction:row-reverse;justify-content:flex-end;padding:5px 0;opacity:.3;transition:opacity .3s}
+#fields li b{font-weight:500;opacity:.7}
+#fields li.on{opacity:1}
+#fields li.on b{color:var(--v-acc,#ff4a1c);opacity:1}
+#read{position:fixed;right:clamp(18px,4vw,60px);bottom:clamp(60px,10vh,100px);z-index:3;pointer-events:none;text-align:right;font:500 11px/1.6 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+#read .n{display:block;font:500 clamp(30px,3.4vw,52px)/1 'Inter Tight',sans-serif;letter-spacing:-.04em;text-transform:none}
+.info,#fields,#read{text-shadow:0 0 10px var(--v-bg,#eeebe3),0 0 3px var(--v-bg,#eeebe3),0 0 3px var(--v-bg,#eeebe3)}
+.chrome{color:#6d6a62}
+@media (max-height:760px){#fields li{padding:2px 0;font-size:10px}#fields{top:56px}}
+@media (max-height:620px){.info p:not(.mono){display:none}}
+@media (max-width:760px){#fields{display:none}.info{max-width:90vw}.info p{display:none}}
+</style>
+</head>
+<body data-credit-site="Bunsen Studio" data-credit-url="https://www.bunsenstudio.com/" data-hint="Scroll to dive along the spiral, point to turn the needles, click to line them up" data-tone="light" data-v-ownbg>
+<canvas id="dials" data-v-keep aria-hidden="true"></canvas>
+<ol id="fields" aria-label="Fields"></ol>
+<div class="info"><p class="mono">Lorem Lab · research design</p><h1 data-v="h1">Every field,<br><em>one turn closer.</em></h1><p>Each dial on the spiral is a field we design for. Scroll to dive in; point anywhere and the needles turn to face you.</p></div>
+<div id="read"><span id="readk">Field 01 / 12</span><span class="n" id="readn">0.000</span><span id="readm">Needles free</span></div>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem Lab</span><span>Work · Method · Contact</span></div>
+  <div class="row"><span>(43) Dial spiral</span><span>Scroll to dive, point to steer</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/dial-spiral.js"></script>
+</body>
+</html>
