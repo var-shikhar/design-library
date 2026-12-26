@@ -388,6 +388,21 @@ const SPECS = {
     async (p) => { await wait(1500); const c = await centre(p, '#chaps button', 1); await p.mouse.click(c[0], c[1]); await wait(300); const b = await centre(p, '#steps button', 0); await p.mouse.click(b[0], b[1]); await wait(1550); },
     async (p) => { await wait(1500); const c = await centre(p, '#chaps button', 2); await p.mouse.click(c[0], c[1]); await wait(300); const b = await centre(p, '#steps button', 2); await p.mouse.click(b[0], b[1]); await wait(2300); },
   ] },
+  'set-the-table': { first: 1500, acts: [
+    async (p) => { const a = await centre(p, '.obj svg', 0); const t = await p.evaluate(() => { const m = document.getElementById('scene').getScreenCTM(); return [m.a * 470 + m.e, m.d * 330 + m.f]; }); await p.mouse.move(a[0], a[1]); await p.mouse.down(); await p.mouse.move(t[0], t[1], { steps: 14 }); await wait(350); },
+    async (p) => { await p.mouse.up(); await wait(500); const a = await centre(p, '.obj svg', 3); const t = await p.evaluate(() => { const m = document.getElementById('scene').getScreenCTM(); return [m.a * 640 + m.e, m.d * 200 + m.f]; }); await drag(p, a, t, 14); await wait(1000); },
+    async (p) => { for (const k of ['2', '6', '8', '5', '3', '7']) { await p.keyboard.press(k); await wait(140); } await wait(1700); },
+  ] },
+  'toss-stack': { first: 1500, acts: [
+    async (p) => { const c = await centre(p, '.cardx', 0); await p.mouse.move(c[0], c[1]); await p.mouse.down(); await p.mouse.move(c[0] + 150, c[1] + 24, { steps: 12 }); await wait(250); },
+    async (p) => { const m = await p.evaluate(() => [window.DEMO.pointer.x, window.DEMO.pointer.y]); await p.mouse.move(m[0] + 160, m[1] + 10, { steps: 3 }); await p.mouse.up(); await wait(1500); },
+    async (p) => { const b = await centre(p, '#next'); await p.mouse.click(b[0], b[1]); await wait(1500); },
+  ] },
+  'pass-and-stamp': { first: 1500, acts: [
+    async (p) => { const c = await centre(p, '#pass'); await p.mouse.move(c[0], c[1] - 40); await p.mouse.down(); await p.mouse.move(c[0] + 170, c[1] + 10, { steps: 12 }); await wait(160); },
+    async (p) => { await p.mouse.up(); await wait(700); await p.mouse.move(W * .7, H * .5, { steps: 8 }); await p.mouse.down(); await wait(620); },
+    async (p) => { await p.mouse.up(); await wait(200); for (const [x, y] of [[.62, .78], [.86, .36], [.52, .2]]) { await p.mouse.move(W * x, H * y, { steps: 4 }); await p.mouse.down(); await wait(560); await p.mouse.up(); await wait(120); } const c = await centre(p, '#pass'); await p.mouse.move(c[0], c[1] + 30, { steps: 4 }); await wait(500); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

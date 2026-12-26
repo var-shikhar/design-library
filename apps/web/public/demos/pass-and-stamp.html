@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pass and stamp · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--paper:var(--v-bg,#efe8d8);--ink:var(--v-acc,#2440a8);--pad:clamp(16px,3vw,48px)}
+body{background:var(--paper);color:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55;mix-blend-mode:multiply}
+.marks{position:fixed;inset:10px;pointer-events:none}
+.marks i{position:absolute;width:18px;height:18px;border:0 solid var(--ink);opacity:.55}
+.marks i:nth-child(1){left:0;top:0;border-left-width:1px;border-top-width:1px}.marks i:nth-child(2){right:0;top:0;border-right-width:1px;border-top-width:1px}
+.marks i:nth-child(3){left:0;bottom:0;border-left-width:1px;border-bottom-width:1px}.marks i:nth-child(4){right:0;bottom:0;border-right-width:1px;border-bottom-width:1px}
+/* the sheet */
+.sheet{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);grid-template-rows:58px minmax(0,1fr) 54px;padding:0 var(--pad)}
+.toprow{grid-column:1/3;display:flex;align-items:center;gap:18px;border-bottom:1.5px solid var(--ink);font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.toprow .sp{flex:1}
+.toprow .reg{display:inline-flex;align-items:center;gap:8px}
+.toprow .reg svg{width:16px;height:16px}
+#tally b{font-weight:700}
+#wipe{padding:7px 11px;border:1.5px solid var(--ink);border-radius:99px;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+#wipe:disabled{opacity:.35;cursor:default}
+.hang{position:relative;border-right:1px solid color-mix(in srgb,var(--ink) 40%,transparent)}
+.hang .lbl{position:absolute;left:0;bottom:12px;font:600 10px/1.4 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.form{min-height:0;padding:clamp(14px,3vh,34px) 0 0 clamp(16px,3vw,44px);display:flex;flex-direction:column}
+.form .eyebrow{font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+h1{margin:clamp(8px,1.6vh,14px) 0 clamp(12px,2.4vh,22px);font:700 clamp(30px,min(4.3vw,7.4vh),70px)/.94 Syne,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
+h1 em{font:italic 400 1.04em/1 'Instrument Serif',serif;letter-spacing:-.01em;text-transform:none}
+table{width:100%;border-collapse:collapse;font:500 clamp(12px,1.05vw,14px)/1.2 'Inter Tight',sans-serif}
+th{text-align:left;font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;padding:0 0 8px;border-bottom:1.5px solid var(--ink)}
+td{padding:clamp(7px,1.3vh,11px) 8px clamp(7px,1.3vh,11px) 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 45%,transparent)}
+td.t{font:600 13px/1 'Space Grotesk',monospace;letter-spacing:.06em;width:16%}
+td.n{text-align:right;font:600 12px/1 'Space Grotesk',monospace;letter-spacing:.06em}
+.note{margin-top:auto;padding-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;font:500 12px/1.4 'Inter Tight',sans-serif}
+.note p{margin:0;max-width:300px;opacity:.85}
+.bars{height:30px;width:150px;flex:none}
+.foot{grid-column:1/3;display:flex;align-items:center;gap:14px;border-top:1.5px dashed var(--ink);font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;padding-left:clamp(130px,16vw,220px);padding-right:clamp(110px,12vw,170px)}
+.foot .sp{flex:1}
+/* the pass on its lanyard */
+#cord{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;overflow:visible}
+#cord .strap{fill:none;stroke:var(--ink);stroke-linecap:round}
+#cord text{fill:var(--paper);font:700 8.5px 'Space Grotesk',monospace;letter-spacing:.24em}
+#pass{position:fixed;left:0;top:0;z-index:10;transform-origin:50% 0;will-change:transform;cursor:grab;touch-action:none}
+#pass.held{cursor:grabbing}
+.clip{position:absolute;left:50%;top:-14px;width:30px;height:26px;margin-left:-15px;border:2.5px solid var(--ink);border-radius:9px 9px 6px 6px;background:var(--paper)}
+.clip::after{content:'';position:absolute;left:8px;right:8px;top:4px;height:5px;border-radius:3px;background:var(--ink)}
+.card{position:absolute;inset:0;border:2px solid var(--ink);border-radius:14px;background:var(--paper);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 30px -18px rgba(0,0,0,.45)}
+.card .slot{position:absolute;left:50%;top:9px;width:34%;height:7px;margin-left:-17%;border:1.5px solid var(--ink);border-radius:5px}
+.card .hd{margin-top:24px;padding:7px 10px;background:var(--ink);color:var(--paper);display:flex;justify-content:space-between;font:700 calc(var(--pw)*.052)/1 'Space Grotesk',monospace;letter-spacing:.14em}
+.card canvas{display:block;width:calc(100% - 20px);margin:10px 10px 0;aspect-ratio:1/0.74;border:1.5px solid var(--ink)}
+.card .nm{padding:8px 10px 4px;font:700 calc(var(--pw)*.088)/1 Syne,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.card .rw{display:flex;justify-content:space-between;margin:0 10px;padding:calc(var(--pw)*.022) 0;border-top:1px solid color-mix(in srgb,var(--ink) 55%,transparent);font:600 calc(var(--pw)*.046)/1 'Space Grotesk',monospace;letter-spacing:.1em}
+.card .rw span{opacity:.7}
+.card .bc{margin:auto 10px 9px;height:calc(var(--pw)*.12);display:flex;align-items:flex-end;gap:8px}
+.card .bc svg{flex:1;height:100%}
+.card .bc small{font:600 calc(var(--pw)*.04)/1 'Space Grotesk',monospace;letter-spacing:.08em}
+/* stamps */
+#stamps{position:fixed;inset:0;pointer-events:none;z-index:6}
+.stampx{position:absolute;left:0;top:0;transform-origin:50% 50%;color:var(--ink)}
+.stampx svg{display:block;overflow:visible}
+.stampx .halo{position:absolute;inset:-14%;border-radius:40%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 28%,transparent),transparent);opacity:0}
+.stampx.wet{animation:press .42s cubic-bezier(.2,.8,.3,1) both}
+.stampx.wet .halo{animation:soak 1.4s ease-out both}
+.stampx .ink{transition:opacity 1.2s ease,filter 1.2s ease}
+.stampx.wet .ink{opacity:1;filter:saturate(1.4) brightness(.8)}
+.stampx .ink{opacity:.93}
+.stampx.gone{transition:opacity .35s,transform .35s;opacity:0}
+@keyframes press{0%{opacity:0;scale:1.35}45%{opacity:1;scale:.96}100%{opacity:1;scale:1}}
+@keyframes soak{0%{opacity:.9;scale:.7}100%{opacity:0;scale:1.25}}
+/* the stamp head that follows the pointer */
+#head{position:fixed;left:0;top:0;z-index:12;pointer-events:none;opacity:0;transition:opacity .2s}
+#head.on{opacity:1}
+#head .ghost{position:absolute;left:0;top:0;opacity:.32;transform-origin:50% 50%}
+#head svg.ring{position:absolute;left:-36px;top:-36px;width:72px;height:72px;overflow:visible}
+#head .ring circle{fill:none;stroke:var(--ink);stroke-width:3}
+#head .ring .tr{opacity:.25}
+#head .ring .pg{stroke-linecap:round;transform:rotate(-90deg);transform-origin:36px 36px}
+#head.full .ring .pg{stroke-width:5}
+.chrome{color:inherit;opacity:.6;z-index:13}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:760px){.sheet{grid-template-columns:1fr;grid-template-rows:52px 44% minmax(0,1fr) 44px}.hang{border-right:0}.toprow .reg{display:none}table th:nth-child(3),table td:nth-child(3){display:none}.note p{display:none}.foot{padding-left:120px}}
+@media (prefers-reduced-motion:reduce){.stampx.wet,.stampx.wet .halo{animation:none}}
+</style>
+</head>
+<body data-credit-site="Rinat Seif" data-credit-url="https://seifrinat.com/" data-hint="Drag the pass, or press and hold to stamp" data-tone="light" data-v-ownbg>
+<svg id="grain" aria-hidden="true"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .32  0 0 0 .5 0"/></filter><rect width="100%" height="100%" filter="url(#gr)" opacity=".5"/>
+  <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="1" seed="2" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.45" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
+</svg>
+<div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="sheet">
+  <div class="toprow"><span class="reg"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 0v16M0 8h16" stroke="currentColor" stroke-width="1.2"/></svg><span data-v="brand">Late Reel</span></span><span>Film weekend · crew call sheet</span><span class="sp"></span><span>Sheet 01 / 03</span><span id="tally">Stamps <b>00</b></span><button id="wipe" type="button" disabled>Clear sheet</button></div>
+  <div class="hang" id="hang"><span class="lbl">Volunteer pass · issued at the door</span></div>
+  <div class="form">
+    <span class="eyebrow">Call for crew · Friday to Sunday</span>
+    <h1>Crew wanted for <em>three long nights.</em></h1>
+    <table>
+      <thead><tr><th>Call</th><th>Post</th><th>Where</th><th style="text-align:right">Need</th></tr></thead>
+      <tbody>
+        <tr><td class="t">18:30</td><td>Box office and wristbands</td><td>Corn Hall foyer</td><td class="n">02</td></tr>
+        <tr><td class="t">19:15</td><td>Projection booth</td><td>Screen one</td><td class="n">01</td></tr>
+        <tr><td class="t">20:00</td><td>Ushers and torches</td><td>Main hall</td><td class="n">04</td></tr>
+        <tr><td class="t">22:40</td><td>Q&amp;A runner</td><td>Green room</td><td class="n">01</td></tr>
+        <tr><td class="t">00:30</td><td>Last reel, lock up</td><td>Everywhere</td><td class="n">02</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><p>Free passes to every screening, soup at midnight and your name in the closing credits.</p><svg class="bars" id="bars" viewBox="0 0 150 30" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  </div>
+  <div class="foot"><span>Printed in one ink</span><span>✂ fold here</span><span class="sp"></span><span>Return to the box office</span></div>
+</div>
+<svg id="cord" aria-hidden="true"><defs><path id="sL"/><path id="sR"/></defs><use href="#sL" class="strap" id="uL"/><use href="#sR" class="strap" id="uR"/><text><textPath href="#sL" id="tL" startOffset="6%"></textPath></text><text><textPath href="#sR" id="tR" startOffset="6%"></textPath></text></svg>
+<div id="stamps"></div>
+<div id="pass" data-v-keep role="img" aria-label="Volunteer pass on a lanyard">
+  <span class="clip"></span>
+  <div class="card"><span class="slot"></span>
+    <div class="hd"><span>LATE REEL</span><span>CREW</span></div>
+    <canvas id="portrait" width="300" height="246"></canvas>
+    <div class="nm">Volunteer</div>
+    <div class="rw"><span>SHIFT</span><b>FRI–SUN · NIGHTS</b></div>
+    <div class="rw"><span>VENUE</span><b>CORN HALL</b></div>
+    <div class="rw"><span>ROLE</span><b>PROJECTION</b></div>
+    <div class="bc"><svg id="pbars" viewBox="0 0 120 20" preserveAspectRatio="none"></svg><small>No. 0417</small></div>
+  </div>
+</div>
+<div id="head" aria-hidden="true"><div class="ghost" id="ghost"></div><svg class="ring" viewBox="0 0 72 72"><circle class="tr" cx="36" cy="36" r="30"/><circle class="pg" id="pg" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"/></svg></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(77) Pass and stamp</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/pass-and-stamp.js"></script>
+</body>
+</html>

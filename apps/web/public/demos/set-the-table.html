@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set the table · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--paper:var(--v-bg,#f5eee0);--fg:var(--v-fg,#3b2a1c);--acc:var(--v-acc,#b5552f);--mut:var(--v-muted,#94806a);--ink:color-mix(in srgb,var(--fg) 78%,var(--acc));--warm:#f2a23c;--pad:clamp(16px,3vw,48px)}
+body{background:var(--paper);color:var(--fg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.page{position:fixed;inset:0;display:grid;grid-template-rows:56px auto minmax(0,1fr) clamp(92px,17vh,140px) 44px}
+/* header */
+header{display:flex;align-items:center;gap:clamp(12px,2.4vw,34px);padding:0 var(--pad);border-bottom:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
+.logo{display:flex;align-items:center;gap:9px;font:italic 500 21px/1 Fraunces,serif;letter-spacing:-.02em;white-space:nowrap}
+.logo svg{width:22px;height:22px}
+nav{display:flex;gap:clamp(12px,1.8vw,26px);font:500 13px/1 'Inter Tight',sans-serif;opacity:.75}
+.sp{flex:1}
+.bag{font:500 13px/1 'Inter Tight',sans-serif;white-space:nowrap}
+.bag b{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;border-radius:99px;background:var(--fg);color:var(--paper);font:600 11px/1 'Inter Tight',sans-serif;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.bag b.pop{transform:scale(1.3)}
+/* intro */
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:clamp(10px,2.2vh,22px) var(--pad) 0}
+.intro .eyebrow{display:block;margin-bottom:8px;color:var(--acc)}
+h1{margin:0;font:400 clamp(28px,min(4vw,6.4vh),60px)/1 Fraunces,serif;letter-spacing:-.03em}
+h1 em{font-style:italic;color:var(--acc)}
+.lede{margin:8px 0 0;max-width:470px;font:400 clamp(13px,1.05vw,15px)/1.45 'Inter Tight',sans-serif;opacity:.78}
+.tally{flex:none;text-align:right;font:500 11px/1.5 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.tally strong{display:block;font:400 clamp(30px,3.4vw,48px)/1 Fraunces,serif;letter-spacing:-.03em;text-transform:none}
+.tally strong i{font-style:italic;color:var(--acc)}
+.tally span{display:block;opacity:.7}
+#clear{margin-top:8px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.85}
+#clear:disabled{opacity:.3;cursor:default}
+.swapt{transition:opacity .25s,transform .25s,filter .25s}.swapt.out{opacity:0;transform:translateY(5px);filter:blur(3px)}
+/* the sketched terrace */
+.stage{position:relative;min-height:0}
+#scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--ink)}
+#scene .warm{color:var(--warm)}
+#scene .bulb{fill:var(--paper);stroke:currentColor;stroke-width:1.4;transition:fill .6s}
+#scene.allset .bulb{fill:var(--warm)}
+#scene .cord{stroke:currentColor;stroke-width:1.6;fill:none}
+/* the shelf */
+.shelf{position:relative;margin:0 var(--pad);border-top:1px dashed color-mix(in srgb,var(--fg) 22%,transparent)}
+.plank{position:absolute;left:-8px;right:-8px;bottom:30px;height:7px;border-radius:2px;background:var(--ink);opacity:.82}
+.plank::after{content:'';position:absolute;left:10px;right:10px;top:7px;height:10px;background:linear-gradient(color-mix(in srgb,var(--ink) 22%,transparent),transparent)}
+.labels{position:absolute;left:0;right:0;bottom:0;height:28px;align-items:center;display:grid;grid-template-columns:repeat(8,1fr);font:500 10px/1.25 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.labels span{opacity:.62;transition:opacity .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.labels span.gone{opacity:.22}
+.labels small{font:400 11px/1.2 'Inter Tight',sans-serif;letter-spacing:0;text-transform:none;opacity:.85;margin-left:5px}
+.foot{display:flex;align-items:center;justify-content:center;gap:18px;padding:0 var(--pad);font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+/* the pieces */
+#objs{position:fixed;inset:0;pointer-events:none;z-index:6}
+.obj{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform;pointer-events:none}
+.obj svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:visiblePainted;cursor:grab}
+.obj.drag svg{cursor:grabbing}
+.obj .sh{position:absolute;left:8%;right:8%;bottom:-5px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,24,10,.38),rgba(40,24,10,0));transition:opacity .25s}
+.obj.hung .sh{opacity:0}
+.obj .flame,.obj .glass-lit{opacity:0;transition:opacity .35s}
+.obj.lit .flame,.obj.lit .glass-lit{opacity:1}
+#tagx{position:fixed;left:0;top:0;z-index:7;padding:6px 10px 6px;border-radius:99px;background:var(--fg);color:var(--paper);font:500 12px/1 'Inter Tight',sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-100%);transition:opacity .2s}
+#tagx b{font-weight:600;margin-left:6px;opacity:.7}
+#tagx.on{opacity:1}
+.chrome{color:inherit;opacity:.55;z-index:8}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:1100px){.labels small{display:none}}
+@media (max-width:1040px){nav{display:none}}
+@media (max-width:760px){nav{display:none}.lede{display:none}.labels small{display:none}.intro{align-items:flex-start}}
+</style>
+</head>
+<body data-credit-site="Huey Lightshop" data-credit-url="https://www.hueylightshop.com/" data-hint="Drag a piece onto the table" data-tone="light" data-v-ownbg>
+<div class="page">
+  <header>
+    <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-1-2 1-3 2-2M12 5c-5 0-8 4-8 9s4 8 8 8 8-3 8-8-3-9-8-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-v="brand">Pergola &amp; Pear</span></span>
+    <nav><span>Tableware</span><span>Linen</span><span>Light</span><span>Long lunches</span></nav>
+    <span class="sp"></span>
+    <span class="bag">Basket<b id="bagN">0</b></span>
+  </header>
+  <section class="intro">
+    <div>
+      <span class="eyebrow mono">The long lunch · No. 04</span>
+      <h1 id="hl" class="swapt">Lunch is at one. <em>Set the table.</em></h1>
+      <p class="lede">Friends arrive in half an hour. Drag our pieces off the shelf and onto the terrace to see how they sit together.</p>
+    </div>
+    <div class="tally"><span>Table set</span><strong id="count">0 <i>of</i> 8</strong><span id="total">Nothing on the table yet</span><button id="clear" type="button" disabled>Clear the table</button></div>
+  </section>
+  <div class="stage" id="stage">
+    <svg id="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <defs>
+        <radialGradient id="lg"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="bloomG"><stop offset="0" stop-color="#f2a23c" stop-opacity=".42"/><stop offset=".5" stop-color="#f2a23c" stop-opacity=".12"/><stop offset="1" stop-color="#f2a23c" stop-opacity="0"/></radialGradient>
+        <mask id="gm" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1800" height="1160"><rect x="-300" y="-300" width="1800" height="1160" fill="#000"/><g id="gmc"></g></mask>
+      </defs>
+      <g id="blooms"></g>
+      <g id="back" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></g>
+      <g id="mid" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></g>
+      <use href="#back" class="warm" mask="url(#gm)"/>
+      <use href="#mid" class="warm" mask="url(#gm)"/>
+      <g id="bulbs"></g>
+      <g id="cords"></g>
+    </svg>
+  </div>
+  <div class="shelf" id="shelf"><div class="plank"></div><div class="labels" id="labels"></div></div>
+  <div class="foot"><span>Free hire on orders over 80</span><span>·</span><span>Delivered by bike in town</span></div>
+</div>
+<div id="objs"></div>
+<div id="tagx"></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(75) Set the table</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/set-the-table.js"></script>
+</body>
+</html>
