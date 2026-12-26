@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One key · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--paper:#ebe5d8;--night:#0e0f13;--acc:var(--v-acc,#f0a23b)}
+body{background:var(--paper);color:#15151a;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#strings{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#hl{position:fixed;left:clamp(18px,6vw,92px);top:clamp(64px,13vh,130px);margin:0;z-index:2;font:300 clamp(30px,min(6vw,8.4vh),118px)/.98 Fraunces,serif;letter-spacing:-.045em;pointer-events:none;max-width:68vw}
+#hl .ln{display:block;white-space:nowrap}
+#hl em{font-style:italic}
+#sub{position:fixed;left:clamp(20px,6.2vw,96px);z-index:2;margin:0;font:500 clamp(10px,.95vw,12px)/1.5 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+#board{position:fixed;inset:0;z-index:3;pointer-events:none}
+.key{position:absolute;pointer-events:auto;cursor:pointer;will-change:transform}
+.wk{background:linear-gradient(180deg,#f4efe4 0%,#fbf8f1 62%,#ece5d6 92%,#d9d0bf 100%);border-radius:0 0 8px 8px;box-shadow:inset -1px 0 0 rgba(40,30,15,.12),inset 1px 0 0 rgba(255,255,255,.7),inset 0 -7px 0 rgba(40,30,15,.07),0 22px 34px -22px rgba(0,0,0,.55)}
+.bk{background:linear-gradient(180deg,#34312d 0%,#141312 58%,#0b0a0a 88%,#2c2a27 100%);border-radius:0 0 5px 5px;box-shadow:inset 2px 0 0 rgba(255,255,255,.07),inset -2px 0 0 rgba(0,0,0,.4),inset 0 -9px 0 rgba(255,255,255,.07),0 12px 18px -10px rgba(0,0,0,.6);z-index:2}
+.key .sh{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(30,20,10,.32),rgba(30,20,10,0) 34%,rgba(30,20,10,0) 80%,rgba(30,20,10,.12));opacity:0}
+.bk .sh{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,0) 40%)}
+.key .felt{position:absolute;left:-1px;right:-1px;top:0;height:5px;background:#7a1f22}
+.key .nt{position:absolute;left:0;right:0;bottom:9%;text-align:center;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;color:rgba(40,30,15,.28)}
+.bk .nt{color:rgba(255,255,255,.25)}
+.lab{position:fixed;z-index:4;font:500 10.5px/1.45 'Space Grotesk',monospace;letter-spacing:.15em;text-transform:uppercase;pointer-events:none}
+.lab b{font-weight:500;opacity:.55}
+#l1{left:clamp(16px,2.6vw,30px);top:20px}#l2{right:clamp(16px,2.6vw,30px);top:20px;text-align:right;pointer-events:auto}
+#l3{left:clamp(16px,2.6vw,30px);bottom:46px}#l4{right:clamp(16px,2.6vw,30px);bottom:46px;text-align:right}
+#snd{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:99px;padding:3px 9px;margin-left:10px;cursor:pointer;opacity:.85}
+#air{position:fixed;right:clamp(18px,6vw,92px);top:clamp(64px,14vh,140px);z-index:4;text-align:right;opacity:0;pointer-events:none}
+#air p{margin:0 0 6px;font:500 11px/1.5 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase}
+#air p i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;box-shadow:0 0 14px var(--acc)}
+#air strong{display:block;font:300 clamp(28px,4vw,56px)/1 Fraunces,serif;letter-spacing:-.03em;margin:4px 0 14px}
+#listen{font:600 12.5px/1 'Inter Tight',sans-serif;padding:12px 18px;border-radius:99px;border:0;background:var(--acc);color:#141310;cursor:pointer}
+#count{position:fixed;right:clamp(18px,6vw,92px);z-index:4;font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.16em;pointer-events:none}
+.chrome{z-index:5}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+</style>
+</head>
+<body data-credit-site="Consumed In Key" data-credit-url="https://www.consumedinkey.com/" data-hint="Scroll to press the next key" data-tone="light" data-v-ownbg>
+<canvas id="strings" data-v-keep></canvas>
+<h1 id="hl" aria-label="Some music is meant for after the city falls asleep."><span class="ln">Some music</span><span class="ln">is meant for</span><span class="ln"><em>after</em> the city</span><span class="ln">falls asleep.</span></h1>
+<p id="sub">Slow piano, live from an empty studio</p>
+<div id="board"></div>
+<div class="lab" id="l1"><span data-v="brand">Low Hours</span><br><b>Night piano radio</b></div>
+<div class="lab" id="l2">Listen · Schedule<button id="snd" type="button" aria-pressed="false">Sound off</button></div>
+<div class="lab" id="l3">Ep. 212<br><b>Thursday, late</b></div>
+<div class="lab" id="l4">88.4 FM<br><b>and online</b></div>
+<div id="air"><p><i></i>On air tonight</p><strong>01:00 — 05:00</strong><button id="listen" type="button">Listen live</button></div>
+<div id="count">00 / 05</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(93) One key</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/one-key.js"></script>
+</body>
+</html>

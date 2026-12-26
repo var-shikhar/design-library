@@ -590,6 +590,26 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Pull a pin from the sketch and it swings on the other one; pull both and it can be lifted too.',
     'Drop a thing back over its note and it settles home and hides it; six of six writes a last note on the mat.',
   ],
+  'one-key': [
+    'One tall drawn piano key stands alone on a pale page, with four small corner labels and a headline so faint it reads as a shadow.',
+    'Scroll once: the key presses down and shrinks into a full keyboard that slides in from both edges, its string glows and the first line lights up.',
+    'Each further scroll step holds down the next note of the chord, lights the next headline line in amber and dims the room one notch.',
+    'By the fifth note the room is dark, the lit keys show their note names and their strings shake above the keyboard.',
+    'Scroll once more: the keyboard settles into a footer and tonight\'s hours appear with a Listen live button; scrolling up undoes each step.',
+  ],
+  'front-page': [
+    'A paste-up board: blue guides, grey placeholder lines and the masthead letters lying loose and tilted.',
+    'Scroll: the letters drop onto the line one by one, and the double rule and column rules draw in ink.',
+    'The column heads stamp in, the numbered notices slide into their slots, the figure draws itself and a Passed for press stamp lands.',
+    'Point at a notice: it unfolds to show its text and its outlined number fills with ink from the bottom up; click to pin it open.',
+    'Press Date or Plot: the numbered rows glide into their new order.',
+  ],
+  'counted-sentence': [
+    'One big sentence lists what to borrow, with a small count after each thing, above filter chips and a yellow plate with a drawn drill.',
+    'Scroll, press an arrow key or click the plate: the drawing slides out, the next tool slides in and the four corner captions roll over in turn.',
+    'Tap a filter chip such as Free today: every count rolls to its new number and anything with none left fades.',
+    'Click a word in the sentence: it underlines and the plate changes colour and shows only that kind of tool.',
+  ],
 };
 
 /** How many still frames each piece has. */
