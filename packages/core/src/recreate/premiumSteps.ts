@@ -268,6 +268,26 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Keep scrolling to fill the wall, and the counter at the top right goes up; scroll back to lift the newest prints off.',
     'Drag any print: it lifts with a deeper shadow, follows the pointer and stays where you drop it, on top of the pile.',
   ],
+  'proximity-bind': [
+    'Two glowing ribbon coils sit far apart on a dark field, with "Close" under one and "enough." under the other.',
+    'Scroll or drag either coil toward the other: both slide in, the two words move together and the beads under them light up one by one while the gap number counts down.',
+    'Past the middle, the two dictionary cards light up and explain each word.',
+    'When the coils meet, three pairs of docking points tie together with bright dotted bridges, the headline glows and a ring of light goes out once.',
+    'Click for the next pair: new coil shapes, colours, words and definitions. Point to turn the coils.',
+  ],
+  'mixtape-meter': [
+    'A dark, grainy page: a reel and pill buttons, a headline, one torn print on the collage, a track list and a giant word along the bottom.',
+    'Scroll: the tape counter runs, the reel turns, the current track fills its line, and every letter of the giant word fills from the bottom like a level meter with a peak line above it.',
+    'At each new track a paper scrap is slapped onto the collage with a strip of tape; scroll back and the scraps come off again.',
+    'Point at a letter of the giant word and it pumps up to the top.',
+    'Click to flip to side B: new colour, new tracks and a new set of scraps.',
+  ],
+  'marker-notes': [
+    'A rounded poster frame shows a dusk rooftop scene with a big headline in cream over it.',
+    'Scroll: a marker loop draws itself around the last word, then a scribble appears under the italic word.',
+    'Keep scrolling: a sparkle is drawn, a smiley sticker pops on and a handwritten aside points at a word, while the scene zooms in a little and the count reaches five.',
+    'Scroll back and the notes rub out in reverse. Click for the next line, marked up in a new colour; pointing shifts the scene\'s layers.',
+  ],
 };
 
 /** How many still frames each piece has. */

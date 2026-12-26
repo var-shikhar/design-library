@@ -157,6 +157,11 @@ const SPECS = {
     async (p) => { await p.click('[data-mode=swirl]'); await wait(800); await wheel(p, 1400, { steps: 28, gap: 30 }); },
     async (p) => { await wheel(p, -1400, { steps: 28, gap: 30 }); },
   ] },
+  'proximity-bind': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .5, H * .3); await wheel(p, 380); await wait(1200); },
+    async (p) => { await wheel(p, 900); await wait(700); },
+    async (p) => { await p.mouse.click(W * .5, H * .3); await wait(1300); },
+  ] },
   'glyph-ice': { first: 1500, acts: [
     async (p) => { await drag(p, [W * .55, H / 2], [W * .75, H * .46]); await wait(500); },
     async (p) => { for (let i = 0; i < 3; i++) await path(p, [[W * .55, H * .42], [W * .7, H * .5], [W * .6, H * .62], [W * .66, H * .45]], 16); await wait(400); },
