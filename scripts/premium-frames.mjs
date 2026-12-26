@@ -493,6 +493,21 @@ const SPECS = {
     async (p) => { await p.locator('.chip[data-f=today]').click(); await wait(1200); },
     async (p) => { await p.locator('#sent .w[data-c=ladder]').click(); await wait(1300); },
   ] },
+  'six-slips': { first: 1500, acts: [
+    async (p) => { await p.locator('.chip').nth(1).click(); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await wait(1000); },
+    async (p) => { await p.locator('#print').click(); await wait(700); },
+    async (p) => { await wait(2600); await p.locator('#table .slip').last().click(); await wait(900); },
+  ] },
+  'fold-index': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .14, H * .6); await wheel(p, 300, { steps: 3 }); await wait(1200); },
+    async (p) => { await p.locator('#add').click(); await wait(900); },
+    async (p) => { await p.mouse.move(W * .14, H * .6); await wheel(p, -900, { steps: 6 }); await wait(1600); },
+  ] },
+  'six-stages': { first: 1500, acts: [
+    async (p) => { const c = await centre(p, '.tile', 1); await p.mouse.click(c[0], c[1]); await wait(380); },
+    async () => { await wait(2200); },
+    async (p) => { await p.keyboard.press('ArrowRight'); await wait(2300); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

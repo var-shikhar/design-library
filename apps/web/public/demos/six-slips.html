@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same moment, six slips · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#efe4cf);--fg:var(--v-fg,#1e2a2b);--acc:var(--v-acc,#e8553a);--mut:color-mix(in srgb,var(--fg) 58%,transparent);--line:color-mix(in srgb,var(--fg) 15%,transparent);--pad:clamp(16px,3vw,46px);--teal:#2f7f7a;--teal2:#23615d;--brass:#d6a64a;--paper:#fbf8ef;--ink:#232323;--sw:180px}
+body{background:var(--bg);color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none}
+/* faint sea bands across the page */
+.sea{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 34px,color-mix(in srgb,var(--fg) 5%,transparent) 34px 36px,transparent 36px 52px,color-mix(in srgb,var(--fg) 3.5%,transparent) 52px 53px)}
+.page{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:58px minmax(0,1fr)}
+header{display:flex;align-items:center;gap:22px;padding:0 var(--pad);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:600 17px/1 Fraunces,serif;letter-spacing:-.01em;white-space:nowrap}
+.logo i{width:22px;height:14px;border-radius:0 0 11px 11px;background:var(--teal);position:relative}
+.logo i::after{content:'';position:absolute;left:4px;right:4px;top:-5px;height:3px;border-radius:2px;background:var(--acc)}
+nav{display:flex;gap:22px;font:500 13px/1 'Inter Tight',sans-serif;opacity:.72}
+.sp{flex:1}
+.tag{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.5fr);min-height:0}
+.left{position:relative;min-height:0;border-right:1px solid var(--line)}
+.right{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;padding:clamp(16px,3.4vh,36px) var(--pad) 54px}
+/* scene chips */
+.scenes{position:absolute;left:var(--pad);right:var(--pad);top:clamp(14px,2.6vh,24px);z-index:3;display:flex;flex-wrap:wrap;gap:6px}
+.scenes > span{width:100%;margin-bottom:2px;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.62}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:inherit;font:500 12.5px/1 'Inter Tight',sans-serif;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.chip svg{width:16px;height:16px}
+.chip.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.chip:hover{border-color:var(--fg)}
+.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* the big weather drawing in the sky over the kiosk */
+.sky{position:absolute;left:50%;top:clamp(40px,9vh,90px);width:min(80%,330px);transform:translateX(-50%);overflow:visible;pointer-events:none}
+.sky > g{opacity:0;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1);transform:translateY(12px);transform-box:fill-box}
+.sky > g.on{opacity:1;transform:none}
+/* the pier */
+.pier{position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(90deg,#9c7b55 0 46px,#8a6a47 46px 48px);border-top:3px solid #6e5236}
+.pier::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:12px;background:repeating-linear-gradient(90deg,transparent 0 30px,#5b432c 30px 40px,transparent 40px 92px)}
+/* the kiosk */
+.kiosk{position:absolute;left:50%;bottom:46px;width:clamp(200px,min(21vw,36vh),270px);transform:translateX(-50%);z-index:2}
+.kbody{position:relative;padding:16px 16px 20px;border-radius:26px 26px 10px 10px;background:linear-gradient(160deg,#3a948e,var(--teal) 45%,var(--teal2));box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -6px 0 rgba(0,0,0,.18),0 20px 30px -18px rgba(0,0,0,.5);color:#f3efe2}
+.lip{height:18px;margin:-4px 0 12px;border-radius:9px;background:#1d4f4b;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);position:relative}
+.lip::after{content:'';position:absolute;left:12px;right:12px;top:7px;height:4px;border-radius:2px;background:#0c1f1e}
+.band{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;font:700 12px/1 'Space Grotesk',monospace;letter-spacing:.2em}
+.band small{font-size:9px;letter-spacing:.12em;opacity:.75}
+.screen{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#102827;border:3px solid var(--brass);box-shadow:inset 0 0 14px rgba(0,0,0,.6);color:#9ff0c8}
+.screen svg{width:42px;height:32px;flex:none}
+.screen span{font:500 10.5px/1.35 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase}
+.screen span b{display:block;font-size:12.5px;color:#e9ffe9}
+.ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.dialw{position:relative;width:118px;height:112px}
+.dial{position:absolute;left:50%;top:56px;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7dc95,var(--brass) 45%,#8f6a22);box-shadow:0 4px 0 #6c4f16,0 8px 14px rgba(0,0,0,.35);cursor:grab;touch-action:none;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.dial.drag{cursor:grabbing;transition:none}
+.dial::before{content:'';position:absolute;inset:8px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(0,0,0,.14) 0 4deg,transparent 4deg 12deg)}
+.dial i{position:absolute;left:50%;top:5px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:#3b2a0a}
+.dial:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.nl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:600 8.5px/1 'Space Grotesk',monospace;letter-spacing:.1em;opacity:.55;cursor:pointer;transition:opacity .25s,color .25s;white-space:nowrap}
+.nl.on{opacity:1;color:#ffe08a}
+.tk{position:absolute;left:0;top:0;width:2px;height:6px;margin:-3px 0 0 -1px;background:rgba(255,255,255,.55);border-radius:1px}
+.print{position:relative;width:76px;height:76px;border-radius:50%;border:0;background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 70%,#000));color:#fff;font:700 11px/1 'Space Grotesk',monospace;letter-spacing:.16em;cursor:pointer;box-shadow:0 6px 0 color-mix(in srgb,var(--acc) 55%,#000),0 12px 16px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s}
+.print::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:3px solid rgba(0,0,0,.22)}
+.print.down,.print:active{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 55%,#000),0 4px 8px rgba(0,0,0,.3)}
+.print:focus-visible{outline:2px solid #fff;outline-offset:6px}
+.led{position:absolute;right:24px;top:16px;z-index:1;width:7px;height:7px;border-radius:50%;background:#2a3b2f;box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+.led.on{background:#ffd34d;box-shadow:0 0 8px #ffd34d}
+.legs{display:flex;justify-content:space-between;padding:0 30px}
+.legs i{width:12px;height:14px;background:#1d4f4b}
+.vane{position:absolute;right:-26px;bottom:24px;width:4px;height:clamp(150px,30vh,250px);background:#5b6b6a;border-radius:2px}
+.vane::before{content:'';position:absolute;left:-14px;top:-2px;width:32px;height:18px;background:var(--acc);clip-path:polygon(0 0,100% 30%,100% 70%,0 100%,20% 50%)}
+.vane::after{content:'';position:absolute;left:-6px;top:-10px;width:16px;height:16px;border-radius:50%;border:3px solid #5b6b6a;background:transparent}
+/* paper slips */
+.feed{position:fixed;overflow:hidden;z-index:6;pointer-events:none}
+.slip{position:absolute;left:0;top:0;width:var(--sw);filter:drop-shadow(0 1px 0 rgba(0,0,0,.08)) drop-shadow(0 12px 14px rgba(40,30,10,.22));transform-origin:50% 50%;cursor:pointer;will-change:transform}
+.slip.move{transition:transform .8s cubic-bezier(.22,.9,.25,1.04),opacity .5s}
+.slip.gone{opacity:0}
+.paper{position:relative;padding:1.4em .75em 1.5em;background:var(--paper);color:var(--ink);font:400 calc(var(--sw) / 19)/1.5 'DejaVu Sans Mono',ui-monospace,Menlo,Consolas,monospace;white-space:pre;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.paper::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 3px,rgba(0,0,0,.018) 3px 4px);pointer-events:none}
+.slip:hover .paper{transform:translateY(-10px)}
+.paper .hd{display:block;font-weight:700;letter-spacing:.02em}
+.paper .ttl{display:block;margin:.4em 0 .15em;font:700 1.55em/1.1 'DejaVu Sans Mono',ui-monospace,monospace;letter-spacing:-.02em}
+.paper .dv{display:block;opacity:.55}
+.paper .bd{display:block;margin:.25em 0}
+.paper .ft{display:block;margin-top:.3em;opacity:.55;font-size:.86em}
+.paper .tot{font-weight:700}
+.slip.tear{animation:tear .26s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tear{0%{transform:translateY(0)}35%{transform:translate(3px,-9px) rotate(-3deg)}100%{transform:translate(0,-4px) rotate(-1deg)}}
+.slip.lift{z-index:60!important}
+.table.lifted .slip:not(.lift){opacity:.5}
+/* right column */
+.eyebrow{display:flex;align-items:center;gap:10px;opacity:.72}
+.eyebrow::before{content:'';width:18px;height:2px;background:var(--acc)}
+h1{margin:12px 0 0;max-width:15em;font:300 clamp(30px,min(3.9vw,7.6vh),62px)/.98 Fraunces,serif;letter-spacing:-.035em;text-wrap:balance}
+h1 em{font-style:italic;color:var(--acc)}
+.lede{margin:12px 0 0;max-width:30em;font:400 clamp(13px,1.05vw,15px)/1.5 'Inter Tight',sans-serif;opacity:.78}
+.lede b{font-weight:600}
+.table{position:relative;flex:1;min-height:0;margin-top:12px}
+.tablebar{position:absolute;left:0;right:0;bottom:-30px;display:flex;justify-content:space-between;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.62}
+.chrome{z-index:8;color:var(--mut)}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:1080px){nav{display:none}}
+@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.kiosk{transform:translateX(-50%) scale(.78);transform-origin:50% 100%}.sky{display:none}.scenes .chip{padding:6px 10px 6px 8px;font-size:11.5px}.left{border-right:0;border-bottom:1px solid var(--line)}.lede{display:none}h1{font-size:28px}.vane{display:none}.tag{display:none}}
+@media (prefers-reduced-motion:reduce){.slip.move,.dial,.paper{transition:none}.slip.tear{animation:none}}
+</style>
+</head>
+<body data-credit-site="Poetry Camera" data-credit-url="https://poetry.camera/" data-hint="Turn the dial, then press Print" data-tone="light" data-v-ownbg>
+<div class="sea" aria-hidden="true"></div>
+<div class="page">
+  <header>
+    <span class="logo"><i aria-hidden="true"></i><span data-v="brand">Tide &amp; Tell</span></span>
+    <nav><span>The kiosk</span><span>Where to find us</span><span>Slip archive</span></nav>
+    <span class="sp"></span>
+    <span class="tag">Pier kiosk No. 4 · open till late</span>
+  </header>
+  <main>
+    <section class="left" id="left" aria-label="The weather kiosk">
+      <div class="scenes" id="scenes" role="radiogroup" aria-label="Weather"><span>Today's weather</span></div>
+      <svg class="sky" id="sky" viewBox="0 0 330 240" aria-hidden="true">
+        <g data-s="sun"><circle cx="165" cy="120" r="62" fill="var(--acc)" opacity=".9"/><circle cx="165" cy="120" r="86" fill="none" stroke="var(--acc)" stroke-width="2" opacity=".35"/><circle cx="165" cy="120" r="108" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="3 7" opacity=".35"/><path d="M40 196h250M70 212h190" stroke="var(--fg)" stroke-width="3" stroke-linecap="round" opacity=".12"/></g>
+        <g data-s="fog"><circle cx="214" cy="70" r="38" fill="var(--fg)" opacity=".1"/><g stroke="var(--fg)" stroke-linecap="round" opacity=".22"><path d="M40 60h190" stroke-width="14"/><path d="M90 96h210" stroke-width="20"/><path d="M24 134h200" stroke-width="16"/><path d="M110 168h180" stroke-width="12"/><path d="M60 198h150" stroke-width="9"/></g></g>
+        <g data-s="squall"><path d="M86 120a34 34 0 0 1 8-66 46 46 0 0 1 86-6 38 38 0 0 1 70 18 30 30 0 0 1-6 54z" fill="var(--fg)" opacity=".2"/><g stroke="var(--fg)" stroke-width="4" stroke-linecap="round" opacity=".28"><path d="M100 138l-16 40M140 138l-16 40M180 138l-16 40M220 138l-16 40M120 190l-10 24M160 190l-10 24M200 190l-10 24"/></g><path d="M196 128l-14 30h16l-12 32" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linejoin="round"/></g>
+        <g data-s="night"><path d="M190 46a72 72 0 1 0 54 112A60 60 0 0 1 190 46z" fill="var(--fg)" opacity=".18"/><g fill="var(--fg)" opacity=".4"><circle cx="64" cy="58" r="3"/><circle cx="96" cy="160" r="2"/><circle cx="270" cy="70" r="2.5"/><circle cx="290" cy="150" r="2"/><circle cx="46" cy="120" r="1.6"/><circle cx="240" cy="30" r="1.6"/></g><path d="M80 210h170" stroke="var(--fg)" stroke-width="3" stroke-dasharray="14 10" opacity=".14"/></g>
+      </svg>
+      <div class="kiosk" id="kiosk">
+        <div class="vane" aria-hidden="true"></div>
+        <div class="kbody">
+          <div class="lip" id="slot" aria-hidden="true"></div>
+          <span class="led" id="led" aria-hidden="true"></span>
+          <div class="band"><span>TIDE·TELL</span><small>No. 4</small></div>
+          <div class="screen" aria-live="polite"><svg id="icon" viewBox="0 0 42 32" aria-hidden="true"></svg><span id="readout"></span></div>
+          <div class="ctrl">
+            <div class="dialw" id="dialw"><div class="dial" id="dial" tabindex="0" role="slider" aria-label="Form" aria-valuemin="1" aria-valuemax="6"><i></i></div></div>
+            <button class="print" id="print" type="button">PRINT</button>
+          </div>
+        </div>
+        <div class="legs" aria-hidden="true"><i></i><i></i></div>
+      </div>
+      <div class="pier" aria-hidden="true"></div>
+    </section>
+    <section class="right">
+      <span class="eyebrow mono">The day's weather, printed while you wait</span>
+      <h1 data-v="h1">One forecast, <em>any way you like it.</em></h1>
+      <p class="lede">Pick the weather. <b>Turn the dial. Press print.</b> The same moment comes out as a sea report, a rhyme, a haiku, a receipt, a postcard or a note in a child's hand.</p>
+      <div class="table" id="table" aria-label="Printed slips, newest first">
+        <div class="tablebar"><span>Slips on the counter · newest on top · <b id="count">3 of 6</b></span></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(96) Same moment, six slips</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/six-slips.js"></script>
+</body>
+</html>

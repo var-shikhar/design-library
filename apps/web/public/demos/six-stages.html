@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six stages · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#eee8da);--fg:var(--v-fg,#1a1a18);--acc:var(--v-acc,#b5532b);--mut:color-mix(in srgb,var(--fg) 55%,transparent);--line:color-mix(in srgb,var(--fg) 15%,transparent);--ink:var(--v-fg,#1a1a18);--pad:clamp(14px,2.4vw,36px)}
+body{background:var(--bg);color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none}
+.page{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0 var(--pad) 44px}
+header{min-width:0;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:end;column-gap:clamp(14px,2.4vw,40px);row-gap:clamp(6px,1.4vh,12px);padding:clamp(12px,2.2vh,18px) 0 clamp(10px,1.8vh,16px)}
+header h1{grid-column:1 / 3;grid-row:2}
+header .facts{grid-column:3;grid-row:2;justify-self:end}
+header .book{grid-column:3;grid-row:1;justify-self:end}
+.logo{grid-column:1;grid-row:1;align-self:center;display:flex;align-items:center;gap:9px;font:700 14px/1 Syne,sans-serif;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.logo svg{width:26px;height:18px}
+h1{margin:0;font:800 clamp(26px,min(3.4vw,6.4vh),54px)/.92 Syne,sans-serif;letter-spacing:-.045em;white-space:nowrap}
+h1 em{font-style:normal;color:var(--acc)}
+.sp{flex:1}
+.facts{display:flex;gap:clamp(12px,1.6vw,26px);padding-bottom:6px;font:500 10.5px/1.3 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.75;white-space:nowrap}
+.facts b{display:block;font:700 15px/1 'Inter Tight',sans-serif;letter-spacing:-.01em;text-transform:none}
+.book{padding:9px 15px;border-radius:99px;background:var(--fg);color:var(--bg);font:600 13px/1 'Inter Tight',sans-serif;white-space:nowrap}
+/* the six tiles: ink gutters, tracks animated by our script */
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:4px;background:var(--ink);border-radius:6px;min-height:0}
+.tile{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--c);color:var(--t);cursor:pointer;outline:none;border-radius:2px}
+.tile::before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--pat,none);opacity:.5}
+.tile:focus-visible{box-shadow:inset 0 0 0 3px var(--t)}
+.big{position:absolute;pointer-events:none;fill:var(--tint);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tile:hover .big{transform:translate(4px,-4px)}
+.tile.open .big{transform:none;opacity:.5}
+.big{transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.no{position:absolute;left:clamp(10px,1.2vw,18px);top:clamp(10px,1.4vh,16px);font:600 12px/1 'Space Grotesk',monospace;letter-spacing:.12em}
+.arr{position:absolute;right:clamp(10px,1.2vw,18px);top:clamp(8px,1.2vh,14px);width:26px;height:26px;transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.tile:hover .arr{transform:translate(3px,-3px)}
+.tile.open .arr{opacity:0;transform:rotate(45deg)}
+.nm{position:absolute;left:clamp(10px,1.2vw,18px);top:clamp(30px,4.4vh,44px);right:44px;margin:0;font:800 clamp(17px,min(2vw,3.6vh),30px)/.95 Syne,sans-serif;letter-spacing:-.03em;text-transform:uppercase;transition:font-size .5s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.tile.mini .nm{font-size:clamp(11px,1vw,14px);letter-spacing:-.01em}
+.spark{position:absolute;right:clamp(10px,1.2vw,18px);bottom:clamp(10px,1.4vh,16px);width:clamp(70px,7vw,104px);height:30px;overflow:visible;transition:opacity .3s}
+.spark text{font:600 9px 'Space Grotesk',monospace;letter-spacing:.08em;fill:currentColor}
+.tile.mini .spark,.tile.open .spark{opacity:0}
+.x{position:absolute;right:clamp(10px,1.2vw,18px);top:clamp(10px,1.2vh,14px);z-index:3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;font:400 20px/1 'Inter Tight',sans-serif;cursor:pointer;opacity:0;transform:scale(.6) rotate(-90deg);transition:opacity .3s,transform .5s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.tile.open .x{opacity:1;transform:none;pointer-events:auto}
+.x:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* inside an open tile: three columns that arrive one after another */
+.inner{position:absolute;left:clamp(14px,1.6vw,26px);right:clamp(14px,1.6vw,26px);top:clamp(78px,13vh,118px);bottom:clamp(14px,2.2vh,24px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1fr);gap:clamp(14px,2vw,32px);pointer-events:none}
+.tile.open .inner{pointer-events:auto}
+.col{opacity:0;transform:translateY(18px);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.tile.open.in .col{opacity:1;transform:none}
+.tile.open.in .col:nth-child(1){transition-delay:.12s}
+.tile.open.in .col:nth-child(2){transition-delay:.26s}
+.tile.open.in .col:nth-child(3){transition-delay:.44s}
+.col h3{margin:0 0 10px;font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+.kv{display:grid;gap:clamp(6px,1.2vh,12px)}
+.kv div{display:flex;flex-direction:column;gap:3px;padding-bottom:clamp(5px,1vh,10px);border-bottom:1px solid color-mix(in srgb,var(--t) 22%,transparent)}
+.kv span{font:500 9.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.kv b{font:700 clamp(18px,min(2vw,3.6vh),30px)/1 'Inter Tight',sans-serif;letter-spacing:-.03em}
+.prof{position:relative;height:calc(100% - 22px);min-height:90px}
+.prof svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.prof .ln{fill:none;stroke:var(--t);stroke-width:2.5;stroke-linejoin:round}
+.prof .ar{fill:var(--t);opacity:.14}
+.prof .clip rect{transition:width 1.2s cubic-bezier(.45,.05,.25,1) .3s}
+.prof .lab{font:600 9.5px 'Space Grotesk',monospace;letter-spacing:.06em;fill:var(--t)}
+.prof .hut{opacity:0;transform:translateY(8px);transform-box:fill-box;transition:opacity .3s 1.3s,transform .5s cubic-bezier(.3,1.6,.5,1) 1.3s}
+.prof .win{fill:color-mix(in srgb,var(--t) 40%,var(--c));transition:fill .2s 1.75s,filter .2s 1.75s}
+.tile.open.in .prof .hut{opacity:1;transform:none}
+.tile.open.in .prof .win{fill:#ffd34d;filter:drop-shadow(0 0 5px #ffd34d)}
+.see{margin:0;padding:0;list-style:none;display:grid;gap:clamp(6px,1.2vh,11px)}
+.see li{display:grid;grid-template-columns:18px 1fr;gap:6px;font:500 clamp(12.5px,1vw,15px)/1.3 'Inter Tight',sans-serif}
+.see li::before{content:'';width:9px;height:9px;margin-top:4px;border:1.5px solid currentColor;border-radius:50%}
+.hutline{margin:clamp(10px,2vh,18px) 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--t) 22%,transparent);font:500 11px/1.4 'Space Grotesk',monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.chrome{z-index:8;color:var(--mut)}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:860px){.facts{display:none}}
+@media (max-width:760px){.book{display:none}h1{font-size:24px}.nm{font-size:12px!important;right:28px}.spark{display:none}.inner{grid-template-columns:1fr;overflow:hidden}.col:nth-child(3){display:none}}
+@media (prefers-reduced-motion:reduce){.col,.prof .clip rect,.prof .hut,.prof .win,.big,.nm,.x,.arr{transition:none!important}}
+</style>
+</head>
+<body data-credit-site="Gaspard Courrier" data-credit-url="https://gaspardcourrier.com/" data-hint="Click a stage to open it" data-tone="light" data-v-ownbg>
+<div class="page">
+  <header>
+    <span class="logo"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M1 17 9 5l4 5 4-8 8 15z" fill="var(--acc)"/><path d="M1 17 9 5l4 5" fill="none" stroke="var(--fg)" stroke-width="1.6"/></svg><span data-v="brand">Ridge Huts</span></span>
+    <h1 data-v="h1">Six stages, <em>one ridge.</em></h1>
+    <div class="facts"><span><b>60 km</b>hut to hut</span><span><b>+3,150 m</b>climbing</span><span><b>Jun – Sep</b>huts open</span></div>
+    <span class="book">Book a bed</span>
+  </header>
+  <main class="grid" id="grid" aria-label="The six stages"></main>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(98) Six stages</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/six-stages.js"></script>
+</body>
+</html>

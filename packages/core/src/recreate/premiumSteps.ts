@@ -610,6 +610,27 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Tap a filter chip such as Free today: every count rolls to its new number and anything with none left fades.',
     'Click a word in the sentence: it underlines and the plate changes colour and shows only that kind of tool.',
   ],
+  'six-slips': [
+    'A teal weather kiosk stands on the pier with three slips of the same sunny morning already fanned on the counter.',
+    'Pick a weather chip: the big drawing over the kiosk and its little screen change, but nothing prints yet.',
+    'Drag, scroll or arrow-key the brass dial to one of six forms; the notch label lights and the screen names the form.',
+    'Press Print: the slip feeds out of the slot line by line, tears off with a jolt and flies onto the end of the row.',
+    'A seventh slip pushes the oldest off the counter; click any slip to lift it to the front, full size.',
+  ],
+  'fold-index': [
+    'Paper-plane names run down a curved arc beside one large specimen card and an empty dashed compare slot.',
+    'Scroll, drag or press the arrow keys: the arc rolls, a new name settles on the centre line and the card\'s plane glides in.',
+    'Press Compare: the plane moves into the right-hand slot as a pinned card.',
+    'Roll to another plane: each stat shows two bars with the winner lit, and both glide paths draw over one strip.',
+    'Press the dice to spin to a random plane, or tap a chip to narrow the arc to darts, gliders or stunt planes.',
+  ],
+  'six-stages': [
+    'Six numbered colour tiles fill the screen, each with a stage name, a corner arrow and a giant stencil numeral.',
+    'Click a tile or press its number: it grows to most of the screen while the other five squeeze into slim frames.',
+    'The giant numerals in the squeezed tiles keep their size and re-crop instead of shrinking.',
+    'Inside, three columns arrive in turn and the elevation profile draws itself to a hut whose window lights up.',
+    'Press an arrow key to flow straight to the next stage, or the close button or Esc to return to the even grid.',
+  ],
 };
 
 /** How many still frames each piece has. */
