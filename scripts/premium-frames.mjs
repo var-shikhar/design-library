@@ -277,6 +277,21 @@ const SPECS = {
     async (p) => { const [x, y] = await centre(p, '#k-mix'); await drag(p, [x, y], [x + 75, y]); const [a, b] = await centre(p, '#k-rot'); await drag(p, [a, b], [a + 60, b]); await wait(300); },
     async (p) => { const [x, y] = await centre(p, '#pat .bar'); await drag(p, [x, y], [x - 120, y + 30]); await wait(600); },
   ] },
+  'crowd-spot': { first: 1500, acts: [
+    async (p) => { await path(p, [[133, 470]], 12); await wait(900); },
+    async (p) => { await path(p, [[240, 465], [293, 470]], 10); await wait(900); },
+    async (p) => { await path(p, [[500, 465], [613, 470]], 10); await wait(1700); },
+  ] },
+  'pebble-cairn': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .5, H * .5); await wheel(p, 380); await wait(1400); },
+    async (p) => { await wheel(p, 300); await wait(1400); },
+    async (p) => { await wheel(p, 700); await wait(1900); await path(p, [[W * .44, H * .71]], 10); await wait(400); },
+  ] },
+  'field-plates': { first: 1500, acts: [
+    async (p) => { const b = await centre(p, '#openIdx'); await p.mouse.click(b[0], b[1]); await wait(700); const r = await centre(p, '#list li', 4); await path(p, [r], 10); await wait(900); },
+    async (p) => { const r = await centre(p, '#list li', 4); await p.mouse.click(r[0], r[1]); await wait(330); },
+    async () => { await wait(2200); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

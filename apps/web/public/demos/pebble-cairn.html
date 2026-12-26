@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pebble cairn · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--ink:var(--v-fg,#1d2328);--acc:var(--v-acc,#e8664f);--bg:var(--v-bg,#cdd6dc)}
+body{background:var(--bg);color:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:2}
+#world{position:fixed;left:0;top:0;width:100%;height:200vh;z-index:3;will-change:transform;pointer-events:none}
+.top{position:fixed;left:0;right:0;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:clamp(46px,7vh,58px) clamp(18px,4vw,56px) 0;font:500 14px/1 'Inter Tight',sans-serif;pointer-events:none}
+.top b{font:600 20px/1 Fraunces,serif;letter-spacing:-.01em}
+.top span{display:flex;gap:clamp(12px,2vw,26px);align-items:center}
+.top i{font-style:normal;padding:9px 15px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.hero-a{position:absolute;left:0;right:0;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px}
+.hero-a .mono{margin:0 0 18px;opacity:.6}
+.hero-a h1{margin:0;font:400 clamp(48px,8.2vw,132px)/.9 Fraunces,serif;letter-spacing:-.035em}
+.hero-a h1 em{font-style:italic;color:var(--acc)}
+.hero-a .say{margin:22px 0 0;max-width:30ch;font:400 clamp(14px,1.2vw,17px)/1.5 'Inter Tight',sans-serif;opacity:.75}
+.copy-b{position:absolute;top:calc(100vh + 47vh);right:clamp(18px,6vw,90px);width:min(30vw,340px)}
+.copy-b .mono{margin:0 0 12px;opacity:.6}
+.copy-b h2{margin:0;font:400 clamp(28px,3vw,46px)/1 Fraunces,serif;letter-spacing:-.02em}
+.copy-b h2 em{font-style:italic;color:var(--acc)}
+.copy-b .say{margin:14px 0 0;font:400 14px/1.5 'Inter Tight',sans-serif;opacity:.72}
+.stats{position:fixed;left:50%;bottom:clamp(54px,8vh,70px);z-index:4;transform:translateX(-50%);display:flex;gap:clamp(22px,5vw,80px);pointer-events:none}
+.stat{text-align:center;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .7s cubic-bezier(.2,.9,.2,1)}
+.stat b{display:block;font:400 clamp(34px,4.2vw,64px)/1 Fraunces,serif;letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums}
+.stat span{font:500 11px/1.3 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.stats.on .stat{opacity:1;transform:none}
+.stats.on .stat:nth-child(2){transition-delay:.12s}.stats.on .stat:nth-child(3){transition-delay:.24s}
+.made{position:fixed;right:clamp(18px,4vw,56px);bottom:48px;z-index:4;margin:0;font:400 11px/1.3 'Inter Tight',sans-serif;opacity:0;transition:opacity .5s .4s;pointer-events:none}
+.stats.on ~ .made{opacity:.6}
+#tip{position:fixed;left:0;top:0;z-index:7;padding:8px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font:500 13px/1.2 'Inter Tight',sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-100%) translateY(-8px);transition:opacity .2s}
+#tip small{display:block;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-bottom:4px}
+#tip.show{opacity:1}
+.chrome{color:inherit;opacity:.6;z-index:5}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:760px){.copy-b{display:none}.top span em{display:none}.stat span{font-size:9px}}
+</style>
+</head>
+<body data-credit-site="Airtree" data-credit-url="https://www.airtree.vc/" data-hint="Scroll to stack the stones" data-tone="light">
+<div id="world">
+  <section class="hero-a"><p class="mono">Lorem Lingo · a language in small steps</p><h1 data-v="h1">Small lessons<br><em>stack up.</em></h1><p class="say">Nine minutes a day, one small lesson at a time. Scroll, and watch the days add up.</p></section>
+  <section class="copy-b"><p class="mono">Day by day</p><h2>One stone a day,<br><em>one cairn</em> at the end.</h2><p class="say">The biggest lessons go at the bottom. Every day sits on the one before, until the first real chat balances on top.</p></section>
+</div>
+<canvas id="fx" data-v-keep aria-label="Nine painted pebbles fall into a balanced cairn as you scroll, one for each day of lessons" role="img"></canvas>
+<header class="top"><b data-v="brand">Lorem Lingo</b><span><em style="font-style:normal">Courses</em><em style="font-style:normal">Method</em><i>Start free</i></span></header>
+<div class="stats" id="stats"><div class="stat"><b id="s1">0 min</b><span>a day</span></div><div class="stat"><b id="s2">0</b><span>days to a first chat</span></div><div class="stat"><b id="s3">0</b><span>new language</span></div></div>
+<p class="made">Placeholder figures, made up for this demo.</p>
+<div id="tip"><small id="tipDay">Day 1</small><span id="tipName"></span></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(58) Pebble cairn</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/pebble-cairn.js"></script>
+</body>
+</html>
