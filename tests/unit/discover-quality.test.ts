@@ -62,3 +62,10 @@ test('spread samples evenly and the position table is well formed', () => {
     assert.ok(cat && page >= 1 && page <= pages, `${k}: ${page}/${pages}`);
   }
 });
+
+test('a site on the taken-over list is always hidden, even when its page looks live', () => {
+  const v = judgeCard({ url: 'https://www.marcoicecream.com/', tags: ['3d'], preview: live }, pos);
+  assert.equal(v.verdict, 'hide');
+  assert.equal(v.reason, 'taken_over');
+  assert.match(v.why, /gambling/);
+});

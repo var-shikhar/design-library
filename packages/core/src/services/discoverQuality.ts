@@ -10,7 +10,7 @@ import { LAPA_POSITION } from '../recreate/galleryPositions.ts';
  * WebGL pages. A card is never hidden for being 3D. Hiding, when the owner agrees, archives a card; it is not deleted.
  */
 
-export type HideReason = 'dead' | 'old' | 'builder';
+export type HideReason = 'dead' | 'old' | 'builder' | 'taken_over';
 
 export interface QualityInput {
   url: string;
@@ -32,6 +32,15 @@ const BUILDER_HOSTS = ['webflow.io', 'framer.website', 'framer.ai', 'framer.app'
   'github.io', 'notion.site', 'carrd.co', 'wixsite.com', 'squarespace.com', 'myshopify.com', 'herokuapp.com', 'super.site',
   'webflow.com', 'readymag.website', 'cargo.site', 'format.com', 'glitch.me', 'pages.dev', 'surge.sh', 'tilda.ws', 'myportfolio.com'];
 
+/**
+ * Addresses whose site has been taken over or broken for good since we listed it, with what we saw. A card at
+ * one of these is always hidden at start-up, even if it was hidden and restored before, because the link now
+ * leads somewhere unsafe or empty. To bring a card back, remove its address here and restore it.
+ */
+export const TAKEN_OVER: Record<string, string> = {
+  'marcoicecream.com': 'The address no longer shows the ice cream shop: on 26 Dec 2026 it showed a gambling page, and later a plain refusal.',
+};
+
 /** Lapa Ninja started listing sites in 2016; its long categories run newest first back to then. */
 const GALLERY_START = 2016;
 const NOW = 2026;
@@ -44,6 +53,8 @@ export const positionKey = (u: string) => u.trim().toLowerCase().split(/[?#]/)[0
 
 export function judgeCard(c: QualityInput, positions: Record<string, [string, number, number]> = LAPA_POSITION): QualityVerdict {
   const checked = !!c.preview;
+  const takenOver = TAKEN_OVER[hostOf(c.url)];
+  if (takenOver) return { verdict: 'hide', reason: 'taken_over', why: takenOver, checked };
   const note = c.preview?.note ?? '';
   const status = /HTTP (\d{3})/.exec(note)?.[1];
   if (status && (status === '404' || status === '410' || status.startsWith('5'))) {
@@ -106,7 +117,7 @@ async function liveLinkOuts(ctx: Ctx) {
 
 function sortCards(rows: any[]) {
   const keep: DryRunCard[] = [];
-  const hide: Record<HideReason, DryRunCard[]> = { dead: [], old: [], builder: [] };
+  const hide: Record<HideReason, DryRunCard[]> = { dead: [], old: [], builder: [], taken_over: [] };
   let unchecked = 0;
   for (const r of rows as any[]) {
     const v = judgeCard({ url: r.url, tags: r.tags ?? [], preview: r.link_preview && typeof r.link_preview === 'object' ? r.link_preview : null });
@@ -121,7 +132,7 @@ export async function premiumDryRun(ctx: Ctx, opts: { sample?: number } = {}) {
   const n = Math.min(Math.max(opts.sample ?? 20, 1), 100);
   const rows = await liveLinkOuts(ctx);
   const { keep, hide, unchecked } = sortCards(rows as any[]);
-  const hideCount = hide.dead.length + hide.old.length + hide.builder.length;
+  const hideCount = hide.dead.length + hide.old.length + hide.builder.length + hide.taken_over.length;
   // The hide sample takes from each reason in turn, so every kind of cut shows up.
   const pools = (Object.keys(hide) as HideReason[]).map((k) => spread(hide[k], n));
   const hideSample: DryRunCard[] = [];
@@ -131,7 +142,7 @@ export async function premiumDryRun(ctx: Ctx, opts: { sample?: number } = {}) {
     total: rows.length,
     keep: keep.length,
     hide: hideCount,
-    hide_by_reason: { dead: hide.dead.length, old: hide.old.length, builder: hide.builder.length },
+    hide_by_reason: { dead: hide.dead.length, old: hide.old.length, builder: hide.builder.length, taken_over: hide.taken_over.length },
     not_checked_yet: unchecked,
     kept_sample: spread(keep, n),
     hidden_sample: hideSample,
@@ -150,17 +161,18 @@ const LAST_RUN = 'discover.premium_filter_last';
 export async function applyPremiumFilter(ctx: Ctx) {
   const rows = await liveLinkOuts(ctx);
   const { keep, hide, unchecked } = sortCards(rows as any[]);
-  const marked = [...hide.dead, ...hide.old, ...hide.builder];
+  const marked = [...hide.taken_over, ...hide.dead, ...hide.old, ...hide.builder];
   const before = marked.length ? new Set((await many(ctx.db,
     `SELECT DISTINCT target_id FROM review_events WHERE target_type = 'reference' AND to_status = 'archived' AND target_id = ANY($1)`,
     [marked.map((c) => c.id)])).map((r: any) => r.target_id)) : new Set<string>();
-  const archived: Record<HideReason, number> = { dead: 0, old: 0, builder: 0 };
+  const archived: Record<HideReason, number> = { dead: 0, old: 0, builder: 0, taken_over: 0 };
   let skipped = 0, failed = 0;
   for (const c of marked) {
-    if (before.has(c.id)) { skipped++; continue; }
+    // A taken-over site is hidden again even after a restore: its link is no longer safe to show.
+    if (before.has(c.id) && c.reason !== 'taken_over') { skipped++; continue; }
     try { await review(ctx, 'reference', c.id, 'archive', `Premium filter: ${c.why}`); archived[c.reason!]++; } catch { failed++; }
   }
-  const result = { at: new Date().toISOString(), checked_cards: rows.length, archived, archived_total: archived.dead + archived.old + archived.builder,
+  const result = { at: new Date().toISOString(), checked_cards: rows.length, archived, archived_total: archived.dead + archived.old + archived.builder + archived.taken_over,
     kept: keep.length, not_checked_yet: unchecked, skipped_restored: skipped, failed };
   await ctx.db.query(`INSERT INTO settings (key, value, updated_at) VALUES ($1, $2::jsonb, now())
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`, [LAST_RUN, JSON.stringify(result)]);

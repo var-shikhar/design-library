@@ -239,7 +239,7 @@ holds data.
 
 ```bash
 npm run typecheck
-npm test           # unit, integration and end-to-end (236 tests); needs PostgreSQL (dil_test database)
+npm test           # unit, integration and end-to-end (237 tests); needs PostgreSQL (dil_test database)
 ```
 
 Tests use only the local fixture sites; none depend on outside websites. The end-to-end test
