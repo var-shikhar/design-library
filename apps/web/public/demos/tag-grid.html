@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tag grid · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#f1f1ee);--fg:var(--v-fg,#141413);--acc:var(--v-acc,#2335ff);--mut:var(--v-muted,#8c8c86)}
+body{background:var(--bg);color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;cursor:crosshair}
+#cols{position:fixed;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.col{position:relative;border-left:1px solid color-mix(in srgb,var(--fg) 12%,transparent);transition:background .45s ease}
+.col:first-child{border-left:0}
+.col.on{background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.col::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:1px;background:var(--acc);transform:scaleY(0);transform-origin:top;transition:transform .6s cubic-bezier(.6,0,.2,1)}
+.col.on::before{transform:scaleY(1)}
+.col:first-child::before{display:none}
+.pin{position:absolute;right:10px;top:calc(clamp(44px,8vh,64px) + 22px);display:flex;align-items:center;gap:5px;color:var(--acc);font:600 9.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}
+.pin i{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor}
+.col.lock .pin{opacity:1;transform:none}
+.col.lock .pin i{background:currentColor}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#labels{position:fixed;inset:0;pointer-events:none}
+.tag{position:absolute;font:600 10.5px/1.25 'Inter Tight',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.tag .ix{font:500 9px/1 'Space Grotesk',monospace;letter-spacing:.12em;color:var(--mut);margin-bottom:5px}
+.tag .ix::before{content:'+ ';color:var(--acc)}
+.tag .ix{display:table}.tag b{display:table;font-weight:700;color:var(--acc);font-size:11.5px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.tag.open b{color:var(--fg)}
+.tag .dt{display:block;margin-top:4px;font:500 10px/1.3 'Space Grotesk',monospace;letter-spacing:.02em;text-transform:none;color:var(--mut);white-space:normal;min-height:1.3em}
+.tag.r{text-align:right}
+.bar{position:fixed;left:0;right:0;top:clamp(44px,8vh,64px);display:grid;grid-template-columns:repeat(5,1fr);pointer-events:none;font:600 10.5px/1 'Inter Tight',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.bar span{padding:0 12px}
+.bar::after{content:'';position:absolute;left:0;right:0;top:24px;height:1px;background:color-mix(in srgb,var(--fg) 12%,transparent)}
+.x{position:absolute;left:-4px;top:calc(clamp(44px,8vh,64px) + 18px);font:400 10px/1 'Space Grotesk',monospace;color:var(--fg);opacity:.5}
+.bar .a{color:var(--acc)}
+.read{position:fixed;left:12px;bottom:clamp(54px,9vh,70px);pointer-events:none}
+.read small{display:block;font:500 9.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.read small::before{content:'// ';color:var(--acc)}
+#name{display:flex;font:800 clamp(22px,2.6vw,36px)/1 'Inter Tight',sans-serif;letter-spacing:-.02em;text-transform:uppercase;overflow:hidden;height:1.06em}
+#name span{display:inline-block;white-space:pre;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#name span.up{transform:translateY(-105%);opacity:0}
+#name span.dn{transform:translateY(105%);opacity:0;transition:none}
+.count{position:fixed;right:12px;bottom:clamp(54px,9vh,70px);text-align:right;pointer-events:none;font:600 10.5px/1.4 'Inter Tight',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.count b{display:block;font:800 clamp(22px,2.6vw,36px)/1 'Inter Tight',sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.count b em{font-style:normal;color:var(--acc)}
+.count span{color:var(--mut)}
+.chrome{color:inherit;opacity:.6}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:700px){.tag .dt{display:none}.bar span:nth-child(2n){visibility:hidden}}
+</style>
+</head>
+<body data-credit-site="PUBLIC SERV-CE" data-credit-url="https://publicserv-ce.com/" data-hint="Move across the columns, click to pin" data-tone="light" data-v-ownbg>
+<div id="cols" aria-hidden="true"></div>
+<canvas id="fx" data-v-keep role="img" aria-label="A work jacket drawn flat on a white page, framed by a five-column grid of small coded labels"></canvas>
+<div id="labels"></div>
+<div class="bar" aria-hidden="true"><span data-v="brand">Lorem Works</span><span>WK-0317</span><span>+ + +</span><span>SS//27</span><span class="a" style="text-align:right">No. 03 →</span></div>
+<div class="read"><small>Now reading</small><div id="name" aria-live="polite"></div></div>
+<div class="count"><b><em id="cnt">00</em> / <span id="tot">13</span></b><span>Tags decoded</span></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(63) Tag grid</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/tag-grid.js"></script>
+</body>
+</html>

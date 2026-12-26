@@ -44,7 +44,7 @@ covered over HTTP by the integration and end-to-end tests.
   Ninja and showcase reels), each with a one-line style note in our own words and a motion filter. Nothing
   of the sites is copied. A premium filter hid cards with dead links or no share picture on 18 Dec; hidden
   cards are archived and can be restored.
-- **Premium (Dec 20-26):** 59 motion pieces of our own code, each in the original look and 6 more, so 413
+- **Premium (Dec 20-26):** 65 motion pieces of our own code, each in the original look and 6 more, so 455
   designs. On 25 Dec every piece got a named Premium pattern (9 design ideas, browsable on the Premium page and
   through the API, MCP and llms.txt); the thinnest patterns led to batch 2: a pricing piece (price ladder) from
   Linear's pricing page, which also joined the top sites. On 24 Dec, 4 top sites from Discover (Cosmos, Bauhaus Clock, Heartbeat Drum Machine, Snøhetta)

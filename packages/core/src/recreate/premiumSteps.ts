@@ -387,6 +387,26 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Point at a row in the parts list and that part lights while the rest fade; point at a part and its row lights.',
     'Press Flat lay: the parts settle into neat labelled rows on the table, sorted by size; press it again to go back to the drawing.',
   ],
+  'tag-grid': [
+    'A drawn work jacket stands in the middle of a pale page split into five hairline columns, with small blue codes such as CL-08W pinned in the cells around it.',
+    'Move the pointer into a column: it brightens, a blue scan line runs down it, and the rest of the jacket fades back.',
+    'Each code in that column decodes letter by letter into plain words, and a thin leader line draws from the label to the pocket, collar or cuff it names.',
+    'Move on and those labels fold back into code while the next column opens, and the big name in the corner changes to match.',
+    'Click a column to pin it open; the counter in the corner shows how many tags are decoded.',
+  ],
+  'prop-sandwich': [
+    'A huge cream word runs off both edges of a deep blue page, behind a drawn robot, drum, spinning top and rocket, each with a paper shop tag.',
+    'Scroll: the word slides sideways behind the toys while each toy rises at its own speed and tilts, with snow drifting at different depths.',
+    'Point at a toy: it comes forward, casts a bigger shadow on the letters and turns to its second angle, and the caption names it with its price.',
+    'Click anywhere to turn every toy to its other angle one after another; click again to turn them back.',
+  ],
+  'ink-rise': [
+    'A huge near-black serif headline sits on ruled cream paper beside a thin left rail, with a radio dial at the top set to 88.0.',
+    'Scroll: colour rises up through each letter from the bottom, one after another in reading order, with a wavy wet edge and thin threads running ahead.',
+    'The dial needle tunes toward 98.4 and the ring badge turns as you scroll; scroll back and the colour drains.',
+    'Point at a word: a blot of brighter colour blooms inside it and its letters fill a little further.',
+    'When the last letter is full, the On Air lamp lights.',
+  ],
 };
 
 /** How many still frames each piece has. */

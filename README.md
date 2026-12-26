@@ -10,8 +10,8 @@ Live at https://design-library-api.onrender.com (Render free plan with a Neon da
 - **Library:** reviewed references, design patterns, interactions and anti-patterns. The public component
   gallery was retired on 24 Dec 2026 at the owner's request: its components are archived (not deleted) and
   can be restored from Owner > Maintenance > "Restore the archived components". Old `/components` links open Premium.
-- **Premium:** 59 motion pieces of our own code (WebGL, GSAP, canvas, smooth scrolling), each in the
-  original look and 6 more looks, so 413 designs. Each piece names its Premium pattern, the design idea it uses
+- **Premium:** 65 motion pieces of our own code (WebGL, GSAP, canvas, smooth scrolling), each in the
+  original look and 6 more looks, so 455 designs. Each piece names its Premium pattern, the design idea it uses
   (9 patterns, such as One in focus or Instant answer, in `packages/core/src/recreate/premiumPatterns.ts`), so
   people and agents can browse by idea (`/premium?pattern=`, `GET /api/v1/premium/patterns`). Each piece moves only when you scroll, point, click or
   drag, has a when-to-use guide for agents, and credits the site or reel its idea came from, with a link.
