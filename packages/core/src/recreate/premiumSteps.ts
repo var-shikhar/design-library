@@ -308,6 +308,25 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Move Rotate or Mix: the glyph pattern turns, and the second ink pours into all three windows.',
     'Drag a window by its title bar: it comes to the front with selection handles, snaps to the grid and the wires follow; Reset desk puts it back.',
   ],
+  'fortune-ring': [
+    'The page is split in two: a painted tea tin and cup on a warm colour block, and a cup of tea seen from above with a sentence written round it and a ring of leaves outside.',
+    'Press Steep again (or tap the cup): the sentence unwinds anticlockwise letter by letter and the leaves shrink away while the tea swirls.',
+    'A new sentence writes itself round the cup clockwise with one bold word, a new ornament family pops in, and the blend name, the cup count and the colour of both halves change.',
+    'Drag the ring, or scroll, to spin the sentence and ornaments; let go and it slows to a stop. Moving the pointer shifts the light on the tin.',
+  ],
+  'oversize-claim': [
+    'A deep green page shows "the" in small italic type above the tops of very tall lime letters spelling TALLEST, with a ruler on the left edge reading 0 cm.',
+    'Scroll: the letters slide up one after another, left to right, so the word is read as it passes under the header, and the ruler ticks by with its label counting the centimetres.',
+    'GLASS comes up in coral and settles under the header.',
+    'Keep scrolling: a glass of layered kiwi, mango and strawberry juice rises from the bottom edge, wobbling with the scroll speed, as zigzag fizz lines draw in either side and the order button appears.',
+    'Point at the glass and its bubbles drift toward the pointer; scroll back and the glass sinks away again.',
+  ],
+  'leader-menu': [
+    'A menu card in a double rule shows the first section, each dish joined to its price by a dotted leader, with a sketch of a dish on a plate to the right.',
+    'Point at a row: it is highlighted, the plate lifts and a line sketch of that dish draws itself, with its name, portion and heat below.',
+    'Pick another section (a tab, the wheel or the arrow keys): the rows lift away and the underline slides to the new tab.',
+    'The new rows come in one after another: the name appears, the dotted leader runs to the price and the price is stamped down with a ring; house picks get a red seal.',
+  ],
 };
 
 /** How many still frames each piece has. */
