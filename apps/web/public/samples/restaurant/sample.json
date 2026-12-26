@@ -1,0 +1,103 @@
+{
+  "id": "restaurant",
+  "title": "Sorrel · small plates by the season",
+  "industry": "Restaurant",
+  "business": "A made-up neighbourhood restaurant serving seasonal small plates from a wood fire, with a long shared table and a counter for walk-ins.",
+  "visitor_goal": "See the food and the mood, read the menu, then book a table.",
+  "motion_level": "moderate",
+  "why_this_level": "Food and mood sell a restaurant, so a little hands-on motion (a lamp you carry over the table, a menu that sets itself like a printed card, picture cards to toss) adds warmth and appetite. But people come to read the menu and book, so text never moves while being read, every piece waits for the visitor, and hours, location and booking stay plain.",
+  "palette": [
+    "#f6efe3",
+    "#fbf7ef",
+    "#2b2118",
+    "#66574a",
+    "#a3461f",
+    "#4b572a",
+    "#e8b84a"
+  ],
+  "type": "Fraunces (a warm serif, italic for accents) for headings, dish names and prices; Inter Tight for reading text; Space Grotesk only for small uppercase labels.",
+  "sections": [
+    {
+      "name": "Header",
+      "purpose": "Name, the four main links and Book a table always in reach.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain sticky bar; a booking button never needs motion."
+    },
+    {
+      "name": "Hero",
+      "purpose": "Set the mood of the room and the food in one look, with the two main actions.",
+      "piece": "still-life-light",
+      "patterns": [
+        "pointer-as-tool"
+      ],
+      "how": "The five shapes became a water jug, a scored sourdough loaf, butter on a board, a candle and a fig on a linen runner; the pointer is still the lamp that moves highlights and shadows, a tap rocks or hops a thing. Scoped to the hero section with local pointer coordinates; headline and buttons sit over the empty wall on the left (stacked above the table on phones)."
+    },
+    {
+      "name": "Menu",
+      "purpose": "Read the dishes and prices easily, one section at a time.",
+      "piece": "leader-menu",
+      "patterns": [
+        "one-in-focus",
+        "instant-answer"
+      ],
+      "how": "Same printed card with a double rule, corner knots, dotted leaders and stamped prices; our own dishes in four tabs. The wheel capture was dropped: tabs and arrow keys switch sections, and the first section plays in once when the menu scrolls into view. Pointing at or focusing a row draws its dish sketch beside the card (hidden on phones, where rows wrap)."
+    },
+    {
+      "name": "Our story",
+      "purpose": "Show who cooks and how, in four short beats.",
+      "piece": "toss-stack",
+      "patterns": [
+        "handle-it",
+        "chapter-by-chapter",
+        "one-in-focus"
+      ],
+      "how": "The wavy pool band became an olive band; the otter became a line drawing of the chef whose hands and props draw in per card (basket, pan, plates, jar) and whose eyes follow the pointer. Drag or flick the top painted card away, or use the round arrows."
+    },
+    {
+      "name": "The room",
+      "purpose": "Show the seats and spaces so people can picture their evening.",
+      "piece": "focus-ladder",
+      "patterns": [
+        "one-in-focus"
+      ],
+      "how": "One calm sentence, then seven painted room pictures that step up in size to the middle, with a caption under the focus only. The virtual scroll was replaced by the section's own scroll progress inside a sticky frame; a click, a sideways drag, the arrow buttons or keys scroll the page to a picture."
+    },
+    {
+      "name": "Opening hours & location",
+      "purpose": "Answer when it is open and how to get there at a glance.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain table of hours, an address block and a still drawn map: facts must be instant, so no motion."
+    },
+    {
+      "name": "Book a table",
+      "purpose": "Request a table in a few taps.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain form (guests stepper, date, time chips, name); a live summary line repeats the choice and warns about the closed day. A sample, so nothing is sent."
+    },
+    {
+      "name": "Footer",
+      "purpose": "Address, the sample notice and the design credits.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain dark footer; credits link each piece to its library page and name the site its idea came from."
+    }
+  ],
+  "avoid": [
+    "Spectacle that competes with the food: 3D tunnels, particle storms, glitch or tearing transitions",
+    "Moving or scroll-jacked menu text: dishes and prices must read at a glance",
+    "Hiding hours, address or booking behind play or animation",
+    "Cold tech or neon palettes and auto-playing hero carousels",
+    "Sound or video that starts by itself"
+  ],
+  "pieces_used": [
+    "still-life-light",
+    "leader-menu",
+    "toss-stack",
+    "focus-ladder"
+  ]
+}

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorrel · small plates by the season (sample site)</title>
+<meta name="description" content="A sample restaurant site from the design library: a made-up neighbourhood small-plates restaurant.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#menu">Skip to the menu</a>
+<p class="sample-bar">Sample site · Sorrel is a made-up restaurant, built to show which library designs suit a restaurant.</p>
+<header class="hdr" id="hdr">
+  <a class="logo" href="#top" aria-label="Sorrel, back to top">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V13" /><path d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z" /><path d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z" /></svg>
+    <span>Sorrel</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="#menu">Menu</a><a href="#story">Story</a><a href="#room">The room</a><a href="#visit">Visit</a>
+  </nav>
+  <a class="btn btn-solid" href="#book">Book a table</a>
+</header>
+
+<main>
+  <!-- HERO · still-life-light: the pointer is the lamp over the table -->
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <canvas id="still" role="img" aria-label="A drawing of a table at dusk: a water jug, a round sourdough loaf, a block of butter, a pepper mill and a fig, lit by a lamp you can move."></canvas>
+    <div class="hero-copy">
+      <p class="eyebrow">Small plates · 14 Quarry Street</p>
+      <h1 id="hero-h">Cooked by the season, <em>shared</em> by the table.</h1>
+      <p class="lede">A neighbourhood kitchen with a wood fire, a short menu that changes most weeks, and a long table that fills up by eight.</p>
+      <div class="actions"><a class="btn btn-solid" href="#book">Book a table</a><a class="btn btn-line" href="#menu">See the menu</a></div>
+    </div>
+    <p class="hint" aria-hidden="true">Move to carry the lamp · tap a thing on the table</p>
+  </section>
+
+  <!-- MENU · leader-menu: a printed card with dotted leaders, tabs and a sketch of each dish -->
+  <section class="menu-sec" id="menu" aria-labelledby="menu-h">
+    <div class="wrap menu-grid">
+      <div class="card">
+        <svg class="orn tl" viewBox="0 0 44 44" aria-hidden="true"><path d="M3 30V9a6 6 0 0 1 6-6h21M8 30c0-9 4-14 12-14 5 0 7 4 4 7s-7 0-5-3M30 8c-9 0-14 4-14 12"/><circle cx="9" cy="9" r="2"/></svg>
+        <svg class="orn tr" viewBox="0 0 44 44" aria-hidden="true"><path d="M3 30V9a6 6 0 0 1 6-6h21M8 30c0-9 4-14 12-14 5 0 7 4 4 7s-7 0-5-3M30 8c-9 0-14 4-14 12"/><circle cx="9" cy="9" r="2"/></svg>
+        <svg class="orn bl" viewBox="0 0 44 44" aria-hidden="true"><path d="M3 30V9a6 6 0 0 1 6-6h21M8 30c0-9 4-14 12-14 5 0 7 4 4 7s-7 0-5-3M30 8c-9 0-14 4-14 12"/><circle cx="9" cy="9" r="2"/></svg>
+        <svg class="orn br" viewBox="0 0 44 44" aria-hidden="true"><path d="M3 30V9a6 6 0 0 1 6-6h21M8 30c0-9 4-14 12-14 5 0 7 4 4 7s-7 0-5-3M30 8c-9 0-14 4-14 12"/><circle cx="9" cy="9" r="2"/></svg>
+        <div class="card-top"><span class="label">This week · late winter</span><span class="label">Prices in £</span></div>
+        <h2 id="menu-h">The menu</h2>
+        <p class="sub">Everything is made to share. Two or three plates each is about right.</p>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Menu sections"><span class="bar" id="tabbar"></span></div>
+        <ul class="rows" id="rows" role="tabpanel" aria-live="polite"></ul>
+        <div class="card-foot"><span class="label"><span class="seal-key"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg></span> Chef's pick this week</span><span class="label">Allergies? Tell us · most plates can change</span></div>
+      </div>
+      <aside class="side" aria-label="A sketch of the dish you point at">
+        <div class="plate" id="plate"><svg id="sketch" viewBox="0 0 400 400" aria-hidden="true"></svg></div>
+        <p class="cap"><b id="capName">Beef tartare</b><span class="label" id="capMeta">Small plates</span></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- STORY · toss-stack: a band with a line-drawn chef and a pile of painted cards to toss -->
+  <section class="story" id="story" aria-labelledby="story-h">
+    <svg class="wave wave-top" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path id="waveTop" d="M0 40V20Q120 0 240 20T480 20T720 20T960 20T1200 20T1440 20V40Z"/></svg>
+    <div class="wrap story-grid">
+      <div class="story-left">
+        <p class="eyebrow">Our story</p>
+        <h2 id="story-h">A small kitchen with a <em>long table.</em></h2>
+        <div class="chef-row">
+          <svg id="chef" viewBox="0 0 220 260" role="img" aria-label="A line drawing of Mara, the chef, whose hands change with each card"></svg>
+          <div class="say">
+            <p id="line" aria-live="polite"></p>
+            <div class="ctl">
+              <button type="button" id="prevCard" aria-label="Previous card"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+              <button type="button" id="nextCard" aria-label="Next card"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg></button>
+              <span class="num" id="num"><b>01</b> / 04</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="story-right">
+        <div class="pile" id="pile" aria-label="A pile of four picture cards. Drag the top card away, or use the arrows."></div>
+        <p class="pile-hint" aria-hidden="true">Drag the top card away</p>
+      </div>
+    </div>
+    <svg class="wave wave-bot" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V20Q120 40 240 20T480 20T720 20T960 20T1200 20T1440 20V0Z"/></svg>
+  </section>
+
+  <!-- ROOM · focus-ladder: pictures step up in size toward the middle; scrolling moves the focus -->
+  <section class="room" id="room" aria-labelledby="room-h">
+    <div class="room-stick">
+      <div class="wrap room-head">
+        <p class="eyebrow">The room</p>
+        <h2 id="room-h">Thirty-two seats, one long table and a counter by the fire.</h2>
+      </div>
+      <div class="ladder" id="ladder" role="group" aria-label="Pictures of the room. Scroll, drag, or use the arrow keys."></div>
+      <div class="wrap ladder-foot">
+        <p class="ladder-cap" id="ladderCap" aria-live="polite"><b></b><span></span></p>
+        <div class="ladder-ctl">
+          <button type="button" id="roomPrev" aria-label="Previous picture"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+          <span class="label" id="roomIdx">01 / 07</span>
+          <button type="button" id="roomNext" aria-label="Next picture"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISIT · plain: facts people need at a glance -->
+  <section class="visit" id="visit" aria-labelledby="visit-h">
+    <div class="wrap visit-grid">
+      <div>
+        <p class="eyebrow">Opening hours &amp; finding us</p>
+        <h2 id="visit-h">Come hungry, Tuesday to Sunday.</h2>
+        <table class="hours">
+          <caption class="sr">Opening hours</caption>
+          <tbody>
+            <tr><th scope="row">Monday</th><td>Closed</td></tr>
+            <tr><th scope="row">Tuesday – Thursday</th><td>Dinner 17:30 – 22:00</td></tr>
+            <tr><th scope="row">Friday</th><td>Dinner 17:30 – 23:00</td></tr>
+            <tr><th scope="row">Saturday</th><td>Lunch 12:00 – 15:00 · Dinner 17:30 – 23:00</td></tr>
+            <tr><th scope="row">Sunday</th><td>Long lunch 12:00 – 17:00</td></tr>
+          </tbody>
+        </table>
+        <p class="note">We keep the counter seats for walk-ins every night.</p>
+      </div>
+      <div class="where">
+        <svg class="map" viewBox="0 0 400 280" role="img" aria-label="A simple map: Sorrel is on Quarry Street, two minutes from Millbrook station, opposite the market hall.">
+          <rect width="400" height="280" rx="18" class="m-bg"/>
+          <path class="m-park" d="M250 30h120v80H250z"/>
+          <path class="m-road" d="M0 150H400M140 0V280M300 150V280M40 0l100 150"/>
+          <path class="m-rail" d="M0 238H400"/>
+          <path class="m-rail-t" d="M10 238H400"/>
+          <rect class="m-hall" x="160" y="168" width="110" height="46" rx="4"/>
+          <text x="215" y="196" class="m-t">Market hall</text>
+          <text x="270" y="74" class="m-t">Quarry Gardens</text>
+          <text x="20" y="142" class="m-t">Quarry Street</text>
+          <text x="20" y="262" class="m-t">Millbrook station</text>
+          <circle cx="40" cy="238" r="7" class="m-stn"/>
+          <g class="m-pin" transform="translate(196 150)"><path d="M0 0c-14-16-20-24-20-34a20 20 0 0 1 40 0c0 10-6 18-20 34Z"/><circle cx="0" cy="-34" r="7"/></g>
+        </svg>
+        <address>
+          <b>Sorrel</b><br>14 Quarry Street, Millbrook<br>
+          Two minutes from Millbrook station, opposite the market hall.<br>
+          Step-free entrance and an accessible toilet.
+        </address>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOK · plain form with a live summary; a sample, so nothing is sent -->
+  <section class="book" id="book" aria-labelledby="book-h">
+    <div class="wrap book-grid">
+      <div>
+        <p class="eyebrow">Book a table</p>
+        <h2 id="book-h">Pick a night, and we'll lay a place for you.</h2>
+        <p class="lede">Tables for one to eight. For bigger groups, the long table can be yours on Sundays.</p>
+      </div>
+      <form class="form" id="form" novalidate>
+        <div class="field">
+          <span class="flabel" id="g-l">Guests</span>
+          <div class="stepper" role="group" aria-labelledby="g-l">
+            <button type="button" id="gMinus" aria-label="One guest fewer">−</button>
+            <output id="guests" aria-live="polite">2</output>
+            <button type="button" id="gPlus" aria-label="One guest more">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="flabel" for="date">Date</label>
+          <input type="date" id="date" name="date" required>
+        </div>
+        <fieldset class="field times">
+          <legend class="flabel">Time</legend>
+          <label><input type="radio" name="time" value="17:30"><span>17:30</span></label>
+          <label><input type="radio" name="time" value="18:30"><span>18:30</span></label>
+          <label><input type="radio" name="time" value="19:30" checked><span>19:30</span></label>
+          <label><input type="radio" name="time" value="20:30"><span>20:30</span></label>
+          <label><input type="radio" name="time" value="21:15"><span>21:15</span></label>
+        </fieldset>
+        <div class="field">
+          <label class="flabel" for="name">Name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required>
+        </div>
+        <p class="summary" id="summary" aria-live="polite">A table for 2 at 19:30.</p>
+        <button class="btn btn-solid big" type="submit">Request this table</button>
+        <p class="done" id="done" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="logo foot-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V13" /><path d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z" /><path d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z" /></svg><span>Sorrel</span></p>
+      <p>14 Quarry Street, Millbrook · Tue – Sun</p>
+      <p class="small">Sample site. Sorrel, its people, menu, address and map are made up; every drawing is made in code.</p>
+    </div>
+    <div class="credits">
+      <h2 class="label">Design credits</h2>
+      <ul>
+        <li><a href="/demos/still-life-light.html">Still life, lit by you</a> (hero) · idea from <a href="https://130studio.com/" rel="noopener">130 Studio</a></li>
+        <li><a href="/demos/leader-menu.html">Leader menu</a> (menu) · idea from <a href="https://www.lepetitbleucafe.com/" rel="noopener">Le Petit Bleu</a></li>
+        <li><a href="/demos/toss-stack.html">Toss stack</a> (story) · idea from <a href="https://madie.es/" rel="noopener">Madie</a></li>
+        <li><a href="/demos/focus-ladder.html">Focus ladder</a> (the room) · idea from <a href="https://www.snohetta.com/" rel="noopener">Snøhetta</a></li>
+      </ul>
+      <p class="small">Our own versions of those ideas, from the design library's Premium pieces.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="util.js"></script>
+<script src="still.js"></script>
+<script src="menu.js"></script>
+<script src="story.js"></script>
+<script src="room.js"></script>
+<script src="book.js"></script>
+</body>
+</html>
