@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marker notes · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f1ebe2;color:#1d1916;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#card{position:fixed;inset:12px;border-radius:20px;overflow:hidden;background:#2b1630;cursor:pointer}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,8,24,0) 38%,rgba(20,8,24,.62) 100%);pointer-events:none}
+.tintv{position:absolute;inset:0;mix-blend-mode:multiply;opacity:0;pointer-events:none}
+.headwrap{position:absolute;left:0;right:0;bottom:clamp(54px,11vh,104px);display:flex;justify-content:center;padding:0 clamp(16px,4vw,60px);pointer-events:none}
+#hl{margin:0;text-align:center;color:#fbf4ea!important;font:800 clamp(38px,7.2vw,118px)/.98 'Inter Tight',sans-serif;letter-spacing:-.05em}
+#hl em{font:italic 400 1.12em/.9 'Instrument Serif',serif;letter-spacing:-.02em;color:#fbf4ea!important}
+body.wide #hl{font-size:clamp(30px,5.6vw,92px)}
+#hl .wd{display:inline-block}
+#marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#marks path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.top{position:absolute;left:clamp(16px,2.4vw,30px);right:clamp(16px,2.4vw,30px);top:clamp(14px,2.4vh,24px);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.logo{font:italic 400 clamp(24px,2.4vw,34px)/1 'Instrument Serif',serif;color:#2b1630}
+.right{display:flex;align-items:center;gap:14px}.badge{padding:8px 13px;border-radius:99px;background:#fbf4ea;color:#2b1630;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+#count{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(43,22,48,.78);pointer-events:none}
+.chrome{inset:12px;color:rgba(251,244,234,.72)}
+.chrome .row:first-child{visibility:hidden}
+</style>
+</head>
+<body data-credit-site="Truus" data-credit-url="https://truus.co/" data-hint="Scroll to draw the notes, click for the next line" data-tone="light" data-v-ownbg>
+<div id="card" aria-label="A poster with a headline that gets marked up by hand as you scroll">
+  <canvas id="scene" data-v-keep aria-hidden="true"></canvas>
+  <div class="tintv" id="tintv"></div>
+  <div class="shade"></div>
+  <div class="top"><span class="logo" data-v="brand">lorem &amp; co.</span><span class="right"><span id="count">Notes 0 / 5</span><span class="badge">Work · Crew · Say hi</span></span></div>
+  <div class="headwrap"><h1 id="hl"></h1></div>
+  <svg id="marks" aria-hidden="true"></svg>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(47) Marker notes</span><span>Scroll to mark it up</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/marker-notes.js"></script>
+</body>
+</html>
