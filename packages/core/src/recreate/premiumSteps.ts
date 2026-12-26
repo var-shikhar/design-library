@@ -446,6 +446,25 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'In Shop the list sorts itself into aisles, the prices change for the second shop and a note slides up saying the list was sent.',
     'Drag or click dishes, tick items, sort or switch shop yourself at any time; Reset puts the week back.',
   ],
+  'void-figure': [
+    'The zine\'s title sits huge across a painted tram depot at dawn, with one person filled flat in ink black.',
+    'Scroll: the scene slides away and the next one settles with a short hold, one scene per screen, while the index on the right moves on.',
+    'Point at the black figure: a thin orange ring draws round it and a one-line story types in beside it with a place and time stamp.',
+    'Press Show them: every silhouette fills with plain colour from the feet up, and a note says the black shape is what found your eye.',
+    'Scroll to the end: a contact sheet shows all six scenes; click one to go back to it.',
+  ],
+  'gather-strip': [
+    'Thirty round tool badges float at three depths round a centred headline, near ones large and sharp, far ones small and blurred.',
+    'Scroll: the headline blurs away and most badges tumble out of the frame and fade.',
+    'Five badges fly along curves and land, at their true small size, in one strip on a drawn phone lock screen, while two notes explain the app.',
+    'Point at a landed badge: it lifts and a tooltip says where it is and how long it is free; click it and a Requested chip drops under it.',
+  ],
+  'colour-memory': [
+    'The screen is a stack of soft colour bands with tiny labels in the corners; the band under the pointer swells a little.',
+    'Press and hold: the bands draw apart like blinds, top first, and the painted place they were sampled from shows through with its name.',
+    'Let go and the bands close again into the colour field.',
+    'Click, press an arrow key or scroll: the bands re-sort into the next morning\'s colours from the top down and the number changes.',
+  ],
 };
 
 /** How many still frames each piece has. */

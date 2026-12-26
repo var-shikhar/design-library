@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Void figure · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--ink:#0b0c0e;--paper:#f6f1e7;--acc:var(--v-acc,#ff9d42);--pad:clamp(16px,2.8vw,44px)}
+body{background:#0b0c0e;color:var(--paper);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas.layer{position:fixed;inset:0;width:100%;height:100%}
+#ring{pointer-events:none;z-index:3}
+/* the giant title over the first scene */
+.hero{position:fixed;left:0;right:0;top:0;height:100vh;z-index:2;pointer-events:none;will-change:transform}
+.hero h1{position:absolute;left:var(--pad);right:var(--pad);top:clamp(64px,11vh,96px);margin:0;font:800 min(11vw,17vh)/.86 Syne,sans-serif;white-space:nowrap;letter-spacing:-.045em;text-transform:uppercase;color:var(--paper);text-shadow:0 .02em .18em rgba(0,0,0,.18)}
+.hero h1 em{font-style:normal;color:var(--paper)}
+.hero .lede{position:absolute;right:var(--pad);bottom:calc(clamp(104px,15vh,124px) + 64px);width:min(30vw,340px);display:grid;gap:10px;font:400 clamp(13px,1.05vw,15px)/1.5 'Inter Tight',sans-serif;color:var(--paper);text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.hero .lede .mono{opacity:.75}
+/* the caption that types in beside a pointed-at figure */
+#cap{position:fixed;left:0;top:0;z-index:6;width:min(30vw,330px);padding:14px 16px 13px;border-radius:4px;background:rgba(11,12,14,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;opacity:0;transition:opacity .45s ease}
+#cap.on{opacity:1}
+#cap .say{display:block;min-height:2.4em;font:italic 400 clamp(19px,1.9vw,27px)/1.18 'Instrument Serif',serif;color:var(--paper)}
+#cap .say i{display:inline-block;width:.06em;height:.9em;margin-left:.06em;vertical-align:-.1em;background:var(--acc)}
+#cap .stamp{display:inline-flex;gap:10px;margin-top:10px;padding:5px 9px;border:1px solid color-mix(in srgb,var(--acc) 70%,transparent);border-radius:3px;color:var(--acc);font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase}
+/* index of places down the right edge */
+.idx{position:fixed;right:calc(var(--pad) - 10px);top:50%;transform:translateY(-50%);z-index:5;display:grid;gap:9px;text-align:right;margin:0;padding:11px 12px;list-style:none;border-radius:4px;background:rgba(11,12,14,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.idx li{font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--paper);opacity:.42;transition:opacity .4s;cursor:pointer;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.idx li b{font-weight:600;color:var(--acc);margin-right:8px}
+.idx li.on{opacity:1}
+/* the toggle */
+#show{position:fixed;right:var(--pad);bottom:clamp(54px,8vh,70px);z-index:6;appearance:none;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border:1px solid rgba(246,241,231,.55);border-radius:99px;background:rgba(11,12,14,.42);color:var(--paper);font:600 12px/1 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#show i{width:16px;height:16px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--paper);transition:background .5s}
+#show[aria-pressed="true"] i{background:linear-gradient(135deg,#e2795a 0 50%,#6fa3a0 50%)}
+#note{position:fixed;right:var(--pad);bottom:clamp(104px,15vh,124px);z-index:6;width:min(34vw,300px);margin:0;text-align:right;font:italic 400 clamp(15px,1.3vw,19px)/1.25 'Instrument Serif',serif;color:var(--paper);opacity:0;transform:translateY(6px);transition:opacity .6s,transform .6s;text-shadow:0 1px 10px rgba(0,0,0,.45);pointer-events:none}
+#note.on{opacity:1;transform:none}
+/* the contact sheet at the end */
+.sheet{position:fixed;left:0;right:0;top:0;height:100vh;z-index:2;background:#0d0f12;padding:clamp(70px,12vh,110px) var(--pad) 70px;will-change:transform;display:flex;flex-direction:column;gap:clamp(14px,3vh,28px)}
+.sheet h2{margin:0;font:800 clamp(30px,4.6vw,66px)/.9 Syne,sans-serif;letter-spacing:-.04em;text-transform:uppercase;color:var(--paper)}
+.sheet h2 em{font-style:normal;color:var(--acc)}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.6vw,22px);max-width:1080px;width:calc(100% - clamp(90px,14vw,190px))}
+.grid figure{margin:0;display:flex;flex-direction:column;gap:7px;min-height:0;cursor:pointer}
+.grid figure:nth-child(3n+2){transform:translateY(clamp(10px,3vh,26px))}
+.grid canvas{width:100%;flex:1;min-height:0;border-radius:2px;transition:transform .35s}
+.grid figure:hover canvas{transform:scale(1.025)}
+.grid figcaption{display:flex;justify-content:space-between;gap:8px;font:600 9.5px/1.2 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(246,241,231,.7)}
+.grid figcaption b{font-weight:600;color:var(--acc)}
+body .chrome{color:var(--paper)!important;opacity:.78;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:760px){.hero .lede{display:none}.idx{display:none}#cap{width:56vw}#note{width:60vw}.grid{width:100%;grid-template-columns:repeat(2,1fr)}.grid figure:nth-child(3n+2){transform:none}}
+</style>
+</head>
+<body data-credit-site="Alone in New York" data-credit-url="https://aloneinnewyork.com/" data-hint="Scroll the scenes, point at a figure" data-tone="dark" data-v-ownbg>
+<canvas class="layer" id="c" data-v-keep aria-hidden="true"></canvas>
+<canvas class="layer" id="ring" data-v-keep aria-hidden="true"></canvas>
+<section class="hero" id="hero">
+  <h1 data-v="h1">Who's awake<br><em>at 4am</em></h1>
+  <div class="lede"><span class="mono">Issue 02 · six places · one hour</span><span>We bake while the city sleeps, so we went looking for the others who are up. Six scenes, one person in each. Point at them and they tell you a little.</span></div>
+</section>
+<div id="cap" aria-live="polite"><span class="say" id="say"></span><span class="stamp" id="stamp"></span></div>
+<ol class="idx" id="idx"></ol>
+<p id="note">They were never empty. The black shape is what found your eye first.</p>
+<button id="show" type="button" aria-pressed="false"><i></i><span id="showT">Show them</span></button>
+<section class="sheet" id="sheet" aria-label="All six scenes">
+  <h2>Six people,<br><em>one hour</em></h2>
+  <div class="grid" id="grid"></div>
+</section>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Small Hours Bakehouse</span><span>Zine · Issue 02</span></div>
+  <div class="row"><span>(72) Void figure</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/void-figure.js"></script>
+</body>
+</html>

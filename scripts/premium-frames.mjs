@@ -363,6 +363,21 @@ const SPECS = {
     },
     async (p) => { const m = await p.evaluate(() => [window.DEMO.pointer.x, window.DEMO.pointer.y]); await p.mouse.click(m[0], m[1]); await path(p, [[W * .97, H * .1]], 8); await wheel(p, 260); await wait(1400); },
   ] },
+  'void-figure': { first: 1500, acts: [
+    async (p) => { await path(p, [[W * .9, H * .8]], 6); await wheel(p, 520); await wait(1600); },
+    async (p) => { await path(p, [[W * .53, H * .53]], 10); await wait(1300); },
+    async (p) => { const [x, y] = await centre(p, '#show'); await p.mouse.click(x, y); await wait(1200); },
+  ] },
+  'gather-strip': { first: 1500, acts: [
+    async (p) => { await path(p, [[W * .5, H * .5]], 6); await wheel(p, 700); await wait(1100); },
+    async (p) => { await wheel(p, 1400); await wait(1700); },
+    async (p) => { const [x, y] = await centre(p, '#slots i', 1); await path(p, [[x, y]], 10); await wait(300); await p.mouse.click(x, y); await wait(700); },
+  ] },
+  'colour-memory': { first: 1500, acts: [
+    async (p) => { await path(p, [[W * .5, H * .3]], 8); await wait(500); await p.mouse.down(); await wait(560); },
+    async () => { await wait(1400); },
+    async (p) => { await p.mouse.up(); await wait(900); await p.mouse.click(W * .5, H * .3); await wait(520); },
+  ] },
   'finish-roll': { first: 1500, acts: [
     async (p) => { const b = await centre(p, '#sw button', 1); await p.mouse.click(b[0], b[1]); await wait(470); },
     async (p) => { await p.mouse.move(W * .5, H * .45); await wheel(p, 200, { steps: 2 }); await wait(1500); },
