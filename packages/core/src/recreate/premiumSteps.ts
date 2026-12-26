@@ -407,6 +407,25 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Point at a word: a blot of brighter colour blooms inside it and its letters fill a little further.',
     'When the last letter is full, the On Air lamp lights.',
   ],
+  'capsule-chain': [
+    'A huge headline sits on warm white with two words in italic serif, and a chain of pastel capsules curls out of the distance behind it.',
+    'Scroll or drag: the capsules slide along the curve in order like beads, growing large and sharp as they come near and blurring far away.',
+    'Point at a capsule: it lifts off the string toward you, turns level so its label reads straight, and the line under the headline says what it stands for.',
+    'Click a capsule to keep it lifted inside a ring; the counter in the corner shows its number out of 24.',
+  ],
+  'finish-roll': [
+    'A chef\'s knife stands front-on in a hairline box with one diagonal line, before a giant white finish name, with five round swatches at the bottom right.',
+    'Click a swatch, press an arrow key or scroll: the old name rolls up and away letter by letter and the new name rolls into place.',
+    'At the same time a bright line sweeps along the knife and wipes the new material onto the blade, the bolster and the handle.',
+    'The plain material name and three spec lines change underneath; move the pointer and the light slides along the blade.',
+  ],
+  'pocket-demo': [
+    'A small working meal planner fills the hero: dishes on the left, a week grid in the middle, what is at home and a shopping list with a total on the right.',
+    'Press a step under a chapter (Plan, Swap or Shop): a pointer appears in the window and does it, such as dragging Tomato orzo into Tuesday.',
+    'Each step leaves the window changed: dishes pop into place, the list adds or strikes items and the total rolls to its new sum.',
+    'In Shop the list sorts itself into aisles, the prices change for the second shop and a note slides up saying the list was sent.',
+    'Drag or click dishes, tick items, sort or switch shop yourself at any time; Reset puts the week back.',
+  ],
 };
 
 /** How many still frames each piece has. */

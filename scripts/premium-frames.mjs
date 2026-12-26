@@ -337,6 +337,27 @@ const SPECS = {
     async (p) => { await wheel(p, 700); await wait(1500); },
     async (p) => { await wheel(p, 1100); await wait(1200); await path(p, [[W * .55, H * .6]], 12); await wait(1100); },
   ] },
+  'capsule-chain': { first: 1500, acts: [
+    async (p) => { await path(p, [[W * .97, H * .1]], 6); await wheel(p, 520); await wait(1500); },
+    async (p) => {
+      for (const [fx, fy] of [[.71, .445], [.64, .49], [.68, .465], [.75, .41], [.6, .5], [.73, .43], [.66, .48], [.77, .39], [.62, .5]]) {
+        await path(p, [[W * fx, H * fy]], 6); await wait(120);
+        if (await p.evaluate(() => document.body.classList.contains('over'))) break;
+      }
+      await wait(900);
+    },
+    async (p) => { const m = await p.evaluate(() => [window.DEMO.pointer.x, window.DEMO.pointer.y]); await p.mouse.click(m[0], m[1]); await path(p, [[W * .97, H * .1]], 8); await wheel(p, 260); await wait(1400); },
+  ] },
+  'finish-roll': { first: 1500, acts: [
+    async (p) => { const b = await centre(p, '#sw button', 1); await p.mouse.click(b[0], b[1]); await wait(470); },
+    async (p) => { await p.mouse.move(W * .5, H * .45); await wheel(p, 200, { steps: 2 }); await wait(1500); },
+    async (p) => { const b = await centre(p, '#sw button', 3); await p.mouse.click(b[0], b[1]); await wait(1300); await path(p, [[W * .72, H * .45]], 10); await wait(700); },
+  ] },
+  'pocket-demo': { first: 1500, acts: [
+    async (p) => { const b = await centre(p, '#steps button', 0); await p.mouse.click(b[0], b[1]); await wait(1250); },
+    async (p) => { await wait(1500); const c = await centre(p, '#chaps button', 1); await p.mouse.click(c[0], c[1]); await wait(300); const b = await centre(p, '#steps button', 0); await p.mouse.click(b[0], b[1]); await wait(1550); },
+    async (p) => { await wait(1500); const c = await centre(p, '#chaps button', 2); await p.mouse.click(c[0], c[1]); await wait(300); const b = await centre(p, '#steps button', 2); await p.mouse.click(b[0], b[1]); await wait(2300); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */
