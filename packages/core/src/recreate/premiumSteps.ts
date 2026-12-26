@@ -548,6 +548,27 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Click a club colour: its swatch flashes a check, its hex is copied, a toast confirms it, the oars take a stroke and the scull on the river glides on.',
     'Choose Copy crest as SVG or a download: the crest\'s code appears in the box, coloured, and the toast confirms it; Esc closes the menu.',
   ],
+  'rack-focus': [
+    'Twelve drawn mugs stand on a table at different depths; only one is sharp, inside an AF frame, with its name and price at the bottom left.',
+    'Scroll, press an arrow key or point at a mug: the focus pulls to it, mugs in between sharpen for a moment and the lens overshoots before it settles.',
+    'The AF frame hunts, then locks in the accent colour; the needle on the focus scale and the distance readout follow the focus.',
+    'The caption blurs out and comes back sharp with the new glaze name, size and price.',
+    'Click the sharp mug: a detail sheet slides in while the whole table melts out of focus; Add to basket counts up and Esc closes it.',
+  ],
+  'porthole-companion': [
+    'A big brass porthole fills the first screen, looking out on a sea at dawn, with the museum name across the glass.',
+    'Scroll: the porthole rolls along a curve into the bottom-right corner, shrinking and turning like a wheel, while the waves and the buoy move with the scroll.',
+    'It stays docked beside the page as you read the hours, history and tickets, with its two brass buttons in a column beside it.',
+    'Press a brass button (or the left and right arrow keys): the cover swings shut and opens on the next view, from the lamp room to the tide pool and the foghorn.',
+    'Click the docked porthole to roll back to the top, where it grows to full size again.',
+  ],
+  'window-match': [
+    'One big question, "Tell me about your window", a wide text box, five example chips and a sprout in a pot on a drawn window sill.',
+    'Tap a chip or type: the words the page understood are underlined in colour in your own text and listed as tags below.',
+    'The drawn window changes to match: grey sky, sun and a beam, steam, frost, a cat or dog, a gift bow or a watering note.',
+    'One plant grows in the pot leaf by leaf, with its name, a reason built from your words, lit care badges and a price.',
+    'Press Try another window to clear the box and shrink the plant back to a sprout.',
+  ],
 };
 
 /** How many still frames each piece has. */

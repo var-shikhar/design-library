@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Window match · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#ece4d6);--fg:var(--v-fg,#24291f);--acc:var(--v-acc,#c4623a);--mut:var(--v-muted,#857b6b);--leaf:#4f7a45;--card:color-mix(in srgb,var(--bg) 82%,#fff);--line:color-mix(in srgb,var(--fg) 14%,transparent);--pad:clamp(16px,3.2vw,52px);
+--c-light:#e0a23a;--c-water:#4f86b8;--c-pet:#c4623a;--c-care:#5d8f4e;--c-gift:#b65c86;--c-size:#7a6a9c}
+body{background:var(--bg);color:var(--fg);overflow:hidden}
+.page{position:fixed;inset:0;display:grid;grid-template-rows:58px minmax(0,1fr)}
+header{display:flex;align-items:center;gap:clamp(12px,2.4vw,34px);padding:0 var(--pad);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;font:600 19px/1 Fraunces,serif;letter-spacing:-.01em;white-space:nowrap}
+.logo svg{width:22px;height:22px}
+nav{display:flex;gap:clamp(12px,1.8vw,26px);font:500 13px/1 'Inter Tight',sans-serif;opacity:.75}
+.sp{flex:1}
+.bag{font:500 13px/1 'Inter Tight',sans-serif;white-space:nowrap}
+.bag b{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;border-radius:99px;background:var(--fg);color:var(--bg);font:600 11px/1 'Inter Tight',sans-serif;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.bag b.pop{transform:scale(1.35)}
+main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(20px,3.6vw,60px);padding:clamp(14px,3.4vh,40px) var(--pad) clamp(46px,8vh,70px);min-height:0}
+/* the question */
+.ask{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.eyebrow{display:block;margin-bottom:14px;color:var(--acc)}
+h1{margin:0;font:400 clamp(40px,min(5.6vw,10vh),92px)/.95 Fraunces,serif;letter-spacing:-.04em}
+h1 em{font-style:italic;color:var(--acc)}
+.lede{margin:14px 0 0;max-width:30em;font:400 clamp(13px,1.05vw,15px)/1.5 'Inter Tight',sans-serif;opacity:.75}
+.field{position:relative;margin-top:clamp(18px,3.4vh,30px);display:flex;align-items:center;border-radius:20px;background:var(--card);box-shadow:0 1px 0 var(--line),0 14px 40px -18px rgba(40,30,10,.35);border:1.5px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.field:focus-within{border-color:var(--fg)}
+.wrap{position:relative;flex:1;min-width:0;overflow:hidden;height:clamp(54px,8vh,66px)}
+#mirror,#q{position:absolute;inset:0;margin:0;padding:0 0 0 22px;border:0;font:400 clamp(16px,1.4vw,20px)/clamp(54px,8vh,66px) 'Inter Tight',sans-serif;letter-spacing:-.005em;white-space:pre}
+#mirror{color:var(--fg);pointer-events:none}
+#mirror .ph{opacity:.42}
+#mirror mark{background:none;color:inherit;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--k);border-radius:3px;box-shadow:inset 0 -.55em 0 color-mix(in srgb,var(--k) 18%,transparent)}
+#q{width:100%;background:transparent;color:transparent;caret-color:var(--fg);outline:none}
+#go{flex:none;margin:0 9px;width:44px;height:44px;border-radius:50%;border:0;background:var(--fg);color:var(--bg);cursor:pointer;display:grid;place-items:center}
+#go svg{width:18px;height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{padding:9px 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:inherit;font:500 13px/1.15 'Inter Tight',sans-serif;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.chip:hover,.chip:focus-visible{border-color:var(--fg);transform:translateY(-1px);outline:none}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.heard{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:26px;margin-top:16px;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase}
+.heard > span{opacity:.6;margin-right:4px}
+.heard i{font-style:normal;padding:5px 8px 4px;border-radius:6px;background:color-mix(in srgb,var(--k) 18%,transparent);color:color-mix(in srgb,var(--k) 70%,var(--fg));animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+/* the answer: a window that matches theirs */
+.answer{position:relative;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;border-radius:26px;background:var(--card);border:1px solid var(--line);overflow:hidden;box-shadow:0 30px 60px -36px rgba(40,30,10,.45)}
+#scene{width:100%;height:100%;min-height:0;display:block;background:color-mix(in srgb,var(--bg) 70%,#c9bba3)}
+#scene .wall{fill:color-mix(in srgb,var(--bg) 70%,#c9bba3)}
+#scene .t{transition:opacity .7s ease,fill .7s ease}
+#scene .sky{transition:opacity .7s}
+#scene .beam{opacity:0;transition:opacity .8s}
+#scene .patch{transition:opacity .8s,fill .8s}
+#scene .steam,#scene .frost,#scene .cat,#scene .dog,#scene .bow,#scene .note{opacity:0;transition:opacity .7s,transform .7s cubic-bezier(.3,1.4,.5,1)}
+#scene.bright .beam{opacity:1}
+#scene.humid .steam,#scene.cold .frost,#scene.gift .bow,#scene.forget .note{opacity:1}
+#scene.cat .cat{opacity:1}
+#scene.dog .dog{opacity:1}
+#scene .cat{transform:translateY(14px)}#scene.cat .cat{transform:none}
+#scene .dog{transform:translateY(30px)}#scene.dog .dog{transform:none}
+#scene .lf{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);transition:transform .55s cubic-bezier(.3,1.35,.5,1) var(--d,0s)}
+#scene .grown .lf{transform:none}
+#scene .gone .lf{transform:scale(0);transition-duration:.22s;transition-delay:0s}
+.info{padding:16px 22px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 18px;align-items:end}
+.info .k{grid-column:1/-1;color:var(--acc)}
+.info h2{margin:2px 0 0;font:400 clamp(26px,2.6vw,40px)/1 Fraunces,serif;letter-spacing:-.03em;transition:opacity .25s,filter .25s}
+.info h2 small{font-style:italic;font-size:.45em;letter-spacing:0;opacity:.6;margin-left:8px}
+.info .why{grid-column:1/-1;margin:2px 0 6px;font:500 14px/1.35 'Inter Tight',sans-serif;opacity:.85;min-height:1.35em}
+.care{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.care span{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);font:500 11.5px/1.15 'Inter Tight',sans-serif;opacity:.55;transition:opacity .35s,background .35s,border-color .35s,color .35s}
+.care span svg{flex:none;width:18px;height:18px}
+.care span.lit{opacity:1;background:color-mix(in srgb,var(--k) 18%,transparent);border-color:color-mix(in srgb,var(--k) 60%,transparent)}
+.buy{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin-top:10px}
+.buy strong{font:400 24px/1 Fraunces,serif}
+#add{padding:11px 16px;border-radius:99px;border:0;background:var(--fg);color:var(--bg);font:600 12.5px/1 'Inter Tight',sans-serif;cursor:pointer}
+#add:disabled{opacity:.3;cursor:default}
+#again{margin-left:auto;padding:0;border:0;background:none;color:inherit;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.75}
+.swap.out{opacity:0;filter:blur(4px)}
+.chrome{color:inherit;opacity:.55;z-index:8}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:1000px){nav{display:none}.care span{font-size:10.5px;gap:5px;padding:6px}.care span svg{width:15px;height:15px}}
+@media (max-height:660px){.info{padding:11px 16px 12px}.info .why{margin:0 0 4px;font-size:13px}.buy{margin-top:7px}.info h2{font-size:26px}}
+@media (max-width:760px){.care{grid-template-columns:repeat(2,1fr)}.answer{min-height:500px}main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:auto}.lede{display:none}.chips .chip:nth-child(n+4){display:none}}
+@media (prefers-reduced-motion:reduce){#scene .lf,#scene .t,#scene .beam{transition:none}.heard i{animation:none}}
+</style>
+</head>
+<body data-credit-site="NON" data-credit-url="https://www.non.world/" data-hint="Type or tap a chip" data-tone="light" data-v-ownbg>
+<div class="page">
+  <header>
+    <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15zM5 19c3-4 6-7 10-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-v="brand">Leaf &amp; Sill</span></span>
+    <nav><span>Plants</span><span>Pots</span><span>Care notes</span><span>Gifts</span></nav>
+    <span class="sp"></span>
+    <span class="bag">Basket<b id="bagN">0</b></span>
+  </header>
+  <main>
+    <section class="ask">
+      <span class="eyebrow mono">Plant finder · no quiz, just talk</span>
+      <h1>Tell me about <em>your window.</em></h1>
+      <p class="lede">Which way it faces, how warm it gets, who else lives there. We'll pick one plant that will be happy on that sill.</p>
+      <div class="field">
+        <div class="wrap"><div id="mirror" aria-hidden="true"></div><input id="q" type="text" autocomplete="off" spellcheck="false" aria-label="Describe your window"></div>
+        <button id="go" type="button" aria-label="Find my plant"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip" type="button">North-facing, cold in winter</button>
+        <button class="chip" type="button">Bright kitchen, I forget to water</button>
+        <button class="chip" type="button">Bathroom, steamy, no sun</button>
+        <button class="chip" type="button">A gift for a new flat</button>
+        <button class="chip" type="button">Shady hallway, cat in the house</button>
+      </div>
+      <div class="heard" id="heard"><span>We heard</span><em class="mono" style="font-style:normal;opacity:.45">nothing yet</em></div>
+    </section>
+    <section class="answer" aria-live="polite">
+      <svg id="scene" viewBox="0 14 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+      <div class="info">
+        <span class="k mono" id="k">Your match</span>
+        <h2 id="name" class="swap">A plant for your sill</h2>
+        <p class="why swap" id="why">Describe your window and it will grow here.</p>
+        <div class="care" id="care"></div>
+        <div class="buy"><strong id="price">–</strong><button id="add" type="button" disabled>Add to basket</button><button id="again" type="button">Try another window</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(89) Window match</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/window-match.js"></script>
+</body>
+</html>
