@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counted sentence · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#f2eee5);--fg:var(--v-fg,#1d1b17);--acc:var(--v-acc,#d2462e);--mut:color-mix(in srgb,var(--fg) 55%,transparent);--line:color-mix(in srgb,var(--fg) 16%,transparent);--pad:clamp(16px,3.2vw,52px)}
+body{background:var(--bg);color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none}
+.page{position:fixed;inset:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);padding:clamp(16px,3vh,26px) var(--pad) clamp(44px,7.5vh,60px)}
+.bar{display:flex;justify-content:space-between;align-items:center;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.bar b{font:600 15px/1 Fraunces,serif;letter-spacing:-.01em;text-transform:none}
+#sent{margin:clamp(14px,3.4vh,34px) 0 0;font:300 clamp(26px,min(4.3vw,7.4vh),74px)/1.08 Fraunces,serif;letter-spacing:-.035em;max-width:24em}
+#sent .w{all:unset;cursor:pointer;position:relative;font:inherit;letter-spacing:inherit;white-space:nowrap;transition:opacity .4s,color .3s}
+#sent .w::after{content:'';position:absolute;left:0;right:0;bottom:.02em;height:.06em;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s cubic-bezier(.6,0,.2,1)}
+#sent .w.on{color:var(--acc)}
+#sent .w.on::after{transform:scaleX(1)}
+#sent .w:hover::after{transform:scaleX(.35)}
+#sent .w.on:hover::after{transform:scaleX(1)}
+#sent .w.none{opacity:.3}
+#sent .w:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+sup.ct{display:inline-flex;vertical-align:top;margin:0 .06em 0 .04em;font:500 .3em/1 'Space Grotesk',monospace;letter-spacing:0;color:var(--acc);height:1em;overflow:hidden;position:relative;top:.32em}
+.dg{display:inline-block;width:.62em;height:1em;overflow:hidden;transition:width .45s cubic-bezier(.6,0,.2,1)}
+.dg.z{width:0}
+.dg i{display:block;font-style:normal;transition:transform .7s cubic-bezier(.5,0,.15,1)}
+.dg i b{display:block;height:1em;font-weight:500}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:clamp(12px,2.4vh,22px) 0 clamp(12px,2.4vh,22px)}
+.grp{display:flex;align-items:center;gap:6px}
+.grp > span{font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-right:4px}
+.chip{padding:8px 13px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:inherit;font:500 12.5px/1 'Inter Tight',sans-serif;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.chip.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.chip:hover{border-color:var(--fg)}
+.plate{position:relative;min-height:0;border-radius:6px;overflow:hidden;background:#e8b33a;transition:background-color .7s cubic-bezier(.5,0,.2,1);cursor:pointer;color:#1d1b17}
+.plate::before{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.22),transparent 60%),repeating-linear-gradient(0deg,rgba(0,0,0,.035) 0 1px,transparent 1px 4px);pointer-events:none}
+.art{position:absolute;inset:13% 16% 12%;will-change:transform,opacity}
+.art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cn{position:absolute;white-space:nowrap;font:500 clamp(10px,.95vw,12px)/1.35 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;height:calc(1.4em + clamp(19px,2.2vw,30px));overflow:hidden;min-width:15em}
+.cn > div{position:absolute;inset:0;transition:transform .55s cubic-bezier(.6,0,.2,1),opacity .55s}
+.cn em{display:block;font:italic 400 clamp(16px,1.9vw,26px)/1.1 Fraunces,serif;letter-spacing:-.01em;text-transform:none}
+.cn.tl{left:18px;top:16px}.cn.tr{right:18px;top:16px;text-align:right}.cn.bl{left:18px;bottom:16px}.cn.br{right:18px;bottom:16px;text-align:right}
+.cn.tr,.cn.br{min-width:17em}
+.ticks{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:5px}
+.ticks i{width:16px;height:3px;border-radius:2px;background:rgba(0,0,0,.18);transition:background .3s,width .3s}
+.ticks i.on{background:#1d1b17;width:28px}
+.chrome{z-index:8;color:var(--mut)}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:700px){.cn.bl,.cn.br{display:none}}
+@media (prefers-reduced-motion:reduce){.art,.cn > div,.dg i{transition:none!important}}
+</style>
+</head>
+<body data-credit-site="West of West" data-credit-url="https://www.westofwest.com/" data-hint="Tap a chip or scroll" data-tone="light" data-v-ownbg>
+<div class="page">
+  <div class="bar"><b data-v="brand">The Lending Shed</b><span>A tool library · Unit 4, Mill Yard</span><span>Members · Donate a tool</span></div>
+  <h1 id="sent">Borrow <button class="w" data-c="drill" type="button">a drill</button><sup class="ct" data-c="drill"></sup>, <button class="w" data-c="saw" type="button">a saw</button><sup class="ct" data-c="saw"></sup>, <button class="w" data-c="ladder" type="button">a ladder</button><sup class="ct" data-c="ladder"></sup>, <button class="w" data-c="sander" type="button">a sander</button><sup class="ct" data-c="sander"></sup> — or come to <button class="w" data-c="class" type="button">a class</button><sup class="ct" data-c="class"></sup>.</h1>
+  <div class="filters">
+    <div class="grp" data-g="when"><span>When</span><button class="chip on" data-f="any" type="button">Any day</button><button class="chip" data-f="today" type="button">Free today</button><button class="chip" data-f="weekend" type="button">This weekend</button></div>
+    <div class="grp" data-g="who"><span>Who</span><button class="chip on" data-f="any" type="button">Anyone</button><button class="chip" data-f="new" type="button">First timers</button></div>
+  </div>
+  <div class="plate" id="plate" aria-live="polite">
+    <div class="art" id="artA"></div><div class="art" id="artB"></div>
+    <div class="cn tl"></div><div class="cn tr"></div><div class="cn br"></div><div class="cn bl"></div>
+    <div class="ticks" id="ticks"></div>
+  </div>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(95) Counted sentence</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/counted-sentence.js"></script>
+</body>
+</html>

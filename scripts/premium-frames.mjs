@@ -463,6 +463,21 @@ const SPECS = {
     async (p) => { await p.locator('#chips button').nth(4).click(); await wait(1600); },
     async (p) => { await p.locator('#q').click(); await p.keyboard.press('Control+A'); await p.keyboard.type('Bright bathroom, steamy, a dog', { delay: 25 }); await p.keyboard.press('Enter'); await wait(1600); },
   ] },
+  'one-key': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .5, H * .5); await p.mouse.wheel(0, 100); await wait(1400); },
+    async (p) => { for (let i = 0; i < 3; i++) { await p.mouse.wheel(0, 100); await wait(520); } await wait(900); },
+    async (p) => { for (let i = 0; i < 2; i++) { await p.mouse.wheel(0, 100); await wait(520); } await wait(1300); },
+  ] },
+  'front-page': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .5, H * .5); await wheel(p, 420, { steps: 6 }); await wait(1000); },
+    async (p) => { await wheel(p, 1400, { steps: 10 }); await wait(1800); },
+    async (p) => { await p.locator('#sort button[data-k=date]').click(); await wait(900); const c = await centre(p, '#list .nr', 1); await path(p, [[c[0] - 60, c[1]]], 8); await wait(900); },
+  ] },
+  'counted-sentence': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .5, H * .7); await p.mouse.wheel(0, 100); await wait(1200); },
+    async (p) => { await p.locator('.chip[data-f=today]').click(); await wait(1200); },
+    async (p) => { await p.locator('#sent .w[data-c=ladder]').click(); await wait(1300); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */
