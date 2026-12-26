@@ -204,11 +204,32 @@ export async function premiumDryRun(ctx: Ctx, opts: { sample?: number } = {}) {
     kept_sample: spread(keep, n),
     hidden_sample: hideSample,
     last_run: (await one<{ value: unknown }>(ctx.db, `SELECT value FROM settings WHERE key = $1`, [LAST_RUN]))?.value ?? null,
+    hidden_now: await hiddenNow(ctx),
     note: 'Nothing was changed by this check. Hiding archives a card, which can be restored; nothing is deleted.',
   };
 }
 
 const LAST_RUN = 'discover.premium_filter_last';
+
+/**
+ * Cards this filter hid that are still hidden now, per reason, with the names of the Premium duplicates. Read from
+ * the archive notes the filter writes, so it counts every start, not only the last one.
+ */
+async function hiddenNow(ctx: Ctx) {
+  const rows = await many(ctx.db,
+    `SELECT DISTINCT ON (e.target_id) e.target_id AS id, r.title, r.url, e.note
+       FROM review_events e JOIN "references" r ON r.id = e.target_id
+      WHERE e.target_type = 'reference' AND e.to_status = 'archived' AND e.note LIKE 'Premium filter:%' AND r.status = 'archived'
+      ORDER BY e.target_id, e.created_at DESC`);
+  const by: Record<string, number> = {};
+  const inPremium: { id: string; name: string; url: string }[] = [];
+  for (const r of rows as any[]) {
+    const reason = /Already in Premium/.test(r.note) ? 'in_premium' : 'other';
+    by[reason] = (by[reason] ?? 0) + 1;
+    if (reason === 'in_premium') inPremium.push({ id: r.id, name: r.title, url: r.url });
+  }
+  return { total: rows.length, by_reason: by, in_premium: inPremium };
+}
 
 /**
  * Hides (archives) the cards the filter marks, as the owner agreed on 18 December 2026. A card is archived

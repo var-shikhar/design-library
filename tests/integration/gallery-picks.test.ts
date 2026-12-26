@@ -214,4 +214,8 @@ test('a Discover card that is not a gallery link-out is hidden as in_premium too
   assert.equal(await status(reel.id), 'archived');
   // No preview and no gallery position: a link-out would be judged on these, but a reel card is kept.
   assert.equal(await status(plain.id), 'approved');
+  const { premiumDryRun } = await import('#core/services/discoverQuality.ts');
+  const now = (await premiumDryRun(ctx(ANONYMOUS))).hidden_now;
+  assert.ok(now.in_premium.some((c) => c.id === reel.id));
+  assert.equal(now.by_reason.in_premium, now.in_premium.length);
 });
