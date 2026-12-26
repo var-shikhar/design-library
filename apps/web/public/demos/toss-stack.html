@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toss stack · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--paper:var(--v-bg,#f6eee0);--fg:var(--v-fg,#163a52);--band:#14628c;--cream:#fbf3e4;--sun:#f6c445;--pad:clamp(16px,3vw,48px)}
+body{background:var(--paper);color:var(--fg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+header{position:fixed;left:0;right:0;top:0;height:60px;display:flex;align-items:center;gap:clamp(12px,2.4vw,34px);padding:0 var(--pad);z-index:3}
+.logo{display:flex;align-items:center;gap:10px;font:800 18px/1 Syne,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.logo svg{width:26px;height:26px}
+nav{display:flex;gap:clamp(12px,1.8vw,26px);font:500 13px/1 'Inter Tight',sans-serif;opacity:.78}
+.sp{flex:1}
+.open{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;border:1.5px solid currentColor;font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.open i{width:7px;height:7px;border-radius:50%;background:#3fb27f}
+/* the band, with wavy edges drawn in js */
+#band{position:fixed;left:0;right:0;top:68px;bottom:46px;color:var(--cream)}
+#bandArt{position:absolute;left:0;top:-14px;width:100%;height:calc(100% + 28px);overflow:visible}
+.inner{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(16px,3vw,56px);padding:clamp(14px,3.4vh,40px) var(--pad) clamp(12px,3vh,34px)}
+.left{display:flex;flex-direction:column;min-height:0}
+.eyebrow{opacity:.75}
+h1{margin:clamp(6px,1.4vh,12px) 0 0;font:400 clamp(30px,min(4.2vw,7vh),66px)/.95 'Instrument Serif',serif;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--sun)}
+.mascot{flex:1;min-height:0;display:flex;align-items:center;gap:clamp(10px,2vw,28px)}
+#otter{height:min(100%,380px);width:auto;aspect-ratio:260/300;overflow:visible}
+#otter .ln{fill:none;stroke:var(--cream);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#otter .fine{stroke-width:1.6;opacity:.7}
+#otter .spot{fill:var(--sun);stroke:none}
+#otter .pupil{fill:var(--cream)}
+#otter .pose{opacity:0;transition:opacity .25s}
+#otter .pose.on{opacity:1}
+.say{max-width:330px}
+#line{margin:0;min-height:3.9em;font:400 clamp(16px,1.45vw,21px)/1.3 'Inter Tight',sans-serif;transition:opacity .28s,transform .28s,filter .28s}
+#line.out{opacity:0;transform:translateY(8px);filter:blur(4px)}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:clamp(8px,1.6vh,16px)}
+.ctl button{width:48px;height:48px;border-radius:50%;border:0;background:var(--sun);color:#1b2b38;display:grid;place-items:center;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.ctl button:active{transform:scale(.9)}
+.ctl button svg{width:20px;height:20px}
+.ctl button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+#num{margin-left:6px;font:600 13px/1 'Space Grotesk',monospace;letter-spacing:.14em}
+#num b{font-weight:700;color:var(--sun)}
+/* the pile */
+.right{position:relative;min-height:0}
+#pile{position:absolute;inset:0}
+.cardx{position:absolute;left:0;top:0;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px -14px rgba(0,0,0,.5);will-change:transform;cursor:grab;touch-action:none}
+.cardx.held{cursor:grabbing;box-shadow:0 4px 8px rgba(0,0,0,.2),0 34px 60px -18px rgba(0,0,0,.6)}
+.cardx canvas{display:block;width:100%;height:100%;pointer-events:none}
+.cardx .chip{position:absolute;left:14px;top:14px;padding:7px 11px;border-radius:99px;background:rgba(251,243,228,.92);color:#163a52;font:600 10.5px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+.cardx .no{position:absolute;right:16px;bottom:12px;font:400 44px/1 'Instrument Serif',serif;color:rgba(251,243,228,.95);pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+#tossme{position:absolute;pointer-events:none;width:120px;height:80px;overflow:visible;transition:opacity .5s}
+#tossme path{fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tossme text{fill:var(--cream);font:italic 400 22px 'Instrument Serif',serif}
+#tossme.gone{opacity:0}
+.below{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px);font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.below span{opacity:.5}.below span.on{opacity:1;border-bottom:1.5px solid currentColor;padding-bottom:3px}
+.chrome{color:inherit;opacity:.55;z-index:8}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:1040px){nav{display:none}}
+@media (max-width:760px){nav,.open{display:none}.inner{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.mascot{flex:none;height:120px}.right{min-height:240px}.below{display:none}#tossme{display:none}}
+</style>
+</head>
+<body data-credit-site="Madie" data-credit-url="https://madie.es/" data-hint="Drag and toss the top card" data-tone="light" data-v-ownbg>
+<header>
+  <span class="logo"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="10" r="5.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 18c3-2.6 5.6-2.6 8 0s5.4 2.6 8 0 5.2-2.6 6 0M2 23c3-2.6 5.6-2.6 8 0s5.4 2.6 8 0 5.2-2.6 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-v="brand">Saltmarsh Lido</span></span>
+  <nav><span>Swim times</span><span>Sauna</span><span>Kiosk</span><span>Join</span></nav>
+  <span class="sp"></span>
+  <span class="open"><i></i>Open today, 7 till 8</span>
+</header>
+<section id="band">
+  <svg id="bandArt" aria-hidden="true"><defs><pattern id="pat" width="120" height="84" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fbf3e4" stroke-width="1.6" stroke-linecap="round"><path d="M10 20c5-4 10-4 15 0s10 4 15 0"/><path d="M70 62c5-4 10-4 15 0s10 4 15 0"/><circle cx="92" cy="22" r="7"/><circle cx="92" cy="22" r="3"/><circle cx="30" cy="64" r="2.2"/></g></pattern></defs><path id="bandFill" fill="var(--band)"/><path id="bandPat" fill="url(#pat)" opacity=".09"/></svg>
+  <div class="inner">
+    <div class="left">
+      <span class="eyebrow mono">Open-air pool · five reasons</span>
+      <h1>Five good reasons <em>to get wet.</em></h1>
+      <div class="mascot">
+        <svg id="otter" viewBox="0 0 260 300" aria-hidden="true"></svg>
+      </div>
+      <div class="say">
+        <p id="line" aria-live="polite"></p>
+        <div class="ctl"><button id="prev" type="button" aria-label="Previous card"><svg viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="next" type="button" aria-label="Next card"><svg viewBox="0 0 20 20"><path d="M7.5 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="num"><b>01</b> / 05</span></div>
+      </div>
+    </div>
+    <div class="right" id="right"><div id="pile" data-v-keep></div><svg id="tossme" viewBox="0 0 120 80" aria-hidden="true"><text x="38" y="20">toss it</text><path d="M34 16c-16 2-24 16-20 34"/><path d="M8 42l6 9 8-7"/></svg></div>
+  </div>
+</section>
+<div class="below"><span class="on">Why swim</span><span>Timetable</span><span>Prices</span><span>Find us</span></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(76) Toss stack</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/toss-stack.js"></script>
+</body>
+</html>

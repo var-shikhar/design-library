@@ -446,6 +446,27 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'In Shop the list sorts itself into aisles, the prices change for the second shop and a note slides up saying the list was sent.',
     'Drag or click dishes, tick items, sort or switch shop yourself at any time; Reset puts the week back.',
   ],
+  'set-the-table': [
+    'A terrace is sketched in one sepia ink line above a shelf of eight solid pieces in flat colour, with a counter reading 0 of 8.',
+    'Drag a piece off the shelf: it lifts, leans with the movement and shrinks as you carry it deeper into the scene.',
+    'Let go over the table: it settles onto the top with a small squash and a shadow, and the counter and the total go up.',
+    'Carry the lantern up to the pergola beam: it hangs on a cord, swings, glows and turns the nearby ink lines warm.',
+    'Set all eight and the string lights come on; Clear the table hops every piece back to the shelf.',
+  ],
+  'toss-stack': [
+    'A pool-blue band with wavy edges holds an otter line drawing, one sentence and a counter on the left and a fanned pile of five painted cards on the right.',
+    'Drag the top card: it follows the hand and leans with the drag; let go short of the line and it springs back.',
+    'Drag it past the line or flick it: it flies off, slides back in under the pile and a ripple runs along the band\'s edge.',
+    'The new top card swaps the sentence and the counter, and the otter changes pose as its arms and props draw themselves in.',
+    'The round arrows, the arrow keys and the scroll wheel step through the pile too, and the otter\'s eyes follow the pointer.',
+  ],
+  'pass-and-stamp': [
+    'A one-ink call sheet on warm paper, with a volunteer pass hanging from a lanyard on the left and a list of shifts on the right.',
+    'Drag the pass: it swings on its straps, leaning against the movement, then springs back and settles under its clip.',
+    'Point anywhere on the sheet: a faint outline of the next stamp follows the pointer.',
+    'Press and hold: a ring fills as the stamp comes down; let go and it prints there, slightly turned, in wet ink that dries.',
+    'Each print knocks the pass so it sways, the tally counts up and Clear sheet lifts every stamp off.',
+  ],
 };
 
 /** How many still frames each piece has. */
