@@ -220,6 +220,18 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'The plan that fits your team is lifted with a "Fits your team" tag, while the others step back.',
     'Flip yearly billing and the prices roll again.',
   ],
+  'burst-slider': [
+    'A row of painted tiles rests in a line, each with a drawn object tucked into a pocket.',
+    'Drag, scroll or fling the row: the tiles lean against the motion and spread apart.',
+    'As the row speeds up, the objects burst up out of their pockets one after another, and the momentum bar fills.',
+    'Let go and the row snaps to one tile, the objects sink back and the counter shows which tile is in front.',
+  ],
+  'speed-index': [
+    'A project index rests with one row open as a full picture, its title and one line of story.',
+    'Scroll fast: every row folds into a thin, leaning strip, rows far from the middle trail behind, and "Skim" lights up.',
+    'Slow down: the row on the reading line opens into its picture again and "Read" lights up.',
+    'Drag, use the arrow keys or click a row to bring it to the reading line.',
+  ],
 };
 
 /** How many still frames each piece has. */
