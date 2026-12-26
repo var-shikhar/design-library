@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rack focus · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#d9d3c9);--fg:var(--v-fg,#231d17);--acc:var(--v-acc,#d2532a);--mut:var(--v-muted,#7d7366);--pad:clamp(16px,2.6vw,40px);--rule:68px}
+body{background:var(--bg);color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+/* the table under the mugs: a soft pool of window light and a faint woven runner */
+.table{position:fixed;inset:0;background:radial-gradient(120% 90% at 30% 18%,color-mix(in srgb,#fff 34%,transparent),transparent 58%),radial-gradient(140% 120% at 70% 110%,color-mix(in srgb,#000 22%,transparent),transparent 60%);pointer-events:none}
+.table::after{content:'';position:absolute;left:-10%;right:-10%;top:52%;height:36%;transform:perspective(700px) rotateX(58deg);background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--fg) 4%,transparent) 0 1px,transparent 1px 7px),color-mix(in srgb,var(--fg) 5%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 70%,transparent)}
+header{position:fixed;left:0;right:0;top:0;height:56px;display:flex;align-items:center;gap:clamp(12px,2.4vw,34px);padding:0 var(--pad);z-index:6}
+.logo{display:flex;align-items:center;gap:9px;font:600 19px/1 Fraunces,serif;letter-spacing:-.01em;white-space:nowrap}
+.logo svg{width:24px;height:24px}
+nav{display:flex;gap:clamp(12px,1.8vw,26px);font:500 13px/1 'Inter Tight',sans-serif;opacity:.72}
+.crumb{flex:1;text-align:right;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{font-weight:600;color:var(--acc)}
+.bag{font:500 13px/1 'Inter Tight',sans-serif;white-space:nowrap}
+.bag b{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;border-radius:99px;background:var(--fg);color:var(--bg);font:600 11px/1 'Inter Tight',sans-serif;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.bag b.pop{transform:scale(1.35)}
+.intro{position:fixed;left:var(--pad);top:clamp(70px,12vh,96px);z-index:5;max-width:min(380px,34vw);pointer-events:none}
+.intro .eyebrow{display:block;margin-bottom:10px;color:var(--acc)}
+h1{margin:0;font:400 clamp(26px,min(3.4vw,5.6vh),50px)/1 Fraunces,serif;letter-spacing:-.03em}
+h1 em{font-style:italic;color:var(--acc)}
+.lede{margin:10px 0 0;font:400 clamp(12.5px,1vw,14.5px)/1.45 'Inter Tight',sans-serif;opacity:.74}
+/* the cloud of mugs */
+#stage{position:fixed;left:0;right:var(--rule);top:56px;bottom:0;transform-origin:56% 52%;will-change:transform}
+.mug{position:absolute;left:0;top:0;padding:0;border:0;background:none;pointer-events:none;will-change:transform,filter;outline:none}
+.mug svg{display:block;width:100%;height:100%;overflow:visible}
+.mug svg .hit{pointer-events:visiblePainted;cursor:pointer}
+/* the AF frame: four corner ticks that hunt, then lock */
+#af{position:fixed;left:0;top:0;width:10px;height:10px;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s}
+#af.on{opacity:1}
+#af i{position:absolute;width:18px;height:18px;border:0 solid var(--fg);transition:border-color .2s,width .25s,height .25s}
+#af i:nth-child(1){left:0;top:0;border-left-width:2px;border-top-width:2px}
+#af i:nth-child(2){right:0;top:0;border-right-width:2px;border-top-width:2px}
+#af i:nth-child(3){left:0;bottom:0;border-left-width:2px;border-bottom-width:2px}
+#af i:nth-child(4){right:0;bottom:0;border-right-width:2px;border-bottom-width:2px}
+#af.lock i{border-color:var(--acc);width:24px;height:24px}
+#af span{position:absolute;left:0;top:-24px;padding:4px 7px 3px;background:var(--fg);color:var(--bg);font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.12em;white-space:nowrap;transition:background .2s}
+#af.lock span{background:var(--acc)}
+/* lens readout, top right */
+.readout{position:fixed;right:calc(var(--rule) + var(--pad) * .4);top:clamp(70px,12vh,96px);z-index:5;text-align:right;pointer-events:none;font:500 11px/1.5 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.readout strong{display:block;font:400 clamp(34px,4vw,56px)/1 Fraunces,serif;letter-spacing:-.03em;text-transform:none}
+.readout strong i{font-style:italic;opacity:.45}
+.readout .dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:color-mix(in srgb,var(--fg) 30%,transparent);vertical-align:1px;transition:background .2s}
+.readout .dot.lock{background:var(--acc)}
+/* the focus scale on the right edge */
+.scale{position:fixed;right:0;top:56px;bottom:0;width:var(--rule);border-left:1px solid color-mix(in srgb,var(--fg) 18%,transparent);z-index:5;pointer-events:none}
+.scale .tk{position:absolute;right:0;height:1px;background:currentColor;opacity:.5}
+.scale .lb{position:absolute;right:20px;transform:translateY(-50%);font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.06em;opacity:.8}
+.scale .mk{position:absolute;left:8px;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:currentColor;opacity:.35;transition:transform .25s,opacity .25s,background .25s}
+.scale .mk.on{opacity:1;transform:scale(1.8);background:var(--acc)}
+.scale .unit{position:absolute;right:20px;bottom:14px;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.14em;opacity:.55}
+#needle{position:absolute;left:-1px;right:0;top:0;height:0;will-change:transform}
+#needle::before{content:'';position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--acc)}
+#needle::after{content:'';position:absolute;left:-1px;top:-6px;border:6px solid transparent;border-left:8px solid var(--acc)}
+/* the caption that follows the focus */
+.caption{position:fixed;left:var(--pad);bottom:clamp(56px,9vh,84px);z-index:5;pointer-events:none;max-width:min(440px,40vw)}
+.caption .ln{display:block;transition:filter .22s ease,opacity .22s ease,transform .22s ease}
+.caption.out .ln{filter:blur(7px);opacity:.15;transform:translateY(2px)}
+.caption .no{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.caption h2{margin:8px 0 6px;font:400 clamp(34px,min(4.6vw,8vh),68px)/.95 Fraunces,serif;letter-spacing:-.035em}
+.caption .spec{font:500 13px/1.4 'Inter Tight',sans-serif;opacity:.82}
+.caption .go{margin-top:10px;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+/* the detail sheet */
+#veil{position:fixed;inset:0;z-index:8;background:color-mix(in srgb,var(--bg) 30%,transparent);opacity:0;pointer-events:none;transition:opacity .4s}
+#veil.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);z-index:9;background:color-mix(in srgb,var(--bg) 70%,#fff);color:var(--fg);box-shadow:-30px 0 80px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .55s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:22px 28px 26px}
+#sheet.on{transform:none}
+#sheet .x{align-self:flex-end;width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb,var(--fg) 25%,transparent);background:none;color:inherit;font:400 18px/1 'Inter Tight',sans-serif;cursor:pointer}
+#sheet .pic{height:clamp(150px,34vh,300px);display:flex;justify-content:center;position:relative;margin-bottom:6px}
+#sheet .pic::before{content:'';position:absolute;left:50%;top:52%;width:min(64%,250px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--glaze,#ccc);opacity:.22}
+#sheet .pic svg{position:relative;height:100%;width:auto;max-width:100%;overflow:visible}
+#sheet .no{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+#sheet h2{margin:8px 0 8px;font:400 clamp(32px,3.4vw,48px)/1 Fraunces,serif;letter-spacing:-.03em}
+#sheet p{margin:0 0 14px;font:400 14px/1.5 'Inter Tight',sans-serif;opacity:.8}
+#sheet dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:0 0 auto;font:400 13px/1.3 'Inter Tight',sans-serif}
+#sheet dt{font:500 10.5px/1.3 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.6;padding-top:2px}
+#sheet dd{margin:0}
+#sheet .buy{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--fg) 15%,transparent)}
+#sheet .buy strong{font:400 30px/1 Fraunces,serif}
+#add{padding:13px 20px;border-radius:99px;border:0;background:var(--fg);color:var(--bg);font:600 13px/1 'Inter Tight',sans-serif;cursor:pointer}
+#add.done{background:var(--acc)}
+.chrome{color:inherit;opacity:.55;z-index:7;right:var(--rule)}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+.chrome .row:last-child{padding-left:0}
+@media (max-width:900px){nav{display:none}.lede{display:none}}
+@media (max-width:640px){:root{--rule:46px}.crumb{display:none}.intro .eyebrow{display:none}.intro{max-width:60vw}.caption{max-width:70vw}.readout strong{font-size:30px}.scale .lb{right:12px;font-size:9px}}
+@media (prefers-reduced-motion:reduce){.caption .ln{transition:none}#sheet{transition:none}}
+</style>
+</head>
+<body data-credit-site="Remote Supply" data-credit-url="https://remote-supply.com/" data-hint="Scroll to pull focus" data-tone="light" data-v-ownbg>
+<div class="table"></div>
+<header>
+  <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h11v9a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 4c0-1 1-1 1-2M11.5 4c0-1 1-1 1-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span data-v="brand">Kiln &amp; Co</span></span>
+  <nav><span>Mugs</span><span>Bowls</span><span>Studio</span><span>Visit</span></nav>
+  <span class="crumb" id="crumb">Mug index / <b>01</b></span>
+  <span class="bag">Basket<b id="bagN">0</b></span>
+</header>
+<section class="intro">
+  <span class="eyebrow mono">The mug index · 12 winter glazes</span>
+  <h1 data-v="h1">Twelve mugs. <em>Pull focus</em> to choose.</h1>
+  <p class="lede">Every mug is thrown and glazed in our studio. Scroll, point or use the arrow keys to bring one into focus; click it for the details.</p>
+</section>
+<div id="stage"></div>
+<div id="af"><i></i><i></i><i></i><i></i><span id="afTag">AF</span></div>
+<div class="readout"><span><i class="dot" id="afDot"></i><span id="lens">f/2 · 0.62 m</span></span><strong id="count">01 <i>/ 12</i></strong></div>
+<div class="scale" id="scale"><div id="needle"></div><span class="unit">metres</span></div>
+<div class="caption" id="cap">
+  <span class="ln no" id="capNo">No. 01</span>
+  <h2 class="ln" id="capName">Speckled Oat</h2>
+  <span class="ln spec" id="capSpec">Tall mug · 350 ml · 34.00</span>
+  <span class="ln go">Click the mug for details</span>
+</div>
+<div id="veil"></div>
+<aside id="sheet" aria-hidden="true">
+  <button class="x" id="close" type="button" aria-label="Close">×</button>
+  <div class="pic" id="sheetPic"></div>
+  <span class="no" id="sheetNo">No. 01</span>
+  <h2 id="sheetName">Speckled Oat</h2>
+  <p id="sheetNote"></p>
+  <dl id="sheetSpec"></dl>
+  <div class="buy"><strong id="sheetPrice">34.00</strong><button id="add" type="button">Add to basket</button></div>
+</aside>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(87) Rack focus</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/rack-focus.js"></script>
+</body>
+</html>

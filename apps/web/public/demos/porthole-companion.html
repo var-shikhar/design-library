@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porthole companion · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--paper:var(--v-bg,#ecebe2);--fg:var(--v-fg,#13233a);--acc:var(--v-acc,#cf4a2e);--mut:var(--v-muted,#7b8088);--brass:#c39444;--pad:clamp(18px,4vw,64px);--dockR:210px}
+body{background:var(--paper);color:var(--fg);overflow:hidden;touch-action:none}
+header{position:fixed;left:0;right:0;top:0;height:58px;display:flex;align-items:center;gap:clamp(12px,2.4vw,34px);padding:0 var(--pad);z-index:8;background:var(--paper)}
+.logo{display:flex;align-items:center;gap:9px;font:600 18px/1 Fraunces,serif;letter-spacing:-.01em;white-space:nowrap}
+.logo svg{width:22px;height:22px}
+nav{display:flex;gap:clamp(12px,1.8vw,26px);font:500 13px/1 'Inter Tight',sans-serif;opacity:.75}
+.sp{flex:1}
+.cta{padding:9px 15px;border-radius:99px;background:var(--fg);color:var(--paper);font:600 12.5px/1 'Inter Tight',sans-serif;white-space:nowrap}
+/* the page that scrolls under the porthole */
+#page{position:fixed;left:0;right:0;top:0;will-change:transform;z-index:1}
+.hero{height:100vh;position:relative}
+.hero .meta{position:absolute;left:var(--pad);bottom:clamp(54px,9vh,90px);font:500 11px/1.7 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.hero .meta b{color:var(--acc);font-weight:600}
+.hero .cue{position:absolute;right:var(--pad);bottom:clamp(54px,9vh,90px);font:500 11px/1.7 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.6;text-align:right}
+section{padding:clamp(56px,10vh,110px) var(--dockR) clamp(40px,7vh,80px) var(--pad);border-top:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}
+.eyebrow{display:block;margin-bottom:12px;color:var(--acc)}
+h2{margin:0 0 22px;font:400 clamp(32px,4.4vw,64px)/1 Fraunces,serif;letter-spacing:-.03em;max-width:13em}
+h2 em{font-style:italic;color:var(--acc)}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,64px);align-items:start}
+.two p{margin:0;font:400 clamp(14px,1.1vw,16px)/1.55 'Inter Tight',sans-serif;opacity:.8;max-width:34em}
+table{width:100%;border-collapse:collapse;font:400 15px/1.3 'Inter Tight',sans-serif}
+td{padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}
+td:last-child{text-align:right;font-family:'Space Grotesk',monospace;font-size:13px;letter-spacing:.06em}
+.years{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.yr strong{display:block;font:400 clamp(30px,3.4vw,50px)/1 Fraunces,serif;letter-spacing:-.03em;margin-bottom:8px}
+.yr strong i{font-style:italic;color:var(--acc)}
+.yr span{display:block;font:400 13.5px/1.45 'Inter Tight',sans-serif;opacity:.8}
+.tix{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tk{position:relative;padding:20px 22px 18px;border-radius:14px;background:color-mix(in srgb,var(--fg) 7%,var(--paper));display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.tk::before{content:'';position:absolute;left:12px;right:12px;top:58%;border-top:2px dashed color-mix(in srgb,var(--fg) 18%,transparent)}
+.tk b{display:block;font:500 11px/1.5 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:34px}
+.tk strong{font:400 40px/1 Fraunces,serif;letter-spacing:-.03em}
+.tk small{font:400 12.5px/1.4 'Inter Tight',sans-serif;opacity:.7;text-align:right}
+footer{padding:clamp(60px,12vh,120px) var(--dockR) 110px var(--pad);border-top:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}
+footer h2{font-size:clamp(40px,6vw,92px);max-width:none}
+footer p{font:500 11px/1.8 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin:0}
+/* the porthole */
+#port{position:fixed;left:0;top:0;z-index:4;border-radius:50%;box-shadow:0 22px 50px rgba(10,25,45,.28);cursor:default;will-change:transform;transform-origin:0 0}
+#port.docked{cursor:pointer}
+#port .glass{position:absolute;border-radius:50%;overflow:hidden;background:#173052;perspective:900px}
+#port canvas{position:absolute;inset:0;width:100%;height:100%}
+#port .shine{position:absolute;inset:0;border-radius:50%;background:radial-gradient(80% 70% at var(--gx,32%) var(--gy,26%),rgba(255,255,255,.28),rgba(255,255,255,0) 46%),radial-gradient(closest-side,transparent 82%,rgba(0,10,25,.45));pointer-events:none}
+#port .streak{position:absolute;left:14%;top:9%;width:52%;height:52%;border-radius:50%;border-top:6px solid rgba(255,255,255,.35);border-left:3px solid rgba(255,255,255,.12);transform:rotate(-22deg);filter:blur(1px);pointer-events:none}
+#port .ring{position:absolute;inset:0;will-change:transform;perspective:900px}
+#port .ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#port .dead{position:absolute;inset:0;border-radius:50%;transform-origin:50% 0;transform:rotateX(-100deg);visibility:hidden;transition:transform .32s cubic-bezier(.55,0,.4,1),visibility 0s linear .32s;backface-visibility:hidden;background:radial-gradient(circle at 40% 35%,#d9b56e,#a87a32 55%,#7a5520);box-shadow:inset 0 0 0 6px rgba(0,0,0,.18)}
+#port .dead::before{content:'';position:absolute;inset:22%;border-radius:50%;border:3px solid rgba(60,38,10,.35);box-shadow:inset 0 0 0 10px rgba(255,230,170,.18)}
+#port .dead::after{content:'';position:absolute;left:44%;right:44%;top:46%;bottom:30%;border-radius:6px;background:#6b4a1c;box-shadow:0 2px 0 rgba(255,230,170,.4)}
+#port.shut .dead{transform:rotateX(0);visibility:visible;transition:transform .32s cubic-bezier(.55,0,.4,1),visibility 0s}
+/* brass buttons that travel with it */
+.pb{position:fixed;left:0;top:0;z-index:5;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle at 38% 32%,#f1d391,#c39444 48%,#80571d);box-shadow:0 4px 14px rgba(20,30,50,.28),inset 0 -3px 0 rgba(0,0,0,.2);color:#3a2808;display:grid;place-items:center;will-change:transform}
+.pb svg{width:42%;height:42%}
+.pb:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#plate{position:fixed;left:0;top:0;z-index:5;transform-origin:50% 50%;padding:7px 12px 6px;border-radius:99px;background:var(--fg);color:var(--paper);font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;pointer-events:none;will-change:transform}
+#plate b{color:var(--brass);font-weight:600;margin-right:8px}
+/* the title across the glass reads on both paper and sea */
+#title{position:fixed;left:0;right:0;top:0;z-index:6;text-align:center;pointer-events:none;color:#fff7e6;text-shadow:0 2px 0 rgba(10,25,45,.25),0 8px 30px rgba(10,25,45,.45);will-change:transform,opacity}
+#title h1{display:inline-block;margin:0;font:400 80px/.88 Fraunces,serif;letter-spacing:-.045em;white-space:nowrap;color:inherit!important}
+#title h1 em{font-style:italic;color:inherit!important}
+#title p{margin:16px 0 0}
+.chrome{color:inherit;opacity:.55;z-index:7}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){display:none}
+.chrome .row:last-child{justify-content:flex-start;gap:22px}
+@media (max-width:1100px){nav{display:none}}
+@media (max-width:900px){:root{--dockR:var(--pad)}.years{grid-template-columns:repeat(2,1fr)}.tix{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+@media (max-width:640px){.hero .cue{display:none}}
+@media (prefers-reduced-motion:reduce){#port .dead{transition:none}}
+</style>
+</head>
+<body data-credit-site="Seasoned by Koto" data-credit-url="https://seasoned.koto.studio/" data-hint="Scroll and the porthole follows" data-tone="light" data-v-ownbg>
+<header>
+  <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21l1.5-13h3L15 21zM9.5 8h5l-.5-3h-4zM12 2v3M5 6l3 1M19 6l-3 1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span data-v="brand">Beacon Point</span></span>
+  <span class="sp"></span>
+  <nav><span>Visit</span><span>The lamp</span><span>History</span><span>Tickets</span></nav>
+  <span class="cta">Book a tour</span>
+</header>
+<div id="page">
+  <div class="hero">
+    <div class="meta">Lighthouse museum · <b>Open today</b> 10:00 – 17:00<br>Headland Road, at the end of the lane</div>
+    <div class="cue">Scroll down<br>the view comes with you</div>
+  </div>
+  <section id="visit" tabindex="-1">
+    <span class="eyebrow mono">01 · Visiting</span>
+    <div class="two">
+      <div><h2>Climb the <em>spiral stair</em> to the lamp.</h2><p>The tower is open every day of the year but one. Tours of the lamp room leave from the keeper's door on the hour, and the gallery outside is open whenever the wind allows.</p></div>
+      <table><tr><td>Monday to Friday</td><td>10:00 – 17:00</td></tr><tr><td>Weekends</td><td>09:00 – 18:00</td></tr><tr><td>Lamp room tours</td><td>On the hour</td></tr><tr><td>Night openings</td><td>First Friday</td></tr><tr><td>Closed</td><td>25 December</td></tr></table>
+    </div>
+  </section>
+  <section>
+    <span class="eyebrow mono">02 · A short history</span>
+    <h2>A light kept by <em>hand</em> for a hundred years.</h2>
+    <div class="years">
+      <div class="yr"><strong>18<i>71</i></strong><span>First light, an oil lamp behind plain glass.</span></div>
+      <div class="yr"><strong>19<i>03</i></strong><span>The great glass lens arrives by sea in forty crates.</span></div>
+      <div class="yr"><strong>19<i>58</i></strong><span>The oil lamp is swapped for an electric bulb.</span></div>
+      <div class="yr"><strong>19<i>89</i></strong><span>The last keeper hands over the keys.</span></div>
+      <div class="yr"><strong>20<i>06</i></strong><span>The keepers' cottages open as a museum.</span></div>
+    </div>
+  </section>
+  <section>
+    <span class="eyebrow mono">03 · Tickets</span>
+    <h2>One ticket, the <em>whole headland.</em></h2>
+    <div class="tix">
+      <div class="tk"><div><b>Adult</b><strong>9</strong></div><small>Tower, lamp room<br>and cottages</small></div>
+      <div class="tk"><div><b>Child</b><strong>4</strong></div><small>Under twelve,<br>with an adult</small></div>
+      <div class="tk"><div><b>Family</b><strong>22</strong></div><small>Two adults and<br>up to three children</small></div>
+    </div>
+  </section>
+  <footer><h2>See you on the <em>headland.</em></h2><p>Beacon Point · a made-up museum for this demo · every word here is placeholder</p></footer>
+</div>
+<div id="title"><h1 data-v="h1">Beacon<br><em>Point</em></h1></div>
+<div id="port" role="group" aria-label="The view through the porthole">
+  <div class="glass"><canvas id="sea" data-v-keep></canvas><div class="shine"></div><div class="streak"></div></div>
+  <div class="ring"><svg id="ringsvg" viewBox="0 0 400 400" aria-hidden="true"></svg><div class="dead"></div></div>
+</div>
+<button class="pb" id="prev" type="button" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="pb" id="next" type="button" aria-label="Next view"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div id="plate"><b id="plateN">1 / 4</b><span id="plateT">Open sea</span></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(88) Porthole companion</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/porthole-companion.js"></script>
+</body>
+</html>

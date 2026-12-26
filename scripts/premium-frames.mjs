@@ -433,6 +433,21 @@ const SPECS = {
     async (p) => { await p.mouse.move(W * .7, H * .35, { steps: 10 }); await wheel(p, 460, { steps: 5 }); await wait(1300); },
     async (p) => { const b = await centre(p, '#next'); await p.mouse.click(b[0], b[1]); await wait(500); await p.mouse.click(b[0], b[1]); await wait(1300); await p.mouse.move(W * .3, H * .6, { steps: 10 }); await wheel(p, 100, { steps: 1 }); await wait(1000); },
   ] },
+  'rack-focus': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .3, H * .2); await wheel(p, 120, { steps: 2 }); await wait(170); },
+    async (p) => { await wait(900); const c = await centre(p, '.mug', 3); await path(p, [c], 10); await wait(1100); },
+    async (p) => { const c = await centre(p, '.mug', 3); await p.mouse.click(c[0], c[1]); await wait(1000); },
+  ] },
+  'porthole-companion': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .5, H * .5); await wheel(p, 260, { steps: 3 }); await wait(420); },
+    async (p) => { await wheel(p, 900, { steps: 6 }); await wait(1500); },
+    async (p) => { const b = await centre(p, '#next'); await p.mouse.click(b[0], b[1]); await wait(800); await p.mouse.click(b[0], b[1]); await wait(800); const c = await centre(p, '#port'); await p.mouse.click(c[0], c[1]); await wait(1800); },
+  ] },
+  'window-match': { first: 1500, acts: [
+    async (p) => { await p.locator('#chips button').nth(0).click(); await wait(1500); },
+    async (p) => { await p.locator('#chips button').nth(4).click(); await wait(1600); },
+    async (p) => { await p.locator('#q').click(); await p.keyboard.press('Control+A'); await p.keyboard.type('Bright bathroom, steamy, a dog', { delay: 25 }); await p.keyboard.press('Enter'); await wait(1600); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */
