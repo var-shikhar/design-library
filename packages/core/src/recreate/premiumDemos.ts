@@ -37,7 +37,7 @@ const REEL_EFFECTS = 'Reel "10 portfolio components that hit different" (charles
 const CREATOR_SITES = 'Ideas the owner liked on creator portfolio sites in Discover (20 Dec 2026); built from his description, nothing of those sites used';
 const REEL_SHOWCASE = 'Reel "10 website effects that don\'t feel like AI slop" (charles.unemployed, 28 Nov 2026), shared 16 Dec 2026';
 const MOTION_SITES = 'A site in Discover with real motion (looked at 20 Dec 2026); our own version of its idea, nothing of the site used';
-const TOP_SITES = 'A top site in Discover, chosen for its distinct look and the way it places its content (looked at 24 Dec 2026); our own version of its idea, nothing of the site used';
+const TOP_SITES = 'A top site in Discover, chosen for its distinct look and the way it places its content; our own version of its idea, nothing of the site used';
 const REEL_JELLICO = 'Reel showing an AI agent site with a word-swap headline and a 3D mascot (shared 18 Dec 2026)';
 
 export const PREMIUM_DEMOS: PremiumDemo[] = [
