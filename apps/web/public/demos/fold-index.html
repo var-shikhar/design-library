@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fold index · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#f5f3ee);--fg:var(--v-fg,#16171a);--acc:var(--v-acc,#ff5a36);--mut:color-mix(in srgb,var(--fg) 55%,transparent);--line:color-mix(in srgb,var(--fg) 13%,transparent);--card:color-mix(in srgb,var(--fg) 4%,var(--bg));--pad:clamp(16px,2.6vw,40px)}
+body{background:var(--bg);color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none}
+.mat{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,var(--fg) 5.5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--fg) 5.5%,transparent) 1px,transparent 1px),linear-gradient(color-mix(in srgb,var(--fg) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--fg) 9%,transparent) 1px,transparent 1px);background-size:24px 24px,24px 24px,120px 120px,120px 120px}
+.page{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:58px minmax(0,1fr)}
+header{min-width:0;overflow:hidden;display:flex;align-items:center;gap:20px;padding:0 var(--pad);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.logo{display:flex;align-items:center;gap:10px;font:700 16px/1 Syne,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.logo svg{width:24px;height:24px}
+.sp{flex:1}
+.filters{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.filters button{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:0;border-radius:99px;background:transparent;color:inherit;font:500 12.5px/1 'Inter Tight',sans-serif;cursor:pointer;transition:background .25s,color .25s}
+.filters button small{font:500 10px/1 'Space Grotesk',monospace;opacity:.55}
+.filters button.on{background:var(--fg);color:var(--bg)}
+.filters button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(230px,.82fr) minmax(0,1.25fr) minmax(0,.95fr);grid-template-rows:minmax(0,1fr) clamp(96px,17vh,132px);gap:clamp(12px,1.6vw,22px);padding:clamp(12px,2.2vh,22px) var(--pad) 48px;min-height:0}
+/* the name arc */
+.arcw{grid-row:1 / span 2;position:relative;min-height:0;display:flex;flex-direction:column}
+h1{margin:0;font:800 clamp(20px,min(1.9vw,4vh),30px)/1.02 Syne,sans-serif;letter-spacing:-.04em}
+h1 em{font-style:normal;color:var(--acc)}
+.arcw .sub{margin:8px 0 0;font:500 10px/1.4 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.arc{position:relative;flex:1;min-height:0;overflow:hidden;cursor:ns-resize;touch-action:none;-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.arc .nm{position:absolute;left:0;top:0;display:flex;align-items:baseline;gap:9px;white-space:nowrap;transform-origin:0 50%;cursor:pointer;will-change:transform,opacity;border:0;background:none;color:inherit;padding:0;font:inherit}
+.arc .nm b{font:800 38px/1 Syne,sans-serif;letter-spacing:-.04em}
+.arc .nm small{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.1em;opacity:.55}
+.arc .nm.on b{color:var(--fg)}
+.arc .nm.on small{color:var(--acc);opacity:1}
+.arc .nm:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+.arc .line{position:absolute;left:0;right:6px;top:50%;height:0;border-top:1px dashed var(--line)}
+.arc .line::after{content:'';position:absolute;right:0;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+/* the specimen card */
+.card{position:relative;min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;border-radius:22px;background:var(--card);border:1px solid var(--line);padding:clamp(12px,2vh,20px) clamp(14px,1.6vw,22px);overflow:hidden;box-shadow:0 30px 50px -36px rgba(0,0,0,.35)}
+.ctop{display:flex;justify-content:space-between;align-items:center;font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.ctop .cls{padding:5px 9px;border-radius:99px;border:1px solid currentColor;opacity:.75}
+.ctop .cls.pin{background:var(--fg);color:var(--bg);border-color:var(--fg);opacity:1}
+.art{position:relative;min-height:0}
+.art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.art svg.in{animation:settle .9s cubic-bezier(.2,.8,.25,1) both}
+@keyframes settle{0%{opacity:0;transform:translate(-18%,14%) rotate(-24deg) scale(.86)}55%{opacity:1;transform:translate(2%,-3%) rotate(6deg) scale(1.02)}80%{transform:translate(-.6%,.8%) rotate(-2deg)}100%{transform:none}}
+.cname{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px}
+.cname b{font:800 clamp(24px,min(2.6vw,5vh),40px)/1 Syne,sans-serif;letter-spacing:-.04em;white-space:nowrap}
+.cname span{font:500 11px/1.3 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.6;text-align:right}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px clamp(12px,1.4vw,22px);margin-top:clamp(8px,1.6vh,14px)}
+.st{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 8px}
+.st > span{font:500 9.5px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+.st > b{justify-self:end;white-space:nowrap;font:600 15px/1 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums}
+.st > b i{font-style:normal;opacity:.45;margin:0 3px;font-weight:400}
+.st > b em{font-style:normal;color:var(--mut);font-size:12px}
+.rule{grid-column:1 / -1;margin:2px 0 0;font:500 9px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:0;transition:opacity .3s}
+.cmp .rule{opacity:.5}
+.bars{grid-column:1 / -1;display:grid;gap:3px;margin-top:4px}
+.bars i{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.bars i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);border-radius:3px;background:var(--fg);opacity:.35;transition:width .6s cubic-bezier(.3,.9,.3,1),opacity .3s,background .3s}
+.bars i.cur::after{background:var(--acc);opacity:.85}
+.bars i.win::after{opacity:1;box-shadow:0 0 0 1px var(--bg)}
+.bars i.pin{display:none}
+.cmp .bars i.pin{display:block}
+.tools{position:absolute;right:clamp(14px,1.6vw,22px);top:44px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.tool{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;transition:transform .3s cubic-bezier(.3,1.5,.5,1),border-color .2s}
+.tool:hover{transform:scale(1.08);border-color:var(--fg)}
+.tool svg{width:18px;height:18px}
+.tool:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* the compare slot */
+.slot{position:relative;min-height:0;min-width:0;border-radius:22px;border:1.5px dashed color-mix(in srgb,var(--fg) 28%,transparent);display:grid;place-items:center;overflow:hidden}
+.slot .empty{display:grid;justify-items:center;gap:12px;text-align:center;padding:16px;transition:opacity .3s}
+.slot .empty p{margin:0;max-width:15em;font:400 13px/1.45 'Inter Tight',sans-serif;opacity:.7}
+.addb{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:99px;border:0;background:var(--fg);color:var(--bg);font:600 13px/1 'Inter Tight',sans-serif;cursor:pointer;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.addb:hover{transform:translateY(-2px)}
+.addb:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.addb b{font-size:17px;font-weight:500;line-height:0}
+.pinned{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:clamp(12px,2vh,20px) clamp(14px,1.6vw,22px);background:var(--card);opacity:0;transform:translateX(-30%) rotate(-3deg);transition:opacity .45s,transform .7s cubic-bezier(.2,1.2,.3,1);pointer-events:none}
+.slot.has{border-style:solid;border-color:var(--line)}
+.slot.has .empty{opacity:0;pointer-events:none}
+.slot.has .pinned{opacity:1;transform:none;pointer-events:auto}
+.pinned .ptop{display:flex;justify-content:space-between;align-items:center;font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.pinned .x{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;font:400 15px/1 'Inter Tight',sans-serif}
+.pinned .part{position:relative;min-height:0}
+.pinned .part svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pinned .pname{font:800 clamp(20px,min(2vw,4vh),30px)/1 Syne,sans-serif;letter-spacing:-.04em}
+.pinned .pnums{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:8px;font:500 10px/1.3 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase}
+.pinned .pnums span{display:flex;justify-content:space-between;gap:6px}
+.pinned .pnums span b{font:600 13px/1 'Inter Tight',sans-serif;letter-spacing:0}
+.pinned .again{margin-top:10px;justify-self:start;padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:inherit;font:500 12px/1 'Inter Tight',sans-serif;cursor:pointer}
+/* the glide strip */
+.glide{grid-column:2 / span 2;position:relative;min-width:0;border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.glide svg{position:absolute;inset:0;width:100%;height:100%}
+.glide .lab{position:absolute;left:14px;top:10px;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+.glide .verdict{position:absolute;right:14px;top:9px;font:600 12.5px/1 'Inter Tight',sans-serif}
+.glide .verdict em{font-style:normal;color:var(--acc)}
+.chrome{z-index:8;color:var(--mut)}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:900px){main{grid-template-columns:minmax(170px,.7fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr) minmax(0,.7fr) 96px}.slot{grid-column:2}.glide{grid-column:1 / -1}.arcw{grid-row:1 / span 2}.arc .nm b{font-size:28px}}
+@media (max-width:560px){main{grid-template-columns:minmax(120px,.62fr) minmax(0,1fr);padding-left:12px;padding-right:12px}.arc .nm b{font-size:22px}.filters button{padding:6px 8px;font-size:11px}.filters button small{display:none}.logo{font-size:12px}.logo span{display:none}.tools{top:36px}.st > span{font-size:8.5px}.stats{grid-template-columns:1fr}.cname span{display:none}.art{min-height:110px}.cname b{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.art svg.in{animation:none}.pinned,.bars i::after{transition:none}}
+</style>
+</head>
+<body data-credit-site="Humanoid Index" data-credit-url="https://humanoid-index.com/" data-hint="Scroll the names, then press Compare" data-tone="light" data-v-ownbg>
+<div class="mat" aria-hidden="true"></div>
+<div class="page">
+  <header>
+    <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 22 3l-6 18-4-7z" fill="var(--acc)"/><path d="M12 14 22 3" stroke="var(--fg)" stroke-width="1.6" fill="none"/></svg><span data-v="brand">The Paper Plane Index</span></span>
+    <span class="sp"></span>
+    <div class="filters" id="filters" role="tablist" aria-label="Kind of plane"></div>
+  </header>
+  <main>
+    <section class="arcw" aria-label="All planes">
+      <h1 data-v="h1">Twenty-four ways<br><em>to fold a sheet.</em></h1>
+      <p class="sub">A4, 80 gsm · thrown in the same hall</p>
+      <div class="arc" id="arc"><div class="line" aria-hidden="true"></div></div>
+    </section>
+    <article class="card" id="card" aria-live="polite">
+      <div class="ctop"><span id="cno">No. 01 / 24</span><span class="cls" id="ccls">Dart</span></div>
+      <div class="tools">
+        <button class="tool" id="dice" type="button" aria-label="Pick a random plane"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.5" fill="currentColor"/></svg></button>
+        <button class="tool" id="cmpb" type="button" aria-label="Compare this plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="art" id="art"></div>
+      <div class="cname"><b id="cname">Swift</b><span id="cmeta">First folded 1958<br>Class A dart</span></div>
+      <div class="stats" id="stats"></div>
+    </article>
+    <aside class="slot" id="slot" aria-label="Compare">
+      <div class="empty"><svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 30 60 6 44 34l-12-8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" opacity=".5"/></svg><button class="addb" id="add" type="button"><b>+</b> Compare</button><p>Pin this plane here, then roll to another to see them side by side.</p></div>
+      <div class="pinned" id="pinned">
+        <div class="ptop"><span id="pno">Pinned</span><button class="x" id="unpin" type="button" aria-label="Remove from compare">×</button></div>
+        <div class="part" id="part"></div>
+        <div class="pname" id="pname"></div>
+        <div class="pnums" id="pnums"></div>
+      </div>
+    </aside>
+    <section class="glide" aria-label="Glide test">
+      <span class="lab">Glide test · 1.5 m launch · metres</span><span class="verdict" id="verdict"></span>
+      <svg id="gsv" preserveAspectRatio="none"></svg>
+    </section>
+  </main>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(97) Fold index</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/fold-index.js"></script>
+</body>
+</html>
