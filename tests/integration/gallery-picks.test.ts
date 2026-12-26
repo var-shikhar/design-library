@@ -199,3 +199,19 @@ test('a Discover card whose site is already in Premium is hidden as in_premium, 
   assert.equal(await status(dup.id), 'archived');
   assert.ok(second.archived.in_premium >= 1);
 });
+
+test('a Discover card that is not a gallery link-out is hidden as in_premium too, and only by the site rules', async () => {
+  const { applyPremiumFilter } = await import('#core/services/discoverQuality.ts');
+  const reel = await addLinkOut(ctx(curator), { name: 'Lusion (studio site)', url: 'https://lusion.co', description: 'A studio site credited in a reel; its idea is a Premium piece.' }, { inspect: false });
+  const plain = await addLinkOut(ctx(curator), { name: 'Old reel studio', url: 'https://old-reel-studio.example/', description: 'A studio site from a reel with no Premium piece and no preview.' }, { inspect: false });
+  for (const id of [reel.id, plain.id]) {
+    await review(ctx(curator), 'reference', id, 'approve', 'test');
+    await db.query(`UPDATE "references" SET tags = array_remove(tags, 'link-out') || ARRAY['3d','studio'] WHERE id=$1`, [id]);
+  }
+  const status = async (id: string) => (await db.query(`SELECT status FROM "references" WHERE id=$1`, [id])).rows[0].status;
+  const run = await applyPremiumFilter(ctx());
+  assert.ok(run.archived.in_premium >= 1);
+  assert.equal(await status(reel.id), 'archived');
+  // No preview and no gallery position: a link-out would be judged on these, but a reel card is kept.
+  assert.equal(await status(plain.id), 'approved');
+});

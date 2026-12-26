@@ -99,7 +99,7 @@ export function agentGuideMarkdown(origin = ''): string {
     '',
     '- Keep the credit that comes with each piece (in the page footer when you use it as a section).',
     '- Premium pieces are our own code; Discover sites are linked only: study them, never copy their code, text, images or fonts.',
-    '- Use one or two pieces per page; keep the other sections plain.',
+    '- Use one piece per section, and only where it helps that section (the samples use three or four); keep the other sections plain.',
     '',
   ].join('\n');
 }

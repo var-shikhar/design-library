@@ -14,7 +14,7 @@ export const PREMIUM_AS_SECTION: string[] = [
   '5. Drop the demo chrome: the `.chrome` corner labels, the `data-hint` pill and the `data-credit-*` pill. Keep the credit in the page footer (e.g. "Scroll effect idea: <site> ↗").',
   '6. Copy only the base.css pieces you need (the `@font-face` rules for the fonts used, the `.mono` style) and give the colours names on the section (`--bg`, `--fg`, `--acc`) instead of the `--v-*` look variables; drop `DEMO.THEMES` and `?v=` handling.',
   '7. Keep input-only motion: nothing plays by itself, and honour `prefers-reduced-motion` (show the end state). Replace the lorem ipsum and drawn placeholders with the real content and pictures.',
-  '8. Use one or two pieces per page at most; the other sections stay plain (headings, text, a grid), so the pieces stand out and the page stays fast.',
+  '8. Use at most one piece per section, and only where it helps that section (the samples use three or four on a page); the other sections stay plain (headings, text, a grid), so the pieces stand out and the page stays fast.',
 ];
 
 export const premiumAsSectionMarkdown = (): string => ['## Using a piece as a section of a page', '', ...PREMIUM_AS_SECTION].join('\n');

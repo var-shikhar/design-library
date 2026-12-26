@@ -21,7 +21,8 @@
     if (active === it) return; if (active) close(active); active = it;
     var disc = it.querySelector('.disc'), sleeve = it.querySelector('.sleeve');
     gsap.to(disc, { xPercent: 52, duration: .7, ease: 'expo.out' });
-    spins.set(it, gsap.to(disc, { rotation: '+=360', duration: 1.8, ease: 'none', repeat: -1 }));
+    // The record turns a half turn as it slides out, then only as the pointer moves: nothing spins on its own.
+    spins.set(it, gsap.to(disc, { rotation: '+=180', duration: .9, ease: 'power2.out' }));
     gsap.to(sleeve, { z: 40, duration: .6, ease: 'expo.out' });
     gsap.to(it.querySelector('.shine'), { opacity: 1, duration: .4 });
     items.forEach(function (o) { if (o !== it) gsap.to(o, { opacity: .45, filter: 'saturate(.6)', duration: .5 }); });
@@ -43,10 +44,8 @@
       var r = it.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
       gsap.to(it.querySelector('.sleeve'), { rotationY: px * 18, rotationX: -py * 18, duration: .4, ease: 'power2.out' });
       gsap.to(it.querySelector('.shine'), { x: px * 60 + '%', duration: .4 });
+      if (active === it) gsap.to(it.querySelector('.disc'), { rotation: 180 + px * 120, duration: .5, ease: 'power2.out' });
     });
   });
   g.addEventListener('pointerleave', function () { reset(); user = false; });
-  gsap.from(items, { y: 60, opacity: 0, rotationX: -25, duration: 1.1, ease: 'expo.out', stagger: .07 });
-  // In a preview with nobody pointing, walk through the wall on its own.
-  var k = 0;
 })();

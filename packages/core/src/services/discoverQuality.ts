@@ -148,12 +148,36 @@ async function liveLinkOuts(ctx: Ctx) {
       ORDER BY r.created_at DESC, r.id`);
 }
 
+/**
+ * Discover cards that are not gallery link-outs (for example sites credited in a reel). The quality rules above were
+ * written for link-outs only, so these cards are judged only on the two rules that apply to any card: a taken-over
+ * address, and a site whose design is already in Premium.
+ */
+async function otherDiscoverCards(ctx: Ctx) {
+  return many(ctx.db,
+    `SELECT r.id, r.title, r.url, r.tags, r.analysis->'link_preview' AS link_preview
+       FROM "references" r LEFT JOIN provenance_records pr ON pr.owner_type='reference' AND pr.owner_id=r.id
+      WHERE r.status = 'approved' AND NOT ('link-out' = ANY(r.tags)) AND r.url ~* '^https?://'
+        AND coalesce(pr.reconstruction_status, 'reference_only') = 'reference_only'
+        AND coalesce(pr.permission_status, 'unknown') NOT IN ('public_licence','granted','owned')
+      ORDER BY r.created_at DESC, r.id`);
+}
+
+/** Every live Discover card: link-outs judged on all rules, other cards only on taken_over and in_premium. */
+async function allDiscoverCards(ctx: Ctx) {
+  const [links, others] = await Promise.all([liveLinkOuts(ctx), otherDiscoverCards(ctx)]);
+  return [...links, ...others.map((r: any) => ({ ...r, only_site_rules: true }))];
+}
+
 function sortCards(rows: any[]) {
   const keep: DryRunCard[] = [];
   const hide: Record<HideReason, DryRunCard[]> = { dead: [], old: [], builder: [], taken_over: [], in_premium: [] };
   let unchecked = 0;
   for (const r of rows as any[]) {
-    const v = judgeCard({ url: r.url, tags: r.tags ?? [], preview: r.link_preview && typeof r.link_preview === 'object' ? r.link_preview : null });
+    let v = judgeCard({ url: r.url, tags: r.tags ?? [], preview: r.link_preview && typeof r.link_preview === 'object' ? r.link_preview : null });
+    if (r.only_site_rules && v.verdict === 'hide' && v.reason !== 'taken_over' && v.reason !== 'in_premium') {
+      v = { verdict: 'keep', reason: null, why: 'Kept: not a gallery link-out, so only the taken-over and already-in-Premium rules apply.', checked: v.checked };
+    }
     if (!v.checked) unchecked++;
     const card = { id: r.id, name: r.title, url: r.url, why: v.why, reason: v.reason };
     if (v.verdict === 'keep') keep.push(card); else hide[v.reason!].push(card);
@@ -163,7 +187,7 @@ function sortCards(rows: any[]) {
 
 export async function premiumDryRun(ctx: Ctx, opts: { sample?: number } = {}) {
   const n = Math.min(Math.max(opts.sample ?? 20, 1), 100);
-  const rows = await liveLinkOuts(ctx);
+  const rows = await allDiscoverCards(ctx);
   const { keep, hide, unchecked } = sortCards(rows as any[]);
   const hideCount = hide.dead.length + hide.old.length + hide.builder.length + hide.taken_over.length + hide.in_premium.length;
   // The hide sample takes from each reason in turn, so every kind of cut shows up.
@@ -192,7 +216,7 @@ const LAST_RUN = 'discover.premium_filter_last';
  * Archived cards can be restored from the review screen; nothing is deleted.
  */
 export async function applyPremiumFilter(ctx: Ctx) {
-  const rows = await liveLinkOuts(ctx);
+  const rows = await allDiscoverCards(ctx);
   const { keep, hide, unchecked } = sortCards(rows as any[]);
   const marked = [...hide.taken_over, ...hide.in_premium, ...hide.dead, ...hide.old, ...hide.builder];
   const before = marked.length ? new Set((await many(ctx.db,
