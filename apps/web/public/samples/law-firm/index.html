@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marsh &amp; Okoro · Family and property lawyers (sample site)</title>
+<meta name="description" content="A sample website for a made-up family and property law firm, built for a design reference library. Not a real firm and not legal advice.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Marsh &amp; Okoro is a made-up firm, shown in a design library. Nothing here is legal advice.</p>
+
+<header class="bar" id="top">
+  <div class="wrap bar-in">
+    <a class="logo" href="#top" aria-label="Marsh and Okoro, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 23V10l8 8 8-8v13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>Marsh <i>&amp;</i> Okoro</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#areas">What we handle</a>
+      <a href="#steps">How it works</a>
+      <a href="#fees">Fees</a>
+      <a href="#team">Team</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn btn-solid bar-cta" href="#contact">Book a free first call</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-h">
+    <p class="eyebrow">Family and property law · Kellbridge</p>
+    <h1 id="hero-h">Clear advice for the big moments <em>at home.</em></h1>
+    <div class="hero-low">
+      <p class="lede">Separating, buying a house, writing a will. We are four solicitors who explain where you stand in plain words, agree a fixed fee before we start, and answer within one working day.</p>
+      <div class="hero-actions">
+        <a class="btn btn-solid" href="#contact">Book a free 30-minute call</a>
+        <a class="btn btn-line" href="#fees">See our fixed fees</a>
+      </div>
+    </div>
+    <ul class="facts" aria-label="At a glance">
+      <li><b>Since 2009</b><span>on Northgate, Kellbridge</span></li>
+      <li><b>Fixed fees</b><span>agreed in writing first</span></li>
+      <li><b>1 working day</b><span>to reply to every message</span></li>
+    </ul>
+  </section>
+
+  <section class="areas" id="areas" aria-labelledby="areas-h">
+    <div class="wrap sec-head">
+      <p class="eyebrow">What we handle</p>
+      <h2 id="areas-h">Five areas of law, and nothing else.</h2>
+      <p class="sec-lede">Each file below is one area we work in every week. Scroll through them, or use the tabs to jump back to one.</p>
+    </div>
+    <div class="wrap stack" id="stack"></div>
+  </section>
+
+  <section class="steps wrap" id="steps" aria-labelledby="steps-h">
+    <div class="sec-head">
+      <p class="eyebrow">How it works</p>
+      <h2 id="steps-h">From first call to finished, in four steps.</h2>
+    </div>
+    <ol class="step-list">
+      <li class="rv"><span class="num">01</span><h3>A free first call</h3><p>Thirty minutes on the phone or by video. Tell us what has happened; we tell you where you stand and what the options are.</p></li>
+      <li class="rv"><span class="num">02</span><h3>A fixed fee, in writing</h3><p>If you want us to act, we send a short letter with the work, the fee and what is not included. Nothing starts until you agree.</p></li>
+      <li class="rv"><span class="num">03</span><h3>We do the work</h3><p>One named solicitor runs your matter. You get a short update every Friday, even when the news is "still waiting".</p></li>
+      <li class="rv"><span class="num">04</span><h3>Done, and kept safe</h3><p>We send the final papers and keep your file for fifteen years, so you can ask for a copy whenever you need one.</p></li>
+    </ol>
+  </section>
+
+  <section class="fees" id="fees" aria-labelledby="fees-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Fees</p>
+        <h2 id="fees-h">Our price list, printed in full.</h2>
+        <p class="sec-lede">Prices exclude VAT. Court fees, searches and Land Registry fees are paid at cost and listed in your fee letter.</p>
+      </div>
+      <div class="fee-grid">
+        <div class="card">
+          <div class="tabs" id="feeTabs" role="tablist" aria-label="Fee lists"><span class="tab-bar" id="tabBar" aria-hidden="true"></span></div>
+          <ul class="rows" id="feeRows" role="tabpanel" aria-live="polite"></ul>
+          <p class="card-foot"><span id="feeSec">01 / 04 · Family</span><span>Every fee agreed before we start</span></p>
+        </div>
+        <aside class="side" aria-label="What a fee includes">
+          <svg id="feeSketch" class="sketch" viewBox="0 0 200 160" aria-hidden="true"></svg>
+          <h3 id="incName">First consultation</h3>
+          <p class="inc-k">Included</p>
+          <ul id="incList" class="inc"></ul>
+          <p class="inc-tip">Point at or tap a line to see what it covers.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="team wrap" id="team" aria-labelledby="team-h">
+    <div class="sec-head">
+      <p class="eyebrow">Team</p>
+      <h2 id="team-h">You will always know who is handling your file.</h2>
+    </div>
+    <ul class="people">
+      <li><span class="mono-av" aria-hidden="true">HM</span><h3>Helen Marsh</h3><p class="role">Founder · Family law</p><p>Twenty years of divorce and separation work. Prefers a fair agreement to a long court case.</p></li>
+      <li><span class="mono-av" aria-hidden="true">DO</span><h3>Daniel Okoro</h3><p class="role">Partner · Property</p><p>Runs every house sale and purchase. Known for calling back the same day the searches land.</p></li>
+      <li><span class="mono-av" aria-hidden="true">PS</span><h3>Priya Shah</h3><p class="role">Solicitor · Wills and probate</p><p>Writes wills in plain English and guides families through probate one step at a time.</p></li>
+      <li><span class="mono-av" aria-hidden="true">TR</span><h3>Tom Reyes</h3><p class="role">Solicitor · Children and tenancies</p><p>Handles child arrangements and disputes between landlords and tenants, calmly and quickly.</p></li>
+    </ul>
+  </section>
+
+  <section class="proof" id="proof" aria-labelledby="proof-h">
+    <div class="proof-stage">
+      <div class="proof-side">
+        <p class="eyebrow">What clients say</p>
+        <h2 id="proof-h">Steady hands, <em>plain words.</em></h2>
+        <p class="proof-n">Five clients, in their own words. Shared with their permission (in a real firm).</p>
+      </div>
+      <div class="proof-track-wrap"><div class="proof-track" id="proofTrack"></div></div>
+      <nav class="proof-rail" id="proofRail" aria-label="Choose a quote"></nav>
+      <a class="btn btn-solid proof-cta" href="#contact">Book a free first call</a>
+    </div>
+  </section>
+
+  <section class="contact wrap" id="contact" aria-labelledby="contact-h">
+    <div class="contact-info">
+      <p class="eyebrow">Contact</p>
+      <h2 id="contact-h">Book a free 30-minute call.</h2>
+      <p>Tell us a little about your situation and when suits you. We reply within one working day.</p>
+      <dl class="addr">
+        <div><dt>Office</dt><dd>14 Northgate, Kellbridge</dd></div>
+        <div><dt>Hours</dt><dd>Monday to Friday, 9:00 to 17:30</dd></div>
+        <div><dt>Phone</dt><dd>01632 960 412 (a sample number)</dd></div>
+      </dl>
+    </div>
+    <form class="form" id="form" novalidate>
+      <div class="f2">
+        <label>Your name<input name="name" type="text" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      </div>
+      <div class="f2">
+        <label>Phone <span class="opt">(optional)</span><input name="phone" type="tel" autocomplete="tel"></label>
+        <label>What is it about?
+          <select name="area"><option>Divorce or separation</option><option>Children</option><option>Buying or selling a home</option><option>Wills or probate</option><option>Landlord or tenant</option><option>Not sure yet</option></select>
+        </label>
+      </div>
+      <label>A few lines about what has happened<textarea name="msg" rows="4"></textarea></label>
+      <fieldset class="times"><legend>Best time for the call</legend>
+        <label><input type="radio" name="time" value="morning" checked> Morning</label>
+        <label><input type="radio" name="time" value="afternoon"> Afternoon</label>
+        <label><input type="radio" name="time" value="evening"> After 17:00</label>
+      </fieldset>
+      <button class="btn btn-solid" type="submit">Request my call</button>
+      <p class="form-status" id="formStatus" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="logo foot-logo"><span>Marsh <i>&amp;</i> Okoro</span></p>
+      <p>Family and property lawyers, 14 Northgate, Kellbridge.</p>
+      <p class="small">A made-up firm in a sample site for a design reference library. The names, fees, quotes and address are invented, and nothing here is legal advice.</p>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Calm on purpose: three library pieces, toned down, and plain sections everywhere else.</p>
+      <ul>
+        <li><a href="/demos/filed-under.html">Filed under</a> for "What we handle", from an idea seen on <a href="https://cydstumpel.nl/" rel="noopener noreferrer">Cyd Stumpel</a></li>
+        <li><a href="/demos/leader-menu.html">Leader menu</a> for "Fees", from an idea seen on <a href="https://www.lepetitbleucafe.com/" rel="noopener noreferrer">Le Petit Bleu</a></li>
+        <li><a href="/demos/proof-wall.html">Proof wall</a> for "What clients say", from an idea seen on <a href="https://bauhausclock.com/" rel="noopener noreferrer">Bauhaus Clock</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>

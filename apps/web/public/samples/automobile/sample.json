@@ -1,0 +1,30 @@
+{
+  "id": "automobile",
+  "title": "Orrin Tessel GT, electric grand tourer",
+  "industry": "Automotive (car brand, product launch)",
+  "business": "A made-up car brand, Orrin, launching one electric four-seat coupe, the Tessel GT, sold through three studios that also run test drives.",
+  "visitor_goal": "Feel the car, explore its paints, build and numbers, and book a test drive.",
+  "motion_level": "bold",
+  "why_this_level": "The product is a physical object people want to see and almost touch, and the brand sells speed and craft, so the page itself should feel engineered. Each bold piece shows something real about the car (its shape, paints, parts, looks), while the facts and the booking stay plain so they read at once.",
+  "palette": ["#0c0d0f", "#141619", "#ecebe6", "#969aa1", "#ff5b1f"],
+  "type": "Syne extra-bold (wide, engineered) for display and big numbers, Inter Tight for reading text, Space Grotesk in small caps for spec labels.",
+  "sections": [
+    { "name": "Header", "purpose": "Brand mark, section links and the test-drive button always in reach.", "piece": null, "patterns": [], "how": "Plain sticky dark bar; Menu button on phones; the current section is marked as you scroll." },
+    { "name": "Opening", "purpose": "Make a big first impression and reveal the car.", "piece": "clip-path-reveal", "patterns": ["scroll-scrubbed-reveal"], "how": "Three words (Quiet. Quick. Electric.) sit beside a hairline of the car's world; the section's own scroll (sticky stage, no wheel capture) opens the window to full screen while the words slide apart, the car drives in and light ribbons shift with the scroll. The headline, price and two buttons arrive at the end. Reduced motion shows the opened state." },
+    { "name": "Configure", "purpose": "Let visitors choose a paint and see it on the car.", "piece": "finish-roll", "patterns": ["instant-answer", "living-headline"], "how": "The car stands in a hairline spec box in front of a giant paint name. A swatch click (or arrow keys on the rail) re-letters the giant name one letter at a time while a bright line sweeps along the body and wipes on the new paint; wheels and cabin specs change below and the test-drive form picks the same paint. The pointer slides a soft light along the body. The original's wheel capture was removed." },
+    { "name": "Specs", "purpose": "Give the numbers people compare: acceleration, range, charging, power.", "piece": null, "patterns": [], "how": "Plain on purpose: four big figures and a short table, nothing moving, so the numbers can be read and compared at once." },
+    { "name": "Engineering", "purpose": "Show how the car is built and what it is made of.", "piece": "exploded-view", "patterns": ["handle-it", "one-in-focus", "scroll-scrubbed-reveal"], "how": "The car drawn as nine flat-shaded parts beside a boxed parts list. Scrolling through the sticky section, or dragging the Explode slider, opens it up: each part slides out along its own path with a dashed line home, a leader and a numbered balloon. Pointing at a part lights its row, and pointing at a row lights its part." },
+    { "name": "Gallery", "purpose": "Show the car in different settings and details.", "piece": "focus-ladder", "patterns": ["one-in-focus"], "how": "Seven pictures painted in code step down in size away from the middle; the focused one alone gets a caption. Drag, click a picture, use the arrow buttons or arrow keys. The page scrolls normally (no wheel capture)." },
+    { "name": "Test drive", "purpose": "Book a test drive at a studio.", "piece": null, "patterns": [], "how": "Plain form (name, email, studio, day, paint) beside the three studios. A sample: nothing is sent." },
+    { "name": "Footer", "purpose": "Sample notice and design credits.", "piece": null, "patterns": [], "how": "Plain footer; credits link to each library piece and where its idea came from." }
+  ],
+  "avoid": [
+    "Motion that hides the numbers: keep specs, prices and the booking form plain and readable.",
+    "Effects with nothing to do with the car (feeds, particles, cursor toys); every bold piece should show the product.",
+    "Hijacking the scroll wheel: scrub inside sticky sections and let the page scroll normally elsewhere.",
+    "Autoplaying video or animation and engine sounds that start by themselves.",
+    "A configurator without the result: the visitor must see the chosen paint on the car straight away.",
+    "Heavy full-screen shaders on phones; prefer SVG, CSS and small canvases."
+  ],
+  "pieces_used": ["clip-path-reveal", "finish-roll", "exploded-view", "focus-ladder"]
+}
