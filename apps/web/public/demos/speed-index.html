@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speed index · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#ece7dd;color:#15130f;overflow:hidden;touch-action:none}
+#list{position:fixed;left:0;right:0;top:0;z-index:1;will-change:transform}
+.row{position:absolute;left:0;right:0;top:0;overflow:hidden;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);will-change:transform,height;cursor:pointer}
+.strip{position:relative;z-index:2;display:grid;grid-template-columns:70px 1fr auto 70px;align-items:center;gap:18px;height:var(--strip,58px);padding:0 clamp(16px,3vw,44px);will-change:transform}
+.strip .no,.strip .tag,.strip .yr{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--v-muted,#8a8377)}
+.strip .yr{text-align:right}
+.strip h2{margin:0;font:700 clamp(20px,2.4vw,32px)/1 Syne,sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pic{position:absolute;left:clamp(16px,3vw,44px);right:clamp(16px,3vw,44px);top:var(--strip,58px);bottom:0;overflow:hidden;border-radius:4px}
+.pic canvas{position:absolute;left:0;top:0;width:100%;will-change:transform}
+.big{position:absolute;left:clamp(16px,2.4vw,36px);bottom:clamp(14px,2.4vw,30px);right:clamp(16px,2.4vw,36px);color:#fbf8f2;pointer-events:none;will-change:transform,opacity}
+.big b{display:block;font:800 clamp(46px,8.6vw,150px)/.86 Syne,sans-serif;letter-spacing:-.05em}
+.big span{display:block;margin-top:12px;max-width:42ch;font:400 clamp(13px,1.2vw,16px)/1.4 'Inter Tight',sans-serif;opacity:.86}
+.fade{position:fixed;left:0;right:0;z-index:2;pointer-events:none}
+.fade.t{top:0;height:clamp(140px,22vh,190px);background:linear-gradient(var(--v-bg,#ece7dd) 80%,transparent)}
+.fade.b{bottom:0;height:96px;background:linear-gradient(transparent,var(--v-bg,#ece7dd) 45%)}
+.top{position:fixed;left:clamp(16px,3vw,44px);right:clamp(16px,3vw,44px);top:clamp(52px,8vh,74px);z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;pointer-events:none}
+.top h1{margin:0;font:400 clamp(26px,3.2vw,48px)/1 'Instrument Serif',serif;letter-spacing:-.02em;max-width:30ch}
+.top h1 br{display:none}
+.top h1 em{color:var(--v-acc,#ff4d1f)}
+.mode{display:flex;gap:6px;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.mode span{padding:7px 10px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:99px;color:var(--v-muted,#8a8377);transition:background .25s,color .25s,border-color .25s}
+.mode span.on{background:var(--v-acc,#ff4d1f);border-color:var(--v-acc,#ff4d1f);color:var(--v-bg,#fff)}
+.rail{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.rail i{width:10px;height:2px;background:currentColor;opacity:.22;transform-origin:100% 50%;transition:opacity .2s,transform .2s}
+.rail i.on{opacity:1;transform:scaleX(1.6);background:var(--v-acc,#ff4d1f)}
+.chrome{color:#8a8377}
+@media (max-width:640px){.strip{grid-template-columns:44px 1fr 44px;gap:10px}.strip .tag{display:none}.mode{display:none}}
+</style>
+</head>
+<body data-credit-site="Cyphr" data-credit-url="https://www.cyphr.studio/" data-hint="Scroll fast to skim, slow down to read" data-tone="light">
+<div id="list" aria-label="Projects"></div>
+<div class="fade t"></div><div class="fade b"></div>
+<div class="top"><h1 data-v="h1">Skim the index, <em>stop on a story.</em></h1><div class="mode" aria-hidden="true"><span id="mSkim">Skim</span><span id="mRead" class="on">Read</span></div></div>
+<div class="rail" id="rail" aria-hidden="true"></div>
+<div class="chrome mono">
+  <div class="row-c" style="display:flex;justify-content:space-between"><span data-v="brand">Lorem — Index</span><span>Work · Studio · Contact</span></div>
+  <div class="row-c" style="display:flex;justify-content:space-between;gap:16px"><span>(38) Speed index</span><span>Skim fast, stop to read</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/speed-index.js"></script>
+</body>
+</html>
