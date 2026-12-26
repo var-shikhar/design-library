@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ink rise · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#f4eee3);--fg:var(--v-fg,#16130f);--acc:var(--v-acc,#e8401c);--mut:var(--v-muted,#8f8576);--rail:clamp(52px,5vw,68px)}
+body{background:var(--bg);color:var(--fg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#fx{position:fixed;left:var(--rail);top:0;right:0;bottom:0;width:calc(100% - var(--rail));height:100%}
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);border-right:1px solid color-mix(in srgb,var(--fg) 14%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 0 26px;pointer-events:none;z-index:3}
+.burger{width:20px;display:grid;gap:4px}.burger i{height:1.5px;background:currentColor;display:block}.burger i:nth-child(2){width:70%}
+.mark{writing-mode:vertical-rl;transform:rotate(180deg);font:italic 400 clamp(18px,1.8vw,24px)/1 'Instrument Serif',serif;letter-spacing:.01em;white-space:nowrap}
+.mark b{font-style:normal;color:var(--acc);font-weight:400}
+.freq{font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.12em}
+.dial{position:fixed;left:calc(var(--rail) + clamp(18px,3vw,44px));right:clamp(18px,3vw,44px);top:clamp(44px,7.5vh,58px);height:30px;pointer-events:none;z-index:3}
+.ticks{position:absolute;left:0;right:110px;top:0;height:30px}
+.ticks i{position:absolute;bottom:12px;width:1px;height:6px;background:currentColor;opacity:.35}
+.ticks i.m{height:11px;opacity:.6}
+.ticks em{position:absolute;bottom:0;transform:translateX(-50%);font:500 9px/1 'Space Grotesk',monospace;letter-spacing:.06em;font-style:normal;opacity:.55}
+#needle{position:absolute;bottom:8px;width:2px;height:22px;margin-left:-1px;background:var(--acc);border-radius:1px}
+#needle::after{content:'';position:absolute;left:50%;top:-4px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--acc)}
+.air{position:absolute;right:0;top:4px;display:flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid color-mix(in srgb,var(--fg) 25%,transparent);border-radius:99px;font:600 9.5px/1 'Space Grotesk',monospace;letter-spacing:.16em;transition:background .4s,color .4s,border-color .4s}
+.air i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--fg) 25%,transparent);transition:background .4s,box-shadow .4s}
+.air.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.air.on i{background:var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--bg) 35%,transparent)}
+.foot{position:fixed;left:calc(var(--rail) + clamp(18px,3vw,44px));bottom:clamp(54px,9vh,72px);max-width:min(380px,44vw);pointer-events:none;z-index:3}
+.foot small{display:block;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-bottom:9px}
+.foot p{margin:0;font:400 12.5px/1.55 'Space Grotesk',monospace;opacity:.72}
+#freqNow{font-variant-numeric:tabular-nums}
+.badge{position:fixed;right:clamp(18px,3vw,44px);bottom:clamp(48px,8vh,66px);width:clamp(92px,9vw,124px);aspect-ratio:1;pointer-events:none;z-index:3}
+.badge svg{width:100%;height:100%;display:block}
+#ring{transform-origin:50% 50%;will-change:transform}
+.badge text{font:600 9.6px 'Space Grotesk',monospace;letter-spacing:.22em;fill:currentColor;text-transform:uppercase}
+.badge .arr{fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.badge .dot{fill:var(--acc)}
+.chrome{color:inherit;opacity:.6;padding-left:calc(var(--rail) + 26px)}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:700px){.foot p{display:none}.ticks em{display:none}}
+</style>
+</head>
+<body data-credit-site="Becolourful" data-credit-url="https://becolourful.co.uk/" data-hint="Scroll to let the colour rise, point at a word" data-tone="light" data-v-ownbg>
+<aside class="rail" aria-hidden="true"><span class="burger"><i></i><i></i><i></i></span><span class="mark"><span data-v="brand">radio lorem</span> <b>✶</b></span><span class="freq">98.4</span></aside>
+<div class="dial" aria-hidden="true"><div class="ticks" id="ticks"><span id="needle"></span></div><span class="air" id="air"><i></i>ON AIR</span></div>
+<canvas id="fx" data-v-keep role="img" aria-label="A large serif headline, Late shows for the ones still awake, that colour rises through from the bottom as you scroll"></canvas>
+<div class="foot"><small>Night shift · <span id="freqNow">FM 88.0</span></small><p>An independent station run from a small room above a bakery. Lorem ipsum voices, records nobody else plays, and calls from people who cannot sleep.</p></div>
+<div class="badge" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="circ" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><g id="ring"><text><textPath href="#circ">Listen live ✶ night shift radio ✶ 98.4 fm ✶</textPath></text></g><circle class="dot" cx="60" cy="60" r="21"/><path class="arr" d="M52 68l16-16M56 52h12v12" style="stroke:var(--bg)"/></svg></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(65) Ink rise</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/ink-rise.js"></script>
+</body>
+</html>

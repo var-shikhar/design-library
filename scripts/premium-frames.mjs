@@ -307,6 +307,21 @@ const SPECS = {
     async (p) => { const r = await centre(p, '#list li', 4); await p.mouse.click(r[0], r[1]); await wait(330); },
     async () => { await wait(2200); },
   ] },
+  'tag-grid': { first: 1500, acts: [
+    async (p) => { await path(p, [[W * .3, H * .5]], 12); await wait(1400); },
+    async (p) => { await path(p, [[W * .5, H * .46]], 12); await wait(1400); },
+    async (p) => { await p.mouse.click(W * .5, H * .46); await path(p, [[W * .7, H * .5]], 12); await wait(1400); },
+  ] },
+  'prop-sandwich': { first: 1500, acts: [
+    async (p) => { await path(p, [[W * .5, H * .08]], 6); await wheel(p, 700); await wait(1500); },
+    async (p) => { await path(p, [[W * .47, H * .5]], 12); await wait(1100); },
+    async (p) => { await p.mouse.click(W * .47, H * .5); await path(p, [[W * .5, H * .08]], 8); await wait(1300); },
+  ] },
+  'ink-rise': { first: 1500, acts: [
+    async (p) => { await path(p, [[W * .95, H * .9]], 6); await wheel(p, 520); await wait(1500); },
+    async (p) => { await wheel(p, 700); await wait(1500); },
+    async (p) => { await wheel(p, 1100); await wait(1200); await path(p, [[W * .55, H * .6]], 12); await wait(1100); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */
