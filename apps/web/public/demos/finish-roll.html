@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finish roll · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#dcdcd8);--fg:var(--v-fg,#121212);--acc:var(--v-acc,#121212);--mut:var(--v-muted,#8f8f8a);--giant:#fbfbfa;--line:color-mix(in srgb,var(--fg) 26%,transparent)}
+body{background:var(--bg);color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none}
+.giant{position:fixed;left:0;right:0;top:47%;transform:translateY(-50%);height:min(21vw,40vh);display:flex;justify-content:center;pointer-events:none}
+.word{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;font:800 min(21vw,40vh)/1 'Inter Tight',sans-serif;letter-spacing:-.045em;color:var(--giant);white-space:nowrap}
+.word .m{display:inline-block;overflow:hidden;height:1em;line-height:1;padding:0 .01em}
+.word .m i{display:block;font-style:normal;transform:translateY(0);transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.word .m i.below{transform:translateY(102%);transition:none}
+.word .m i.above{transform:translateY(-102%)}
+.frame{position:fixed;left:50%;top:47%;transform:translate(-50%,-50%);width:min(70vw,900px);height:min(36vh,300px);border:1px solid var(--line)}
+.frame svg.diag{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.frame .code{position:absolute;left:14px;bottom:10px;font:700 clamp(26px,3.4vw,52px)/1 'Inter Tight',sans-serif;letter-spacing:-.03em;color:var(--mut);opacity:.75}
+.frame .dims{position:absolute;right:12px;bottom:10px;color:var(--mut)}
+.frame .tick{position:absolute;width:9px;height:9px;border:solid var(--fg);border-width:0}
+.frame .tl{left:-5px;top:-5px;border-width:1px 0 0 1px}.frame .tr{right:-5px;top:-5px;border-width:1px 1px 0 0}.frame .bl{left:-5px;bottom:-5px;border-width:0 0 1px 1px}.frame .br{right:-5px;bottom:-5px;border-width:0 1px 1px 0}
+#knife{position:absolute;left:3%;top:6%;width:94%;height:88%;overflow:visible}
+.head{position:fixed;left:clamp(18px,3vw,44px);top:clamp(58px,10vh,86px);pointer-events:none}
+.head h1{margin:0;font:600 clamp(20px,2vw,30px)/1.05 'Inter Tight',sans-serif;letter-spacing:-.02em}
+.head h1 em{font-style:normal;color:var(--mut)}
+.head p{margin:10px 0 0;color:var(--mut)}
+.mat{position:fixed;left:clamp(18px,3vw,44px);bottom:clamp(58px,10vh,84px);pointer-events:none;max-width:52vw}
+.mat .mono{color:var(--mut);margin:0 0 10px}
+.mat .mono b{color:var(--fg);font-weight:600}
+#matName{display:block;height:1.05em;overflow:hidden;font:600 clamp(26px,3.6vw,56px)/1.05 'Inter Tight',sans-serif;letter-spacing:-.03em;color:var(--mut)}
+#matName span{display:block;transition:transform .6s cubic-bezier(.7,0,.2,1)}
+#matName span.below{transform:translateY(105%);transition:none}
+#specs{margin:14px 0 0;padding:0;list-style:none;font:500 11px/1.75 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase}
+#specs li{display:flex;gap:14px}#specs li span{color:var(--mut);min-width:6.5em}
+.rail{position:fixed;right:clamp(18px,3vw,44px);bottom:clamp(58px,10vh,84px);text-align:right}
+.rail .mono{color:var(--mut);margin:0 0 12px;display:flex;justify-content:space-between;gap:24px}
+.rail .mono b{color:var(--fg);font-weight:600}
+#sw{display:flex;gap:12px;margin:0;padding:0;list-style:none}
+#sw button{appearance:none;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--mut);font:600 9.5px/1 'Space Grotesk',monospace;letter-spacing:.12em}
+#sw button i{width:clamp(34px,3.4vw,46px);height:clamp(34px,3.4vw,46px);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 0 0 0 var(--fg);transition:box-shadow .35s,transform .35s}
+#sw button[aria-pressed="true"]{color:var(--fg)}
+#sw button[aria-pressed="true"] i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 0 0 2px var(--bg),0 0 0 3.5px var(--fg);transform:scale(1.08)}
+#sw button:hover i{transform:scale(1.06)}
+#sw button:focus-visible{outline:none}#sw button:focus-visible i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.chrome{color:inherit;opacity:.6}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:760px){.mat{bottom:150px;max-width:90vw}#specs{display:none}.frame{width:88vw}}
+</style>
+</head>
+<body data-credit-site="Duten" data-credit-url="https://www.duten.com/en/" data-hint="Pick a finish: click, arrow keys or scroll" data-tone="light" data-v-ownbg>
+<div class="giant" aria-hidden="true"><div class="word" id="wA"></div><div class="word" id="wB"></div></div>
+<div class="frame">
+  <svg class="diag" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true"><line x1="0" y1="100" x2="100" y2="0" stroke="currentColor" stroke-opacity=".22" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+  <span class="code">KN·210</span>
+  <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+  <svg id="knife" viewBox="0 0 1000 240" role="img" aria-label="A chef's knife drawn front-on, in the chosen finish"></svg>
+  <span class="dims mono">210 mm · 182 g</span>
+</div>
+<div class="head"><h1 data-v="h1">The Lorem chef's knife<br><em>in five finishes</em></h1><p class="mono">Forged, ground and finished by hand</p></div>
+<div class="mat">
+  <p class="mono">Finish <b id="finName">VELLO</b> · <span id="finNo">01</span> / 05</p>
+  <span id="matName"><span>Mirror-polished steel</span></span>
+  <ul id="specs"></ul>
+</div>
+<div class="rail">
+  <p class="mono"><span>Choose a finish</span><b>← → or scroll</b></p>
+  <ul id="sw"></ul>
+</div>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem Knife Works</span><span>Knives · Finishes · Care · Order</span></div>
+  <div class="row"><span>(70) Finish roll</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/finish-roll.js"></script>
+</body>
+</html>
