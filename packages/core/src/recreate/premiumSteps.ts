@@ -25,9 +25,9 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Click again to morph into a second word, and again to go back to the first.',
   ],
   'record-wall': [
-    'A wall of record sleeves fades and rises into place.',
-    'Point at a sleeve: its record slides out to the side and starts to spin, and the other sleeves dim.',
-    'Move across the sleeve: it tilts in 3D toward the cursor and a sheen slides over it.',
+    'A still wall of record sleeves sits on the page.',
+    'Point at a sleeve: its record slides out to the side with a half turn, and the other sleeves dim.',
+    'Move across the sleeve: it tilts in 3D toward the cursor, a sheen slides over it and the record turns with the pointer.',
     'Point at another sleeve and the first record slides back in; leave the wall and all sleeves return.',
   ],
   'rift-transition': [
