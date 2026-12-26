@@ -345,6 +345,27 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'With the card fully in view, its bills tick off one by one, each amount is struck through and the unsettled total runs down to zero.',
     'The card turns green and reads All square; move the pointer and nearby clouds drift aside. Scroll back and the clouds close in again.',
   ],
+  'crowd-spot': [
+    'A sunset railway platform with eighteen people sits under the question of who is about to book a trip, with a tally of people looked at.',
+    'Point at a person (or tap, or use the arrow keys): the rest of the scene dims, the person lifts with a white outline and the tally counts them.',
+    'A card above them counts up their chance of a trip this month and tells one dry line about them; most scores are low.',
+    'Find the person who scores high: a ring goes out, the blank row of the departures board flips letter by letter to a new destination and the headline says you found them.',
+    'Press See how we spot it: a card lists three signals with their points, and the trip score counts up to the total.',
+  ],
+  'pebble-cairn': [
+    'Nine painted stones lie scattered round the headline Small lessons stack up on a misty page.',
+    'Scroll: the headline leaves while the stones drift aside and wait, and a pencil sketch of an empty cairn with a day scale rises from below.',
+    'Keep scrolling: biggest first, each stone hops and drops into its place, lands with a wobble and two ink dashes, and its day gets a tick.',
+    'The small coral stone lands on top and three figures roll up under the cairn, marked as placeholders.',
+    'Point at a landed stone to read its lesson; scroll back and the stones lift off and drift away again.',
+  ],
+  'field-plates': [
+    'A huge signal-colour title sits over a hatched plain with four engraved towers on the horizon, an Index button and a visit counter.',
+    'Press Index (or I): a signal-colour panel slides in with the twelve numbered towers, and pointing at one draws it in the panel.',
+    'Choose a tower: the panel closes and the guide glides down to that tower\'s entry.',
+    'As a plate scrolls into view it develops line by line: the tower, its contour lines, the plain and then the lined sky.',
+    'Once a plate is fully in view its number is stamped on, the counter goes up and the tower is ticked in the index.',
+  ],
 };
 
 /** How many still frames each piece has. */
