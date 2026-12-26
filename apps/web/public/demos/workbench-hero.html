@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workbench hero · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--paper:#efe5d0;--ink:#1f2a5c;--txt:#1e1b2e;--acc:#c8553d;--surf:#fbf6ea;--line:rgba(30,27,46,.16)}
+body{background:var(--paper);color:var(--txt);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.desk{position:fixed;inset:0;background-image:radial-gradient(var(--line) 1.1px,transparent 1.6px);background-size:24px 24px;background-position:8px 8px}
+.ruler{position:fixed;z-index:30;background:var(--paper);pointer-events:none}
+.ruler canvas{position:absolute;inset:0;width:100%;height:100%}
+.ruler.t{left:20px;right:0;top:0;height:20px;border-bottom:1px solid var(--line)}
+.ruler.l{top:20px;bottom:0;left:0;width:20px;border-right:1px solid var(--line)}
+.ruler i{position:absolute;background:var(--acc)}
+.ruler.t i{top:0;bottom:0;width:1px;left:0}.ruler.l i{left:0;right:0;height:1px;top:0}
+#corner{position:fixed;z-index:31;left:0;top:0;width:20px;height:20px;background:var(--paper);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+#xy{position:fixed;z-index:31;top:29px;left:30px;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.12em;color:var(--acc);pointer-events:none}
+#wires{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+#wires path{fill:none;stroke:var(--txt);stroke-opacity:.28;stroke-width:1.2;stroke-dasharray:3 5;transition:stroke .3s,stroke-opacity .3s,stroke-width .3s}
+#wires path.hot{stroke:var(--acc);stroke-opacity:1;stroke-width:2}
+#wires circle{fill:var(--paper);stroke:var(--txt);stroke-opacity:.4;stroke-width:1.2}
+#wires circle.hot{fill:var(--acc);stroke:var(--acc);stroke-opacity:1}
+.hero{position:fixed;z-index:1;left:clamp(32px,5vw,80px);top:clamp(52px,10vh,96px);width:min(34vw,440px);pointer-events:none}
+.hero .eyebrow{display:block;margin-bottom:14px;opacity:.65}
+.hero h1{margin:0;font:400 clamp(30px,3.9vw,64px)/.98 Fraunces,serif;letter-spacing:-.035em;font-variation-settings:'opsz' 144}
+.hero h1 em{font-style:italic;color:var(--acc)}
+.hero p{margin:16px 0 0;max-width:34ch;font:400 clamp(12px,1.05vw,15px)/1.5 'Inter Tight',sans-serif;opacity:.75}
+.acts{display:flex;gap:10px;margin-top:18px;pointer-events:auto}
+.cta,#reset{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:7px;font:500 13px/1 'Inter Tight',sans-serif;border:0}
+.cta{background:var(--acc);color:var(--surf)}
+#reset{appearance:none;cursor:pointer;background:transparent;color:var(--txt);box-shadow:inset 0 0 0 1px var(--line)}
+#reset:hover{box-shadow:inset 0 0 0 1px var(--txt)}
+.win{position:fixed;z-index:3;display:flex;flex-direction:column;background:var(--surf);border-radius:9px;box-shadow:0 0 0 1px var(--line),0 18px 40px -22px rgba(30,20,10,.45);will-change:left,top}
+.win.snap{transition:left .28s cubic-bezier(.2,.8,.2,1),top .28s cubic-bezier(.2,.8,.2,1)}
+.win .bar{flex:none;display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-bottom:1px solid var(--line);cursor:grab;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--txt)}
+body.dragging,body.dragging .win .bar{cursor:grabbing}
+.win .bar i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.win .bar b{font-weight:500}
+.win .bar span{margin-left:auto;opacity:.5}
+.win canvas{flex:1;min-height:0;width:100%;border-radius:0 0 9px 9px}
+.win .h{position:absolute;width:7px;height:7px;background:var(--surf);border:1.5px solid var(--acc);display:none}
+.win .h.a{left:-4px;top:-4px}.win .h.b{right:-4px;top:-4px}.win .h.c{left:-4px;bottom:-4px}.win .h.d{right:-4px;bottom:-4px}
+.win .size{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);padding:3px 6px;border-radius:3px;background:var(--acc);color:var(--surf);font:500 9.5px/1 'Space Grotesk',monospace;letter-spacing:.08em;display:none;white-space:nowrap}
+.win.sel{box-shadow:0 0 0 1.5px var(--acc),0 24px 50px -24px rgba(30,20,10,.55)}
+.win.sel .h,.win.sel .size{display:block}
+.knobs{padding:10px 14px 12px;display:grid;gap:6px}
+.knob{display:grid;grid-template-columns:72px 1fr 34px;align-items:center;gap:10px;height:38px}
+.knob label{font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--txt);opacity:.8}
+.knob output{font:500 11px/1 'Space Grotesk',monospace;text-align:right;color:var(--acc)}
+.knob input{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer;margin:0}
+.knob input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--acc) var(--p,50%),var(--line) var(--p,50%))}
+.knob input::-moz-range-track{height:2px;background:var(--line)}
+.knob input::-moz-range-progress{height:2px;background:var(--acc)}
+.knob input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;background:var(--surf);border:2px solid var(--acc);border-radius:2px;transform:rotate(45deg)}
+.knob input::-moz-range-thumb{width:12px;height:12px;background:var(--surf);border:2px solid var(--acc);border-radius:2px;transform:rotate(45deg)}
+.knob input:focus-visible{outline:1px dashed var(--acc);outline-offset:4px}
+.chrome{z-index:4;color:var(--txt);opacity:.62}
+.chrome .row:first-child{padding-top:6px}.chrome .row:first-child span:first-child{visibility:hidden}
+@media (max-width:820px){.hero{width:auto;right:24px}.hero p{display:none}}
+@media (max-height:640px){.hero p{display:none}}
+</style>
+</head>
+<body data-credit-site="Builders Table" data-credit-url="https://builderstable.net/" data-hint="Move the sliders, drag the windows by their title bars" data-tone="light">
+<div class="desk"></div>
+<div class="ruler t"><canvas id="rt" data-v-keep></canvas><i id="mx"></i></div>
+<div class="ruler l"><canvas id="rl" data-v-keep></canvas><i id="my"></i></div>
+<div id="corner"></div><div id="xy">x 0 · y 0</div>
+<svg id="wires" aria-hidden="true"></svg>
+<div class="hero">
+  <span class="mono eyebrow" data-v="brand">Lorem Press</span>
+  <h1 data-v="h1">Set the type.<br>Pull the ink.<br><em>Make it yours.</em></h1>
+  <p>A type and print studio. Lorem ipsum dolor sit amet: one panel of knobs runs the whole desk, so try a weight, a dot and an angle before you book the press.</p>
+  <div class="acts"><span class="cta">Book a print day →</span><button id="reset" type="button">Reset desk</button></div>
+</div>
+<div class="win" id="spec"><div class="bar"><i></i><b>Specimen.txt</b><span id="specMeta">wght 500</span></div><canvas data-v-keep></canvas><em class="h a"></em><em class="h b"></em><em class="h c"></em><em class="h d"></em><div class="size"></div></div>
+<div class="win" id="tone"><div class="bar"><i></i><b>Halftone.img</b><span id="toneMeta">lpi 24</span></div><canvas data-v-keep></canvas><em class="h a"></em><em class="h b"></em><em class="h c"></em><em class="h d"></em><div class="size"></div></div>
+<div class="win" id="pat"><div class="bar"><i></i><b>Pattern.sys</b><span id="patMeta">15°</span></div><canvas data-v-keep></canvas><em class="h a"></em><em class="h b"></em><em class="h c"></em><em class="h d"></em><div class="size"></div></div>
+<div class="win" id="knobs"><div class="bar"><i></i><b>Knobs</b><span>4 controls</span></div>
+  <div class="knobs">
+    <div class="knob"><label for="k-weight">Weight</label><input id="k-weight" type="range" min="0" max="100" value="45" data-to="spec"><output>45</output></div>
+    <div class="knob"><label for="k-dot">Dot size</label><input id="k-dot" type="range" min="0" max="100" value="40" data-to="tone"><output>40</output></div>
+    <div class="knob"><label for="k-rot">Rotate</label><input id="k-rot" type="range" min="0" max="100" value="17" data-to="pat"><output>17</output></div>
+    <div class="knob"><label for="k-mix">Mix</label><input id="k-mix" type="range" min="0" max="100" value="20" data-to="spec tone pat"><output>20</output></div>
+  </div>
+  <em class="h a"></em><em class="h b"></em><em class="h c"></em><em class="h d"></em><div class="size"></div></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span><span>Studio · Type · Press</span></div>
+  <div class="row"><span>(50) Workbench hero</span><span>One panel runs the desk</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/workbench-hero.js"></script>
+</body>
+</html>

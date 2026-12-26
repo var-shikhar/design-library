@@ -288,6 +288,26 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Keep scrolling: a sparkle is drawn, a smiley sticker pops on and a handwritten aside points at a word, while the scene zooms in a little and the count reaches five.',
     'Scroll back and the notes rub out in reverse. Click for the next line, marked up in a new colour; pointing shifts the scene\'s layers.',
   ],
+  'channel-dive': [
+    'A mint pocket television sits on a desk before a cork wall, with "Tune in to something new." in green pixel type on its glass.',
+    'Scroll: the camera pushes into the set, the casing slides out past the edges and the glass fills the page.',
+    'Keep scrolling: each step turns the dial with a burst of static, through a test card, a forecast of made-up islands and a pixel clock that counts your progress.',
+    'The last channel says good night and offers a button back to the desk; scrolling back pulls the camera out again.',
+    'Before diving in, drag or click the dial to flip channels on the small screen, or use the channel buttons at the bottom.',
+  ],
+  'filter-gate': [
+    'A page split down the middle by one hairline: night on the left, day on the right, the headline split the same way.',
+    'Drag or scroll the row of market scenes: each card turns from day to night exactly where it crosses the line.',
+    'The two big times above the row and the counter change for the card under the line.',
+    'Point at a card: it lifts and its caption opens with a short note.',
+    'Press Swap sides: night and day trade places across the whole page.',
+  ],
+  'workbench-hero': [
+    'A dotted desk with rulers holds four tool windows beside the headline, with dotted wires from the Knobs window to the others.',
+    'Move Weight or Dot size: the specimen letters thicken or the halftone pear changes its dot screen, and the wire to that window lights up.',
+    'Move Rotate or Mix: the glyph pattern turns, and the second ink pours into all three windows.',
+    'Drag a window by its title bar: it comes to the front with selection handles, snaps to the grid and the wires follow; Reset desk puts it back.',
+  ],
 };
 
 /** How many still frames each piece has. */

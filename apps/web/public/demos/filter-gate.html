@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filter gate · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--nb:#15123a;--ni:#f6ead2;--db:#f4ead6;--di:#1c1840;--ga:#ffb547}
+body{background:var(--db);color:var(--di);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.half{position:fixed;top:0;bottom:0;width:50%}
+.half.L{left:0;background:var(--nb)}.half.R{right:0;background:var(--db)}
+body.swap .half.L{background:var(--db)}body.swap .half.R{background:var(--nb)}
+#row{position:fixed;inset:0;width:100%;height:100%;z-index:2;cursor:grab}
+body.grab #row{cursor:grabbing}
+.hl{position:fixed;left:0;right:0;top:clamp(54px,9vh,92px);z-index:3;pointer-events:none;text-align:center;padding:0 4vw}
+.hl h1{margin:0;font:300 clamp(38px,6.6vw,112px)/.95 Fraunces,serif;letter-spacing:-.035em;font-variation-settings:'opsz' 144}
+.hl h1 em{font-style:italic;font-weight:400;color:inherit!important}
+.hl.n{clip-path:inset(0 50% 0 0)}.hl.n h1{color:var(--ni)}
+.hl.d{clip-path:inset(0 0 0 50%)}.hl.d h1{color:var(--di)}
+body.swap .hl.n{clip-path:inset(0 0 0 50%)}body.swap .hl.d{clip-path:inset(0 50% 0 0)}
+#gate{position:fixed;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;background:var(--ga);z-index:4;pointer-events:none;box-shadow:0 0 12px var(--ga)}
+#gate.flash{animation:gflash .7s ease-out}
+@keyframes gflash{0%{box-shadow:0 0 0 var(--ga),0 0 40px 8px var(--ga)}100%{box-shadow:0 0 12px var(--ga)}}
+.read{position:fixed;z-index:4;pointer-events:none;font:400 clamp(22px,2.6vw,40px)/1 Fraunces,serif;letter-spacing:-.02em;white-space:nowrap}
+.read small{display:block;margin-top:7px;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+.read.l{right:calc(50% + 18px);text-align:right;color:var(--ni)}.read.r{left:calc(50% + 18px);color:var(--di)}
+body.swap .read.l{color:var(--di)}body.swap .read.r{color:var(--ni)}
+#swap{position:fixed;z-index:5;right:clamp(18px,3vw,40px);bottom:clamp(52px,8vh,72px);appearance:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 14px 9px 10px;border-radius:99px;border:1px solid currentColor;background:transparent;color:var(--di);font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+body.swap #swap{color:var(--ni)}
+#swap i{position:relative;width:30px;height:16px;border-radius:99px;background:currentColor;opacity:.9}
+#swap i::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ga);transition:transform .3s}
+body.swap #swap i::after{transform:translateX(14px)}
+#count{position:fixed;z-index:3;left:clamp(18px,3vw,40px);bottom:clamp(52px,8vh,72px);pointer-events:none;color:var(--ni);font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase}
+body.swap #count{color:var(--di)}
+#count b{font:400 clamp(26px,2.4vw,38px)/1 Fraunces,serif;letter-spacing:-.02em;text-transform:none;margin-right:8px}
+.chrome{z-index:4}
+.chrome .row span:first-child{color:var(--ni)}.chrome .row span:last-child{color:var(--di)}
+body.swap .chrome .row span:first-child{color:var(--di)}body.swap .chrome .row span:last-child{color:var(--ni)}
+.chrome .row span:nth-child(2):not(:last-child){visibility:hidden}
+.chrome .row span{opacity:.7}
+@media (max-width:700px){</style>
+</head>
+<body data-credit-site="Kelvin" data-credit-url="https://kelvin.8b.com/" data-hint="Drag or scroll the row through the gate" data-tone="light" data-v-ownbg>
+<div class="half L"></div><div class="half R"></div>
+<canvas id="row" data-v-keep aria-label="A row of six drawn night-market scenes; each turns from day to night as it crosses a fixed line in the middle"></canvas>
+<div class="hl n" aria-hidden="true"><h1 data-v="h1">One street, <em>two shifts.</em></h1></div>
+<div class="hl d"><h1 data-v="h1">One street, <em>two shifts.</em></h1></div>
+<div id="gate"></div>
+<div class="read l" id="readL"></div><div class="read r" id="readR"></div>
+<div id="count"><b>01</b>of 06 stalls</div>
+<button id="swap" type="button"><i></i><span>Swap sides</span></button>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem Night Market</span><span>Map · Stalls · Tickets</span></div>
+  <div class="row"><span>(49) Filter gate</span><span>Move the row through the gate</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/filter-gate.js"></script>
+</body>
+</html>

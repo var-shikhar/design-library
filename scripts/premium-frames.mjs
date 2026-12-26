@@ -247,6 +247,21 @@ const SPECS = {
     async (p) => { const b = await p.locator('#seats').boundingBox(); await drag(p, [b.x + 2, b.y + b.height / 2], [b.x + b.width * 0.35, b.y + b.height / 2], 10); await wait(900); },
     async (p) => { await p.locator('#yearly').click(); const b = await p.locator('#seats').boundingBox(); await p.mouse.click(b.x + b.width * 0.97, b.y + b.height / 2); await wait(900); },
   ] },
+  'channel-dive': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W / 2, H / 2); await wheel(p, 150); await wait(80); },
+    async (p) => { await wait(1300); await wheel(p, 260); await wait(1500); },
+    async (p) => { await wheel(p, 260); await wait(1500); },
+  ] },
+  'filter-gate': { first: 1500, acts: [
+    async (p) => { await drag(p, [W * .72, H * .55], [W * .42, H * .55]); await wait(1200); },
+    async (p) => { await path(p, [[W * .3, H * .58]], 10); await wait(700); },
+    async (p) => { const [x, y] = await centre(p, '#swap'); await p.mouse.click(x, y); await wait(900); },
+  ] },
+  'workbench-hero': { first: 1500, acts: [
+    async (p) => { const [x, y] = await centre(p, '#k-weight'); await drag(p, [x, y], [x + 70, y]); await wait(300); },
+    async (p) => { const [x, y] = await centre(p, '#k-mix'); await drag(p, [x, y], [x + 75, y]); const [a, b] = await centre(p, '#k-rot'); await drag(p, [a, b], [a + 60, b]); await wait(300); },
+    async (p) => { const [x, y] = await centre(p, '#pat .bar'); await drag(p, [x, y], [x - 120, y + 30]); await wait(600); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

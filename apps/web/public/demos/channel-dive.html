@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Channel dive · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#c99a63;color:#2b1d12;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#scene{position:fixed;inset:0;width:100%;height:100%}
+.cap{position:fixed;left:clamp(18px,4vw,56px);top:clamp(64px,13vh,120px);max-width:min(30ch,34vw);pointer-events:none;color:var(--v-fg,#2b1d12);transition:color .4s}
+.cap h1{margin:0 0 10px;font:400 clamp(26px,3vw,46px)/1 'Instrument Serif',serif;letter-spacing:-.01em}
+.cap h1 em{font-style:italic}
+.cap p{margin:0;font:400 clamp(12px,1vw,15px)/1.45 'Inter Tight',sans-serif;opacity:.78}
+.cap .mono{display:block;margin-bottom:12px;opacity:.7}
+#chs{position:fixed;left:50%;bottom:clamp(52px,8.5vh,74px);transform:translateX(-50%);display:flex;gap:6px;z-index:5;padding:5px;border-radius:99px;background:rgba(20,16,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#chs button{appearance:none;border:0;cursor:pointer;padding:8px 12px;border-radius:99px;background:transparent;color:#efe6d6;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;transition:background .25s,color .25s;white-space:nowrap}
+#chs button b{font-weight:500;opacity:.55;margin-right:6px}
+#chs button.on{background:#c4ff5c;color:#14200a}
+#chs button.on b{opacity:.8}
+@media (max-width:760px){#chs button span{display:none}#chs button b{margin:0;opacity:1}.cap{display:none}}
+.chrome{color:rgba(43,29,18,.72)}
+.chrome .row:last-child{color:rgba(255,248,236,.72)}
+body.inside .chrome{color:rgba(236,244,226,.7)!important}
+body.inside .cap{opacity:0}
+.cap{transition:opacity .35s}
+</style>
+</head>
+<body data-credit-site="Telepathic Instruments" data-credit-url="https://telepathicinstruments.com/" data-hint="Scroll to dive into the screen and change channel, or turn the dial" data-tone="light" data-v-ownbg>
+<canvas id="scene" data-v-keep aria-label="A small mint television on a desk; scrolling pushes into its screen and changes the channel"></canvas>
+<div class="cap"><span class="mono">Pocket set · No. 7</span><h1 data-v="h1">Small set,<br><em>big picture.</em></h1><p>Lorem ipsum dolor sit amet: a pocket television with five channels and one dial. Scroll to climb inside.</p></div>
+<nav id="chs" aria-label="Channels">
+  <button type="button" data-ch="0"><b>00</b><span>On air</span></button>
+  <button type="button" data-ch="1"><b>01</b><span>Test card</span></button>
+  <button type="button" data-ch="2"><b>02</b><span>Isles</span></button>
+  <button type="button" data-ch="3"><b>03</b><span>Clock</span></button>
+  <button type="button" data-ch="4"><b>04</b><span>Good night</span></button>
+</nav>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem Radio Co.</span><span>Sets · Parts · Listen</span></div>
+  <div class="row"><span>(48) Channel dive</span><span>Scroll to dive in</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/channel-dive.js"></script>
+</body>
+</html>
