@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Format fan-out · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#e7e4dd);--fg:var(--v-fg,#17171a);--mut:var(--v-muted,#8a867e);--sel:#2f6bff;--panel:color-mix(in srgb,var(--bg) 22%,#fff)}
+body.is-dark{--panel:color-mix(in srgb,var(--bg) 86%,var(--fg))}
+body{background:var(--bg);color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none}
+.field{position:fixed;inset:0;background-image:linear-gradient(color-mix(in srgb,var(--fg) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--fg) 6%,transparent) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px;-webkit-mask-image:radial-gradient(ellipse at 50% 55%,#000 30%,transparent 85%);mask-image:radial-gradient(ellipse at 50% 55%,#000 30%,transparent 85%)}
+.top{position:fixed;left:14px;right:14px;top:12px;height:44px;z-index:8;display:flex;align-items:center;gap:14px;padding:0 10px 0 14px;border-radius:12px;background:var(--panel);box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 8%,transparent),0 8px 24px -18px rgba(0,0,0,.4);font:500 13px/1 'Inter Tight',sans-serif}
+.top .logo{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.01em}
+.top .logo i{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 200deg,#ff7a3d,#ffd23f,#3fd08a,#2f6bff,#ff7a3d)}
+.top .crumb{opacity:.55}
+.top .sp{flex:1}
+.top .live{display:inline-flex;align-items:center;gap:7px;opacity:.75}
+.top .live i{width:7px;height:7px;border-radius:50%;background:#3fbf7f}
+.top .share{padding:8px 13px;border-radius:8px;background:var(--fg);color:var(--panel);font-weight:600}
+.panel{position:fixed;z-index:7;top:68px;bottom:16px;padding:14px;border-radius:14px;background:var(--panel);box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 8%,transparent),0 14px 34px -24px rgba(0,0,0,.45);font:500 12px/1.2 'Inter Tight',sans-serif;display:flex;flex-direction:column}
+.panel h3{margin:0 0 12px;display:flex;justify-content:space-between;font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+#formats{left:14px;width:clamp(170px,15vw,206px)}
+#vars{right:14px;width:clamp(230px,21vw,272px);gap:16px}
+.fmt{display:flex;align-items:center;gap:10px;padding:9px 8px;margin:0 -6px;border-radius:8px;cursor:pointer;transition:background .25s}
+.fmt:hover,.fmt.on{background:color-mix(in srgb,var(--sel) 10%,transparent)}
+.fmt.on b{color:var(--sel)}
+.fmt .gl{flex:none;width:26px;height:26px;display:grid;place-items:center}
+.fmt .gl i{display:block;border:1.5px solid currentColor;border-radius:2px;opacity:.7}
+.fmt b{display:block;font-weight:600;font-size:12.5px;transition:color .25s}
+.fmt small{display:block;margin-top:3px;white-space:nowrap;letter-spacing:.02em!important;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.06em;opacity:.55}
+.fmt .ln{margin-left:auto;width:14px;height:14px;opacity:.35}
+.formats-foot{margin-top:auto;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent);font:500 10.5px/1.45 'Space Grotesk',monospace;letter-spacing:.04em;opacity:.6}
+.var label{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:600}
+.var label b{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.06em;opacity:.65;font-variant-numeric:tabular-nums}
+#head{width:100%;padding:9px 10px;border:0;border-radius:8px;background:color-mix(in srgb,var(--fg) 6%,transparent);color:inherit;font:500 13px/1.2 'Inter Tight',sans-serif;outline:none;user-select:text;-webkit-user-select:text}
+#head:focus{box-shadow:inset 0 0 0 1.5px var(--sel)}
+.track{position:relative;height:26px;border-radius:7px;background:color-mix(in srgb,var(--fg) 6%,transparent);cursor:ew-resize;touch-action:none;outline:none;overflow:hidden}
+.track:focus-visible{box-shadow:inset 0 0 0 1.5px var(--sel)}
+.track .fill{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--sel) 22%,transparent)}
+.track .thumb{position:absolute;top:4px;bottom:4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--fg)}
+.track .ticks{position:absolute;inset:0 8px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;opacity:.35}
+.track .ticks i{width:1px;height:6px;background:var(--fg)}
+#t-hue{background:linear-gradient(90deg,hsl(0 78% 58%),hsl(60 78% 58%),hsl(120 60% 50%),hsl(180 60% 50%),hsl(240 70% 62%),hsl(300 70% 60%),hsl(360 78% 58%))}
+#t-hue .fill{display:none}
+#t-hue .thumb{background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.6)}
+#t-weight .aa{position:absolute;inset:0 10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font:22px/1 Fraunces,serif;opacity:.55}
+.chips{display:flex;gap:8px}
+.chip{flex:1;height:34px;border:0;border-radius:8px;cursor:pointer;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 12%,transparent);transition:transform .2s}
+.chip span{position:absolute;inset:0;display:flex}
+.chip span i{flex:1}
+.chip.on{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--sel)}
+.chip:hover{transform:translateY(-1px)}
+.varnote{margin-top:auto;font:500 10.5px/1.45 'Space Grotesk',monospace;letter-spacing:.04em;opacity:.6}
+/* the canvas with its artboards */
+#stage{position:fixed;z-index:2}
+.board{position:absolute;cursor:zoom-in;transform-origin:0 0;transition:transform .65s cubic-bezier(.65,0,.2,1),opacity .45s}
+.board canvas{width:100%;height:100%;border-radius:2px;box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 10%,transparent),0 1px 2px rgba(0,0,0,.08),0 16px 34px -22px rgba(0,0,0,.5)}
+.board .lab{position:absolute;left:0;bottom:calc(100% + 6px * var(--inv,1));transform-origin:0 100%;transform:scale(var(--inv,1));white-space:nowrap;font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.04em;opacity:.6;transition:color .25s,opacity .25s}
+.board .lab b{font-weight:600;margin-right:6px}
+.board .sel{position:absolute;inset:-4px;border:1.5px solid var(--sel);border-radius:3px;opacity:0;transition:opacity .2s;pointer-events:none}
+.board .sel i{position:absolute;width:7px;height:7px;background:#fff;border:1.5px solid var(--sel)}
+.board .sel i:nth-child(1){left:-4px;top:-4px}.board .sel i:nth-child(2){right:-4px;top:-4px}.board .sel i:nth-child(3){left:-4px;bottom:-4px}.board .sel i:nth-child(4){right:-4px;bottom:-4px}
+.board:hover .sel,.board.hot .sel{opacity:1}
+.board:hover .lab,.board.hot .lab{color:var(--sel);opacity:1}
+.board.ping .lab::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:7px;vertical-align:1px;background:var(--sel);animation:ping .9s ease-out forwards}
+.claim{position:absolute;font:400 34px/1 Fraunces,serif;letter-spacing:-.03em;transition:opacity .45s}
+.claim em{font-style:italic;color:var(--sel)}
+.claim small{display:block;margin-top:.6em;font:500 max(10px,.32em)/1.4 'Space Grotesk',monospace;letter-spacing:.06em;opacity:.6}
+body.focus .claim{opacity:.08}
+@keyframes ping{0%{opacity:1}100%{opacity:0}}
+body.focus .board{opacity:.1;pointer-events:none}
+body.focus .board.focus{opacity:1;pointer-events:auto;cursor:zoom-out;z-index:3}
+.board.focus .lab{opacity:.9;color:inherit}
+.board.focus .sel{opacity:0!important}
+#links{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0;transition:opacity .5s}
+#links.on{opacity:1;transition:opacity .12s}
+#links path{fill:none;stroke:var(--sel);stroke-width:1.2;stroke-dasharray:3 4}
+#links circle{fill:var(--sel)}
+.esc{position:fixed;z-index:8;left:50%;bottom:22px;transform:translate(-50%,12px);padding:8px 13px;border-radius:999px;background:var(--fg);color:var(--panel);font:500 12px/1 'Inter Tight',sans-serif;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none}
+body.focus .esc{opacity:1;transform:translate(-50%,0)}
+.chrome{color:inherit;opacity:.6;z-index:9;padding-left:clamp(200px,17vw,240px)}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2),.chrome .row:last-child span:nth-child(3){visibility:hidden}
+@media (max-width:860px){#formats{display:none}.chrome{padding-left:16px}#vars{top:auto;bottom:12px;left:12px;right:12px;width:auto;height:auto;flex-direction:row;flex-wrap:wrap;gap:10px}.var{flex:1 1 40%}.varnote,#vars h3{display:none}}
+</style>
+</head>
+<body data-credit-site="Unicorn Studio" data-credit-url="https://www.unicorn.studio/" data-hint="Drag a variable, click an artboard" data-tone="light">
+<div class="field"></div>
+<header class="top"><span class="logo"><i></i><span>Lorem Studio</span></span><span class="crumb">/</span><span data-v="brand">Lorem Bakehouse</span><span class="crumb">· Spring campaign</span><span class="sp"></span><span class="live"><i></i>5 formats linked</span><span class="share">Export all</span></header>
+<aside class="panel" id="formats"><h3><span>Formats</span><span>05</span></h3><div id="fmtList"></div><div class="formats-foot">One set of variables.<br>Every format lays itself out again.</div></aside>
+<aside class="panel" id="vars">
+  <h3><span>Variables</span><span>Linked</span></h3>
+  <div class="var"><label for="head">Headline <b id="v-head">22 / 40</b></label><input id="head" maxlength="40" value="Spring loaves are back" spellcheck="false" autocomplete="off"></div>
+  <div class="var"><label>Accent hue <b id="v-hue">18°</b></label><div class="track" id="t-hue" tabindex="0" role="slider" aria-label="Accent hue"><i class="thumb"></i></div></div>
+  <div class="var"><label>Motif scale <b id="v-scale">1.00×</b></label><div class="track" id="t-scale" tabindex="0" role="slider" aria-label="Motif scale"><i class="fill"></i><span class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><i class="thumb"></i></div></div>
+  <div class="var"><label>Headline weight <b id="v-weight">560</b></label><div class="track" id="t-weight" tabindex="0" role="slider" aria-label="Headline weight"><i class="fill"></i><span class="aa"><span style="font-weight:300">Aa</span><span style="font-weight:900">Aa</span></span><i class="thumb"></i></div></div>
+  <div class="var"><label>Palette <b id="v-pal">Butter</b></label><div class="chips" id="chips"></div></div>
+  <p class="varnote">Change one value and all five artboards draw it again, each in its own layout.</p>
+</aside>
+<div id="stage"></div>
+<svg id="links" aria-hidden="true"></svg>
+<div class="esc">Click or press Esc to see every format</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(61) Format fan-out</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/format-fan-out.js"></script>
+</body>
+</html>

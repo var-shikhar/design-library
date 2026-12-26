@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Declassified · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--ink:var(--v-fg,#141414);--paper:var(--v-bg,#ece8de);--stamp:var(--v-acc,#ff4b1f);--mut:var(--v-muted,#8d877b)}
+body{background:var(--paper);color:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.tw{font-family:'Courier New',Courier,ui-monospace,monospace}
+/* the masthead: a tall file title that the toolbar slides over */
+.mast{position:fixed;left:0;right:0;top:0;padding:clamp(16px,2.6vh,26px) clamp(16px,2.4vw,34px) 0;pointer-events:none;will-change:transform}
+.mast .eyebrow{display:flex;justify-content:space-between;gap:14px;margin-bottom:clamp(4px,1vh,10px);opacity:.7}
+h1.title{margin:0;font:800 120px/.8 Syne,sans-serif;letter-spacing:-.055em;white-space:nowrap;text-transform:uppercase}
+h1.title em{font-style:normal;color:var(--stamp)}
+.strap{display:flex;justify-content:space-between;margin-top:clamp(10px,1.8vh,18px);font:500 clamp(12px,1vw,14px)/1.3 'Inter Tight',sans-serif;opacity:.75}
+.strap b{font-weight:600}
+/* the toolbar */
+.bar{position:fixed;left:0;right:0;top:0;height:52px;z-index:5;display:flex;align-items:center;gap:clamp(10px,2vw,28px);padding:0 clamp(16px,2.4vw,34px);background:var(--ink);color:var(--paper);will-change:transform}
+.bar .logo{display:inline-flex;align-items:center;gap:9px;font:700 14px/1 Syne,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.bar .logo i{width:22px;height:22px;background:var(--stamp);display:grid;place-items:center;font:800 12px/1 Syne,sans-serif;font-style:normal;color:var(--ink)}
+.bar .mono{opacity:.8;white-space:nowrap}
+.bar .sp{flex:1}
+.count{display:flex;align-items:center;gap:12px}
+.count b{font:600 13px/1 'Space Grotesk',monospace;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.meter{width:clamp(60px,9vw,130px);height:3px;background:color-mix(in srgb,var(--paper) 25%,transparent);position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--stamp)}
+/* the file */
+.doc{position:fixed;left:0;right:0;top:0;height:100vh;overflow:hidden;will-change:transform;-webkit-mask-image:linear-gradient(#000 calc(100% - 80px),transparent calc(100% - 18px));mask-image:linear-gradient(#000 calc(100% - 80px),transparent calc(100% - 18px))}
+.sheet{position:absolute;left:clamp(16px,2.4vw,34px);width:min(50vw,650px);top:0;padding:clamp(26px,4vh,42px) 0 40vh clamp(46px,4.6vw,66px);will-change:transform}
+.punch{position:absolute;left:4px;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--ink) 16%,var(--paper));box-shadow:inset 0 2px 3px color-mix(in srgb,var(--ink) 30%,transparent)}
+.para{position:relative;margin:0 0 clamp(26px,4.4vh,44px)}
+.para .tag{position:absolute;left:clamp(-46px,-3.4vw,-36px);top:2px;width:26px;height:26px;display:grid;place-items:center;background:var(--stamp);color:var(--paper);font:700 11px/1 'Space Grotesk',monospace;letter-spacing:.04em}
+.para h2{margin:0 0 8px;font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+.txt{margin:0;font-size:clamp(17px,1.62vw,23px);line-height:1.5;letter-spacing:-.01em}
+.wd{position:relative;display:inline-block;cursor:default}
+.wd .bar2{position:absolute;left:-2px;right:-2px;top:.2em;bottom:.08em;background:var(--ink);transform-origin:0 100%;opacity:var(--o,1);pointer-events:none}
+.wd.k .bar2{background:color-mix(in srgb,var(--ink) 48%,var(--paper))}
+.wd.peek .bar2{opacity:calc(var(--o,1) * .3)}
+.stamp{position:absolute;left:calc(100% + clamp(10px,2vw,30px));top:-6px;padding:7px 12px 6px;border:3px double var(--stamp);color:var(--stamp);font:800 clamp(14px,1.25vw,18px)/1 Syne,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;opacity:0;transform:rotate(-11deg) scale(1.7);filter:url(#ink);pointer-events:none}
+.stamp small{display:block;margin-top:5px;font:600 9px/1 'Space Grotesk',monospace;letter-spacing:.12em}
+.stamp.on{animation:thump .42s cubic-bezier(.25,1.5,.5,1) forwards}
+.stamp.off{opacity:0;transition:opacity .2s}
+@keyframes thump{0%{opacity:0;transform:rotate(-4deg) scale(1.9)}55%{opacity:.95}100%{opacity:.92;transform:rotate(-11deg) scale(1)}}
+.para.jolt{animation:jolt .3s ease-out}
+@keyframes jolt{0%{transform:translateY(2px)}40%{transform:translateY(-1px)}100%{transform:none}}
+.tick{position:absolute;left:clamp(-44px,-3.3vw,-34px);width:22px;height:18px;overflow:visible;pointer-events:none}
+.tick path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .45s ease-out}
+.tick.on path{stroke-dashoffset:0}
+.note{position:absolute;left:calc(100% + clamp(14px,2.2vw,34px));bottom:-4px;font:italic 400 clamp(18px,1.6vw,24px)/1 'Instrument Serif',serif;color:var(--stamp);opacity:0;transform:translateX(-8px);transition:opacity .4s,transform .4s;white-space:nowrap}
+.note.on{opacity:1;transform:none}
+/* exhibit A: the site plan clipped to an index card */
+.card{position:fixed;top:0;right:clamp(16px,3vw,48px);width:clamp(230px,24vw,320px);padding:16px 16px 14px;background:color-mix(in srgb,var(--paper) 55%,#fff);box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 18%,transparent),0 18px 30px -20px rgba(0,0,0,.45);transform:rotate(1.6deg);will-change:transform}
+.is-dark .card{background:color-mix(in srgb,var(--paper) 90%,var(--ink))}
+.card .clip{position:absolute;left:28px;top:-22px;width:22px;height:60px;overflow:visible}
+.card .clip path{fill:none;stroke:color-mix(in srgb,var(--ink) 60%,var(--paper));stroke-width:2.2;stroke-linecap:round}
+.card header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.card header b{font:700 15px/1 Syne,sans-serif;letter-spacing:-.01em}
+.card .mono{font-size:10px;opacity:.65}
+#plan{width:100%;height:auto;display:block;overflow:visible}
+#plan .ln{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linecap:round}
+#plan .fn{fill:none;stroke:var(--ink);stroke-width:.6;opacity:.55}
+#plan .tr{fill:color-mix(in srgb,var(--ink) 10%,transparent);stroke:var(--ink);stroke-width:.9}
+#plan .route{fill:none;stroke:var(--stamp);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:5 5}
+#plan text{font:600 8.5px 'Space Grotesk',monospace;letter-spacing:.08em;fill:var(--ink);text-transform:uppercase}
+#plan .rb{fill:var(--ink)}
+.card footer{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+.chrome{color:inherit;opacity:.6;z-index:6}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:860px){.card{display:none}.sheet{width:auto;right:16px}.stamp{left:auto;right:0;top:-34px}.note{display:none}.bar .mono.hide{display:none}}
+@media (prefers-reduced-motion:reduce){.stamp.on{animation:none;opacity:.92;transform:rotate(-11deg)}.para.jolt{animation:none}.tick path{transition:none}}
+</style>
+</head>
+<body data-credit-site="JOYCO" data-credit-url="https://joyco.studio/" data-hint="Scroll to release the file" data-tone="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.85"/><feComposite in="SourceGraphic" operator="in"/></filter></svg>
+<header class="mast" id="mast">
+  <div class="eyebrow mono"><span>[ City archive · Public works ]</span><span>[ Opened 26 · XII · 2026 ]</span></div>
+  <h1 class="title" id="title">Lantern <em>Garden</em></h1>
+  <div class="strap"><span><b>File 0417.</b> What happened to the garden on Lantern Street, in four paragraphs.</span><span class="mono">[ 4 paragraphs ]</span></div>
+</header>
+<div class="doc" id="doc">
+  <div class="sheet" id="sheet"><i class="punch" style="top:60px"></i><i class="punch" style="top:340px"></i></div>
+</div>
+<aside class="card" id="card" aria-label="Exhibit A, a site plan">
+  <svg class="clip" viewBox="0 0 22 60" aria-hidden="true"><path d="M6 46V10a5 5 0 0 1 10 0v40a8 8 0 0 1-16 0V16"/></svg>
+  <header><b>Exhibit A</b><span class="mono">Site plan · 1931</span></header>
+  <svg id="plan" viewBox="0 0 280 300" aria-hidden="true"></svg>
+  <footer><span class="mono">Scale 1 : 500</span><span class="mono" id="planState">[ labels withheld ]</span></footer>
+</aside>
+<div class="bar" id="bar">
+  <span class="logo"><i>A</i><span data-v="brand">Lorem City Archive</span></span>
+  <span class="mono hide">File 0417 / Lantern St</span>
+  <span class="sp"></span>
+  <span class="count"><span class="mono">Words released</span><b id="cnt">000 / 000</b><span class="meter"><i id="meter"></i></span></span>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(60) Declassified</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/declassified.js"></script>
+</body>
+</html>

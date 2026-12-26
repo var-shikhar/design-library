@@ -307,6 +307,21 @@ const SPECS = {
     async (p) => { const r = await centre(p, '#list li', 4); await p.mouse.click(r[0], r[1]); await wait(330); },
     async () => { await wait(2200); },
   ] },
+  'declassified': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .3, H * .6); await wheel(p, 450); await wait(1500); },
+    async (p) => { await wheel(p, 1300, { steps: 14 }); await wait(1600); },
+    async (p) => { await wheel(p, 2600, { steps: 20 }); await wait(2200); },
+  ] },
+  'format-fan-out': { first: 1500, acts: [
+    async (p) => { const b = await p.locator('#t-hue').boundingBox(); await drag(p, [b.x + b.width * .05, b.y + b.height / 2], [b.x + b.width * .62, b.y + b.height / 2]); await wait(260); },
+    async (p) => { for (const id of ['#t-scale', '#t-weight']) { const b = await p.locator(id).boundingBox(); await drag(p, [b.x + b.width * .5, b.y + b.height / 2], [b.x + b.width * .95, b.y + b.height / 2]); } await wait(900); },
+    async (p) => { const c = await centre(p, '.board', 0); await p.mouse.click(c[0], c[1]); await wait(1100); },
+  ] },
+  'exploded-view': { first: 1500, acts: [
+    async (p) => { const b = await p.locator('#track').boundingBox(); await drag(p, [b.x + 2, b.y + b.height / 2], [b.x + b.width * .45, b.y + b.height / 2]); await wait(1300); },
+    async (p) => { const b = await p.locator('#track').boundingBox(); await drag(p, [b.x + b.width * .45, b.y + b.height / 2], [b.x + b.width, b.y + b.height / 2]); await wait(1300); const r = await centre(p, '#rows tr', 10); await path(p, [r], 10); await wait(500); },
+    async (p) => { const c = await centre(p, '#flat'); await p.mouse.click(c[0], c[1]); await wait(1900); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

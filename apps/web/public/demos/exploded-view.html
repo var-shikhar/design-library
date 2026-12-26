@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exploded view · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#f3f5f6);--ink:var(--v-fg,#14171a);--acc:var(--v-acc,#2a48ff);--mut:var(--v-muted,#7b838b);--line:color-mix(in srgb,var(--ink) 20%,transparent)}
+body{background:var(--bg);color:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.grid{position:fixed;inset:0;background-image:linear-gradient(color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px);background-size:24px 24px}
+#cv{position:fixed;inset:0;width:100%;height:100%;cursor:default}
+.box{border:1px solid var(--ink);background:var(--bg)}
+.mono{letter-spacing:.12em}
+.lock{position:fixed;left:clamp(14px,2vw,28px);top:clamp(14px,2.2vh,22px);display:flex;z-index:5}
+.lock span{padding:9px 12px;border:1px solid var(--ink);background:var(--bg);font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase}
+.lock span+span{border-left:0}
+.lock b{display:inline-block;width:9px;height:9px;background:var(--acc);margin-right:8px;vertical-align:-1px}
+.lock em{font-style:normal;opacity:.6}
+.nav{position:fixed;right:clamp(14px,2vw,28px);top:clamp(14px,2.2vh,22px);display:flex;z-index:5}
+.nav span{padding:9px 13px;border:1px solid var(--ink);background:var(--bg);font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase}
+.nav span+span{border-left:0}
+.nav span.buy{background:var(--ink);color:var(--bg)}
+h1{position:fixed;left:clamp(14px,2vw,28px);top:clamp(64px,10vh,82px);margin:0;z-index:4;font:500 clamp(28px,3.2vw,46px)/.95 'Inter Tight',sans-serif;letter-spacing:-.04em;pointer-events:none}
+h1 em{font-style:normal;color:var(--acc)}
+/* bill of materials */
+.bom{position:fixed;right:clamp(14px,2vw,28px);top:clamp(64px,10vh,82px);width:clamp(300px,31vw,390px);z-index:4;border:1px solid var(--ink);background:var(--bg)}
+.bom header{display:flex;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--ink);font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase}
+.bom table{width:100%;border-collapse:collapse;font:500 12.5px/1 'Inter Tight',sans-serif}
+.bom th{padding:7px 10px 6px;text-align:left;font:600 9.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.55;border-bottom:1px solid var(--line)}
+.bom td{padding:clamp(5px,.95vh,8px) 10px;border-bottom:1px solid var(--line);white-space:nowrap;transition:background .2s,color .2s,opacity .2s}
+.bom td.n{width:34px;font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.06em}
+.bom td.m{opacity:.6}
+.bom td.q{text-align:right;font:600 11px/1 'Space Grotesk',monospace}
+.bom tr.r{cursor:default}
+.bom tr.r.hot td{background:var(--acc);color:var(--bg);opacity:1}
+.bom.dim tr.r:not(.hot) td{opacity:.35}
+.bom footer{display:flex;justify-content:space-between;padding:9px 12px;font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase}
+/* the controls */
+.ctl{position:fixed;left:clamp(14px,2vw,28px);bottom:clamp(56px,8.5vh,70px);z-index:5;display:flex;align-items:stretch}
+.ctl>*{border:1px solid var(--ink);background:var(--bg)}
+.ctl>*+*{border-left:0}
+.ex{display:flex;align-items:center;gap:14px;padding:0 14px;width:clamp(300px,36vw,470px)}
+.ex .lbl{font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase}
+#track{position:relative;flex:1;height:38px;cursor:ew-resize;outline:none;touch-action:none}
+#track .rail{position:absolute;left:0;right:0;top:50%;height:1px;background:var(--ink)}
+#track .tk{position:absolute;top:calc(50% - 5px);width:1px;height:10px;background:var(--ink);opacity:.5}
+#track .fill{position:absolute;left:0;top:calc(50% - 1.5px);height:3px;background:var(--acc)}
+#track .knob{position:absolute;top:calc(50% - 9px);width:18px;height:18px;margin-left:-9px;border:1.5px solid var(--ink);background:var(--bg)}
+#track .knob::after{content:'';position:absolute;inset:4px;background:var(--acc)}
+#track:focus-visible .knob{outline:2px solid var(--acc);outline-offset:3px}
+#pct{min-width:4ch;text-align:right;font:600 20px/1 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#flat{appearance:none;cursor:pointer;padding:0 16px;color:inherit;font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;transition:background .2s,color .2s}
+#flat:hover,#flat.on{background:var(--ink);color:var(--bg)}
+.cap{position:fixed;bottom:clamp(56px,8.5vh,70px);right:clamp(14px,2vw,28px);z-index:4;text-align:right;font:500 11px/1.5 'Space Grotesk',monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.7;pointer-events:none}
+.chrome{color:inherit;opacity:.6;z-index:6}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:860px){.bom{display:none}.cap{display:none}.ex{width:calc(100vw - 150px)}}
+@media (max-height:620px){.bom .m{display:none}}
+</style>
+</head>
+<body data-credit-site="Standard Equipment" data-credit-url="https://www.standardequipment.ca/" data-hint="Drag Explode, point at a part" data-tone="light">
+<div class="grid"></div>
+<canvas id="cv" data-v-keep aria-label="A desk lamp drawn as parts that open out into an exploded view" role="img"></canvas>
+<div class="lock"><span><b></b><span data-v="brand" style="padding:0;border:0">Lorem Works</span></span><span><em>No.</em> 07 · Task lamp</span></div>
+<nav class="nav"><span>Spec</span><span>Parts</span><span>Finish</span><span class="buy">Order 07 →</span></nav>
+<h1>Eleven parts,<br><em>no glue.</em></h1>
+<aside class="bom" id="bom">
+  <header><span>Bill of materials</span><span id="bomN">11 parts</span></header>
+  <table><thead><tr><th>No.</th><th>Part</th><th class="m">Material</th><th style="text-align:right">Qty</th></tr></thead><tbody id="rows"></tbody></table>
+  <footer><span>Lamp 07 · rev. B</span><span id="tot">23 pieces</span></footer>
+</aside>
+<div class="ctl">
+  <div class="ex"><span class="lbl">Explode</span><div id="track" tabindex="0" role="slider" aria-label="Explode" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="rail"></i><i class="fill" id="fill"></i><i class="knob" id="knob"></i></div><span id="pct">0%</span></div>
+  <button id="flat" type="button">Flat lay</button>
+</div>
+<div class="cap">Lamp 07, opened on a white table<br>Drawn at 1 : 3 · parts to scale</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(62) Exploded view</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/exploded-view.js"></script>
+</body>
+</html>

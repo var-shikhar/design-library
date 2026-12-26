@@ -366,6 +366,27 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'As a plate scrolls into view it develops line by line: the tower, its contour lines, the plain and then the lined sky.',
     'Once a plate is fully in view its number is stamped on, the counter goes up and the tower is ticked in the index.',
   ],
+  'declassified': [
+    'A tall file title sits over a toolbar with a counter, and every word of the four paragraphs is hidden under a black or grey bar.',
+    'Scroll: the toolbar slides up over the title and crops it, then the bars of the first sentence shrink to a line and slide off, word by word.',
+    'A pencil tick lands beside each finished sentence, a RELEASED stamp thumps into the margin as a paragraph completes, and the counter climbs.',
+    'Point at a word still under its bar to peek through it; scroll back and the words are redacted again.',
+    'The last paragraph lifts the withheld labels on the site plan and draws the old walking route in the stamp colour.',
+  ],
+  'format-fan-out': [
+    'Five artboards of one bakery campaign sit on a light canvas, each labelled with its format and pixel size, beside a Variables panel.',
+    'Drag Accent hue, Motif scale or Headline weight: dashed lines run from the control to every artboard and each one draws again, nearest first.',
+    'Each artboard fits the change to its own shape: the headline wraps differently and the sun and loaf keep to their free corner.',
+    'Type a new headline or pick a palette chip, and all five formats follow at once.',
+    'Click an artboard (or its row in the Formats list) to bring it forward at full size; click again or press Esc to see the spread.',
+  ],
+  'exploded-view': [
+    'A desk lamp drawn as flat-shaded parts stands on a spec-sheet page beside a boxed bill of materials.',
+    'Drag the Explode slider (or scroll): the lamp comes apart top first, each part sliding out along its own axis with a dashed line back to its place.',
+    'Leader lines and numbered balloons appear as the parts open; at full explode all eleven are numbered.',
+    'Point at a row in the parts list and that part lights while the rest fade; point at a part and its row lights.',
+    'Press Flat lay: the parts settle into neat labelled rows on the table, sorted by size; press it again to go back to the drawing.',
+  ],
 };
 
 /** How many still frames each piece has. */
