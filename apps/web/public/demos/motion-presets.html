@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion presets · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#ebe7df;color:#16150f;overflow:hidden;touch-action:none}
+.top{position:fixed;left:clamp(18px,4vw,56px);top:clamp(54px,9vh,84px);z-index:3;pointer-events:none;max-width:min(42vw,520px)}
+.top h1{margin:0;font:400 clamp(24px,2.6vw,40px)/1.02 'Instrument Serif',serif;letter-spacing:-.01em}
+.top h1 em{color:var(--v-acc,#ff4b1f)}
+.top p{margin:10px 0 0;color:var(--v-muted,#8a8478)}
+#menu{position:fixed;left:clamp(18px,4vw,56px);top:50%;z-index:3;height:0;width:min(46vw,620px)}
+#menu .name{position:absolute;left:0;top:0;display:flex;align-items:center;gap:.25em;white-space:nowrap;font:700 clamp(44px,7vw,112px)/1 Syne,sans-serif;letter-spacing:-.045em;cursor:pointer;transform-origin:0 50%;will-change:transform,opacity;border:0;background:none;color:inherit;padding:0}
+#menu .name i{display:inline-block;width:0;overflow:hidden;font-style:normal;color:var(--v-acc,#ff4b1f);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+#menu .name.on i{width:.9em}
+#menu .name span{display:inline-block}
+.line{position:fixed;left:clamp(18px,4vw,56px);top:50%;z-index:2;width:min(46vw,620px);height:1px;margin-top:clamp(34px,4.4vw,66px);background:color-mix(in srgb,currentColor 18%,transparent);pointer-events:none}
+#desc{position:fixed;left:clamp(18px,4vw,56px);top:50%;margin-top:clamp(44px,5.2vw,78px);z-index:3;pointer-events:none;max-width:min(42vw,440px)}
+#desc b{display:block;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--v-acc,#ff4b1f)}
+#desc span{display:block;margin-top:8px;font:400 clamp(13px,1.15vw,16px)/1.4 'Inter Tight',sans-serif;color:var(--v-muted,#6f6a60)}
+.fade{position:fixed;left:0;width:52vw;z-index:2;pointer-events:none}
+.fade.t{top:0;height:30vh;background:linear-gradient(var(--v-bg,#ebe7df) 40%,transparent)}
+.fade.b{bottom:0;height:24vh;background:linear-gradient(transparent,var(--v-bg,#ebe7df) 70%)}
+#stage{position:fixed;right:0;top:0;bottom:0;width:58vw;perspective:1400px;perspective-origin:50% 45%;z-index:1}
+#rig{position:absolute;left:52%;top:50%;transform-style:preserve-3d;will-change:transform}
+.card{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform}
+.card canvas,.card .back{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.card canvas{box-shadow:0 18px 40px -18px rgba(20,16,10,.45)}
+.card .back{transform:rotateY(180deg);background:repeating-linear-gradient(135deg,var(--bk1,#1c1b18) 0 8px,var(--bk2,#26241f) 8px 16px)}
+#idx{position:fixed;right:clamp(18px,4vw,56px);bottom:clamp(58px,9vh,92px);z-index:3;font:700 clamp(20px,2vw,28px)/1 Syne,sans-serif;letter-spacing:-.02em;pointer-events:none}
+#idx small{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.14em;color:var(--v-muted,#8a8478);margin-left:6px}
+.chrome{color:#8a8478}
+@media (max-width:760px){#stage{width:100vw;opacity:.55}#menu,.line{width:90vw}.top{max-width:80vw}#desc{max-width:80vw}.fade{width:100vw}}
+</style>
+</head>
+<body data-credit-site="Premotio" data-credit-url="https://premotio.com/" data-hint="Scroll through the presets, or click a name" data-tone="light">
+<div id="stage" aria-hidden="true"><div id="rig"></div></div>
+<div class="fade t"></div><div class="fade b"></div>
+<div class="top"><h1 data-v="h1">Same twelve pictures.<br><em>Seven ways to move.</em></h1><p class="mono">Lorem Motion · preset library</p></div>
+<div id="menu" role="list" aria-label="Motion presets"></div>
+<div class="line"></div>
+<div id="desc"><b id="dName">Orbit</b><span id="dText"></span></div>
+<div id="idx">01<small>/ 07</small></div>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem — Motion</span><span>Library · Editor · Pricing</span></div>
+  <div class="row"><span>(39) Motion presets</span><span>Scroll to change the move</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/motion-presets.js"></script>
+</body>
+</html>
