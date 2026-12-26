@@ -463,6 +463,21 @@ const SPECS = {
     async (p) => { await p.locator('#chips button').nth(4).click(); await wait(1600); },
     async (p) => { await p.locator('#q').click(); await p.keyboard.press('Control+A'); await p.keyboard.type('Bright bathroom, steamy, a dog', { delay: 25 }); await p.keyboard.press('Enter'); await wait(1600); },
   ] },
+  'lit-districts': { first: 1500, acts: [
+    async (p) => { const b = await p.locator('#cv').boundingBox(); await path(p, [[b.x + b.width * .21, b.y + b.height * .42]], 12); await wait(500); },
+    async (p) => { const b = await p.locator('#cv').boundingBox(); await p.mouse.click(b.x + b.width * .21, b.y + b.height * .42); await wait(420); },
+    async (p) => { await p.locator('.stop').nth(3).click(); await wait(1900); },
+  ] },
+  'filed-under': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .3, 30); await wheel(p, 360, { steps: 4 }); await wait(160); },
+    async (p) => { await wheel(p, 1500, { steps: 12 }); await wait(1100); },
+    async (p) => { await path(p, [[W * .45, H * .75]], 10); await wait(900); },
+  ] },
+  'lift-to-read': { first: 1500, acts: [
+    async (p) => { const b = await p.locator('.obj').nth(0).boundingBox(); const c = [b.x + b.width * .5, b.y + b.height * .4]; await p.mouse.move(c[0], c[1]); await p.mouse.down(); await p.mouse.move(c[0] - 200, c[1] + 170, { steps: 14 }); await wait(180); },
+    async (p) => { await p.mouse.up(); await wait(400); const b = await p.locator('.obj').nth(1).boundingBox(); await drag(p, [b.x + b.width / 2, b.y + b.height / 2], [b.x + b.width / 2 - 60, b.y + b.height / 2 + 200]); await wait(1100); },
+    async (p) => { const c = await centre(p, '.pin', 0); await p.mouse.click(c[0], c[1]); await wait(900); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

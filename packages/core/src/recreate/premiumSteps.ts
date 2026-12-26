@@ -569,6 +569,27 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'One plant grows in the pot leaf by leaf, with its name, a reason built from your words, lit care badges and a price.',
     'Press Try another window to clear the box and shrink the plant back to a sprout.',
   ],
+  'lit-districts': [
+    'An island drawn in square cells, split into five districts, with a dotted ferry line, a pixel boat at stop 1 and a list of five stops.',
+    'Point at the map: the district under the pointer is marked with small dots and named in a label.',
+    'Choose a stop in the list or click its district: its cells flip on in a ripple from the pier and the rest fade back.',
+    'The boat sails the line to that stop, lighting the dots of the leg, and two or three postcards are dealt over the map.',
+    'Scroll or press an arrow key to step to the next stop; its row in the list opens with a line and times.',
+  ],
+  'filed-under': [
+    'A seed library page with a big headline; the first coloured folder waits at the bottom with its tab showing.',
+    'Scroll: each folder tips up and lays flat as it rises, its doodles draw themselves and a stamp lands when it settles.',
+    'Each new folder sticks a little lower than the last, so the earlier tabs stay along the top as an index.',
+    'Point at the top folder: its front flap tips forward and the packet list inside slides up.',
+    'Click any tab: the page scrolls back to that folder and the ones filed after it slide away.',
+  ],
+  'lift-to-read': [
+    'A green cutting mat with a taped headline sheet, six drawn things on the grid and a counter at 0 of 6.',
+    'Point at a thing and it lifts a little; drag it and it rises with a deeper shadow and tilts with your hand.',
+    'The spot it leaves shows a note chalked on the mat, its doodle draws itself in and a counter mark fills.',
+    'Pull a pin from the sketch and it swings on the other one; pull both and it can be lifted too.',
+    'Drop a thing back over its note and it settles home and hides it; six of six writes a last note on the mat.',
+  ],
 };
 
 /** How many still frames each piece has. */

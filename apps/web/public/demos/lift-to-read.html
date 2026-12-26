@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lift to read · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--mat:#2e6a51;--acc:var(--v-acc,#f0643c);--paper:#f6f0e1;--ink:#1f2a24;--kraft:#c99c63;--wood:#b98a52;--blue:#3b6fb6;--sun:#f2c14e;--chalk:#fbfaf3}
+body{background:var(--mat);color:var(--chalk);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.mat{position:fixed;inset:0;background-color:var(--mat);background-image:linear-gradient(rgba(255,255,255,.26) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.26) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px}
+.mat::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 60% 40%,transparent 50%,rgba(0,0,0,.28));pointer-events:none}
+#guides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ruler{position:absolute;pointer-events:none;font:500 9px/1 'Space Grotesk',monospace;letter-spacing:.06em;color:rgba(255,255,255,.62)}
+.ruler.x{left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1px,transparent 1px 24px) 0 0/100% 6px no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 1px,transparent 1px 120px) 0 0/100% 10px no-repeat}
+.ruler.y{top:0;bottom:0;left:0;width:14px;background:repeating-linear-gradient(rgba(255,255,255,.5) 0 1px,transparent 1px 24px) 0 0/6px 100% no-repeat,repeating-linear-gradient(rgba(255,255,255,.7) 0 1px,transparent 1px 120px) 0 0/10px 100% no-repeat}
+.ruler span{position:absolute}
+.ruler.x span{top:12px;transform:translateX(3px)}
+.ruler.y span{left:12px;transform:translateY(3px)}
+.printed{position:absolute;right:28px;bottom:18px;font:500 9.5px/1.4 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45);text-align:right;pointer-events:none}
+/* top line */
+.strip{position:fixed;left:44px;right:28px;top:28px;z-index:2;display:flex;align-items:center;gap:26px;pointer-events:none}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap;font:600 17px/1 Fraunces,serif;letter-spacing:-.01em}
+.brand svg{width:22px;height:22px}
+.links{display:flex;gap:20px;font:500 12px/1 'Inter Tight',sans-serif;opacity:.78}
+.gap{flex:1}
+.tally{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:99px;background:rgba(10,20,15,.32);font:500 12px/1 'Inter Tight',sans-serif;white-space:nowrap}
+.tally b{display:inline-block;min-width:.6em;font:600 14px/1 Fraunces,serif;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.tally b.pop{transform:scale(1.5)}
+.dots{display:flex;gap:4px}
+.dots i{width:9px;height:9px;border:1.5px solid var(--chalk);border-radius:2px;transition:background .3s,transform .35s cubic-bezier(.3,1.8,.5,1)}
+.dots i.on{background:var(--acc);border-color:var(--acc);transform:rotate(45deg)}
+/* the taped sheet with the words */
+.sheet{position:absolute;z-index:1;left:clamp(30px,4.4vw,64px);top:clamp(92px,17vh,150px);width:min(370px,31vw);padding:26px 26px 24px;background:var(--paper);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.08),0 18px 30px -16px rgba(0,0,0,.5);transform:rotate(-1.6deg)}
+.sheet::before,.sheet::after{content:'';position:absolute;top:-12px;width:84px;height:26px;background:rgba(236,224,190,.78);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.sheet::before{left:-18px;transform:rotate(-24deg)}
+.sheet::after{right:-20px;transform:rotate(18deg)}
+.sheet .mono{display:block;margin-bottom:14px;color:var(--ink);opacity:.62}
+.sheet h1{margin:0;font:500 clamp(34px,min(4.1vw,7.6vh),62px)/.95 Fraunces,serif;letter-spacing:-.04em}
+.sheet h1 em{font-style:italic;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--acc) 45%,transparent) 62% 92%,transparent 92%)}
+.sheet p{margin:14px 0 0;font:400 clamp(13px,1.05vw,15px)/1.5 'Inter Tight',sans-serif;opacity:.82}
+.sheet .how{display:flex;align-items:center;gap:10px;margin-top:16px;font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.sheet .how::before{content:'';width:26px;height:26px;border-radius:50%;border:1.5px dashed var(--ink);background:radial-gradient(circle,var(--acc) 0 4px,transparent 5px)}
+/* notes under things, in chalk */
+.home{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.note{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--chalk);font:italic 400 17px/1.1 'Instrument Serif',serif;text-shadow:0 0 1px rgba(255,255,255,.4)}
+.note small{display:block;margin-top:3px;font:500 8.5px/1.2 'Space Grotesk',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.note svg{width:70%;height:22px;margin-top:4px;overflow:visible}
+.note svg path{fill:none;stroke:var(--chalk);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .9s cubic-bezier(.5,0,.2,1) .15s}
+.note.seen svg path{stroke-dashoffset:0}
+/* things on the mat */
+.obj{position:absolute;z-index:2;left:0;top:0;transform-origin:0 0;cursor:grab;touch-action:none;outline:none;--lift:0;filter:drop-shadow(0 calc(2px + var(--lift) * 22px) calc(2px + var(--lift) * 18px) rgba(5,18,12,calc(.38 + var(--lift) * .12)))}
+.obj svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.obj.held{cursor:grabbing}
+.obj:focus-visible{filter:drop-shadow(0 0 0 transparent) drop-shadow(0 0 3px var(--chalk)) drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.pin i,.loose i{position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fc0ff,var(--blue) 45%,#1f3f78);box-shadow:0 3px 4px rgba(0,0,0,.35)}
+.pin:focus-visible{outline:2px dashed var(--chalk);outline-offset:2px}
+.pin.out{visibility:hidden}
+.loose{position:absolute;z-index:5000;left:0;top:0;width:26px;height:26px;pointer-events:none;transition:transform .7s cubic-bezier(.2,1.3,.4,1)}
+.say{position:absolute;z-index:999;padding:7px 11px;border-radius:4px;background:var(--chalk);color:var(--ink);font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .3s}
+.say.on{opacity:1;transform:none}
+.fin{position:absolute;right:clamp(28px,4vw,60px);bottom:54px;z-index:1;color:var(--chalk);font:italic 400 clamp(20px,2vw,28px)/1.1 'Instrument Serif',serif;text-align:right;opacity:0;transform:translateY(10px);transition:opacity .8s,transform .8s;pointer-events:none}
+.fin small{display:block;margin-top:6px;font:500 10px/1 'Space Grotesk',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+body.done .fin{opacity:1;transform:none}
+.chrome{color:var(--chalk);opacity:.6;z-index:5}
+body .chrome{color:var(--chalk)!important}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+.chrome .row:last-child span:last-child{margin-right:240px}
+@media (max-width:900px){.links{display:none}}
+@media (max-width:760px){.strip{left:24px;right:16px;gap:12px}.dots{display:none}.sheet{width:auto;right:30px;top:76px;padding:16px 18px}.sheet p{display:none}.sheet h1{font-size:30px}.printed{display:none}.chrome .row:last-child span:last-child{margin-right:0}}
+@media (prefers-reduced-motion:reduce){.note svg path,.loose,.tally b,.dots i,.fin{transition:none}}
+</style>
+</head>
+<body data-credit-site="Tanaya Khadke" data-credit-url="https://tanayakhadke.com/" data-hint="Drag anything off the mat to read the note under it" data-tone="dark" data-v-ownbg>
+<div class="mat" id="mat">
+  <svg id="guides" aria-hidden="true"></svg>
+  <div class="ruler x" id="rx"></div><div class="ruler y" id="ry"></div>
+  <div class="printed">Self-healing mat · cut on the line<br>Halyard &amp; Hem workshop</div>
+  <div class="sheet" id="sheet">
+    <span class="mono" id="eyebrow">Kite makers · a shed on a windy hill</span>
+    <h1 data-v="h1">Built to<br><em>catch the wind.</em></h1>
+    <p>Everything on this mat belongs to a kite we are making. We write on the mat as we go, so lift anything to read what is under it.</p>
+    <span class="how">Drag to lift · Tab and arrows work too</span>
+  </div>
+  <div id="layer"></div>
+  <div class="fin" id="fin">Saturdays on Gale Hill.<br>Bring string.<small>All six notes found</small></div>
+  <div class="say" id="say"></div>
+</div>
+<div class="strip">
+  <span class="brand"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1l9 8-9 11-9-11z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 1v19M2 9h18" stroke="currentColor" stroke-width="1"/></svg><span data-v="brand">Halyard &amp; Hem</span></span>
+  <span class="links"><span>Kites</span><span>Workshops</span><span>Repairs</span></span>
+  <span class="gap"></span>
+  <span class="tally" aria-live="polite"><span><b id="n">0</b> of 6 notes found</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(92) Lift to read</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/lift-to-read.js"></script>
+</body>
+</html>
