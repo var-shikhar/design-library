@@ -1,4 +1,4 @@
-// Clip-path reveal: three words frame a small window. Scrolling slides the words apart while the window's clip-path
+// Clip-path reveal: three words frame a hairline window. Scrolling slides the words apart while the window's clip-path
 // opens to full screen, revealing a living artwork and a second headline. Our own code: clip-path, canvas art, own scroll.
 (function () {
   var win = document.getElementById('win'), art = document.getElementById('art'), g = art.getContext('2d'), W, H, dpr;
@@ -22,9 +22,10 @@
   }
   function frame(t) {
     var p = Math.max(0, Math.min(1, sc.cur)), e = ease(p);
-    // the window: starts as a tall card in the middle, ends full screen
-    var ix = 42 * (1 - e), iy = 18 * (1 - e), rad = 18 * (1 - e);
-    win.style.clipPath = 'inset(' + iy + '% ' + ix + '% ' + iy + '% ' + ix + '% round ' + rad + 'px)';
+    // the window: starts as a hairline of the artwork between the words (the clip edge is the line, no divider
+    // object), and opens to full screen. Width in px so it starts at exactly 1.5px on any screen.
+    var wpx = 1.5 + e * (W - 1.5), ix = (W - wpx) / 2, iy = 18 * (1 - e), rad = Math.min(18, wpx / 2) * (1 - e);
+    win.style.clipPath = 'inset(' + iy + '% ' + ix.toFixed(2) + 'px ' + iy + '% ' + ix.toFixed(2) + 'px round ' + rad.toFixed(2) + 'px)';
     var spread = e * W * .6;
     w1.style.transform = 'translate(' + (-spread) + 'px,' + (-e * 40) + 'px)'; w2.style.transform = 'translate(' + spread + 'px,0)'; w3.style.transform = 'translate(' + (-spread * .8) + 'px,' + (e * 40) + 'px)';
     [w1, w2, w3].forEach(function (w) { w.style.opacity = (1 - e * 1.1).toFixed(3); });

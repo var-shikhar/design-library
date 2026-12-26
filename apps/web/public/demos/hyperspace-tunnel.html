@@ -12,10 +12,15 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%}
 .t h1{margin:0;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(26px,3.4vw,52px);letter-spacing:-.03em;background:#f2efe9;padding:6px 14px;border-radius:999px}
 .chrome{color:#151515}
 .chrome .row{background:linear-gradient(#f2efe9,transparent)}
+.mode{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:25;display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--v-bg,#f2efe9);color:var(--v-fg,#151515);box-shadow:0 0 0 1px rgba(0,0,0,.14),0 6px 20px rgba(0,0,0,.08)}
+.mode button{appearance:none;border:0;margin:0;cursor:pointer;padding:7px 14px;border-radius:999px;background:transparent;color:inherit;font:600 12px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em;transition:background .25s,color .25s}
+.mode button[aria-pressed="true"]{background:var(--v-fg,#151515);color:var(--v-bg,#f2efe9)}
+.mode button:focus-visible{outline:2px solid var(--v-acc,#ff6b3d);outline-offset:2px}
+@media (max-width:640px){.mode{top:48px}}
 </style>
 </head>
 <body data-credit-site="Jhey Tompkins" data-credit-url="https://jhey.dev/" data-credit-reel="https://www.instagram.com/reel/DgS-GIaSB0z/" data-credit-by="charles.unemployed" data-hint="Scroll to fly in or out" data-tone="light">
-<canvas id="c" aria-label="Scroll to speed through a tunnel of projects"></canvas><div class="t"><h1 data-v="h1">Lorem, at warp speed.</h1></div>
+<canvas id="c" aria-label="Scroll to speed through a tunnel of posts and ads"></canvas><div class="mode" role="group" aria-label="Tunnel pattern"><button type="button" data-mode="straight" aria-pressed="true">Straight</button><button type="button" data-mode="swirl" aria-pressed="false">Swirl</button></div><div class="t"><h1 data-v="h1">Lorem, at warp speed.</h1></div>
 <div class="chrome mono">
   <div class="row"><span data-v="brand">Lorem — Studio</span><span>Work · About · Contact</span></div>
   <div class="row"><span>(20) Hyperspace tunnel</span><span>Scroll to fly in or out</span><span>Our own code · Canvas 2D</span></div>

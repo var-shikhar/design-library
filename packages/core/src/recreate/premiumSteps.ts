@@ -119,14 +119,14 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Move the cursor to turn the can a little toward it.',
   ],
   'hyperspace-tunnel': [
-    'Project tiles line the walls of a round tunnel, with a small badge at the far end.',
-    'Scroll down fast: you fly into the tunnel and the tiles stretch into warp-speed streaks.',
-    'Stop and the flight eases to a halt; the tiles go back to their normal shape.',
-    'Scroll up to fly back out the other way.',
+    'Made-up posts and ads (search results, photo posts, chat bubbles, banner and product ads) line the walls of a round tunnel; a Straight / Swirl toggle sits at the top.',
+    'Scroll down fast: you fly into the tunnel and the cards stretch into warp-speed streaks.',
+    'Stop and the flight eases to a halt. Press Swirl and the walls twist into spiral arms; now flying turns the tunnel like water in a drain.',
+    'Scroll up to fly back out the other way; in Swirl the turn unwinds too. Press Straight to go back to straight lines.',
   ],
   'clip-path-reveal': [
-    'Three big words frame a small rounded window with an artwork inside.',
-    'Scroll down: the words slide apart and fade while the window grows.',
+    'Three big words sit either side of a thin hairline of artwork in the middle.',
+    'Scroll down: the words slide apart and fade while the line opens into a rounded window.',
     'The window opens to the full screen on flowing ribbons of light.',
     'Near the end a second headline rises into view; scroll up to close it again.',
   ],
@@ -137,9 +137,9 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Move the cursor up or down to tilt the cylinder a little.',
   ],
   'elastic-scroll': [
-    'A column of project cards sits on the page.',
-    'Scroll fast: the cards stretch and lean with the speed, each a moment behind the one above.',
-    'Stop and they spring back to their normal shape.',
+    'A column of warm paper project cards, each with its own artwork, sits on a softly lit dark page with a counter at the left.',
+    'Scroll fast: the cards stretch and lean with the speed, each a moment behind the one above, and the artwork lags inside its frame.',
+    'Stop and they spring back to their normal shape; the counter and the progress line show which card you are on.',
     'Scroll the other way and they lean the other way.',
   ],
   'staircase-strips': [

@@ -7,13 +7,13 @@
 <link rel="stylesheet" href="base.css">
 <style>
 body{background:#f5f3ee;color:#141414}
-#win{position:fixed;inset:0;clip-path:inset(18% 42% 18% 42% round 18px);will-change:clip-path;z-index:2}
+#win{position:fixed;inset:0;clip-path:inset(18% calc(50% - .75px) 18% calc(50% - .75px));will-change:clip-path;z-index:2}
 #art{position:absolute;inset:0;width:100%;height:100%}
 #inner{position:absolute;left:clamp(18px,6vw,80px);bottom:14vh;color:#efeaff;opacity:0}
 #inner h2{margin:0;font-family:Fraunces,serif;font-weight:300;font-size:clamp(40px,7vw,110px);letter-spacing:-.04em;line-height:.92}
 #inner h2 em{color:#b9a6ff}
 .w{position:fixed;font-family:Fraunces,serif;font-weight:300;font-size:clamp(46px,8.5vw,150px);letter-spacing:-.04em;line-height:1;z-index:3;pointer-events:none;will-change:transform}
-#w1{right:59%;top:22%}#w2{left:59%;top:42%}#w3{right:57%;top:60%}
+#w1{right:calc(50% + 22px);top:22%}#w2{left:calc(50% + 22px);top:42%}#w3{right:calc(50% + 22px);top:60%}
 .k{position:fixed;font-family:'Space Grotesk',monospace;font-size:11px;letter-spacing:.14em;color:#7a756b}
 .chrome{color:#7a756b;z-index:4}
 </style>
