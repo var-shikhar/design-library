@@ -139,6 +139,9 @@ export const PREMIUM_TYPE_OF: Record<string, string[]> = {
   'one-key': ['headline', 'story'],
   'front-page': ['list'],
   'counted-sentence': ['menu', 'counter-stat', 'gallery'],
+  'six-slips': ['product-showcase', 'card', 'toggle'],
+  'fold-index': ['list', 'card', 'product-showcase'],
+  'six-stages': ['menu', 'hero-scene', 'story'],
 };
 
 /** A piece's types, main first; [] for a key that has none yet. */
