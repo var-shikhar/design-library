@@ -433,6 +433,21 @@ const SPECS = {
     async (p) => { await p.mouse.move(W * .7, H * .35, { steps: 10 }); await wheel(p, 460, { steps: 5 }); await wait(1300); },
     async (p) => { const b = await centre(p, '#next'); await p.mouse.click(b[0], b[1]); await wait(500); await p.mouse.click(b[0], b[1]); await wait(1300); await p.mouse.move(W * .3, H * .6, { steps: 10 }); await wheel(p, 100, { steps: 1 }); await wait(1000); },
   ] },
+  'pocket-finds': { first: 1500, acts: [
+    async (p) => { const b = await centre(p, '.find[data-id=beetle]'); await p.mouse.move(b[0] + 70, b[1] + 50, { steps: 6 }); await p.mouse.move(b[0], b[1], { steps: 10 }); await wait(200); await p.mouse.click(b[0], b[1]); await wait(1100); },
+    async (p) => { await p.mouse.move(W * .5, H * .5, { steps: 6 }); await wheel(p, 560, { steps: 7 }); await wait(500); for (const id of ['fossil', 'feather']) { const c = await centre(p, `.find[data-id=${id}]`); await p.mouse.move(c[0], c[1], { steps: 8 }); await p.mouse.click(c[0], c[1]); await wait(900); } await wait(300); },
+    async (p) => { const t = await centre(p, '#tally'); await p.mouse.click(t[0], t[1]); await wait(1000); },
+  ] },
+  'weight-weather': { first: 1500, acts: [
+    async (p) => { await path(p, [[W * .2, H * .3], [W * .34, H * .42]], 10); await wait(900); },
+    async (p) => { await p.mouse.move(W * .74, H * .56, { steps: 4 }); await wait(140); },
+    async (p) => { await wait(700); await p.mouse.click(W * .74, H * .56); await wait(500); await p.mouse.move(W * .3, H * .3, { steps: 10 }); await wait(700); await p.mouse.click(W * .3, H * .3); await wait(900); },
+  ] },
+  'press-kit-mark': { first: 1500, acts: [
+    async (p) => { const m = await centre(p, '#crest'); await p.mouse.move(m[0], m[1], { steps: 8 }); await wait(2300); await p.mouse.click(m[0] + 4, m[1] + 4, { button: 'right' }); await wait(800); },
+    async (p) => { const c = await centre(p, '.chip', 1); await p.mouse.move(c[0], c[1], { steps: 6 }); await p.mouse.click(c[0], c[1]); await wait(450); },
+    async (p) => { const b = await centre(p, '.mi[data-act=svg]'); await p.mouse.move(b[0], b[1], { steps: 6 }); await p.mouse.click(b[0], b[1]); await wait(1100); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weight weather · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#e2e4e1);--fg:var(--v-fg,#1d2226);--acc:var(--v-acc,#3d5a85);--mut:var(--v-muted,#7b8186);--rain:color-mix(in srgb,#3d5a85 82%,var(--fg));--sun:color-mix(in srgb,#c98a0b 86%,var(--fg));--snow:color-mix(in srgb,#2a8ba4 84%,var(--fg));--wind:color-mix(in srgb,#5c8a5f 84%,var(--fg));--cloud:color-mix(in srgb,#6c7277 70%,var(--fg));--line:color-mix(in srgb,var(--fg) 16%,transparent);--card:color-mix(in srgb,var(--bg) 70%,#fff);--pad:clamp(16px,3vw,48px);--wf:'Inter Tight'}
+body.is-dark{--rain:color-mix(in srgb,#7d9fd6 80%,var(--fg));--sun:color-mix(in srgb,#f0b43a 85%,var(--fg));--snow:color-mix(in srgb,#6fd0e6 80%,var(--fg));--wind:color-mix(in srgb,#8fc792 80%,var(--fg));--cloud:color-mix(in srgb,#9aa0a6 70%,var(--fg));--card:color-mix(in srgb,var(--bg) 88%,var(--fg))}
+body{background:var(--bg);color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none}
+.page{position:fixed;inset:0;display:grid;grid-template-rows:58px minmax(0,1fr) auto 40px}
+header{display:flex;align-items:center;gap:clamp(12px,2.2vw,30px);padding:0 var(--pad);border-bottom:1px solid var(--line)}
+.logo{display:inline-flex;align-items:center;gap:9px;font:700 16px/1 'Inter Tight',sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.logo svg{width:24px;height:24px}
+.nav{display:flex;gap:clamp(12px,1.8vw,26px);font:500 13px/1 'Inter Tight',sans-serif;opacity:.72}
+.sp{flex:1}
+.stn{display:inline-flex;align-items:center;gap:8px;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.75;white-space:nowrap}
+.stn i{width:7px;height:7px;border-radius:50%;background:var(--wind)}
+.join{padding:9px 15px;border-radius:99px;background:var(--fg);color:var(--bg);font:600 12.5px/1 'Inter Tight',sans-serif;white-space:nowrap}
+/* the wall */
+.wallbox{position:relative;min-height:0;padding:clamp(10px,2.2vh,22px) var(--pad);touch-action:none;cursor:crosshair}
+#wall{position:relative;height:100%;overflow:hidden;text-align:justify;text-align-last:center;line-height:1.06;font-family:var(--wf),'Inter Tight',sans-serif;letter-spacing:-.01em;white-space:normal}
+.wd{display:inline-block;text-align:center;color:var(--c);font-weight:300;white-space:nowrap;font-variation-settings:normal}
+.gl{display:inline-block;width:.78em;height:.62em;vertical-align:-.02em;color:var(--c)}
+.gl svg{width:100%;height:100%;overflow:visible}
+.gl svg *{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#iso{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;opacity:0}
+#iso path{fill:none;stroke:var(--fg);stroke-width:1.2;opacity:.16}
+#iso path:nth-child(n+3){stroke-dasharray:3 7}
+#kb{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:1.5px dashed var(--fg);opacity:0;pointer-events:none;transition:opacity .2s}
+#kb.on{opacity:.55}
+.ring{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid var(--fg);pointer-events:none;animation:ring .7s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes ring{from{transform:scale(.4);opacity:.8}to{transform:scale(9);opacity:0}}
+.flash{position:absolute;inset:0;background:var(--card);opacity:0;pointer-events:none}
+.flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.5}100%{opacity:0}}
+/* the band */
+.band{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.7fr) minmax(0,1.6fr);gap:clamp(14px,2.4vw,36px);align-items:center;padding:clamp(10px,1.8vh,18px) var(--pad);border-top:1px solid var(--line)}
+.band h1{margin:0;font:600 clamp(19px,1.9vw,28px)/1.06 'Inter Tight',sans-serif;letter-spacing:-.025em}
+.band h1 em{font-style:normal;font-weight:200;color:var(--acc)}
+.band p{margin:7px 0 0;max-width:380px;font:400 13px/1.45 'Inter Tight',sans-serif;opacity:.72}
+.live{min-width:0;border-left:1px solid var(--line);padding-left:clamp(12px,1.6vw,22px)}
+.live .k{display:block;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.live b{display:block;margin:6px 0 4px;font:600 clamp(24px,2.4vw,34px)/1 var(--wf),'Inter Tight',sans-serif;letter-spacing:-.02em;color:var(--lc,var(--fg));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.live small{display:block;font:500 12px/1.3 'Inter Tight',sans-serif;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip{position:relative;display:flex;gap:10px;min-width:0;height:clamp(86px,13vh,104px);overflow:hidden;align-items:stretch}
+.empty{display:flex;align-items:center;gap:10px;padding:0 16px;border:1.5px dashed var(--line);border-radius:12px;font:500 11px/1.4 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.7;flex:1}
+.fc{flex:none;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;width:clamp(210px,19vw,250px);padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px color-mix(in srgb,var(--fg) 10%,transparent);animation:fcin .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes fcin{from{transform:translateX(-40px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.fc svg{width:64px;height:48px;border-radius:6px;background:color-mix(in srgb,var(--bg) 80%,var(--fg) 4%)}
+.fc .t{min-width:0}
+.fc .n{display:block;font:500 9.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+.fc strong{display:block;margin:5px 0 3px;font:700 14px/1.12 'Inter Tight',sans-serif;letter-spacing:-.015em}
+.fc strong i{font-style:normal;color:var(--lc)}
+.fc span.l{display:block;font:300 12.5px/1.2 'Inter Tight',sans-serif;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrome{color:inherit;opacity:.55}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:980px){.nav{display:none}.band p{display:none}}
+@media (max-width:760px){.stn{display:none}.band{grid-template-columns:1fr 1fr}.band>div:first-child{grid-column:1/-1}.strip{grid-column:1/-1}}
+</style>
+</head>
+<body data-credit-site="Allo" data-credit-url="https://allo.joshpuckett.me/" data-hint="Move the pointer over the wall of words" data-tone="light" data-v-ownbg>
+<div class="page">
+  <header>
+    <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 9L5 6M12 9l7-3M12 9V2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="4.5" cy="5.8" r="2.4" fill="currentColor"/><circle cx="19.5" cy="5.8" r="2.4" fill="currentColor"/><circle cx="12" cy="2.4" r="2" fill="currentColor"/></svg><span data-v="brand">Hilltop Weather Co-op</span></span>
+    <nav class="nav"><span>Today</span><span>Radar</span><span>Stations</span><span>Members</span></nav>
+    <span class="sp"></span>
+    <span class="stn"><i></i>Station 14 · 7° · gusts 22 km/h</span>
+    <span class="join">Join the co-op</span>
+  </header>
+  <div class="wallbox" id="box">
+    <svg id="iso" aria-hidden="true"><g><path/><path/><path/><path/></g></svg>
+    <div id="wall" aria-label="Weather words in many languages"></div>
+    <div class="flash" id="flash"></div>
+    <div id="kb"></div>
+  </div>
+  <section class="band">
+    <div>
+      <h1>Weather, in every language <em>our members speak.</em></h1>
+      <p>Two hundred volunteer stations, one shared sky. Brush the wall to move the front; click to keep a forecast.</p>
+    </div>
+    <div class="live" aria-live="polite"><span class="k">Under the brush</span><b id="lw">· · ·</b><small id="lm">Point at the wall</small></div>
+    <div class="strip" id="strip"><div class="empty" id="empty">Click the wall to save this front as a forecast card</div></div>
+  </section>
+  <div></div>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(85) Weight weather</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/weight-weather.js"></script>
+</body>
+</html>

@@ -528,6 +528,26 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Scroll back to unfill the line, or press Next and Previous (or the arrow keys) to step a whole line.',
     'Move the pointer and the orbs lean toward it; switch the mic on for a chime each time a line completes.',
   ],
+  'pocket-finds': [
+    'A museum family-day page with a huge serif headline, an arched paper-cut window, a "0 / 6 found" counter in the header and a satchel in the corner.',
+    'Move the pointer: it becomes a magnifying lens, and a hidden thing wriggles once when you come near it, like the beetle tucked inside the "o" of the headline.',
+    'Click it, or Tab to it and press Enter: it arcs into the satchel, which bulges with the find peeking out, and the counter ticks up.',
+    'Scroll on and look closely: a fossil curl in a paragraph indent, a feather behind the ticket, an acorn on the timeline, a key in a caption and a shell on the map.',
+    'Click the counter or the satchel to open the specimen drawer: found things on labelled cards, missing ones as pencil outlines; six of six stamps "Junior curator" and pins a rosette on the headline.',
+  ],
+  'weight-weather': [
+    'A wall of weather words in fifteen languages, each family in its own colour with small glyphs between them, all resting at thin, uneven weights.',
+    'Move the pointer over the wall: words near it swell to black, a lighter ring runs just outside, faint isobars circle the brush and the readout names the word under it.',
+    'Move faster: the brush widens like a gust, and the heavy front settles back slowly behind your hand.',
+    'Click to keep the pattern: a forecast card with a tiny map of the weights slides into the strip below, such as "Deep snow over Tampere".',
+    'On touch, drag to brush; with the keyboard, the arrow keys move the brush and Enter keeps a card.',
+  ],
+  'press-kit-mark': [
+    'A river at first light painted in flat bands, with the club crest alone at the top, beside a cream panel and an empty "last copied" box.',
+    'Point at the crest for two seconds and a note says "psst: right-click me"; right-click it, long-press it or press Open the press kit, and an enamel plate menu springs open.',
+    'Click a club colour: its swatch flashes a check, its hex is copied, a toast confirms it, the oars take a stroke and the scull on the river glides on.',
+    'Choose Copy crest as SVG or a download: the crest\'s code appears in the box, coloured, and the toast confirms it; Esc closes the menu.',
+  ],
 };
 
 /** How many still frames each piece has. */
