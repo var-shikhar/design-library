@@ -41,6 +41,9 @@ import { PREMIUM_STEPS, premiumFrames } from '#core/recreate/premiumSteps.ts';
 import { premiumContext } from '#core/recreate/premiumContext.ts';
 import { premiumTypeIndex, premiumTypesOf } from '#core/recreate/premiumTypes.ts';
 import { premiumCatalogueJson, premiumCatalogueMarkdown } from '#core/recreate/premiumCatalogue.ts';
+import { premiumMotionIndex, premiumMotionOf } from '#core/recreate/premiumMotion.ts';
+import { findPremiumSamples, premiumSampleById, premiumSamples, premiumSamplesDir, sampleDetail, sampleSummary, usePremiumSamplesDir } from '#core/recreate/premiumSamples.ts';
+import { agentGuideMarkdown } from '#core/recreate/premiumAgentGuide.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
 /**
@@ -78,10 +81,14 @@ export interface ServerOptions {
   logger?: boolean;
   /** Folder of the built portal; defaults to apps/web/dist. */
   webDist?: string;
+  /** Folder of the sample sites (each <id>/sample.json); defaults to apps/web/public/samples. Tests pass a fixture. */
+  samplesDir?: string;
 }
 
 export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 2_000_000, trustProxy: true });
+  // The sample sites are read and checked once, here at start.
+  usePremiumSamplesDir(opts.samplesDir);
   await app.register(multipart, { limits: { fileSize: UPLOAD_MAX_BYTES, files: 1, fields: 10 } });
   const perMinute = opts.rateLimit ?? 300;
   const limiter = new RateLimiter(perMinute, perMinute / 60);
@@ -103,12 +110,12 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       reply.header('Cross-Origin-Resource-Policy', 'same-origin');
       return;
     }
-    // Premium demos: our own pages with motion scripts, framed only by this site and always in a sandbox
+    // Premium demos and sample sites: our own pages with motion scripts, framed only by this site and always in a sandbox
     // (no same-origin access, so a demo can never read the portal's session). Scripts load only from here.
-    if (_req.url.startsWith('/demos/') && reply.statusCode < 400) {
+    if ((_req.url.startsWith('/demos/') || _req.url.startsWith('/samples/')) && reply.statusCode < 400) {
       // Decide by the file name, not the content type: a 304 "not changed" reply carries no content type,
       // and the browser merges its headers into the cached page, so a wrong guess here broke repeat visits.
-      const isHtml = /\.html$/i.test(_req.url.split(/[?#]/)[0]);
+      const isHtml = /(\.html|\/)$/i.test(_req.url.split(/[?#]/)[0]); // a sample site's page is /samples/<id>/
       reply.header('X-Frame-Options', 'SAMEORIGIN');
       reply.header('Cross-Origin-Resource-Policy', 'cross-origin');
       // The sandboxed page has an opaque origin, so its font requests need this to load.
@@ -341,7 +348,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // Premium patterns: the named design ideas behind the pieces, with the pieces and top sites that use each.
   const premiumPatternIndex = () => PREMIUM_PATTERNS.map((pt) => ({
     ...pt,
-    pieces: PREMIUM_DEMOS.filter((d) => PREMIUM_GUIDE[d.key].patterns.includes(pt.id)).map((d) => ({ key: d.key, title: d.title, main: PREMIUM_GUIDE[d.key].patterns[0] === pt.id, url: premiumDemoUrl(d.key) })),
+    pieces: PREMIUM_DEMOS.filter((d) => PREMIUM_GUIDE[d.key].patterns.includes(pt.id)).map((d) => ({ key: d.key, title: d.title, motion: premiumMotionOf(d.key), main: PREMIUM_GUIDE[d.key].patterns[0] === pt.id, url: premiumDemoUrl(d.key) })),
     sites: PREMIUM_SITES.filter((st) => st.patterns?.includes(pt.id)).map((st) => ({ name: st.name, url: st.url })),
   }));
   app.get('/api/v1/premium/patterns', async () => ({ items: premiumPatternIndex(), total: PREMIUM_PATTERNS.length, note: 'Each pattern is a design idea; filter pieces with GET /api/v1/premium?pattern=<id>.' }));
@@ -359,32 +366,61 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     const total = { pieces: PREMIUM_DEMOS.length, looks: PREMIUM_DEMOS.length * (looks.length + 1) };
     // Search by need: ?need=scroll effect for a project list (and optionally type, trigger, section, phone=light|medium|heavy, pattern, limit, offset).
     const query = q(req);
-    if (query.need || query.trigger || query.section || query.phone || query.pattern || query.type) {
-      const browsing = !query.need && (query.pattern || query.type);
-      const found = searchPremium(String(query.need ?? ''), { trigger: query.trigger as string | undefined, section: query.section as string | undefined, phone: query.phone as string | undefined, pattern: query.pattern as string | undefined, type: query.type as string | undefined,
+    if (query.need || query.trigger || query.section || query.phone || query.pattern || query.type || query.motion) {
+      const browsing = !query.need && (query.pattern || query.type || query.motion);
+      const found = searchPremium(String(query.need ?? ''), { trigger: query.trigger as string | undefined, section: query.section as string | undefined, phone: query.phone as string | undefined, pattern: query.pattern as string | undefined, type: query.type as string | undefined, motion: query.motion as string | undefined,
         limit: Math.min(PREMIUM_DEMOS.length, Number(query.limit) || (browsing ? PREMIUM_DEMOS.length : 5)), offset: Math.max(0, Number(query.offset) || 0) });
       return {
         items: found.map((it) => ({ ...it, credit: premiumCredit(it), steps: PREMIUM_STEPS[it.key] ?? [], frames: premiumFrames(it.key) })),
-        total: found.total, shown: found.shown, offset: found.offset, next_offset: found.next_offset, more: found.more, types_asked: found.types_asked,
+        total: found.total, shown: found.shown, offset: found.offset, next_offset: found.next_offset, more: found.more, types_asked: found.types_asked, motion_asked: found.motion_asked,
         library: total,
-        note: 'Best matches first. total is how many pieces match; library counts the whole collection. Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself. See every piece at once: GET /api/v1/premium/catalogue.',
+        note: 'Best matches first. total is how many pieces match; library counts the whole collection. motion is calm, moderate or bold: match it to the business (a query naming the business, like "law firm" or "pub night", ranks the fitting level first; motion= filters). Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself. See every piece at once: GET /api/v1/premium/catalogue.',
       };
     }
     if (q(req).flat === '1' || q(req).flat === 'true') {
       const items = PREMIUM_DEMOS.flatMap((d) => [
-        { key: d.key, title: d.title, look: 'Original', types: premiumTypesOf(d.key), summary: d.summary, built_with: d.built_with, interaction: d.interaction, layout_why: d.layout_why, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumDemoUrl(d.key), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key) },
-        ...looks.map((l) => ({ key: d.key, title: `${d.title} · ${l.name}`, look: l.name, kind: l.kind, mode: l.mode, font: l.font, palette: l.palette, types: premiumTypesOf(d.key), summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumLookUrl(d.key, l.v) })),
+        { key: d.key, title: d.title, look: 'Original', types: premiumTypesOf(d.key), motion: premiumMotionOf(d.key), summary: d.summary, built_with: d.built_with, interaction: d.interaction, layout_why: d.layout_why, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumDemoUrl(d.key), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key) },
+        ...looks.map((l) => ({ key: d.key, title: `${d.title} · ${l.name}`, look: l.name, kind: l.kind, mode: l.mode, font: l.font, palette: l.palette, types: premiumTypesOf(d.key), motion: premiumMotionOf(d.key), summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumLookUrl(d.key, l.v) })),
       ]);
       return { items, total };
     }
     return {
-      items: PREMIUM_DEMOS.map((d) => ({ ...d, types: premiumTypesOf(d.key), guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), url: premiumDemoUrl(d.key), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key), context_url: `/api/v1/premium/${d.key}/context`, looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
+      items: PREMIUM_DEMOS.map((d) => ({ ...d, types: premiumTypesOf(d.key), motion: premiumMotionOf(d.key), guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), url: premiumDemoUrl(d.key), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key), context_url: `/api/v1/premium/${d.key}/context`, looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
       looks, total,
       sites: PREMIUM_SITES.map((st) => ({ ...st, piece_url: st.piece ? premiumDemoUrl(st.piece) : null })),
       patterns: PREMIUM_PATTERNS.map((pt) => ({ id: pt.id, name: pt.name, idea: pt.idea, why: pt.why, count: PREMIUM_DEMOS.filter((d) => PREMIUM_GUIDE[d.key].patterns.includes(pt.id)).length })),
       types: premiumTypeIndex().map(({ id, name, what, count, main }) => ({ id, name, what, count, main })),
-      note: 'Our own code. Start with the catalogue (GET /api/v1/premium/catalogue): counts per type, section and pattern, and every piece on one line. sites are top sites from Discover, linked only, each with why its layout works. Each piece has types (what kind of UI, main first), a guide (trigger, use_for, sections, avoid_when, phone_cost) and comes in 6 looks (?v=1..6). Use ?flat=1 to list every look, ?need=<words> to search by need, ?type=<id> to browse one type.',
+      motion: premiumMotionIndex().map(({ id, name, what, suits, count }) => ({ id, name, what, suits, count })),
+      samples: premiumSamples().map((sm) => sampleSummary(sm)),
+      note: 'Our own code. Start with the catalogue (GET /api/v1/premium/catalogue): counts per type, section and pattern, and every piece on one line. sites are top sites from Discover, linked only, each with why its layout works. Each piece has types (what kind of UI, main first), a guide (trigger, use_for, sections, avoid_when, phone_cost) and comes in 6 looks (?v=1..6). Use ?flat=1 to list every look, ?need=<words> to search by need, ?type=<id> to browse one type, ?motion=calm|moderate|bold to match the business. samples are whole example sites by industry (GET /api/v1/premium/samples).',
     };
+  });
+  // Sample sites by industry: whole example websites built from the pieces, read and checked at start.
+  app.get('/api/v1/premium/samples', async (req) => {
+    const origin = `${req.protocol}://${req.host}`;
+    const industry = typeof q(req).industry === 'string' ? String(q(req).industry).slice(0, 80) : '';
+    const items = findPremiumSamples(industry).map((sm) => sampleSummary(sm, origin));
+    return { items, total: items.length, library: premiumSamples().length, industry: industry || null,
+      note: items.length ? 'Each sample is a whole site for one industry: open GET /api/v1/premium/samples/<id> for its sections, the piece each uses (or null for a plain section) and what to avoid; the site itself is at url.'
+        : premiumSamples().length ? 'No sample fits that industry. Search pieces by the business instead: GET /api/v1/premium?need=website for a <business> ranks the fitting motion level first.' : 'No sample sites yet.' };
+  });
+  app.get('/api/v1/premium/samples/:id', async (req) => {
+    const id = String(p(req).id ?? '').slice(0, 60);
+    const sm = premiumSampleById(id);
+    if (!sm) throw notFound('Sample site', id);
+    return sampleDetail(sm, `${req.protocol}://${req.host}`);
+  });
+  // A sample's own page. Only known sample ids (checked at start) map to a file; the folder path is never built from raw input.
+  app.get('/samples/:id', async (req, reply) => {
+    const sm = premiumSampleById(String(p(req).id ?? ''));
+    if (!sm) throw notFound('Sample site', String(p(req).id ?? '').slice(0, 60));
+    return reply.redirect(`/samples/${sm.id}/`, 301);
+  });
+  app.get('/samples/:id/', async (req, reply) => {
+    const sm = premiumSampleById(String(p(req).id ?? ''));
+    if (!sm) throw notFound('Sample site', String(p(req).id ?? '').slice(0, 60));
+    const html = await readFile(`${premiumSamplesDir().replace(/\/+$/, '')}/${sm.id}/index.html`);
+    return reply.type('text/html; charset=utf-8').header('Cache-Control', 'public, max-age=300').send(html);
   });
   // Copy for AI: one piece as a Markdown bundle (guide, patterns, steps, frames, credit, looks and its own code).
   // The key must be one of PREMIUM_DEMOS; premiumContext returns null for anything else.
@@ -503,28 +539,40 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       const c = premiumCredit(d);
       const pats = PREMIUM_GUIDE[d.key].patterns.map((id) => PREMIUM_PATTERNS.find((pt) => pt.id === id)?.name).filter(Boolean).join(', ');
       const from = c.site ? ` Idea from ${c.site.name} (${c.site.url}).` : c.reel ? ` Idea from a reel (${c.reel.url}).` : '';
-      return `- [${d.title}](${origin}${premiumDemoUrl(d.key)}): ${d.summary} Types: ${premiumTypesOf(d.key).join(', ') || 'none yet'}. Trigger: ${d.interaction}. Pattern: ${pats}.${from} Copy for AI: ${origin}/api/v1/premium/${d.key}/context`;
+      return `- [${d.title}](${origin}${premiumDemoUrl(d.key)}): ${d.summary} Types: ${premiumTypesOf(d.key).join(', ') || 'none yet'}. Motion: ${premiumMotionOf(d.key)}. Trigger: ${d.interaction}. Pattern: ${pats}.${from} Copy for AI: ${origin}/api/v1/premium/${d.key}/context`;
     });
+    const samples = premiumSamples();
+    const motion = premiumMotionIndex();
     const text = [
       '# Design Library (Agent Design Library)',
       '',
-      `> Premium motion pieces of our own code, each a self-contained page with a when-to-use guide and a credit to where its idea came from, plus Discover: live websites to study, each with a one-line style note. People browse them at ${origin}. Agents read the same library through a REST API and an MCP server.`,
-      '',
-      'Take only what you need: searches return small cards, and each item opens at the detail you ask for.',
-      '',
-      `Read the Premium catalogue first: ${origin}/api/v1/premium/catalogue (Markdown; ?format=json for JSON, or search_premium with catalogue true over MCP). It counts the pieces per type (cards, lists, menus, headlines…), per section and per pattern, lists every piece on one line, and says how to choose.`,
+      `> A design-reference library for coding agents: ${PREMIUM_DEMOS.length} Premium motion pieces of our own code (each a self-contained page with a when-to-use guide, a motion level and a credit), sample websites by industry, and Discover: live sites to study by link. Read it over REST (no key needed) or MCP at ${origin}/mcp.`,
       '',
       '## Start here',
-      `- [Premium catalogue](${origin}/api/v1/premium/catalogue): read first. Counts per type, section and pattern, every piece on one line, and how to choose`,
+      '',
+      'Read these three first, in order:',
+      `1. [Premium catalogue](${origin}/api/v1/premium/catalogue): counts per type, motion level, section and pattern, every piece on one line, the sample sites and how to choose (?format=json for JSON; search_premium with catalogue true over MCP).`,
+      `2. [Sample sites by industry](${origin}/api/v1/premium/samples): whole example sites (?industry=law); ${samples.length ? `${samples.length} now: ${samples.map((sm) => `${sm.industry} (${sm.motion_level})`).join(', ')}` : 'none yet'}. One with its sections: /api/v1/premium/samples/<id>.`,
+      `3. [Agent guide](${origin}/agents.md): plain Markdown on searching, filters, paging, samples, using a piece as a section, MCP tools and curl examples.`,
+      '',
+      `Match the motion to the business: ${motion.map((m) => `${m.id} (${m.count}) for ${m.suits.slice(0, 3).join(', ')}`).join('; ')}. A query naming the business ranks the fitting level first (e.g. ${origin}/api/v1/premium?need=website%20for%20a%20law%20firm); motion=calm|moderate|bold filters.`,
+      '',
+      `Search: ${origin}/api/v1/premium?need=<words>&type=<id>&section=<words>&pattern=<id>&motion=<level>&limit=<n>&offset=<n> (every answer says total, shown and more). One piece with its code: ${origin}/api/v1/premium/<key>/context.`,
+      'Each piece is a full-screen demo: build it as one section of a normal page (the catalogue and every context bundle say how) and keep the other sections plain.',
+      '',
+      'The long index follows: every piece, top sites, patterns and rules.',
+      '',
+      '## More entry points',
       `- [Premium types](${origin}/api/v1/premium/types): what kind of UI each piece is, with counts; filter with ?type=<id>, e.g. ${origin}/api/v1/premium?type=card`,
-      `- [Agent guide](${origin}/agents): connecting over MCP and REST, with examples`,
-      `- [Premium by need](${origin}/api/v1/premium?need=scroll%20effect%20for%20a%20project%20list): the best pieces for a need, each with its types, its guide (use_for, sections, avoid_when, phone_cost), its page and its credit. Add type=<id>, trigger=scroll|cursor|click|drag, section= or phone=light. Every answer says total (how many match), shown and more; page with offset=`,
+      `- [Agent guide page](${origin}/agents): the same guide for people (a JavaScript page; agents read ${origin}/agents.md)`,
+      `- [Premium by need](${origin}/api/v1/premium?need=scroll%20effect%20for%20a%20project%20list): the best pieces for a need, each with its types, motion level, its guide (use_for, sections, avoid_when, phone_cost), its page and its credit. Add type=<id>, motion=, trigger=scroll|cursor|click|drag, section= or phone=light. Every answer says total (how many match), shown and more; page with offset=`,
       `- [Every premium piece and look](${origin}/api/v1/premium?flat=1)`,
-      `- [Copy for AI: one piece with its code](${origin}/api/v1/premium/record-wall/context): Markdown with the guide, patterns, what happens step by step, still frames, credit, looks and the page's own code. Use /api/v1/premium/<key>/context, or search_premium with key over MCP`,
+      `- [Copy for AI: one piece with its code](${origin}/api/v1/premium/record-wall/context): Markdown with how to use it as a section, the guide, motion level, patterns, what happens step by step, still frames, credit, looks and the page's own code. Use /api/v1/premium/<key>/context, or search_premium with key over MCP`,
       `- [Discover](${origin}/api/v1/discover?limit=20): live websites we link to but do not copy; add query=dark serif or motion=true. Point people to the link; never copy the site`,
       `- [Reference previews](${origin}/api/v1/previews?limit=5) and [chosen sections](${origin}/api/v1/sections?ids=SEG-0001): parts of whole pages inside a token budget`,
-      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_premium, search_discover, search_design, get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, get_component_reference (a workspace's own components only)`,
+      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_premium (catalogue, need, type, section, pattern, motion, key, samples, industry), search_discover, search_design, get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, get_component_reference (a workspace's own components only)`,
       '',
+      ...(samples.length ? [`## Sample sites by industry (${samples.length})`, ...samples.map((sm) => `- [${sm.title}](${origin}${sm.url}): ${sm.industry}, ${sm.motion_level}. Visitor goal: ${sm.visitor_goal} Pieces: ${sm.pieces_used.join(', ') || 'none'}. Details: ${origin}/api/v1/premium/samples/${sm.id}`), ''] : []),
       `## Premium pieces (${PREMIUM_DEMOS.length}, each in ${PREMIUM_LOOKS.length + 1} looks with ?v=1..${PREMIUM_LOOKS.length})`,
       ...pieces,
       '',
@@ -545,6 +593,12 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     ].join('\n');
     reply.header('Content-Type', 'text/plain; charset=utf-8').header('Cache-Control', 'public, max-age=300');
     return reply.send(text);
+  });
+
+  // The agent guide as plain Markdown, for agents that cannot run the portal's JavaScript page at /agents.
+  app.get('/agents.md', async (req, reply) => {
+    reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
+    return reply.send(agentGuideMarkdown(`${req.protocol}://${req.host}`));
   });
 
   // ------------------------------------------------------------ live previews

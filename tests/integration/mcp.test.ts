@@ -127,6 +127,40 @@ test('search_premium with a key returns that piece as Markdown with its code; re
   assert.ok(found.json.items.every((i: any) => i.steps.length >= 3 && i.frames.length === 4));
 });
 
+test('search_premium filters by motion, ranks by the business, and lists sample sites', async () => {
+  const { usePremiumSamplesDir } = await import('#core/recreate/premiumSamples.ts');
+  const calm = await call(client, 'search_premium', { motion: 'calm' });
+  assert.equal(calm.error, false, calm.text);
+  assert.ok(calm.json.total >= 5 && calm.json.items.every((i: any) => i.motion === 'calm'));
+  assert.deepEqual(calm.json.motion_levels.map((m: any) => m.id), ['calm', 'moderate', 'bold']);
+  const law = await call(client, 'search_premium', { need: 'website for a law firm', limit: 5 });
+  assert.equal(law.json.motion_asked, 'calm');
+  assert.ok(law.json.items.every((i: any) => i.motion === 'calm'));
+  const bad = await call(client, 'search_premium', { motion: 'loud' });
+  assert.ok(bad.error);
+
+  usePremiumSamplesDir(new URL('../fixtures/no-samples-here/', import.meta.url).pathname);
+  const none = await call(client, 'search_premium', { samples: true });
+  assert.equal(none.json.total, 0);
+  assert.deepEqual(none.json.items, []);
+  const noSample = await call(client, 'search_premium', { industry: 'law firm' });
+  assert.equal(noSample.json.sample, null);
+  assert.ok(noSample.json.pieces.length > 0 && noSample.json.pieces.every((i: any) => i.motion === 'calm'));
+
+  usePremiumSamplesDir(new URL('../fixtures/samples/', import.meta.url).pathname);
+  const list = await call(client, 'search_premium', { samples: true });
+  assert.equal(list.json.total, 1);
+  assert.equal(list.json.items[0].id, 'law-office');
+  assert.equal(list.json.items[0].url, 'https://adl.test/samples/law-office/');
+  const best = await call(client, 'search_premium', { industry: 'law' });
+  assert.equal(best.json.sample.id, 'law-office');
+  assert.equal(best.json.sample.sections.length, 3);
+  assert.deepEqual(best.json.pieces.map((i: any) => i.key).sort(), ['front-page', 'proof-wall']);
+  const md: any = await client.callTool({ name: 'search_premium', arguments: { catalogue: true } });
+  assert.ok((md.content[0].text as string).includes('## Sample sites by industry (1)'));
+  usePremiumSamplesDir(new URL('../fixtures/no-samples-here/', import.meta.url).pathname);
+});
+
 test('preview_references and get_sections give parts first', async () => {
   const set = await call(client, 'preview_references', { ids: [refId, pendingId.replace('CMP', 'REF')] });
   assert.equal(set.error, false, set.text);

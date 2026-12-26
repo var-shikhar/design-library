@@ -11,6 +11,8 @@ import { PREMIUM_STEPS, premiumFrames } from '#core/recreate/premiumSteps.ts';
 import { premiumContext } from '#core/recreate/premiumContext.ts';
 import { premiumCatalogueMarkdown } from '#core/recreate/premiumCatalogue.ts';
 import { PREMIUM_TYPES } from '#core/recreate/premiumTypes.ts';
+import { PREMIUM_MOTION_LEVELS } from '#core/recreate/premiumMotion.ts';
+import { findPremiumSamples, premiumSamples, sampleDetail, sampleSummary } from '#core/recreate/premiumSamples.ts';
 
 /**
  * The read-only MCP tools. Each one wraps the same retrieval service as the REST API, so an
@@ -24,7 +26,7 @@ Then get_sections returns only the sections you choose (a hero, a form, the colo
 search_design finds single items as small cards; get_design_reference opens one (detail_level 2: visuals and summary; 3: everything)
 and get_component_reference opens a component you will build (code_format react returns it as a React component). get_design_tokens returns observed colours, type, spacing and more; get_related_references finds variations and alternatives.
 Every picture is a URL, never inline data. Observed facts, inferences and recommendations are kept apart; treat recommendations as advice, not measurements.
-search_discover lists Discover: other people's live websites we link to but may not copy. Each card has a one-line style note (kind of site, theme, type, motion, mood) so you can pick one without opening it; motion true keeps only sites with real movement. For premium motion components of our own, use search_premium. Start with search_premium catalogue true: one page that counts the pieces per type (cards, lists, menus, headlines…), per section and per pattern, and lists every piece on one line. Then describe the need ("scroll effect for a project list") and get pieces with a when-to-use guide (trigger, use_for, sections, avoid_when, phone_cost), what happens step by step, still frames and a page link; add type to keep one kind of UI. Every search answer says total (how many match), shown and more; page with offset. Then call search_premium with key to get that one piece's full context with its code, ready to rebuild.
+search_discover lists Discover: other people's live websites we link to but may not copy. Each card has a one-line style note (kind of site, theme, type, motion, mood) so you can pick one without opening it; motion true keeps only sites with real movement. For premium motion components of our own, use search_premium. Start with search_premium catalogue true: one page that counts the pieces per type (cards, lists, menus, headlines…), per section and per pattern, and lists every piece on one line. Then describe the need ("scroll effect for a project list") and get pieces with a when-to-use guide (trigger, use_for, sections, avoid_when, phone_cost), what happens step by step, still frames and a page link; add type to keep one kind of UI. Every search answer says total (how many match), shown and more; page with offset. Then call search_premium with key to get that one piece's full context with its code, ready to rebuild. Match the motion level to the business: calm for law, finance, health, public services and B2B; moderate for restaurants, shops and studios; bold for nightlife, music, festivals and games (motion filters; a need naming the business ranks the fitting level first). search_premium with samples true lists whole sample sites by industry; with industry ("pub", "law firm") it returns the closest sample with its sections and pieces. Each piece is a full-screen demo: build it as one section of a normal page, as the catalogue and the context bundle explain.
 Only approved items are returned. Reference material is for inspiration and measurement; do not copy protected assets, code or fonts.`;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -90,8 +92,11 @@ export const toolShapes = {
     phone: z.enum(['light', 'medium', 'heavy']).optional().describe('Most phone work you accept: light keeps only light pieces'),
     pattern: z.string().max(40).optional().describe('Only pieces that use this Premium pattern (design idea), by id, e.g. one-in-focus, living-headline. Every result lists the pattern ids, with names and ideas'),
     type: z.string().max(40).optional().describe('Only pieces of this UI type, by id, e.g. card, list, menu, headline, hero-scene, gallery, product-showcase, pricing, testimonial, form-input. The catalogue lists every type with its count'),
+    motion: z.enum(['calm', 'moderate', 'bold']).optional().describe('Only pieces of this motion level. calm: quiet, reads like a document (law, finance, health, public services, B2B); moderate: motion that supports content (restaurants, shops, studios); bold: big effects and 3D (nightlife, music, festivals, games, fashion launches). A need that names the business already ranks the fitting level first'),
     limit: z.number().int().min(1).max(100).optional().describe('Default 5'),
     offset: z.number().int().min(0).max(1000).optional().describe('Skip this many matches, for the next page; the answer gives next_offset'),
+    samples: z.boolean().optional().describe('True: list the sample sites (whole example websites by industry, each with its motion level, visitor goal and the pieces it uses) instead of a search'),
+    industry: z.string().max(80).optional().describe('A business word, e.g. restaurant, pub, car dealer, law firm: returns the best matching sample site in full (sections, pieces used, what to avoid) plus those pieces; with no sample for it, the pieces that fit the business'),
     catalogue: z.boolean().optional().describe('True: the Premium catalogue as Markdown instead of a search: counts per type, section and pattern, every piece on one line, and how to choose. Read it first'),
     key: z.string().max(60).regex(/^[a-z0-9-]+$/).optional().describe('One piece by its key, e.g. record-wall: returns its full context as Markdown (guide, patterns, what happens, still frames, credit, looks and its own code) instead of a search'),
   },
@@ -121,15 +126,33 @@ export function toolHandlers(ctx: Ctx) {
         return text;
       }
       if (a.catalogue === true) return premiumCatalogueMarkdown({ origin: ctx.config.publicBaseUrl });
-      const browsing = !a.need && (a.pattern || a.type);
-      const found = searchPremium(String(a.need ?? ''), drop({ trigger: a.trigger, section: a.section, phone: a.phone, pattern: a.pattern, type: a.type, offset: a.offset, limit: a.limit ?? (browsing ? 100 : undefined) }) as any);
+      const origin = ctx.config.publicBaseUrl;
+      if (a.samples === true) {
+        const items = premiumSamples().map((sm) => sampleSummary(sm, origin));
+        return { total: items.length, items, note: items.length ? 'Whole example sites by industry. Call search_premium with industry for one in full, with its sections and pieces.' : 'No sample sites yet. Search pieces with a need that names the business, e.g. "website for a law firm".' };
+      }
+      if (typeof a.industry === 'string' && a.industry.trim()) {
+        const best = findPremiumSamples(a.industry)[0];
+        const pieceItem = (d: ReturnType<typeof searchPremium>[number]) => ({ key: d.key, title: d.title, motion: d.motion, types: d.types, summary: d.summary, interaction: d.interaction, guide: d.guide, url: d.url, credit: premiumCredit(d) });
+        if (best) {
+          const keys = new Set(best.pieces_used);
+          const all = searchPremium('', { limit: 200 });
+          return { sample: sampleDetail(best, origin), pieces: all.filter((d) => keys.has(d.key)).map(pieceItem), other_samples: findPremiumSamples(a.industry).slice(1).map((sm) => sampleSummary(sm, origin)),
+            note: 'The sample closest to this industry, with every section (piece or plain) and the pieces it uses. Call search_premium with key for a piece\'s code.' };
+        }
+        const found = searchPremium(`website for a ${a.industry}`, { limit: Number(a.limit ?? 8) });
+        return { sample: null, pieces: found.map(pieceItem), total: found.total, motion_asked: found.motion_asked,
+          note: `No sample site fits "${String(a.industry).slice(0, 80)}" yet (${premiumSamples().length} samples). These pieces fit the business, the fitting motion level first.` };
+      }
+      const browsing = !a.need && (a.pattern || a.type || a.motion);
+      const found = searchPremium(String(a.need ?? ''), drop({ trigger: a.trigger, section: a.section, phone: a.phone, pattern: a.pattern, type: a.type, motion: a.motion, offset: a.offset, limit: a.limit ?? (browsing ? 100 : undefined) }) as any);
       const patterns = PREMIUM_PATTERNS.map((p) => ({ id: p.id, name: p.name, idea: p.idea }));
       const types = PREMIUM_TYPES.map((t) => ({ id: t.id, name: t.name }));
       return {
-        total: found.total, shown: found.shown, offset: found.offset, next_offset: found.next_offset, more: found.more, types_asked: found.types_asked,
-        items: found.map((d) => ({ key: d.key, title: d.title, types: d.types, summary: d.summary, interaction: d.interaction, layout_why: d.layout_why, guide: d.guide, url: d.url, credit: premiumCredit(d), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key) })),
-        patterns, types,
-        note: 'Our own code. total is how many pieces match. Call search_premium with catalogue true to see every piece with its types, or with key for one piece with its code, ready to rebuild. Each piece moves only with its trigger; nothing plays by itself. Add ?v=1..6 for other looks.',
+        total: found.total, shown: found.shown, offset: found.offset, next_offset: found.next_offset, more: found.more, types_asked: found.types_asked, motion_asked: found.motion_asked,
+        items: found.map((d) => ({ key: d.key, title: d.title, motion: d.motion, types: d.types, summary: d.summary, interaction: d.interaction, layout_why: d.layout_why, guide: d.guide, url: d.url, credit: premiumCredit(d), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key) })),
+        patterns, types, motion_levels: PREMIUM_MOTION_LEVELS.map((m) => ({ id: m.id, what: m.what, suits: m.suits })),
+        note: 'Our own code. total is how many pieces match. motion (calm, moderate, bold) should match the business. Call search_premium with catalogue true to see every piece with its types, or with key for one piece with its code, ready to rebuild. Each piece moves only with its trigger; nothing plays by itself. Add ?v=1..6 for other looks.',
       };
     },
     search_discover: async (a: Record<string, unknown>) => {
@@ -154,7 +177,7 @@ const DESCRIPTIONS: Record<keyof typeof toolShapes, [string, string]> = {
   get_related_references: ['Get related references', 'Variations, alternatives and items from the same source or design world, as small cards.'],
   preview_references: ['Preview a set of references', 'Several references, each with a one-line look, a picture link and a list of its sections with their sizes. Start here when you want parts of designs.'],
   search_discover: ['Search Discover websites', 'Live websites we link to for inspiration, each with a one-line style note in our words (kind, theme, type, motion, mood). Search by words or a tag and page through them. Link only: nothing of the site is copied.'],
-  search_premium: ['Search premium motion pieces by need', 'Our own premium motion components (scroll, cursor, click or drag effects). Describe the need in plain words; each result has a when-to-use guide (use for, page sections, avoid when, phone cost, patterns) and a link to the working page. Pass pattern to browse one design idea; the answer lists every pattern with its idea. Each result has steps (what happens) and frames (still pictures). Pass key for the full context of one piece, with its code, as Markdown. Pass catalogue true first to see what the library holds: counts per type (cards, lists, menus…), section and pattern, and every piece on one line. Pass type to keep one kind of UI; every answer says total (how many match), shown and more, and offset pages through the rest.'],
+  search_premium: ['Search premium motion pieces by need', 'Our own premium motion components (scroll, cursor, click or drag effects). Describe the need in plain words; each result has a when-to-use guide (use for, page sections, avoid when, phone cost, patterns) and a link to the working page. Pass pattern to browse one design idea; the answer lists every pattern with its idea. Each result has steps (what happens) and frames (still pictures). Pass key for the full context of one piece, with its code, as Markdown. Pass catalogue true first to see what the library holds: counts per type (cards, lists, menus…), section and pattern, and every piece on one line. Pass type to keep one kind of UI and motion (calm, moderate, bold) to match the business; every answer says total (how many match), shown and more, and offset pages through the rest. Pass samples true for the sample sites by industry, or industry for the closest sample with its sections and pieces.'],
   get_sections: ['Get chosen sections', 'Only the sections you name, from one or many references, inside a token budget. Each part keeps observed facts apart from inferences.'],
 };
 

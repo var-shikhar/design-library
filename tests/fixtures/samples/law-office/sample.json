@@ -1,0 +1,18 @@
+{
+  "id": "law-office",
+  "title": "Fixture & Partners (test fixture)",
+  "industry": "Law firm",
+  "business": "A made-up three-partner law firm used only by the tests.",
+  "visitor_goal": "Understand what the firm handles and book a first call.",
+  "motion_level": "calm",
+  "why_this_level": "People come to a law firm worried; calm, readable pages build trust.",
+  "palette": ["#1f2a44", "#f5f3ee", "#9a7b4f"],
+  "type": "A plain serif for headings over a neutral sans for reading.",
+  "sections": [
+    { "name": "Hero", "purpose": "Say what the firm does in one line.", "piece": null, "patterns": [], "how": "Plain heading and one button; no motion." },
+    { "name": "Client words", "purpose": "Proof from named clients.", "piece": "proof-wall", "patterns": ["one-in-focus"], "how": "Used as a section with its own scroll progress." },
+    { "name": "News", "purpose": "Recent notices.", "piece": "front-page", "patterns": ["chapter-by-chapter"], "how": "Kept as a plain three-column list." }
+  ],
+  "avoid": ["Full-screen 3D or particles", "Sound"],
+  "pieces_used": ["proof-wall"]
+}

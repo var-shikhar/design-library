@@ -31,6 +31,19 @@ Live at https://design-library-api.onrender.com (Render free plan with a Neon da
   and how to choose. `GET /api/v1/premium/types` lists the types; `?type=card` filters, and type words in a search
   ("card design for a product list") rank pieces of that type first. Every search answer says `total` (how many
   match), `shown`, `offset` and `more`. The Premium page has a matching "Browse by type" chip row (`?type=`).
+  **Motion level and sample sites.** A website should convey what it is for: a law firm needs calm pages, a pub can
+  glow. Each piece has a motion level (`calm`, `moderate` or `bold`, in `packages/core/src/recreate/premiumMotion.ts`,
+  judged from what its page does; a new piece needs one there). `?motion=` (and `motion` over MCP) filters, and a query
+  that names the business ranks the fitting level first ("website for a law firm" puts calm first, then moderate;
+  "pub night website" puts bold first). Sample websites by industry live in `apps/web/public/samples/<id>/`
+  (`index.html`, `thumb.jpg`, `sample.json` with the industry, motion level, visitor goal and each section's piece or
+  `null` for a plain section). They are checked at start (`premiumSamples.ts`: unknown piece keys or pattern ids are
+  left out and named on stderr), listed at `GET /api/v1/premium/samples` (`?industry=`), opened in full at
+  `/api/v1/premium/samples/<id>`, served at `/samples/<id>/`, and shown on the Premium page and in the catalogue;
+  over MCP, `search_premium` with `samples: true` or `industry`. Every piece is a full-screen demo, so the catalogue
+  and every Copy for AI bundle start with a short guide on using a piece as one section of a normal page
+  (`premiumSection.ts`). Agents that read with curl get the agent guide as Markdown at `GET /agents.md`; the top of
+  `/llms.txt` is a short block that points to the catalogue, the samples and that guide first.
 - **Discover:** 2,425 live websites we link to but do not copy, each with a one-line style note in our own
   words. A motion filter lists the ones that use 3D, GSAP, Lottie, page transitions or smooth scrolling.
   A Discover card whose site is already in Premium (the credited site of a piece, or a top site) is a duplicate, so

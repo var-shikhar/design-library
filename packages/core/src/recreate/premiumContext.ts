@@ -12,6 +12,8 @@ import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumCredit, premiumDemo
 import { PREMIUM_PATTERNS } from './premiumPatterns.ts';
 import { PREMIUM_STEPS, premiumFrames } from './premiumSteps.ts';
 import { PREMIUM_TYPES, premiumTypesOf } from './premiumTypes.ts';
+import { PREMIUM_MOTION_LEVELS, premiumMotionOf } from './premiumMotion.ts';
+import { premiumAsSectionMarkdown } from './premiumSection.ts';
 
 /** Where the demo pages live in this repository (apps/web/public/demos). */
 export const PREMIUM_DEMOS_DIR = fileURLToPath(new URL('../../../../apps/web/public/demos/', import.meta.url));
@@ -39,6 +41,8 @@ export function premiumContext(key: string, opts: { origin?: string } = {}): str
   const c = premiumCredit(d);
   const pats = (g?.patterns ?? []).map((id) => PREMIUM_PATTERNS.find((p) => p.id === id)).filter((p) => !!p);
   const steps = PREMIUM_STEPS[d.key] ?? [];
+  const motion = premiumMotionOf(d.key);
+  const motionInfo = PREMIUM_MOTION_LEVELS.find((m) => m.id === motion);
   const page = `${o}${premiumDemoUrl(d.key)}`;
   // d.key is one of our own keys, never raw input.
   const htmlPath = `${PREMIUM_DEMOS_DIR}${d.key}.html`, jsPath = `${PREMIUM_DEMOS_DIR}js/${d.key}.js`;
@@ -49,11 +53,16 @@ export function premiumContext(key: string, opts: { origin?: string } = {}): str
     '',
     `Page: ${page}`,
     '',
+    premiumAsSectionMarkdown(),
+    '',
+    '## The piece',
+    '',
     d.summary,
     '',
     `- Interaction: ${d.interaction}`,
     `- Trigger: ${g?.trigger.join(', ') ?? 'n/a'}. It moves only with this input; nothing plays by itself.`,
     `- Built with: ${d.built_with.join(', ')}`,
+    `- Motion level: ${motion} (${motionInfo?.what ?? ''} Suits: ${motionInfo?.suits.join(', ') ?? ''}.)`,
     `- Types (what kind of UI, main first): ${premiumTypesOf(d.key).map((id) => `${PREMIUM_TYPES.find((t) => t.id === id)?.name ?? id} (\`${id}\`)`).join(', ') || 'none yet'}`,
     '',
   ];

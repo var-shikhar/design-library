@@ -9,9 +9,12 @@ interface UiType { id: string; name: string; what: string; count: number }
 interface Guide { patterns?: string[]; trigger: string[]; use_for: string; sections: string[]; avoid_when: string; phone_cost: 'light' | 'medium' | 'heavy' }
 interface Credit { site?: { name: string; url: string }; reel?: { url: string; by?: string; title?: string }; note: string }
 interface TopSite { name: string; url: string; discover_id: string; seen: string; why: string; piece?: string; piece_url?: string | null }
-interface Demo { types?: string[]; steps?: string[]; frames?: string[]; layout_why?: string; credit?: Credit; key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[]; guide?: Guide; inspired?: { site: string; url: string; seen: string; what: string } }
+interface Demo { motion?: Motion; types?: string[]; steps?: string[]; frames?: string[]; layout_why?: string; credit?: Credit; key: string; title: string; from: string; summary: string; built_with: string[]; interaction: string; url: string; looks?: Look[]; guide?: Guide; inspired?: { site: string; url: string; seen: string; what: string } }
 const PHONE: Record<Guide['phone_cost'], string> = { light: 'Light on phones', medium: 'Medium on phones', heavy: 'Heavy on phones' };
 interface SiteCard { id: string; name: string; url: string; site: string; style?: { line: string } | null }
+type Motion = 'calm' | 'moderate' | 'bold';
+interface MotionLevel { id: Motion; name: string; what: string; suits: string[]; count: number }
+interface Sample { id: string; title: string; industry: string; motion_level: Motion; visitor_goal: string; pieces_used: string[]; url: string; thumb: string | null }
 
 /** The section chips: a short list of page parts, each matching the sections named in a piece's guide. */
 const SECTIONS: { id: string; label: string; match: string[] }[] = [
@@ -42,7 +45,7 @@ async function copyFrom(url: string) {
  * live in a sandboxed frame, and real sites to study on their own pages.
  */
 export function Premium() {
-  const demos = useLoad(() => api<{ items: Demo[]; total?: { pieces: number; looks: number }; sites?: TopSite[]; patterns?: Pattern[]; types?: UiType[] }>('/premium'), []);
+  const demos = useLoad(() => api<{ items: Demo[]; total?: { pieces: number; looks: number }; sites?: TopSite[]; patterns?: Pattern[]; types?: UiType[]; motion?: MotionLevel[]; samples?: Sample[] }>('/premium'), []);
   const reel = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { tag: 'showcase-reel', limit: 20 } }), []);
   const [params, setParams] = useSearchParams();
   const pat = params.get('pattern') ?? '';
@@ -51,6 +54,10 @@ export function Premium() {
   const q = params.get('q') ?? '';
   const sec = params.get('section') ?? '';
   const typ = params.get('type') ?? '';
+  const mot = params.get('motion') ?? '';
+  const motions = (demos.data?.motion ?? []).filter((m) => m.count > 0);
+  const chosenMotion = motions.find((m) => m.id === mot);
+  const samples = demos.data?.samples ?? [];
   const types = (demos.data?.types ?? []).filter((t) => t.count > 0);
   const chosenType = types.find((t) => t.id === typ);
   const [text, setText] = useState(q);
@@ -74,14 +81,18 @@ export function Premium() {
   const fType = (d: Demo) => !typ || !!d.types?.includes(typ);
   const fPat = (d: Demo) => !pat || !!d.guide?.patterns?.includes(pat);
   const fSec = (d: Demo) => !sec || inSection(d, sec);
-  const shown = searched.filter((d) => fType(d) && fPat(d) && fSec(d));
+  const fMot = (d: Demo) => !mot || d.motion === mot;
+  const shown = searched.filter((d) => fType(d) && fPat(d) && fSec(d) && fMot(d));
   // Each chip row counts what the other filters leave, so a count is what you get by pressing it.
-  const forSections = searched.filter((d) => fType(d) && fPat(d));
-  const forPatterns = searched.filter((d) => fType(d) && fSec(d));
-  const forTypes = searched.filter((d) => fPat(d) && fSec(d));
+  const forSections = searched.filter((d) => fType(d) && fPat(d) && fMot(d));
+  const forPatterns = searched.filter((d) => fType(d) && fSec(d) && fMot(d));
+  const forTypes = searched.filter((d) => fPat(d) && fSec(d) && fMot(d));
+  const forMotions = searched.filter((d) => fType(d) && fPat(d) && fSec(d));
   const pick = (id: string) => setParam('pattern', id && id !== pat ? id : '');
   const pickSection = (id: string) => setParam('section', id && id !== sec ? id : '');
   const pickType = (id: string) => setParam('type', id && id !== typ ? id : '');
+  const pickMotion = (id: string) => setParam('motion', id && id !== mot ? id : '');
+  const titleOf = (key: string) => all.find((d) => d.key === key)?.title ?? key;
   const sites = useLoad(() => api<{ items: SiteCard[]; total: number }>('/discover', { query: { motion: true, limit: 12 } }), []);
   return (
     <div className="linkouts premium">
@@ -100,6 +111,16 @@ export function Premium() {
           {q && <button type="button" className="secondary" onClick={() => { setText(''); setParam('q', ''); }}>Clear</button>}
         </form>
         <ErrorBox error={searchError} />
+        {!!motions.length && (
+          <div className="pm-patterns">
+            <p className="small"><b>Motion level:</b> match it to the business. A law firm wants calm; a pub can be bold.</p>
+            <p className="pm-looks" role="group" aria-label="Motion levels">
+              <button type="button" className={!mot ? 'on' : ''} aria-pressed={!mot} onClick={() => pickMotion('')}>All {forMotions.length}</button>
+              {motions.map((m) => <button key={m.id} type="button" className={mot === m.id ? 'on' : ''} aria-pressed={mot === m.id} title={m.what} onClick={() => pickMotion(m.id)}>{m.name} {forMotions.filter((d) => d.motion === m.id).length}</button>)}
+            </p>
+            {chosenMotion && <p className="muted small">{chosenMotion.what} <b>Suits:</b> {chosenMotion.suits.join(', ')}.</p>}
+          </div>
+        )}
         {!!types.length && (
           <div className="pm-patterns">
             <p className="small"><b>Browse by type:</b> what kind of UI a piece is.</p>
@@ -129,11 +150,33 @@ export function Premium() {
             {chosen && <p className="muted small">{chosen.idea} <b>Why it works:</b> {chosen.why}</p>}
           </div>
         )}
-        {(q || pat || sec || typ) && all.length > 0 && (
+        {(q || pat || sec || typ || mot) && all.length > 0 && (
           <p className="muted small" aria-live="polite">{shown.length ? `${shown.length} of ${all.length} pieces${q ? `, best match first for "${q}"` : ''}.` : 'No piece fits all of these. Try other words, or clear a filter.'}</p>
         )}
         <ul className="pm-demos">{shown.map((d) => <DemoCard key={d.key} d={d} patterns={patterns} onPattern={pick} types={types} onType={pickType} />)}</ul>
       </section>
+      {!!samples.length && (
+        <section aria-labelledby="pm-samples">
+          <h2 id="pm-samples">Sample sites</h2>
+          <p className="muted small">Whole example websites by industry, built from the pieces above. Each shows which motion level suits that kind of business, which pieces it uses and which sections stay plain.</p>
+          <ul className="pm-samples">
+            {samples.map((s) => (
+              <li key={s.id} className="pm-sample">
+                <a className="pm-sample-thumb" href={s.url} target="_blank" rel="noopener">
+                  {s.thumb ? <img src={s.thumb} alt={`${s.title}, first screen`} loading="lazy" width={480} height={300} /> : <span>{s.title}</span>}
+                </a>
+                <h3>{s.title}</h3>
+                <p className="small"><span className="chip">{s.industry}</span> <span className={`chip pm-motion ${s.motion_level}`}>{s.motion_level}</span></p>
+                <p className="muted small"><b>Visitor goal:</b> {s.visitor_goal}</p>
+                {!!s.pieces_used.length && (
+                  <p className="small"><b>Pieces used:</b> {s.pieces_used.map((k, i) => <span key={k}>{i ? ', ' : ''}<a href={`/demos/${k}.html`} target="_blank" rel="noopener">{titleOf(k)}</a></span>)}</p>
+                )}
+                <p className="pm-actions"><a className="button" href={s.url} target="_blank" rel="noopener">Open the sample ↗</a></p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!!demos.data?.sites?.length && (
         <section aria-labelledby="pm-top">
           <h2 id="pm-top">Top sites from Discover</h2>
@@ -216,7 +259,7 @@ function DemoCard({ d, patterns = [], onPattern, types = [], onType }: { d: Demo
       <div className="pm-meta">
         <h3>{d.title}</h3>
         <p className="muted small">{d.summary}</p>
-        <p className="pm-tags">{d.built_with.map((b) => <span key={b} className="chip">{b}</span>)}</p>
+        <p className="pm-tags">{d.motion && <span className={`chip pm-motion ${d.motion}`} title="Motion level: match it to the business">{d.motion}</span>}{d.built_with.map((b) => <span key={b} className="chip">{b}</span>)}</p>
         {!!d.types?.length && (
           <p className="small pm-pat">Type: {d.types.map((id, i) => (
             <span key={id}>{i ? ', ' : ''}<button type="button" className="linklike" onClick={() => onType?.(id)}>{types.find((t) => t.id === id)?.name ?? id}</button></span>
