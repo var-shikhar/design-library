@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sing-along subtitles · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--page:var(--v-bg,#120c1a);--ink:var(--v-fg,#f6ecff);--wipe:var(--v-acc,#ff3d8b);--mut:var(--v-muted,#9b8fae);--edge:#24102f}
+body{background:var(--page);color:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+/* the two-language menu */
+.sa-nav{position:fixed;left:0;right:0;top:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,2.8vw,40px);font:600 11px/1.15 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;z-index:3}
+.sa-nav div{display:flex;gap:clamp(14px,2.2vw,34px)}
+.sa-nav span{display:flex;flex-direction:column;gap:2px}
+.sa-nav span i{font-style:normal;opacity:.5;font-weight:500}
+/* the screen */
+.tv{position:fixed;left:clamp(12px,2vw,30px);right:clamp(12px,2vw,30px);top:52px;bottom:50px;border-radius:clamp(18px,2.6vw,36px);overflow:hidden;background:#2a1640;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ink) 16%,transparent),0 30px 60px -30px rgba(0,0,0,.7)}
+#scr{position:absolute;inset:0;width:100%;height:100%}
+.tv::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),radial-gradient(120% 95% at 50% 50%,transparent 55%,rgba(10,0,20,.55) 100%);border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 60px rgba(0,0,0,.35)}
+.osd{position:absolute;z-index:2;font:700 clamp(13px,1.3vw,18px)/1 'Space Grotesk',monospace;letter-spacing:.08em;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
+.osd.tl{left:clamp(16px,2.4vw,34px);top:clamp(14px,2.4vh,26px)}
+.osd.tr{right:clamp(16px,2.4vw,34px);top:clamp(14px,2.4vh,26px);text-align:right}
+.osd small{display:block;margin-top:7px;font-size:.66em;opacity:.8}
+.sa-step{display:inline-flex;gap:6px;margin-top:10px;pointer-events:auto}
+.sa-step button{width:30px;height:26px;border:1.5px solid rgba(255,255,255,.75);border-radius:7px;background:rgba(20,8,30,.25);color:#fff;font:700 11px/1 'Space Grotesk',monospace;cursor:pointer;display:grid;place-items:center}
+.sa-step button:hover{background:#fff;color:#24102f}
+/* the subtitles */
+.subs{position:absolute;left:0;right:0;bottom:clamp(64px,12vh,110px);z-index:2;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.2vh,12px);text-align:center;pointer-events:none}
+.en{position:relative;margin:0;font:800 clamp(26px,min(4vw,7.4vh),60px)/1.05 'Inter Tight',sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.en .ly{display:block;color:#fff;text-shadow:0 0 1px var(--edge),2px 0 0 var(--edge),-2px 0 0 var(--edge),0 2px 0 var(--edge),0 -2px 0 var(--edge),1.5px 1.5px 0 var(--edge),-1.5px 1.5px 0 var(--edge),1.5px -1.5px 0 var(--edge),-1.5px -1.5px 0 var(--edge),0 5px 0 rgba(20,0,30,.35)}
+.en .ly.fill{position:absolute;left:0;top:0;color:var(--wipe);clip-path:inset(-20px 100% -20px -20px)}
+.es{margin:0;font:700 clamp(16px,min(2.1vw,3.8vh),30px)/1.1 'Inter Tight',sans-serif;color:#ffe46b;white-space:nowrap;text-shadow:0 0 1px var(--edge),1.5px 0 0 var(--edge),-1.5px 0 0 var(--edge),0 1.5px 0 var(--edge),0 -1.5px 0 var(--edge),1px 1px 0 var(--edge),-1px 1px 0 var(--edge),1px -1px 0 var(--edge),-1px -1px 0 var(--edge)}
+.swap{animation:sa-in .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes sa-in{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+#ball{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ffe46b;box-shadow:0 0 0 2px var(--edge),0 0 14px rgba(255,228,107,.8);will-change:transform}
+/* the corners */
+.mic{position:absolute;z-index:2;left:clamp(16px,2.4vw,34px);bottom:clamp(14px,2.4vh,26px);display:inline-flex;align-items:center;gap:8px;padding:8px 12px 8px 9px;border:1.5px solid rgba(255,255,255,.8);border-radius:99px;background:rgba(20,8,30,.28);color:#fff;font:700 10.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.mic svg{width:16px;height:16px}
+.mic[aria-pressed="true"]{background:#fff;color:#24102f}
+.thumb{position:absolute;z-index:2;right:clamp(16px,2.4vw,34px);bottom:clamp(14px,2.4vh,26px);width:clamp(84px,9vw,118px);padding:6px 6px 0;border:0;border-radius:12px;background:#ffd84a;box-shadow:0 10px 20px -10px rgba(0,0,0,.6);transform:rotate(3deg);cursor:pointer;color:#24102f}
+.thumb svg{display:block;width:100%;border-radius:7px}
+.thumb span{display:block;padding:5px 0 6px;font:700 9.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.chrome{color:inherit;opacity:.55;z-index:4}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:820px){.sa-nav div:last-child{display:none}.thumb{display:none}.osd.tr small{display:none}}
+@media (prefers-reduced-motion:reduce){.swap{animation:none}}
+</style>
+</head>
+<body data-credit-site="MÁLÀ Project" data-credit-url="https://www.malaproject.com/" data-hint="Scroll to sing the next line" data-tone="dark" data-v-ownbg>
+<header class="sa-nav">
+  <div><span>Rink<i>Pista</i></span><span>Hours<i>Horario</i></span><span>Parties<i>Fiestas</i></span></div>
+  <div><span>Skates<i>Patines</i></span><span>Tickets<i>Entradas</i></span></div>
+</header>
+<div class="tv" id="tv">
+  <canvas id="scr" data-v-keep role="img" aria-label="A grainy retro TV screen in dusk colours with soft orbs and a big lettered title, Skate Club, Up Top"></canvas>
+  <div class="osd tl"><span id="mode">STOP ■</span><small><span data-v="brand">Skate Club Up Top</span></small></div>
+  <div class="osd tr"><span id="clock">SP 0:00:00</span><small id="lineN">Line 1 / 5</small><span class="sa-step"><button type="button" id="prev" aria-label="Previous line">◀</button><button type="button" id="next" aria-label="Next line">▶</button></span></div>
+  <div class="subs" aria-live="polite">
+    <p class="en" id="en"><span class="ly base" id="enBase"></span><span class="ly fill" id="enFill" aria-hidden="true"></span><i id="ball"></i></p>
+    <p class="es" id="es"></p>
+  </div>
+  <button class="mic" type="button" id="mic" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15M5.5 15h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span id="micT">Chime off</span></button>
+  <button class="thumb" type="button" aria-label="Gallery"><svg viewBox="0 0 100 70" aria-hidden="true"><rect width="100" height="70" fill="#ff5fa2"/><circle cx="78" cy="16" r="9" fill="#ffd84a"/><path d="M0 52h100v18H0z" fill="#2a1640"/><path d="M26 18h18l2 16 14 4c7 2 12 6 12 12v4H24z" fill="#fff6ea" stroke="#24102f" stroke-width="2.2" stroke-linejoin="round"/><path d="M30 24h12M31 29h12M32 34h12" stroke="#ff3d8b" stroke-width="2" stroke-linecap="round"/><path d="M22 54h52" stroke="#24102f" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="60" r="5.5" fill="#5fe0d0" stroke="#24102f" stroke-width="2"/><circle cx="64" cy="60" r="5.5" fill="#5fe0d0" stroke="#24102f" stroke-width="2"/><path d="M72 48l6-2" stroke="#24102f" stroke-width="3" stroke-linecap="round"/></svg><span>Gallery</span></button>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(83) Sing-along subtitles</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/sing-along-subtitles.js"></script>
+</body>
+</html>

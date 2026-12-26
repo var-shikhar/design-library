@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bloom under type · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#edf1f2);--fg:var(--v-fg,#0b1216);--acc:var(--v-acc,#12456a)}
+body{background:var(--bg);color:var(--fg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:none}
+#fx{position:fixed;inset:0;width:100%;height:100%}
+/* small type sits over the ink, so it inverts against whatever is under it */
+.bu-ui{position:fixed;z-index:4;color:#fff;mix-blend-mode:difference;pointer-events:none}
+.bu-top{left:0;right:0;top:0;display:flex;align-items:center;gap:clamp(12px,2.4vw,34px);padding:18px clamp(16px,2.6vw,36px)}
+.bu-brand{display:flex;align-items:center;gap:9px;font:700 14px/1 'Inter Tight',sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.bu-brand svg{width:22px;height:22px}
+.bu-sp{flex:1}
+.bu-nav{display:flex;gap:clamp(12px,1.8vw,28px);font:500 12px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase}
+.bu-blurb{right:clamp(16px,3.4vw,48px);top:47%;max-width:min(290px,30vw);font:400 clamp(12.5px,1.05vw,14.5px)/1.5 'Inter Tight',sans-serif}
+.bu-blurb small{display:block;margin-bottom:8px;font:600 10.5px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase}
+.bu-info{left:clamp(16px,2.6vw,36px);bottom:54px;font:500 11.5px/1.55 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase}
+.bu-info b{font-weight:700}
+.bu-info u{text-underline-offset:3px}
+.bu-tog{right:clamp(16px,2.6vw,36px);bottom:50px;display:flex;gap:6px;pointer-events:auto}
+.bu-tog button{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid currentColor;border-radius:99px;background:transparent;color:inherit;font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.bu-tog button i{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor}
+.bu-tog button[aria-pressed="true"] i{background:currentColor}
+.bu-meter{left:clamp(16px,2.6vw,36px);bottom:102px;display:flex;align-items:center;gap:10px;font:600 10px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase}
+.bu-meter span{position:relative;width:90px;height:2px;background:rgba(255,255,255,.35)}
+.bu-meter span i{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff}
+#ring{position:fixed;left:0;top:0;z-index:6;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1.5px solid #fff;mix-blend-mode:difference;pointer-events:none;opacity:0;transition:opacity .25s}
+#ring::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff}
+#ring.on{opacity:1}
+.plain #ring{display:none}
+.plain{cursor:auto}
+.chrome{color:#fff;mix-blend-mode:difference;opacity:.75;z-index:5}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:760px){.bu-nav,.bu-blurb{display:none}.bu-tog{bottom:96px}.bu-meter{display:none}}
+@media (hover:none){body{cursor:auto}#ring{display:none}}
+</style>
+</head>
+<body data-credit-site="Dark Mofo" data-credit-url="https://darkmofo.net.au/" data-hint="Press and hold to spread the ink" data-tone="light" data-v-ownbg>
+<canvas id="fx" data-v-keep role="img" aria-label="Giant capitals reading Cold Water Club, 19 to 23, Jan, over a frost-white page; pressing and holding spreads blue ink under them, and letters over the ink turn white"></canvas>
+<header class="bu-ui bu-top">
+  <span class="bu-brand"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 8c3 2.4 6 2.4 9 0s6-2.4 9 0M2 14c3 2.4 6 2.4 9 0s6-2.4 9 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-v="brand">Cold Water Club</span></span>
+  <span class="bu-sp"></span>
+  <nav class="bu-nav"><span>Swims</span><span>Sauna</span><span>Stay</span><span>Join</span></nav>
+</header>
+<div class="bu-ui bu-blurb"><small>Midwinter swim festival</small>Five grey mornings at the north jetty. A sauna on the shingle, soup at first light and a lake that does not care how fast you swim.</div>
+<div class="bu-ui bu-meter" aria-hidden="true">Ink <span><i id="meter"></i></span></div>
+<div class="bu-ui bu-info"><b>Returns</b> 19 to 23 January · North jetty, first light<br><u>Join the list</u></div>
+<div class="bu-ui bu-tog"><button type="button" id="plain" aria-pressed="false"><i></i>Plain</button><button type="button" id="hum" aria-pressed="false"><i></i><span>Hush</span></button></div>
+<div id="ring"></div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(82) Bloom under type</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/bloom-under-type.js"></script>
+</body>
+</html>
