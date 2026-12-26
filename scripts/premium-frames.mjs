@@ -418,6 +418,21 @@ const SPECS = {
     async (p) => { await p.keyboard.press('2'); await p.keyboard.press('3'); await wait(1600); },
     async (p) => { await p.keyboard.press('4'); await p.keyboard.press('5'); await wait(1500); await p.keyboard.press(' '); await wait(260); },
   ] },
+  'keep-the-good-bits': { first: 1500, acts: [
+    async (p) => { for (const w of ['fog,', 'slow', 'tide.', 'gulls;', 'follow', 'you', 'home.', 'seals.']) { await p.locator('.kw', { hasText: w }).first().click(); await wait(70); } await wait(500); },
+    async (p) => { const b = await centre(p, '#blackout'); await p.mouse.click(b[0], b[1]); await wait(1600); },
+    async (p) => { const b = await centre(p, '#tobank'); await p.mouse.click(b[0], b[1]); await wait(1300); const a = await centre(p, '.tile', 7), t = await centre(p, '.tile', 0); await drag(p, a, [t[0] - 20, t[1]], 14); await wait(500); const q = await centre(p, '#post'); await p.mouse.click(q[0], q[1]); await wait(1800); },
+  ] },
+  'bloom-under-type': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .36, H * .46); await p.mouse.down(); await wait(750); await p.mouse.up(); await wait(250); },
+    async (p) => { await p.mouse.move(W * .7, H * .64); await p.mouse.down(); await wait(500); await p.mouse.move(W * .62, H * .3, { steps: 20 }); await wait(400); await p.mouse.up(); await wait(250); },
+    async (p) => { await p.mouse.move(W * .5, H * .5); await wheel(p, 200, { steps: 4 }); await wait(1000); },
+  ] },
+  'sing-along-subtitles': { first: 1500, acts: [
+    async (p) => { await p.mouse.move(W * .5, H * .5); await wheel(p, 130, { steps: 2 }); await wait(1000); },
+    async (p) => { await p.mouse.move(W * .7, H * .35, { steps: 10 }); await wheel(p, 460, { steps: 5 }); await wait(1300); },
+    async (p) => { const b = await centre(p, '#next'); await p.mouse.click(b[0], b[1]); await wait(500); await p.mouse.click(b[0], b[1]); await wait(1300); await p.mouse.move(W * .3, H * .6, { steps: 10 }); await wheel(p, 100, { steps: 1 }); await wait(1000); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

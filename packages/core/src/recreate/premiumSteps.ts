@@ -507,6 +507,27 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Press Space or click the bandstand to ring its bell, which swings and sends out rings; Sound on adds a soft loop made in code for each layer.',
     'Press a toggle again to stop its layer, or Clear mix to return to the still park.',
   ],
+  'keep-the-good-bits': [
+    'A ferry notice in a framed window, a numbered rail of three steps on the left and a blank postcard with a drawn ferry on the right.',
+    'Click words in the notice: each one turns sand-yellow and appears on the postcard straight away, in reading order.',
+    'Press Black out the rest: an ink bar slides over every other word, line by line, until only your words stand out.',
+    'Press Move to the word bank: the kept words fly into tiles; drag them into a new order, drop one or add a comma, dash or full stop.',
+    'Press Post it: the card flips to its back and a postmark with today\'s date thumps onto the stamp.',
+  ],
+  'bloom-under-type': [
+    'A frost-white poster with the festival name and dates in giant condensed capitals in three staggered rows.',
+    'Press and hold anywhere: deep blue ink blooms from that point, growing with fingers and a pale wash only while you hold.',
+    'Letters over the ink turn white and the small text inverts, so everything stays readable; drag while holding to lead the ink.',
+    'Hold in more places and the blooms merge; scroll down and the ink drains back to nothing.',
+    'Press Plain for calm black type on white, or Hush to switch a low hum on.',
+  ],
+  'sing-along-subtitles': [
+    'A grainy dusk TV screen with soft orbs, a big lettered title and two subtitle lines at the bottom, English over Spanish.',
+    'Scroll: the English line fills with pink word by word, tied to the scroll, while a yellow ball hops over each word.',
+    'Keep scrolling: once a line is full the pair swaps for the next one, and the tape counter and tracking band roll on.',
+    'Scroll back to unfill the line, or press Next and Previous (or the arrow keys) to step a whole line.',
+    'Move the pointer and the orbs lean toward it; switch the mic on for a chime each time a line completes.',
+  ],
 };
 
 /** How many still frames each piece has. */
