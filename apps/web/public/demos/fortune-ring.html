@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fortune ring · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:var(--v-bg,#fbf7ef);color:var(--v-fg,#211a15);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.nav{position:fixed;left:0;right:0;top:44px;height:44px;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 clamp(16px,3vw,40px);border-top:1px solid currentColor;border-bottom:1px solid currentColor;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;pointer-events:none;background:var(--v-bg,#fbf7ef)}
+.nav .brand{font:italic 400 22px/1 Fraunces,serif;letter-spacing:-.01em;text-transform:none}
+.nav .mid{display:flex;gap:clamp(14px,2.4vw,34px)}
+.nav .end{justify-self:end}
+.wrap{position:fixed;left:0;right:0;top:88px;bottom:0;display:grid;grid-template-columns:1fr 1fr}
+.left{position:relative;overflow:hidden;border-right:1px solid currentColor}
+#still{position:absolute;inset:0;width:100%;height:100%}
+.lcap{position:absolute;left:clamp(18px,3.4vw,52px);top:clamp(22px,4.4vh,44px);color:#fff8ee;pointer-events:none}
+.lcap p{margin:0;opacity:.86}
+.lcap p{order:2}.lcap{display:flex;flex-direction:column-reverse;gap:14px}.lcap h1{margin:0;font:400 clamp(38px,5.4vw,92px)/.9 Fraunces,serif;letter-spacing:-.04em;color:#fff8ee!important}
+.lcap h1 em{font-style:italic;color:#fff8ee!important}
+.right{position:relative;overflow:hidden}
+.kicker{position:absolute;left:clamp(16px,2.6vw,36px);top:clamp(16px,2.6vh,28px);margin:0;opacity:.7}
+.blend{position:absolute;right:clamp(16px,2.6vw,36px);top:clamp(16px,2.6vh,28px);margin:0;text-align:right;opacity:.7}
+#ring{position:absolute;left:50%;top:47%;width:min(84%,calc(100vh - 230px));aspect-ratio:1/1;transform:translate(-50%,-50%);overflow:visible;cursor:grab;touch-action:none}
+body.grab #ring{cursor:grabbing}
+.foot{position:absolute;left:clamp(16px,2.6vw,36px);right:clamp(16px,2.6vw,36px);bottom:clamp(56px,9vh,84px);display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#num{font:400 clamp(30px,3vw,46px)/1 Fraunces,serif;letter-spacing:-.03em}
+#num small{display:block;margin-top:6px;font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.65}
+#again{pointer-events:auto;display:inline-flex;align-items:center;gap:12px;padding:10px 10px 10px 20px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:500 15px/1 'Inter Tight',sans-serif;cursor:pointer;transition:background .25s,color .25s}
+#again i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc,#b8532d);color:var(--v-bg,#fbf7ef);font-style:normal;font-size:18px;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+#again:hover{background:var(--v-fg,#211a15);color:var(--v-bg,#fbf7ef)}
+#again:focus-visible{outline:2px solid var(--acc,#b8532d);outline-offset:3px}
+.chrome{color:inherit;opacity:.62}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:760px){.wrap{grid-template-columns:1fr;grid-template-rows:36% 64%}.left{border-right:0;border-bottom:1px solid currentColor}.nav .mid{display:none}#ring{width:min(86%,calc(64vh - 150px))}.lcap h1{font-size:34px}.lcap{top:14px}}
+</style>
+</head>
+<body data-credit-site="Beepy Bella" data-credit-url="https://beepybella.world/" data-hint="Press Steep again, or drag the ring" data-tone="light" data-v-ownbg>
+<div class="nav"><span class="brand" data-v="brand">Lorem Tea House</span><span class="mid"><span>Blends</span><span>Teaware</span><span>Visit</span></span><span class="end">Bag (0)</span></div>
+<div class="wrap">
+  <section class="left" aria-label="A painted still life of a tea tin and a cup">
+    <canvas id="still" data-v-keep aria-hidden="true"></canvas>
+    <div class="lcap"><p class="mono" id="tin">Blend No. 01</p><h1 data-v="h1">Steeped<br><em>slowly.</em></h1></div>
+  </section>
+  <section class="right">
+    <p class="mono kicker">Today's cup says</p>
+    <p class="mono blend" id="blend">Ember oolong<br>3 min · 90°</p>
+    <svg id="ring" viewBox="-500 -500 1000 1000" role="img" aria-label="A cup of tea seen from above, with a sentence written around it"></svg>
+    <div class="foot"><span id="num">01<small>of 08 cups</small></span><button id="again" type="button">Steep again <i aria-hidden="true">↻</i></button></div>
+  </section>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(51) Fortune ring</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/fortune-ring.js"></script>
+</body>
+</html>
