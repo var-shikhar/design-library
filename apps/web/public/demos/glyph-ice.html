@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glyph ice · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#9ea5b3;color:#141a26;overflow:hidden;touch-action:none;cursor:crosshair}
+#ice{position:fixed;inset:0;width:100%;height:100%}
+.info{position:fixed;left:clamp(18px,4vw,56px);top:clamp(58px,10vh,96px);z-index:3;pointer-events:none;max-width:min(40vw,460px)}
+.info h1{margin:0;font:400 clamp(30px,4vw,62px)/.98 'Instrument Serif',serif;letter-spacing:-.015em}
+.info h1 em{color:var(--v-acc,#ff6a2b)}
+.info p{margin:14px 0 0;max-width:34ch;font:400 clamp(13px,1.1vw,15px)/1.45 'Inter Tight',sans-serif;opacity:.78}
+#meta{position:fixed;left:clamp(18px,4vw,56px);bottom:clamp(62px,10vh,96px);z-index:3;pointer-events:none;font:500 12px/1.7 'Space Grotesk',monospace;letter-spacing:.08em;white-space:pre}
+#meta b{font-weight:500;color:var(--v-acc,#c8431a)}
+#bar{display:block;letter-spacing:.18em}
+.chrome{color:#2b3344}
+@media (max-width:700px){.info{max-width:84vw}.info p{display:none}}
+</style>
+</head>
+<body data-credit-site="Igloo Inc." data-credit-url="https://igloo.inc/" data-hint="Drag or scroll to turn the block, point to thaw it, click to swap" data-tone="light" data-v-ownbg>
+<canvas id="ice" data-v-keep aria-hidden="true"></canvas>
+<div class="info"><p class="mono">Lorem Labs · cold storage</p><h1 data-v="h1">Frozen in type,<br><em>thawed by hand.</em></h1><p>A block of ice drawn only with characters. Your pointer is the warmth: wipe it across the block to see what is kept inside.</p></div>
+<div id="meta"><span id="what">INSIDE  <b>TORUS · NO. 01</b></span>
+<span id="bar"></span></div>
+<div class="chrome mono">
+  <div class="row"><span data-v="brand">Lorem Labs</span><span>Portfolio · Thesis · Contact</span></div>
+  <div class="row"><span>(41) Glyph ice</span><span>Point to thaw, click to swap</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/glyph-ice.js"></script>
+</body>
+</html>

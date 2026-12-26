@@ -232,6 +232,24 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Slow down: the row on the reading line opens into its picture again and "Read" lights up.',
     'Drag, use the arrow keys or click a row to bring it to the reading line.',
   ],
+  'motion-presets': [
+    'A column of big preset names sits on the left with one on the reading line, and twelve poster cards ride a ring on the right.',
+    'Scroll down: the list rolls up to the next name and the cards fly, one after another, into its formation.',
+    'Keep scrolling inside a preset and the formation moves with you: the ring turns, the wave travels, the dominoes tip.',
+    'Move the pointer to tilt the whole set, or click a name to jump straight to that preset.',
+  ],
+  'versus-split': [
+    'A picture card is cut on a diagonal: most of it shows an evening of chores, with a round VS seal on the cut.',
+    'Drag the seal or scroll: the cut slides across and the day off in the garden takes over the picture, with the sun climbing.',
+    'As the cut passes each point, a chore on the list beside it ticks off and is crossed out, and the clock in the picture winds back.',
+    'The hours-back number rolls up and the round sticker turns as you go; drag back to bring the chores back.',
+  ],
+  'glyph-ice': [
+    'A block of ice made only of characters sits on a cold grey field, with a warm object faint inside it.',
+    'Drag or scroll: the block turns and every character is drawn again for the new angle.',
+    'Move the pointer across the block: the ice thins where you pass and the object inside shows through clearly, and the thaw bar fills.',
+    'Click: the object changes and the block freezes over again.',
+  ],
 };
 
 /** How many still frames each piece has. */
