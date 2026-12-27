@@ -198,13 +198,81 @@
       else ans.innerHTML = 'For most tribunal claims the usual limit would be <b>' + fmt(lim) + '</b> (three months less one day). We will confirm your exact limit on the call.';
     });
 
-    var sent = $('#sent');
+    // the call window: the next five working days (no weekends; Christmas, Boxing Day and New Year's Day are off,
+    // and when one falls on a weekend the next free weekday is off instead, as with bank holidays)
+    var daysEl = $('#days'), DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var off = {}, key = function (x) { return x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate(); };
+    [new Date().getFullYear(), new Date().getFullYear() + 1].forEach(function (y) {
+      [[y, 0, 1], [y, 11, 25], [y, 11, 26]].forEach(function (h) {
+        var x = new Date(h[0], h[1], h[2], 12);
+        while (x.getDay() === 0 || x.getDay() === 6 || off[key(x)]) x.setDate(x.getDate() + 1);
+        off[key(x)] = true;
+      });
+    });
+    var d = new Date(); d.setHours(12, 0, 0, 0);
+    for (var made = 0; made < 5;) {
+      d.setDate(d.getDate() + 1);
+      var wd = d.getDay();
+      if (wd === 0 || wd === 6 || off[key(d)]) continue;
+      var lab = document.createElement('label'), inp = document.createElement('input'), sp = document.createElement('span');
+      inp.type = 'radio'; inp.name = 'day'; inp.value = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      sp.innerHTML = DAYN[wd] + ' <small>' + d.getDate() + ' ' + MON[d.getMonth()] + '</small>';
+      lab.appendChild(inp); lab.appendChild(sp); daysEl.appendChild(lab); made++;
+    }
+
+    var err = $('#book-err'), review = $('#review'), done = $('#done'), rlist = $('#review-list'), urgent = $('#review-urgent');
+    var val = function (n) { var el = form.elements[n]; return el ? (el.value || '').trim() : ''; };
+    var picked = function (n) { var el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; };
+    var show = function (el) { [form, review, done].forEach(function (x) { x.hidden = x !== el; }); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start' }); };
+    var row = function (k, v) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; rlist.appendChild(dt); rlist.appendChild(dd); };
+    var SIDES = { employee: 'I work for someone', employer: 'I run a business', other: 'Something else' };
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      err.hidden = true;
       var bad = $$('[required]', form).filter(function (f) { return !f.checkValidity(); });
-      if (bad.length) { form.reportValidity(); bad[0].focus(); return; }
-      sent.hidden = false;
-      sent.textContent = 'Thank you. This is a sample site, so nothing was sent. On a real site you would now get an email, and a call within two working days.';
+      if (bad.length) {
+        var f0 = bad[0], lbl = form.querySelector('label[for="' + f0.id + '"]').textContent.toLowerCase().replace(/^your /, '');
+        err.textContent = f0.value ? 'Please check your ' + lbl + ': it does not look complete.' : 'Please add your ' + lbl + ', so we can reach you.';
+        err.hidden = false; f0.focus(); return;
+      }
+      if (!picked('day')) { err.textContent = 'Please choose a day for the call.'; err.hidden = false; daysEl.querySelector('input').focus(); return; }
+      rlist.textContent = '';
+      row('Side', SIDES[picked('side')]);
+      row('About', val('topic'));
+      if (val('date')) row('When it happened', new Date(val('date') + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
+      row('Call', picked('how') + ', ' + picked('day') + ', ' + picked('slot'));
+      row('With', whoSel.value ? whoSel.options[whoSel.selectedIndex].text : 'Whoever is free first');
+      row('Name', val('name')); row('Phone', val('phone')); row('Email', val('email'));
+      if (val('note')) row('Your note', val('note').length > 160 ? val('note').slice(0, 157) + '...' : val('note'));
+      var close = !ans.hidden && /same working day/.test(ans.textContent);
+      urgent.hidden = !close;
+      if (close) urgent.innerHTML = 'Your time limit is close, so <b>we will call you today</b> as well as at the time you chose.';
+      show(review);
+    });
+    $('#change').addEventListener('click', function () { show(form); form.elements.name.focus({ preventScroll: true }); });
+    $('#confirm').addEventListener('click', function () {
+      var who = whoSel.value ? whoSel.options[whoSel.selectedIndex].text.split(' ')[0] : 'A solicitor';
+      $('#done-when').textContent = picked('day') + ', ' + picked('slot');
+      $('#done-ref').textContent = 'LR-' + String(Date.now()).slice(-5);
+      $('#done-day').textContent = picked('day').split(' ')[0];
+      $('#done-call').textContent = who + ' ' + (picked('how') === 'Video' ? 'emails you a video link and joins' : 'calls ' + val('phone')) + ' some time from ' + picked('slot') + '.';
+      show(done);
+    });
+    $('#again').addEventListener('click', function () { form.reset(); ans.hidden = true; show(form); form.elements.name.focus({ preventScroll: true }); });
+  }
+
+  // ---- insights: the Briefing by email (a sample: nothing is sent or stored)
+  var news = $('#news');
+  if (news) {
+    var nOk = $('#news-ok'), nErr = $('#news-err');
+    news.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = news.elements.email;
+      nErr.hidden = true;
+      if (!em.value.trim() || !em.checkValidity()) { nErr.textContent = em.value.trim() ? 'That email address does not look complete.' : 'Please add your email address.'; nErr.hidden = false; em.focus(); return; }
+      var which = news.querySelector('input[name="nside"]:checked').value;
+      nOk.textContent = 'Thank you. You would get ' + which + ' on the first Friday of each month, with a link to stop in every email. This is a sample site, so nothing was sent and your address was not kept.';
+      nOk.hidden = false; news.querySelector('button').disabled = true; nOk.focus();
     });
   }
 

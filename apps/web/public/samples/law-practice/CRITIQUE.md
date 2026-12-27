@@ -18,3 +18,24 @@ Read as a demanding senior designer after the first build, page by page at 1440 
 14. **Motion.** Only answers: a tab swap, a re-flowing grid, a sliding sort, an unfolding note, a drawn route, and rules that draw only if they first enter by scrolling. Two shots 2 s apart are identical on every page; reduced motion shows end states.
 15. **Still generic.** Pill chips and bordered tiles are familiar controls. *Kept:* a calm legal site should not invent new controls; the margin-note grid, the townhouse drawing and the Briefing carry the character.
 16. **Visiting us breaks the margin grid** (its label sits in the left column, not the margin). *Kept:* the plan needs the width.
+
+## Completeness check (Dec 27)
+
+Audited against what a real employment law firm's site needs, page by page.
+
+**Missing before:**
+- No privacy and cookies page, no terms of business, no complaints procedure and no 404 page.
+- Booking had no day or time choice and no summary: one click showed a one-line "nothing was sent".
+- No way to get the Briefing by email, though the firm writes a newsletter.
+- Footer differed between pages (the contact page had no logo), had no email, no legal links, no access link and no social link.
+- No favicon and no Open Graph title or description on any page.
+- The visiting-us section had no anchor, so nothing could link to the access details.
+
+**Added:**
+- `privacy.html` (who looks after data, what is collected, why, how long, who sees it, rights, cookies: none set, social media: no real account), `terms.html` (free call, fees and paying, moving or cancelling, the 14-day right to cancel, ending the work, your file, complaints in three steps), `404.html` (five places most people want, in the site's style). Both reading pages use the margin grid with a contents list.
+- A three-step booking: details plus phone or video, one of the next five working days (weekends, Christmas, Boxing Day and New Year's Day skipped, with weekday substitutes) and a three-hour window; a summary to check or change, with a same-day note when the time limit is close; a confirmation with a reference, the call window, what happens next, how to move it and the sample notice. Inline errors for a missing name, phone, email or day, and a malformed email.
+- A monthly Briefing sign-up on the insights page (notes for employees, employers or both) with its own confirmation.
+- One footer on all nine pages: address, phone, email, hours, interpreters, the six pages, privacy, terms, complaints, visiting and access, LinkedIn (leads to the sample note), design credits and a line where a real firm names its regulator. The current page is underlined in the footer too.
+- Favicon (the linden leaf as an inline SVG), Open Graph title and description, and theme colour on every page.
+
+**Checked:** link checker on all nine pages (no dead links, no `href="#"`), both forms run to their confirmations at 1440 and 390 px, no console errors, no outside requests, no sideways scroll.
