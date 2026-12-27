@@ -19,6 +19,13 @@
   "type": "Space Grotesk (plain, slightly technical, like building signage) for headings, signs, names and prices; Inter Tight for reading. Scale 1.25 from 17px. One petrol-teal accent for actions; three floor colours (sunflower G, mint 1, periwinkle 2) used only as small floor badges, edges and the floor line.",
   "sections": [
     {
+      "name": "Every page: motion layer",
+      "purpose": "Calm means restrained motion, not none: every page answers scroll, pointer or tap quietly.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css: hairlines draw, the needs list, clinic blocks, price groups, insurers, visit steps, questions and services settle a few pixels, the record card comes into focus, the price column turns over quietly when the payer switch is tapped, choice cards lift under a finger or pointer, and long pages (treatments, privacy, terms) carry a teal reading line, the legal index marking the part being read. Anything on screen at load stays finished; reduced motion shows every end state."
+    },
+    {
       "name": "Header (every page)",
       "purpose": "A facts strip with today's opening hours and the phone number, then the name, five pages and one booking button.",
       "piece": null,

@@ -49,6 +49,7 @@ export const SITE_ESSENTIALS: SiteChecklistGroup[] = [
   { group: 'Phone, keyboard, motion', items: [
     'Works at 390px with no sideways scroll; tap targets at least 44px; the main action in thumb reach.',
     'Everything works with the keyboard, with a visible focus; with `prefers-reduced-motion` every moving piece shows its end state.',
+    'Every page has a quiet motion layer that answers scroll, pointer or tap (calm means restrained motion, not none: rules that draw, blocks that settle, a reading line on long pages); nothing plays on load and nothing stays hidden if the script fails.',
   ] },
 ];
 

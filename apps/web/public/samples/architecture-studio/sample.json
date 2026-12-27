@@ -5,7 +5,7 @@
   "business": "A made-up six-person architecture and interiors practice in a riverside town (Harwick) designing new houses, extensions, conversions, interiors and the odd small public building, with a fixed-fee feasibility study as the first paid step.",
   "visitor_goal": "See the quality of the work, understand how a commission runs and what it costs to start, then send a short note or visit the studio.",
   "motion_level": "calm",
-  "why_this_level": "An architect sells judgement, proportion and restraint, so the site itself has to show them: an editorial page on a strong twelve-column grid, a big serif, generous white space and real drawings do the work that effects do elsewhere. Nothing moves on load or on scroll. The only motion answers a click or a key: project plates resize when you choose another project, a stage lights when you fill in the field it needs, and a small menu opens on the footer mark.",
+  "why_this_level": "An architect sells judgement, proportion and restraint, so the site itself has to show them: an editorial page on a strong twelve-column grid, a big serif, generous white space and real drawings do the work that effects do elsewhere. Nothing moves on load and nothing is decorative. On scroll only ink rules draw across once and text blocks settle a few pixels, because calm means restrained motion, not none. The larger motion answers a click or a key: project plates resize when you choose another project, a stage lights when you fill in the field it needs, and a small menu opens on the footer mark.",
   "palette": [
     "#f2f1ec",
     "#e8e6df",
@@ -16,6 +16,13 @@
   ],
   "type": "Instrument Serif (a narrow, editorial display serif) for headlines, names and fees; Inter Tight for reading text; Space Grotesk in small capitals for drawing-style labels, numbers and levels.",
   "sections": [
+    {
+      "name": "Every page: the quietest motion layer",
+      "purpose": "Restraint without stillness: ink rules and text blocks answer the scroll once, so the pages feel drawn rather than printed.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css: on Practice, Fees and the reading pages ink rules draw across once and blocks settle 8px in under half a second; privacy and terms carry a one-pixel oxide reading line and contents that mark the part being read. No parallax, no scroll capture, nothing on load; reduced motion shows every end state."
+    },
     {
       "name": "Header",
       "purpose": "The studio's name and four words of navigation, with Start a project always in reach.",
@@ -90,7 +97,7 @@
     }
   ],
   "avoid": [
-    "Motion that plays on load or on scroll (parallax, reveals, scroll hijacking): restraint is the product, and moving pages read as a template.",
+    "Motion that plays on load, parallax, big scroll reveals or scroll hijacking: restraint is the product, and moving pages read as a template. Only rules that draw and blocks that settle a few pixels answer the scroll.",
     "Full-bleed stock photo sliders or carousels that hide the projects' facts; show the work with place, year, size and cost beside it.",
     "Hiding fees until a call; a small practice wins trust by saying what the first paid step costs.",
     "Many colours or heavy shadows: one ink, one paper and one accent keep drawings and type in charge.",

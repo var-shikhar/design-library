@@ -19,6 +19,13 @@
   "type": "Instrument Serif for headings, names and prices, with its italic in mulberry for the one warm word in a heading; Inter Tight for reading text (17px, scale 1.333); Space Grotesk in small spaced capitals for labels, times and durations.",
   "sections": [
     {
+      "name": "Every page: motion layer",
+      "purpose": "Give every page some life that answers the visitor, warmer than a calm site but never playing by itself.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css: section heads rise, the service list, names, quotes and booking steps settle in turn, the colour swatches grow up like arches, hairlines draw, prices and the review score count once, the hero drawing and stylist portraits lean toward the pointer or a tap and drift a little with the scroll, service names slide under a pointer or tap; the policy pages get a reading line and contents that mark the part being read. Anything on screen at load stays finished; reduced motion shows every end state."
+    },
+    {
       "name": "Header (all pages)",
       "purpose": "The salon's name, four pages and Book an appointment always in reach; the current page is marked.",
       "piece": null,
@@ -149,7 +156,7 @@
   ],
   "avoid": [
     "Stock photos of models and before/after sliders: they make every salon look the same; one drawing style (back views for colour, faceless front views for stylists) keeps the site its own and borrows nobody's face.",
-    "Motion on load or on scroll (reveals, parallax, auto-playing carousels): a salon should feel calm and cared for; motion only where the visitor acts.",
+    "Motion on load, scroll hijacking or auto-playing carousels: a salon should feel calm and cared for, so motion answers the visitor (a scroll reveal, a drawing that leans toward the pointer, a tap) and settles when they stop.",
     "Hiding prices behind 'from' with no level or asking people to call for a price; show the price at each level and the time it takes.",
     "A second loud accent or gradients: oat, espresso and one mulberry accent keep the drawings and the colour work in charge.",
     "A long account sign-up before booking: choose service, who, day and time, then name and mobile.",

@@ -19,6 +19,13 @@
   "type": "Space Grotesk (architectural, slightly technical) for headings, names, times and labels; Inter Tight for reading text and talk titles. Terracotta 'sun' accent; four muted strand colours only as small marks.",
   "sections": [
     {
+      "name": "Every page: quiet motion layer",
+      "purpose": "Calm means restrained motion, not none: the plain parts and the inner pages answer scroll quietly too.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css beside the pieces: tickets and the venue settle on the home page; questions, travel cards, hotel rows and access notes settle on the inner pages, travel cards lift under a pointer or tap, the reading pages carry a rust reading line, the 404 drawing leans toward the pointer. Anything on screen at load stays finished; reduced motion shows every end state."
+    },
+    {
       "name": "Header",
       "purpose": "Name, links to the sections and pages with the current page marked, and one main action (Get a ticket).",
       "piece": null,

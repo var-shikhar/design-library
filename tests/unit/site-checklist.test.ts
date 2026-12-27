@@ -32,3 +32,12 @@ test('the design skill has the completeness step before the critique, with every
   for (const want of ['href="#"', 'confirmation', '404', 'privacy', 'meta description', 'skip link', 'https://x.test/api/v1/premium/site-checklist']) assert.ok(step.includes(want), want);
   for (const f of SITE_FIELDS) assert.ok(step.includes(`(\`${f.id}\`)`), f.id);
 });
+
+test('the design skill teaches that calm means restrained motion, not none, with calm examples and the critique line', () => {
+  const md = premiumDesignSkillMarkdown({ origin: 'https://x.test' });
+  const step = md.slice(md.indexOf('## 2. '), md.indexOf('## 3. '));
+  assert.ok(step.includes('Calm means restrained motion, not none'), 'the lesson sits in the motion step');
+  for (const want of ['Every page of every site', 'rule draws across', 'counts up once', 'reading line', 'lifts a few pixels', 'glide']) assert.ok(step.includes(want), want);
+  const critique = md.slice(md.indexOf('## 9. '), md.indexOf('## 10. '));
+  assert.match(critique, /\*\*Motion:\*\*[^\n]*calm means restrained motion, not none/);
+});

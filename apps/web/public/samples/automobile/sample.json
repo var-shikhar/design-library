@@ -16,6 +16,13 @@
   "type": "Syne extra-bold (wide, engineered) for display and big numbers, Inter Tight for reading text, Space Grotesk in small caps for spec labels.",
   "sections": [
     {
+      "name": "Every page: motion layer",
+      "purpose": "A restrained layer for the plain parts, so the opening stays the show.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css beside the pieces: the four figures count once and the spec rows settle, the test-drive band rises; on the inner pages headings, cards, studios, steps and questions come up a little, cards lift under a pointer or tap, the 404 car leans toward the pointer, the legal pages carry a signal-orange reading line and contents that mark the part being read. Anything on screen at load stays finished; reduced motion shows every end state."
+    },
+    {
       "name": "Header (all pages)",
       "purpose": "Brand mark, the five pages and the test-drive button always in reach; the current page is marked.",
       "piece": null,
@@ -46,7 +53,7 @@
       "purpose": "Give the numbers people compare: acceleration, range, charging, power.",
       "piece": null,
       "patterns": [],
-      "how": "Plain on purpose: four big figures and a short table, nothing moving, so the numbers can be read and compared at once. Price and warranty rows were added, with links to Range and charging and Build and price."
+      "how": "Plain on purpose: four big figures and a short table, so the numbers can be read and compared at once; the figures count up once and the rows settle the first time they scroll into view, and nothing else moves. Price and warranty rows were added, with links to Range and charging and Build and price."
     },
     {
       "name": "Engineering",

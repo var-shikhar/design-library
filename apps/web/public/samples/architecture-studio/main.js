@@ -1,4 +1,4 @@
-// Kerne Hollis (sample site). Still on purpose: nothing moves by itself and nothing reveals on scroll. Motion only
+// Kerne Hollis (sample site). Quiet on purpose: nothing moves by itself; on scroll only rules draw and blocks settle (motion.js). Larger motion only
 // answers the visitor's own click, tap or keys. Three library pieces are used, each altered: Focus ladder (Work),
 // What happens next (Start a project) and Press-kit mark (footer). Our own code, words and drawings.
 (function () {

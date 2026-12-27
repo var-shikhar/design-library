@@ -19,6 +19,13 @@
   "type": "Syne 700 for headings in sentence case (wide and friendly, a modern coffee-bar voice), Inter Tight for reading text and dish names, Space Grotesk for small uppercase labels, times and prices. Scale 1.333 from 17px.",
   "sections": [
     {
+      "name": "Every page: motion layer",
+      "purpose": "Give every page some warmth that answers the visitor: drawings, menu items and bags that move only when scrolled, pointed at or tapped.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css: the oven line draws and its bakes settle in turn, menu items, bean rows, boxes and events settle, the drawings unveil, drift with the scroll and lean toward the pointer or a tap, bags tip and boxes nudge under a pointer, tap or focus, the bake facts and box prices count once; the policy pages get a reading line. Anything on screen at load stays finished; reduced motion shows every end state."
+    },
+    {
       "name": "Header (every page)",
       "purpose": "Name, five page links with the current page marked, and an open-now chip that answers 'are you open?'.",
       "piece": null,
