@@ -1,0 +1,22 @@
+/* The motion layer's states. Nothing here hides anything until motion.js has run and put .m-js on <html>;
+   with prefers-reduced-motion the script never runs, so every block shows its finished state. */
+html.m-js .m-pending{opacity:0}
+html.m-js .m-pending[data-m="line"]{opacity:1;scale:0 1}
+.m-rel{position:relative}
+.m-rule{border-top-color:transparent !important}
+.m-rule::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--m-bw, 1px));height:var(--m-bw, 1px);background:var(--m-bc);transform-origin:0 50%;transition:transform var(--m-draw-ms, 900ms) cubic-bezier(.6,0,.2,1) var(--m-delay, 0ms);pointer-events:none}
+.m-rule.m-undrawn::before{transform:scaleX(0)}
+.m-read{position:fixed;left:0;top:0;width:100%;height:2px;background:var(--m-accent, currentColor);transform-origin:0 50%;scale:0 1;z-index:1000;pointer-events:none}
+@media (hover:hover){.m-lift:hover{translate:0 var(--m-lift, -4px)}}
+.m-lift:focus-visible,.m-lift:focus-within{translate:0 var(--m-lift, -4px)}
+.m-lift:active{translate:0 calc(var(--m-lift, -4px) / 2)}
+@media (hover:hover){.m-nudge:hover{translate:6px 0}}
+.m-nudge:focus-visible,.m-nudge:active{translate:6px 0}
+@media (prefers-reduced-motion:reduce){html.m-js .m-pending{opacity:1}.m-rule.m-undrawn::before{transform:none}.m-lift:hover,.m-lift:focus-within,.m-lift:active,.m-nudge:hover,.m-nudge:focus-visible,.m-nudge:active{translate:none}}
+/* Fennick Corner: green reading line; bags tip and boxes nudge under a pointer, a tap or keyboard focus */
+:root{--m-accent:var(--accent);--m-lift:-5px}
+.bean .bag,.box .art{transition:rotate .4s cubic-bezier(.3,1.6,.5,1),translate .4s cubic-bezier(.3,1.6,.5,1)}
+.bean:active .bag,.bean:focus-within .bag{rotate:-7deg;translate:0 -4px}
+.box:active .art,.box:focus-within .art{translate:4px -3px}
+@media (hover:hover){.bean:hover .bag{rotate:-7deg;translate:0 -4px}.box:hover .art{translate:4px -3px}}
+@media (prefers-reduced-motion:reduce){.bean .bag,.box .art{transition:none;rotate:none !important;translate:none !important}}

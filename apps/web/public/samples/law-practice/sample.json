@@ -133,6 +133,13 @@
       "piece": null,
       "patterns": [],
       "how": "A dark band with one sentence and the booking button (not on the contact page), then one plain dark footer on every page: address, phone, email and hours, the pages, legal and access links (privacy, terms, complaints, visiting), a LinkedIn link that leads to the sample note, design credits and a line for the regulator."
+    },
+    {
+      "name": "Every page: motion layer",
+      "purpose": "Calm means restrained motion, not none: every page answers scroll, pointer or tap quietly.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css: hairline rules draw from the left as you reach them, section heads, steps, fee rows, advice chapters and notes settle a few pixels, the three proof figures count once, the townhouse drawing drifts slightly with the scroll, people and side tiles lift under a pointer, focus or press, and long pages (advice, insights, privacy, terms) carry a claret reading line with contents that mark the part being read. Anything on screen at load stays finished; reduced motion shows every end state."
     }
   ],
   "avoid": [
