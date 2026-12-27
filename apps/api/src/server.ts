@@ -47,6 +47,7 @@ import { findPremiumSamples, premiumSampleById, premiumSamples, premiumSamplesDi
 import { agentGuideMarkdown, llmsTxtShort } from '#core/recreate/premiumAgentGuide.ts';
 import { premiumDesignSkillFile, premiumDesignSkillMarkdown } from '#core/recreate/premiumDesignSkill.ts';
 import { premiumSectionGuideMarkdown } from '#core/recreate/premiumSection.ts';
+import { findSiteField, SITE_FIELDS, siteChecklistJson, siteChecklistMarkdown } from '#core/recreate/premiumSiteChecklist.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
 /**
@@ -371,6 +372,18 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   };
   app.get('/api/v1/premium/design-skill', sendDesignSkill);
   app.get('/design-skill.md', sendDesignSkill);
+  // What a complete site needs: the general checklist and the pages and essentials per field. Markdown by default,
+  // ?field=<id or business word> for one field (404 when none fits), ?format=json for JSON.
+  app.get('/api/v1/premium/site-checklist', async (req, reply) => {
+    const query = q(req);
+    const field = typeof query.field === 'string' ? query.field.slice(0, 80) : '';
+    if (field && !findSiteField(field)) {
+      return reply.code(404).send({ error: { code: 'not_found', message: `No site checklist for the field "${field}".` }, fields: SITE_FIELDS.map(({ id, name }) => ({ id, name })) });
+    }
+    if (query.format === 'json') return siteChecklistJson({ field });
+    reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
+    return reply.send(siteChecklistMarkdown({ origin: `${req.protocol}://${req.host}`, field }));
+  });
   // Using a piece as a section, and where the shared files live: linked from every context bundle instead of repeated.
   app.get('/api/v1/premium/section-guide', async (req, reply) => {
     reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
@@ -585,6 +598,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       `1. [Premium catalogue](${origin}/api/v1/premium/catalogue): counts per type, motion level, section and pattern, every piece on one line, the sample sites and how to choose (?format=json for JSON; search_premium with catalogue true over MCP).`,
       `2. [Sample sites by industry](${origin}/api/v1/premium/samples): whole example sites (?industry=law); ${samples.length ? `${samples.length} now: ${samples.map((sm) => `${sm.industry} (${sm.motion_level})`).join(', ')}` : 'none yet'}. One with its sections: /api/v1/premium/samples/<id>.`,
       `3. [Agent guide](${origin}/agents.md): plain Markdown on searching, filters, paging, samples, using a piece as a section, MCP tools and curl examples.`,
+      `4. [Site checklist](${origin}/api/v1/premium/site-checklist): what a complete site needs before you finish (every page the field needs, no dead links, forms and bookings to a confirmation, legal and 404 pages); ?field=<id> for one field, ?format=json.`,
       '',
       `Match the motion to the business: ${motion.map((m) => `${m.id} (${m.count}) for ${m.suits.slice(0, 3).join(', ')}`).join('; ')}. A query naming the business ranks the fitting level first (e.g. ${origin}/api/v1/premium?need=website%20for%20a%20law%20firm); motion=calm|moderate|bold filters.`,
       '',
@@ -601,7 +615,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       `- [Copy for AI: one piece with its code](${origin}/api/v1/premium/record-wall/context): Markdown with how to use it as a section, the guide, motion level, patterns, what happens step by step, still frames, credit, looks and the page's own code. Use /api/v1/premium/<key>/context, or search_premium with key over MCP`,
       `- [Discover](${origin}/api/v1/discover?limit=20): live websites we link to but do not copy; add query=dark serif or motion=true. Point people to the link; never copy the site`,
       `- [Reference previews](${origin}/api/v1/previews?limit=5) and [chosen sections](${origin}/api/v1/sections?ids=SEG-0001): parts of whole pages inside a token budget`,
-      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_premium (design_skill, catalogue, need, type, section, pattern, motion, key, samples, industry), search_discover, search_design, get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, get_component_reference (a workspace's own components only)`,
+      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_premium (design_skill, site_checklist, catalogue, need, type, section, pattern, motion, key, samples, industry), search_discover, search_design, get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, get_component_reference (a workspace's own components only)`,
       '',
       ...(samples.length ? [`## Sample sites by industry (${samples.length})`, ...samples.map((sm) => `- [${sm.title}](${origin}${sm.url}): ${sm.industry}, ${sm.motion_level}. Visitor goal: ${sm.visitor_goal} Pieces: ${sm.pieces_used.join(', ') || 'none'}. Details: ${origin}/api/v1/premium/samples/${sm.id}`), ''] : []),
       `## Premium pieces (${PREMIUM_DEMOS.length}, each in ${PREMIUM_LOOKS.length + 1} looks with ?v=1..${PREMIUM_LOOKS.length})`,

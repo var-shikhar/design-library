@@ -2,7 +2,8 @@
  * The design skill: a practical method an agent follows to design a site with this library, in our own words.
  * Finding pieces is not designing. The owner's ask: anyone who connects through the API or MCP should also get
  * design thinking: start from what the site is meant for, build a theme before any section, choose few references,
- * alter each one to the brief instead of using it as it is, and critique the work before finishing.
+ * alter each one to the brief instead of using it as it is, make the site complete for its field (premiumSiteChecklist.ts),
+ * and critique the work before finishing.
  *
  * His rules, kept here: "A website should convey what it is meant for" (a pub can be glamorous, a legal site needs
  * few animations); Premium "isn't only about animation, it's more about the things which make aesthetically good
@@ -16,11 +17,12 @@
 import { PREMIUM_MOTION_LEVELS, premiumMotionIndex } from './premiumMotion.ts';
 import { premiumSamples } from './premiumSamples.ts';
 import { premiumFontFamilies } from './premiumAssets.ts';
+import { SITE_CHECKS, SITE_ESSENTIALS, SITE_FIELDS } from './premiumSiteChecklist.ts';
 
 export const DESIGN_SKILL_NAME = 'design-library-designer';
 export const DESIGN_SKILL_DESCRIPTION = 'Use when you design or build a website, landing page or page section from a brief with the Design Library (REST or MCP). '
   + 'It turns what the site is for into a motion level, a theme and a page plan, picks a few Premium references and alters them to the brief, '
-  + 'and ends with a designer\'s critique before you finish.';
+  + 'checks the site is complete for its field (every page, no dead links, forms and bookings that reach a confirmation), and ends with a designer\'s critique before you finish.';
 
 /** The skill as Markdown. `origin` makes every library link absolute. */
 export function premiumDesignSkillMarkdown(opts: { origin?: string } = {}): string {
@@ -32,7 +34,7 @@ export function premiumDesignSkillMarkdown(opts: { origin?: string } = {}): stri
   return [
     '# Design like a designer: the Design Library method',
     '',
-    'Finding a nice piece is not designing a site. This is the method to follow, step by step, whenever you build a website or a page from a brief with this library. Each step names the library calls that help. Do the steps in order; do not skip the critique.',
+    'Finding a nice piece is not designing a site. This is the method to follow, step by step, whenever you build a website or a page from a brief with this library. Each step names the library calls that help. Do the steps in order; do not skip the completeness check or the critique.',
     '',
     'Three rules sit above every step:',
     '',
@@ -40,7 +42,7 @@ export function premiumDesignSkillMarkdown(opts: { origin?: string } = {}): stri
     '- **Premium is not only animation.** It is what makes a site look good: a clear idea, a strong type pairing, a palette with one accent, generous space, real or drawn pictures with one art direction, and words that sound like the business.',
     '- **A top design is unique and attractive, with content placed where the mind expects it.** What the eye meets first, second and third is a decision, not an accident.',
     '',
-    'Library calls below are REST (no key needed to read). Over MCP use `search_premium`: `{"design_skill": true}` for this text, `{"catalogue": true}`, `{"samples": true, "industry": "<business>"}`, `{"need": "...", "motion": "...", "section": "..."}` and `{"key": "<piece>"}`.',
+    'Library calls below are REST (no key needed to read). Over MCP use `search_premium`: `{"design_skill": true}` for this text, `{"site_checklist": true, "industry": "<business>"}` for what a complete site needs, `{"catalogue": true}`, `{"samples": true, "industry": "<business>"}`, `{"need": "...", "motion": "...", "section": "..."}` and `{"key": "<piece>"}`.',
     '',
     '## 1. Read the brief for its purpose',
     '',
@@ -130,7 +132,23 @@ export function premiumDesignSkillMarkdown(opts: { origin?: string } = {}): stri
     '',
     `Every piece is a full-screen demo. Follow the section guide (\`GET ${api}/section-guide\`): a section with its own height, its own scroll progress instead of \`DEMO.vscroll\`, pointer events on the section, the demo chrome removed, and only the font rules you need from \`base.css\`. Keep the section fast on a phone: pause it off screen and prefer light pieces on mobile.`,
     '',
-    '## 8. Critique before you finish',
+    '## 8. Make it complete',
+    '',
+    'A business site is finished only when a visitor can do everything they came for, end to end. A few beautiful sections with dead links are a demo, not a site. Build every page the field needs and run the checks below before the critique.',
+    '',
+    ...SITE_ESSENTIALS.map((g) => `- **${g.group}:** ${g.items.join(' ')}`),
+    '',
+    'Pages and essentials by field (pick the closest; add what the brief needs):',
+    '',
+    ...SITE_FIELDS.map((f) => `- **${f.name}** (\`${f.id}\`): ${f.pages.join('; ')}. Essentials: ${f.essentials.join('; ')}.`),
+    '',
+    'Run these checks, fix what fails, and run them again:',
+    '',
+    ...SITE_CHECKS.map((c, i) => `${i + 1}. ${c}`),
+    '',
+    `Library: the same checklist, for one field: \`GET ${api}/site-checklist?field=<id or business word>\` (Markdown; \`?format=json\` for JSON); over MCP \`search_premium {"site_checklist": true, "industry": "<business>"}\`.`,
+    '',
+    '## 9. Critique before you finish',
     '',
     'Look at the page as a senior designer would, at desktop width and at 375px. Go through every line; for each "no", fix it, then go through the list again until every line is a yes.',
     '',
@@ -147,8 +165,9 @@ export function premiumDesignSkillMarkdown(opts: { origin?: string } = {}): stri
     '11. **Nothing generic:** no "AI slop": no purple-to-blue gradient hero, no row of three identical icon cards, no fade-up on every block, no glass panels everywhere, no stock 3D shapes, no empty slogans like "Elevate your experience". Every heading and picture could only belong to this business.',
     '12. **Content:** real-sounding facts, no lorem ipsum left, consistent names, prices, times and the action\'s wording.',
     '13. **Credit:** each piece used has its credit line in the footer.',
+    '14. **Complete:** every check in step 8 passes: every page the field needs, no dead links or `href="#"`, every form and booking reaches its confirmation, legal pages and the 404 page exist, every page has its own title and meta description.',
     '',
-    '## 9. Credit every piece in one line',
+    '## 10. Credit every piece in one line',
     '',
     'Every context bundle and search result carries `credit_line`: one short line naming where the idea came from, with its link, and that the piece is our own code. Put it in the page footer (for example under "Design credits"), one line per piece. Keep it even when you alter the piece heavily.',
     '',
