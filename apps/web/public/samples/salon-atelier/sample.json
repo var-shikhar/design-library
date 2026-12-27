@@ -23,7 +23,7 @@
       "purpose": "The salon's name, four pages and Book an appointment always in reach; the current page is marked.",
       "piece": null,
       "patterns": [],
-      "how": "Plain sticky bar with an arched-window mark (the oriel); the four links are muted and the current one is ink with a mulberry rule; one solid mulberry button for the main action, shortened to Book on narrow screens; a Menu button opens a full-width list on phones (Escape closes it)."
+      "how": "Plain sticky bar with an arched-window mark (the oriel); the four links are muted and the current one is ink with a mulberry rule; one solid mulberry button for the main action, shortened to Book on narrow screens; a Menu button opens a full-width list on phones (Escape closes it). Every page also has a favicon (the arch mark), Open Graph title and description, and a skip link."
     },
     {
       "name": "Home: opening",
@@ -110,6 +110,13 @@
       "how": "Altered from the library piece: a market town instead of a museum quarter; a drawn plan in the salon's oat, ink and mulberry (Station Road, Market Street, the market cross, the arch into Bellfounder's Yard, the car park on Tanner Street) hangs above a card of three distances; choosing a row opens its walking steps and draws the dotted route from that point to the green door, and pointing at a row fills its pin. The vignettes became one paragraph, and the address has a Copy button that selects the text where copying is blocked. On phones minor street names hide and the rest grow so they stay readable."
     },
     {
+      "name": "Visit: send us a message",
+      "purpose": "Let someone who is unsure what to book ask a stylist, with a reply promise.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain form card beside a short promise (a reply within one working day, phone for today): name, email or mobile, topic, message; it says what is missing beside each field and then shows what would happen, stating that this sample sent nothing."
+    },
+    {
       "name": "Visit: before your visit",
       "purpose": "Answer the worries people have first: patch test, lateness, cancelling, children, access, paying.",
       "piece": null,
@@ -117,11 +124,27 @@
       "how": "Plain disclosure list in serif questions; the first answer repeats the patch-test rule in the same words used on the price list."
     },
     {
+      "name": "Gift vouchers: choose, write, send",
+      "purpose": "Let someone buy a voucher for an amount or a named service, with a note, delivered by email or post on a chosen day.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain on purpose, in the same five-step pattern as booking: amount or service chips (or your own amount from £20 to £300), three card colours, the name and a 140-character note, email or posted card with a send date, then the buyer. The sticky summary shows a live voucher card in the chosen colour with the amount, name and note, and the total with postage. Continue to payment checks every field and then explains that a real salon would take a card payment next; this sample has no payment step. Questions about vouchers follow as a disclosure list."
+    },
+    {
+      "name": "Privacy, terms and 404",
+      "purpose": "Give the plain legal pages a salon needs and a friendly way back from a broken link.",
+      "piece": null,
+      "patterns": [],
+      "how": "Privacy and cookies, and Booking and cancellation terms (booking, patch tests, prices, moving and cancelling, wedding deposits, if you are not happy, gift vouchers, paying): a sticky contents list beside short serif-headed sections, a clear sample-text note, and tables where a list of periods reads better. The 404 page keeps the header and footer, shows an arch filled with a brunette-to-honey gradient and links to the four main pages."
+    },
+    {
       "name": "Closing action and footer (all pages)",
       "purpose": "End each page on the main action, then give contact details, hours, pages, design credits and the sample notice.",
       "piece": null,
       "patterns": [],
-      "how": "A large serif line with Book an appointment and Or a free colour consultation, then an espresso footer with address, hours, phone, email, page links, one credit line per piece used and the note that the business is made up."
+      "how": "A large serif line with Book an appointment and Or a free colour consultation, then an espresso footer with address, hours, phone, email and a message link, every page including gift vouchers, a legal row (privacy and cookies, booking and cancellation terms, social links that lead to the sample note because the salon has no real accounts), one credit line per piece used and the note that the business is made up."
     }
   ],
   "avoid": [
@@ -169,7 +192,22 @@
     {
       "file": "visit.html",
       "title": "Visit",
-      "purpose": "How to get here from the station, bus stop or car park on a drawn plan, the address, hours, access and questions before your visit."
+      "purpose": "How to get here from the station, bus stop or car park on a drawn plan, the address, hours, a message form, access and questions before your visit."
+    },
+    {
+      "file": "vouchers.html",
+      "title": "Gift vouchers",
+      "purpose": "Buy a voucher for an amount or a service, with a note on the card, sent by email or post on a chosen day; a live preview and the total stay in view."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy and cookies",
+      "purpose": "What the salon keeps (bookings, record cards, patch tests, messages, voucher records), why, for how long, who else sees it, and that the site sets no cookies."
+    },
+    {
+      "file": "terms.html",
+      "title": "Booking and cancellation terms",
+      "purpose": "Booking, patch tests, prices, moving and cancelling, wedding deposits, putting things right, gift vouchers and paying, in plain words."
     }
   ]
 }

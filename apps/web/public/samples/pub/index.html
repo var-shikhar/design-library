@@ -1,27 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Lamplighter · live music and quiz nights (sample site)</title>
-<meta name="description" content="A sample pub site from the design library: a made-up neighbourhood pub with live music and a quiz night.">
+<meta name="description" content="The Lamplighter, a made-up corner pub with live music, a Tuesday quiz and proper food, in a sample site from a design library.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Lamplighter · live music and quiz nights (sample site)">
+<meta property="og:description" content="The Lamplighter, a made-up corner pub with live music, a Tuesday quiz and proper food, in a sample site from a design library.">
+<meta name="theme-color" content="#120d0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120d0b'/%3E%3Cpath d='M16 4v3M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11zM12 28h8' fill='none' stroke='%23ffb547' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#whatson">Skip to what's on</a>
+<a class="skip" href="#main">Skip to the content</a>
 <p class="sample-bar">Sample site · The Lamplighter is a made-up pub, built to show which library designs suit a pub.</p>
 <header class="hdr">
-  <a class="logo" href="#top" aria-label="The Lamplighter, back to top">
+  <a class="logo" href="index.html" aria-current="page">
     <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4"/><path d="M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11z"/><path d="M12 28h8"/><path d="M14 16l2 3 2-3"/></svg>
     <span>The Lamplighter</span>
   </a>
-  <nav aria-label="Main">
-    <a href="#whatson">What's on</a><a href="#room">The room</a><a href="#food">Food</a><a href="#quiz">Quiz &amp; mic</a><a href="#find">Find us</a>
-  </nav>
-  <a class="btn btn-glow" href="#whatson">This week</a>
+  <nav id="nav" aria-label="Main"><a href="whats-on.html">What&rsquo;s on</a><a href="menu.html">Food &amp; drink</a><a href="hire.html">Private hire</a><a href="visit.html">Find us</a></nav>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="btn btn-glow" href="book.html"><span class="lg">Book a table</span><span class="sm" aria-hidden="true">Book</span></a>
 </header>
 
-<main>
+<main id="main">
   <!-- HERO · dot-matrix-reveal: the name is a sign made of bulbs -->
   <section class="hero" id="top" aria-labelledby="hero-h">
     <h1 id="hero-h" class="sr">The Lamplighter</h1>
@@ -29,9 +33,10 @@
       <canvas id="sign" aria-hidden="true"></canvas>
     </div>
     <div class="hero-copy wrap">
-      <p class="lede">A corner pub on Foundry Yard with a small stage, a big fire and a <em>quiz every Tuesday.</em> Live music Thursday to Saturday, open till late.</p>
+      <p class="lede">A corner pub on Foundry Yard with a small stage, a big fire and a <em>quiz every Tuesday.</em> Live music on Friday and Saturday, open mic on Thursday, open till late.</p>
       <div class="actions">
         <a class="btn btn-glow" href="#whatson">See what's on</a>
+        <a class="btn btn-line" href="book.html">Book a table</a>
         <button class="btn btn-line" type="button" id="flick">Flick the sign</button>
       </div>
     </div>
@@ -54,6 +59,7 @@
           <h2 id="wo-h">What's on <em>this week</em></h2>
           <div class="count"><button type="button" class="side" id="side" aria-label="Show next week">Side A · this week</button><b id="tapeTime">MON</b></div>
           <ol id="tracks" aria-label="Events this week"></ol>
+          <p class="wo-more"><a class="link" href="whats-on.html">Full listings and how each night works</a></p>
         </div>
       </div>
       <canvas id="meter" aria-hidden="true"></canvas>
@@ -91,6 +97,7 @@
         <li><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M14 46l8-30h16l8 30z"/><path d="M18 32h24"/><path d="M26 10c0 4 8 2 8 6"/></svg><h3>Sticky toffee pudding</h3><p>Toffee sauce, vanilla ice cream.</p><b>£7</b></li>
       </ul>
       <p class="note">Sunday roasts from 13:00. Tell us about allergies; there's always a vegetarian pie.</p>
+      <div class="actions food-more"><a class="btn btn-line" href="menu.html">See the full menu and drinks</a><a class="btn btn-glow" href="book.html">Book a table</a></div>
     </div>
   </section>
 
@@ -112,13 +119,17 @@
     </div>
   </section>
 
+  <section class="quiz-more" aria-label="Quiz and open mic details">
+    <div class="wrap actions"><a class="btn btn-line" href="whats-on.html#quiz-rules">Quiz rules</a><a class="btn btn-line" href="whats-on.html#mic-rules">Open mic sign-up</a><a class="btn btn-glow" href="book.html?night=tue&amp;wk=0">Book a quiz table</a></div>
+  </section>
+
   <!-- FIND US · plain -->
   <section class="find" id="find" aria-labelledby="find-h">
     <div class="wrap find-grid">
       <div>
         <p class="eyebrow">Find us</p>
         <h2 id="find-h">Look for the sign on the corner.</h2>
-        <address><b>The Lamplighter</b><br>3 Foundry Yard, Northgate<br>Five minutes from Northgate station; bus 12 stops outside.</address>
+        <address><b>The Lamplighter</b><br>3 Foundry Yard, Northgate<br>Five minutes from Northgate station; bus 12 stops outside.<br><a href="tel:+441632960733">01632 960 733</a> &middot; <a href="mailto:hello@lamplighter.example">hello@lamplighter.example</a></address>
         <table class="hours">
           <caption class="sr">Opening hours</caption>
           <tbody>
@@ -128,6 +139,7 @@
           </tbody>
         </table>
         <p class="note">Step-free through the yard door. Dogs welcome in the front bar.</p>
+        <div class="actions find-more"><a class="btn btn-line" href="visit.html">Getting here and access</a><a class="btn btn-glow" href="book.html">Book a table</a></div>
       </div>
       <svg class="map" viewBox="0 0 400 300" role="img" aria-label="A simple map: The Lamplighter is on the corner of Foundry Yard and Mill Road, five minutes from Northgate station.">
         <rect width="400" height="300" rx="18" class="m-bg"/>
@@ -144,11 +156,39 @@
 </main>
 
 <footer class="foot">
+  <div class="wrap foot-cols">
+    <div class="foot-brand">
+      <p class="logo foot-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4"/><path d="M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11z"/><path d="M12 28h8"/><path d="M14 16l2 3 2-3"/></svg><span>The Lamplighter</span></p>
+      <p>3 Foundry Yard, Northgate<br>on the corner of Mill Road</p>
+      <p><a href="tel:+441632960733">01632 960 733</a><br><a href="mailto:hello@lamplighter.example">hello@lamplighter.example</a></p>
+      <p><a class="btn btn-glow" href="book.html">Book a table</a></p>
+    </div>
+    <div>
+      <h2 class="label foot-h">Opening hours</h2>
+      <p class="small">Bar: Mon&ndash;Wed 12:00&ndash;23:00, Thu&ndash;Sat 12:00&ndash;00:30, Sun 12:00&ndash;22:30<br>Kitchen: Mon&ndash;Sat 12:00&ndash;21:00, Sun 12:00&ndash;18:00</p>
+    </div>
+    <div>
+      <h2 class="label foot-h">Pages</h2>
+      <ul class="foot-links"><li><a href="index.html" aria-current="page">Home</a></li><li><a href="whats-on.html">What&rsquo;s on</a></li><li><a href="menu.html">Food &amp; drink</a></li><li><a href="hire.html">Private hire</a></li><li><a href="visit.html">Find us</a></li><li><a href="book.html">Book a table</a></li></ul>
+    </div>
+    <div>
+      <h2 class="label foot-h" id="nl-h">The week, every Monday</h2>
+      <p class="small">This week&rsquo;s gigs and quiz themes by email. No offers, one click to stop.</p>
+      <div class="nl" role="group" aria-labelledby="nl-h">
+        <label class="sr" for="nlEmail">Your email</label>
+        <input id="nlEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        <button class="btn btn-line small" type="button" id="nlGo">Sign up</button>
+      </div>
+      <p class="nl-status" id="nlStatus" role="status"></p>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <a href="privacy.html">Privacy and cookies</a><a href="terms.html">Booking terms and house rules</a>
+    <span class="foot-social">Follow us: <a href="#social-note">Instagram</a> <a href="#social-note">Facebook</a></span>
+  </div>
   <div class="wrap foot-grid">
     <div>
-      <p class="logo foot-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4"/><path d="M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11z"/><path d="M12 28h8"/><path d="M14 16l2 3 2-3"/></svg><span>The Lamplighter</span></p>
-      <p>3 Foundry Yard, Northgate · open every day</p>
-      <p class="small">Sample site. The Lamplighter, its bands, events, menu, address and map are made up; every drawing is made in code.</p>
+      <p class="small" id="social-note">Sample site. The Lamplighter, its bands, events, menu, prices, address, phone and map are made up, and it has no real Instagram or Facebook account (those links lead here). Every drawing is made in code. Forms on this site send nothing.</p>
     </div>
     <div class="credits">
       <h2 class="label">Design credits</h2>
@@ -168,5 +208,6 @@
 <script src="whatson.js"></script>
 <script src="room.js"></script>
 <script src="quiz.js"></script>
+<script src="site.js"></script>
 </body>
 </html>

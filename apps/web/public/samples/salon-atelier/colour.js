@@ -108,7 +108,8 @@
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
   });
 
-  var start = 0; D.LOOKS.forEach(function (L, k) { if ('#' + L.id === location.hash) start = k; });
+  var want = location.hash.slice(1) || new URLSearchParams(location.search).get('look') || '';
+  var start = 0; D.LOOKS.forEach(function (L, k) { if (L.id === want) start = k; });
   cur = start; paint();
   var lastW = innerWidth; addEventListener('resize', function () { if (innerWidth !== lastW) { lastW = innerWidth; A.draw(canvas, D.LOOKS[cur].look); } });
 })();

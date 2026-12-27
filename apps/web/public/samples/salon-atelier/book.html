@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book an appointment · Oriel, hair and colour (sample site)</title>
-<meta name="description" content="Book an appointment at Oriel, a made-up salon in a sample site. This form sends nothing.">
+<meta name="description" content="Book an appointment at Oriel, a made-up salon in a sample site: service, stylist, day and time. This form sends nothing.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Book an appointment · Oriel (sample site)">
+<meta property="og:description" content="Book an appointment at Oriel, a made-up salon in a sample site: service, stylist, day and time. This form sends nothing.">
+<meta name="theme-color" content="#f4ece4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a2c4b'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13Z M16 27V10 M9 20h14' fill='none' stroke='%23f4ece4' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -62,7 +67,7 @@
               <div class="field" id="fName"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required><span class="err" aria-live="polite"></span></div>
               <div class="field" id="fPhone"><label for="phone">Mobile <small>(we confirm by text)</small></label><input id="phone" name="phone" type="tel" autocomplete="tel" required><span class="err" aria-live="polite"></span></div>
             </div>
-            <div class="field"><label for="email">Email <small>(optional)</small></label><input id="email" name="email" type="email" autocomplete="email"></div>
+            <div class="field" id="fEmail"><label for="email">Email <small>(optional)</small></label><input id="email" name="email" type="email" autocomplete="email"><span class="err" aria-live="polite"></span></div>
             <div class="field"><label for="notes">Anything we should know? <small>(optional)</small></label><textarea id="notes" name="notes" placeholder="Hair history, a photo you'll bring, access needs"></textarea></div>
             <label class="check"><input type="checkbox" id="first"> This is my first visit to Oriel</label>
           </fieldset>
@@ -80,8 +85,9 @@
         <div class="total"><span class="label">From</span><b id="oPrice">&mdash;</b></div>
         <button class="btn btn-solid" type="button" id="send">Request this appointment</button>
         <p class="small" id="sendNote">Pay on the day. Move or cancel free up to 24 hours before.</p>
+        <p class="small">By requesting you agree to our <a class="link" href="terms.html">booking and cancellation terms</a>. How we keep your details: <a class="link" href="privacy.html">privacy</a>.</p>
         <div class="done" id="done" role="status" tabindex="-1">
-          <h3>Request noted</h3>
+          <h3>Request noted (sample)</h3>
           <p id="doneText"></p>
         </div>
       </aside>
@@ -93,13 +99,15 @@
     <div class="foot-brand">
       <a class="logo" href="index.html"><svg viewBox="0 0 26 32" aria-hidden="true"><path d="M2 31V13a11 11 0 0 1 22 0v18Z"/><path d="M13 31V9M2 21h22"/></svg><span>Oriel<small>Hair and colour</small></span></a>
       <p>A hair and colour salon of seven stylists in Bellfounder&rsquo;s Yard, off Market Street in Stannard.</p>
+      <p><a class="foot-cta" href="book.html">Book an appointment</a></p>
     </div>
-    <div class="foot-col"><h2>Find us</h2><p>Bellfounder&rsquo;s Yard<br>22 Market Street<br>Stannard</p></div>
+    <div class="foot-col"><h2>Find us</h2><p>Bellfounder&rsquo;s Yard<br>22 Market Street<br>Stannard</p><p><a href="visit.html">Getting here</a></p></div>
     <div class="foot-col"><h2>Hours</h2><p>Tue, Wed, Fri 9&ndash;6<br>Thu 10&ndash;8<br>Sat 8.30&ndash;4<br>Sun, Mon closed</p></div>
-    <div class="foot-col"><h2>Contact</h2><p><a href="tel:+441632960418">01632 960 418</a><br><a href="mailto:hello@oriel.example">hello@oriel.example</a></p></div>
-    <div class="foot-col"><h2>Pages</h2><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services and prices</a></li><li><a href="stylists.html">Stylists</a></li><li><a href="colour.html">Colour book</a></li><li><a href="visit.html">Visit</a></li><li><a href="book.html">Book</a></li></ul></div>
+    <div class="foot-col"><h2>Contact</h2><p><a href="tel:+441632960418">01632 960 418</a><br><a href="mailto:hello@oriel.example">hello@oriel.example</a></p><p><a href="visit.html#message">Send us a message</a></p></div>
+    <div class="foot-col"><h2>Pages</h2><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services and prices</a></li><li><a href="stylists.html">Stylists</a></li><li><a href="colour.html">Colour book</a></li><li><a href="visit.html">Visit</a></li><li><a href="book.html" aria-current="page">Book</a></li><li><a href="vouchers.html">Gift vouchers</a></li></ul></div>
+    <div class="foot-legal"><a href="privacy.html">Privacy and cookies</a><a href="terms.html">Booking and cancellation terms</a><span class="foot-social">Follow us: <a href="#social-note">Instagram</a> <a href="#social-note">Facebook</a></span></div>
     <div class="credits"><h2>Design credits</h2><ul><li><a href="/demos/leader-menu.html">Leader menu</a> for the price list on Services and prices. Idea: <a href="https://www.lepetitbleucafe.com/" rel="noopener noreferrer">Le Petit Bleu</a>. Our own code and art, Design Library.</li><li><a href="/demos/colour-memory.html">Colour memory</a> for the colour book. Idea: <a href="https://afterglow.place/site/" rel="noopener noreferrer">Afterglow</a>. Our own code and art, Design Library.</li><li><a href="/demos/distance-card.html">Distance card</a> for getting here on Visit. Idea: <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li></ul></div>
-    <p class="sample-note">Oriel is a made-up salon in a sample site for a design reference library. The names, prices, people, reviews and address are invented. The pictures are our own drawings.</p>
+    <p class="sample-note" id="social-note">Sample site. Oriel is a made-up salon in a design reference library: the names, prices, people, reviews and address are invented, and it has no real Instagram or Facebook account (those links lead here). The pictures are our own drawings.</p>
   </div>
 </footer>
 <script src="data.js"></script>

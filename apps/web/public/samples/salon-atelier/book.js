@@ -87,8 +87,13 @@
   // the request: check what's missing and say so next to the field; otherwise show what would happen
   document.getElementById('send').addEventListener('click', function () {
     var bad = null;
-    [['fPhone', 'phone', 'Add a mobile number so we can confirm.'], ['fName', 'name', 'Add your name.']].forEach(function (f) {
-      var box = document.getElementById(f[0]), inp = document.getElementById(f[1]), ok = inp.value.trim().length > 1;
+    var checks = { name: function (v) { return v.length > 1; }, phone: function (v) { return v.replace(/\D/g, '').length >= 10; } };
+    var em = document.getElementById('email'), emv = em.value.trim(), emOk = !emv || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emv);
+    em.setAttribute('aria-invalid', emOk ? 'false' : 'true'); em.parentNode.classList.toggle('bad', !emOk);
+    var emErr = em.parentNode.querySelector('.err'); if (emErr) emErr.textContent = emOk ? '' : 'Check the email, or leave it empty.';
+    if (!emOk) bad = em;
+    [['fPhone', 'phone', 'Add a mobile number (at least 10 digits) so we can confirm.'], ['fName', 'name', 'Add your name.']].forEach(function (f) {
+      var box = document.getElementById(f[0]), inp = document.getElementById(f[1]), ok = checks[f[1]](inp.value.trim());
       box.classList.toggle('bad', !ok); box.querySelector('.err').textContent = ok ? '' : f[2];
       inp.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad = inp;
     });
@@ -99,7 +104,7 @@
     document.getElementById('sendNote').textContent = 'Pay on the day. Move or cancel free up to 24 hours before.';
     if (bad) { bad.focus(); return; }
     var done = document.getElementById('done');
-    document.getElementById('doneText').textContent = 'In a real salon, we would now text ' + document.getElementById('phone').value.trim() + ' to confirm ' + o.svc.textContent.toLowerCase() + ' on ' + o.day.textContent + ' at ' + o.time.textContent + '. This is a sample site, so nothing was sent.';
+    document.getElementById('doneText').textContent = 'In a real salon, we would now text ' + document.getElementById('phone').value.trim() + ' to confirm ' + o.svc.textContent.toLowerCase() + ' on ' + o.day.textContent + ' at ' + o.time.textContent + '. We would only confirm once the time is free; until then nothing is booked. This is a sample site, so nothing was sent and nothing was stored.';
     done.classList.add('show'); done.focus();
   });
 

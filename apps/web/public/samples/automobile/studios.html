@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studios &middot; Orrin Tessel GT (sample site)</title>
+<meta name="description" content="Addresses, hours, travel and access for the three made-up Orrin studios, and a form to ask a product specialist.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Studios &middot; Orrin Tessel GT (sample site)">
+<meta property="og:description" content="Addresses, hours, travel and access for the three made-up Orrin studios, and a form to ask a product specialist.">
+<meta name="theme-color" content="#0c0d0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0d0f'/%3E%3Cpath d='M4 22 L12 10 H28 L20 22 Z' fill='none' stroke='%23ecebe6' stroke-width='2'/%3E%3Cpath d='M11 22 L19 10' stroke='%23ff5b1f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="sub">
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Orrin and the Tessel GT are made up, shown in a design library. Prices and figures are invented.</p>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="logo" href="index.html" aria-label="Orrin, home">
+      <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg>
+      <span>ORRIN</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">The car</a><a href="build.html">Build and price</a><a href="charging.html">Range and charging</a><a href="ownership.html">Ownership</a><a href="studios.html" aria-current="page">Studios</a>
+      <a class="nav-cta" href="test-drive.html">Book a test drive</a>
+    </nav>
+    <a class="btn btn-acc bar-cta" href="test-drive.html">Book a test drive</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="phead">
+    <div class="wrap phead-in">
+      <div>
+        <p class="eyebrow">Studios</p>
+        <h1>Three studios, <em>no forecourts.</em></h1>
+        <p class="lede">Come and sit in the car, talk to a product specialist and drive from the door. Each studio also services Orrin cars.</p>
+        <div class="actions"><a class="btn btn-acc" href="test-drive.html">Book a test drive</a><a class="btn btn-line" href="#contact">Send us a question</a></div>
+      </div>
+      
+    </div>
+  </section>
+
+  <section class="sec" aria-label="Studio addresses">
+    <div class="wrap studios-list">
+      <article class="studio" id="thames"><div class="studio-mark" aria-hidden="true">LDN</div><div><h3>Thames Wharf</h3><p class="mono acc">London</p><address>14 Thames Wharf Lane, London<br><a href="tel:+441632960512">01632 960 512</a> &middot; <a href="mailto:thames@orrin.example">thames@orrin.example</a></address><dl class="sd"><dt>Hours</dt><dd>Every day 9:00&ndash;19:00</dd><dt>Getting there</dt><dd>Ten minutes&rsquo; walk from the riverside station; six charging bays for visitors.</dd><dt>Access</dt><dd>Step-free throughout, accessible toilet, hearing loop at the desk.</dd></dl><a class="btn btn-line" href="test-drive.html?studio=thames">Book a test drive here</a></div></article>
+      <article class="studio" id="millyard"><div class="studio-mark" aria-hidden="true">MCR</div><div><h3>Mill Yard</h3><p class="mono acc">Manchester</p><address>2 Mill Yard, Ancoats, Manchester<br><a href="tel:+441632960512">01632 960 512</a> &middot; <a href="mailto:millyard@orrin.example">millyard@orrin.example</a></address><dl class="sd"><dt>Hours</dt><dd>Tuesday to Sunday 9:00&ndash;19:00, closed Mondays</dd><dt>Getting there</dt><dd>Tram stop two minutes away; four charging bays for visitors.</dd><dt>Access</dt><dd>Step-free, lift to the lounge, accessible toilet.</dd></dl><a class="btn btn-line" href="test-drive.html?studio=millyard">Book a test drive here</a></div></article>
+      <article class="studio" id="harbour"><div class="studio-mark" aria-hidden="true">BRS</div><div><h3>Harbourside</h3><p class="mono acc">Bristol</p><address>9 Harbourside Quay, Bristol<br><a href="tel:+441632960512">01632 960 512</a> &middot; <a href="mailto:harbour@orrin.example">harbour@orrin.example</a></address><dl class="sd"><dt>Hours</dt><dd>Every day 9:00&ndash;18:00</dd><dt>Getting there</dt><dd>On the harbour ferry route; the multi-storey next door has chargers.</dd><dt>Access</dt><dd>Step-free, accessible toilet, a quiet room on request.</dd></dl><a class="btn btn-line" href="test-drive.html?studio=harbour">Book a test drive here</a></div></article>
+    </div>
+  </section>
+
+  <section class="band enquire" id="contact" aria-labelledby="ct-h">
+    <div class="wrap two-col">
+      <div>
+        <p class="eyebrow">Ask a product specialist</p>
+        <h2 id="ct-h" class="sec-h">A question, <em>answered by a person.</em></h2>
+        <p class="lede">Finance, delivery, charging at your home, or anything else. We reply within one working day, by email or a call if you prefer.</p>
+        <p class="small">Or call <a class="link" href="tel:+441632960512">01632 960 512</a>, every day 9:00&ndash;19:00.</p>
+      </div>
+      <div class="formcard">
+        <div class="f2">
+          <div class="field" id="fcName"><label for="cName">Name</label><input id="cName" autocomplete="name"><span class="err" aria-live="polite"></span></div>
+          <div class="field" id="fcEmail"><label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="email"><span class="err" aria-live="polite"></span></div>
+        </div>
+        <div class="f2">
+          <div class="field"><label for="cTopic">About</label><select id="cTopic"><option>Buying or finance</option><option>Charging at home</option><option>Delivery or my order</option><option>Servicing</option><option>Press</option><option>Something else</option></select></div>
+          <div class="field"><label for="cStudio">Nearest studio</label><select id="cStudio"><option>Thames Wharf, London</option><option>Mill Yard, Manchester</option><option>Harbourside, Bristol</option></select></div>
+        </div>
+        <div class="field" id="fcPhone"><label for="cPhone">Phone <small>(optional, if you&rsquo;d like a call)</small></label><input id="cPhone" type="tel" autocomplete="tel"><span class="err" aria-live="polite"></span></div>
+        <div class="field" id="fcMsg"><label for="cMsg">Your question</label><textarea id="cMsg"></textarea><span class="err" aria-live="polite"></span></div>
+        <button class="btn btn-acc" type="button" id="cGo">Send question</button>
+        <div class="done" id="cDone" role="status" tabindex="-1"><h3>Question ready (sample)</h3><p id="cDoneText"></p></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-cols">
+    <div>
+      <p class="logo"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg><span>ORRIN</span></p>
+      <p class="small">The Tessel GT, an electric four-seat grand tourer, sold and serviced through three Orrin studios.</p>
+      <p><a class="btn btn-acc" href="test-drive.html">Book a test drive</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Talk to us</h2>
+      <p class="small"><a href="tel:+441632960512">01632 960 512</a><br><a href="mailto:hello@orrin.example">hello@orrin.example</a><br>Every day 9:00&ndash;19:00</p>
+      <p class="small">Roadside help, any hour:<br><a href="tel:+441632960599">01632 960 599</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Studios</h2>
+      <p class="small">Thames Wharf, London<br>Mill Yard, Manchester<br>Harbourside, Bristol</p>
+      <p class="small"><a href="studios.html">Addresses and hours</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Pages</h2>
+      <ul class="foot-links"><li><a href="index.html">The car</a></li><li><a href="build.html">Build and price</a></li><li><a href="charging.html">Range and charging</a></li><li><a href="ownership.html">Ownership</a></li><li><a href="studios.html" aria-current="page">Studios</a></li><li><a href="test-drive.html">Book a test drive</a></li></ul>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <a href="privacy.html">Privacy and cookies</a><a href="terms.html">Test drive and order terms</a>
+    <span class="foot-social">Follow us: <a href="#social-note">Instagram</a> <a href="#social-note">YouTube</a></span>
+  </div>
+  <div class="wrap foot-in">
+    <div>
+      <p class="small" id="social-note">Sample site. Orrin and the Tessel GT are made up for a design reference library: the car, figures, prices, studios, phone numbers and people are invented, and Orrin has no real Instagram or YouTube account (those links lead here). The drawings are our own code. Forms on this site send nothing.</p>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Bold on purpose: four library pieces carry the product, plain sections carry the facts.</p>
+      <ul>
+        <li>Opening: idea adapted from the <a href="/demos/clip-path-reveal.html">Clip-path reveal</a> (a line that opens the view), itself from an idea shown in a <a href="https://www.instagram.com/reel/DgS-GIaSB0z/" rel="noopener noreferrer">reel by charles.unemployed</a> (no site named)</li>
+        <li><a href="/demos/finish-roll.html">Finish roll</a> for "Configure", from an idea seen on <a href="https://www.duten.com/en/" rel="noopener noreferrer">Duten</a></li>
+        <li><a href="/demos/exploded-view.html">Exploded view</a> for "Engineering", from an idea seen on <a href="https://www.standardequipment.ca/" rel="noopener noreferrer">Standard Equipment</a></li>
+        <li><a href="/demos/focus-ladder.html">Focus ladder</a> for "Gallery", from an idea seen on <a href="https://www.snohetta.com/" rel="noopener noreferrer">Snøhetta</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="car.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

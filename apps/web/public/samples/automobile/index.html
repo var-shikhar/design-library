@@ -1,10 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orrin Tessel GT · Electric grand tourer (sample site)</title>
 <meta name="description" content="A sample website for a made-up electric car, built for a design reference library. Orrin and the Tessel GT are invented.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orrin Tessel GT · Electric grand tourer (sample site)">
+<meta property="og:description" content="A sample website for a made-up electric car, built for a design reference library. Orrin and the Tessel GT are invented.">
+<meta name="theme-color" content="#0c0d0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0d0f'/%3E%3Cpath d='M4 22 L12 10 H28 L20 22 Z' fill='none' stroke='%23ecebe6' stroke-width='2'/%3E%3Cpath d='M11 22 L19 10' stroke='%23ff5b1f' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,18 +18,15 @@
 
 <header class="bar">
   <div class="bar-in">
-    <a class="logo" href="#hero" aria-label="Orrin, back to the top">
+    <a class="logo" href="index.html" aria-current="page" aria-label="Orrin, home">
       <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg>
       <span>ORRIN</span>
     </a>
     <nav class="nav" id="nav" aria-label="Main">
-      <a href="#configure">Configure</a>
-      <a href="#specs">Specs</a>
-      <a href="#engineering">Engineering</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#drive">Test drive</a>
+      <a href="index.html" aria-current="page">The car</a><a href="build.html">Build and price</a><a href="charging.html">Range and charging</a><a href="ownership.html">Ownership</a><a href="studios.html">Studios</a>
+      <a class="nav-cta" href="test-drive.html">Book a test drive</a>
     </nav>
-    <a class="btn btn-acc bar-cta" href="#drive">Book a test drive</a>
+    <a class="btn btn-acc bar-cta" href="test-drive.html">Book a test drive</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
@@ -52,7 +54,7 @@
           <p class="mono">Orrin Tessel GT · from £89,400</p>
           <h1 id="hero-h">An electric grand tourer, <em>built to be driven.</em></h1>
           <div class="inner-actions" id="innerActions">
-            <a class="btn btn-acc" href="#drive">Book a test drive</a>
+            <a class="btn btn-acc" href="test-drive.html">Book a test drive</a>
             <a class="btn btn-line" href="#configure">Choose your colour</a>
           </div>
         </div>
@@ -84,7 +86,7 @@
       <div class="rail">
         <p class="mono"><span>Choose a paint</span><b>← → keys</b></p>
         <ul id="sw" class="sw" aria-label="Paint colours"></ul>
-        <a class="cfg-link" href="#drive" id="cfgLink">Test drive one in Ember</a>
+        <a class="cfg-link" href="test-drive.html?paint=ember" id="cfgLink">Test drive one in Ember</a>
       </div>
     </div>
   </section>
@@ -108,8 +110,11 @@
           <tr><th scope="row">Top speed</th><td>260 km/h, limited</td></tr>
           <tr><th scope="row">Seats</th><td>Four, with a 420-litre boot and a front trunk</td></tr>
           <tr><th scope="row">Length · width · height</th><td>4,710 · 1,960 · 1,320 mm</td></tr>
+          <tr><th scope="row">Price</th><td>From £89,400, including VAT and delivery</td></tr>
+          <tr><th scope="row">Warranty</th><td>5 years on the car, 8 years or 160,000 km on the battery</td></tr>
         </tbody>
       </table>
+      <div class="actions specs-more"><a class="btn btn-line" href="charging.html">Range and charging in detail</a><a class="btn btn-line" href="build.html">Build and price</a></div>
     </div>
   </section>
 
@@ -159,33 +164,49 @@
         <h2 id="drive-h">Drive it for an hour, <em>on your roads.</em></h2>
         <p class="drive-lede">Pick a studio and a day. A product specialist brings the car, rides along if you like, and answers every question. No sales pitch.</p>
         <ul class="studios">
-          <li><b>Thames Wharf</b><span>London · open 7 days</span></li>
-          <li><b>Mill Yard</b><span>Manchester · closed Mondays</span></li>
-          <li><b>Harbourside</b><span>Bristol · open 7 days</span></li>
+          <li><a href="studios.html#thames"><b>Thames Wharf</b></a><span>London · open 7 days</span></li>
+          <li><a href="studios.html#millyard"><b>Mill Yard</b></a><span>Manchester · closed Mondays</span></li>
+          <li><a href="studios.html#harbour"><b>Harbourside</b></a><span>Bristol · open 7 days</span></li>
         </ul>
       </div>
-      <form class="form" id="form" novalidate>
-        <div class="f2">
-          <label>Your name<input name="name" type="text" autocomplete="name" required></label>
-          <label>Email<input name="email" type="email" autocomplete="email" required></label>
-        </div>
-        <div class="f2">
-          <label>Studio<select name="studio"><option>Thames Wharf, London</option><option>Mill Yard, Manchester</option><option>Harbourside, Bristol</option></select></label>
-          <label>Day<input name="day" type="date"></label>
-        </div>
-        <fieldset class="times"><legend>Paint you would like to drive</legend><div id="paintPick" class="paint-pick"></div></fieldset>
-        <button class="btn btn-acc" type="submit">Request my test drive</button>
-        <p class="form-status" id="formStatus" role="status"></p>
-      </form>
+      <div class="drive-card">
+        <p class="mono acc">Free &middot; about an hour &middot; no obligation</p>
+        <ol class="drive-steps"><li><b>Choose where to start</b><span>A studio, or your home or work within 25 miles of one.</span></li><li><b>Pick a day and a time</b><span>Seven days a week in London and Bristol.</span></li><li><b>Drive it your way</b><span>Motorway, lanes or the school run, with a specialist beside you if you like.</span></li></ol>
+        <div class="actions"><a class="btn btn-acc" href="test-drive.html" id="driveGo">Book a test drive</a><a class="btn btn-line" href="build.html">Build and price yours</a></div>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
+  <div class="wrap foot-cols">
+    <div>
+      <p class="logo"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg><span>ORRIN</span></p>
+      <p class="small">The Tessel GT, an electric four-seat grand tourer, sold and serviced through three Orrin studios.</p>
+      <p><a class="btn btn-acc" href="test-drive.html">Book a test drive</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Talk to us</h2>
+      <p class="small"><a href="tel:+441632960512">01632 960 512</a><br><a href="mailto:hello@orrin.example">hello@orrin.example</a><br>Every day 9:00&ndash;19:00</p>
+      <p class="small">Roadside help, any hour:<br><a href="tel:+441632960599">01632 960 599</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Studios</h2>
+      <p class="small">Thames Wharf, London<br>Mill Yard, Manchester<br>Harbourside, Bristol</p>
+      <p class="small"><a href="studios.html">Addresses and hours</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Pages</h2>
+      <ul class="foot-links"><li><a href="index.html" aria-current="page">The car</a></li><li><a href="build.html">Build and price</a></li><li><a href="charging.html">Range and charging</a></li><li><a href="ownership.html">Ownership</a></li><li><a href="studios.html">Studios</a></li><li><a href="test-drive.html">Book a test drive</a></li></ul>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <a href="privacy.html">Privacy and cookies</a><a href="terms.html">Test drive and order terms</a>
+    <span class="foot-social">Follow us: <a href="#social-note">Instagram</a> <a href="#social-note">YouTube</a></span>
+  </div>
   <div class="wrap foot-in">
     <div>
-      <p class="logo"><span>ORRIN</span></p>
-      <p class="small">A made-up car brand in a sample site for a design reference library. The car, figures, prices and studios are invented; the drawings are our own code.</p>
+      <p class="small" id="social-note">Sample site. Orrin and the Tessel GT are made up for a design reference library: the car, figures, prices, studios, phone numbers and people are invented, and Orrin has no real Instagram or YouTube account (those links lead here). The drawings are our own code. Forms on this site send nothing.</p>
     </div>
     <div class="credits">
       <h2>Design credits</h2>
