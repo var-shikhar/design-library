@@ -138,9 +138,10 @@ test('samples are ranked by industry fit, and a festival is pointed to the pub s
     assert.equal(fest[0]!.sample.id, 'pub', fest.map((x) => `${x.sample.id}:${x.score}`).join(' '));
     assert.ok(fest[0]!.reason.length > 10 && fest[0]!.score > fest[1]!.score);
     assert.equal(rankPremiumSamples('festival')[0]!.sample.id, 'pub');
-    assert.equal(rankPremiumSamples('law firm')[0]!.sample.id, 'law-firm');
+    // Several law variants exist (law-firm, law-practice, law-broadsheet); any of them is right for a law firm.
+    assert.match(rankPremiumSamples('law firm')[0]!.sample.id, /^law-/);
     assert.equal(rankPremiumSamples('bakery')[0]!.sample.id, 'cafe-corner'); // the café sample includes a bakery
-    assert.equal(rankPremiumSamples('accountant')[0]!.sample.id, 'law-firm');
+    assert.match(rankPremiumSamples('accountant')[0]!.sample.id, /^law-/);
     // The "nearest sample" in a suggestion picks by industry before motion (it used to name the car for a festival).
     const s = searchPremium('festival line-up', { limit: 3 });
     assert.ok(s.suggest, 'few fit, so there is a suggestion');
