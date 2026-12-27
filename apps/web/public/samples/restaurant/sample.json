@@ -99,5 +99,8 @@
     "leader-menu",
     "toss-stack",
     "focus-ladder"
-  ]
+  ],
+  "field": "restaurant",
+  "variant": "Warm single page, moderate motion",
+  "choose_when": "A neighbourhood restaurant where the food, the menu and booking matter most."
 }

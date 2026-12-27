@@ -133,3 +133,19 @@ test('every Copy for AI bundle links the section guide (not repeated) near the t
   assert.ok(PREMIUM_AS_SECTION.every((l) => guide.includes(l)) && guide.includes('https://lib.test/demos/base.js'));
   assert.ok(md.includes('- Motion level: calm'));
 });
+
+test('a multi-page sample lists its pages (home first, files present) and can name its field and variant', async () => {
+  const raw = JSON.parse(await readFile(path.join(FIXTURE, 'law-office', 'sample.json'), 'utf8'));
+  const pages = [{ file: 'index.html', title: 'Home', purpose: 'What the firm does.' }, { file: 'fees.html', title: 'Fees', purpose: 'Every fee.' }];
+  const ok = parseSample({ ...raw, field: 'law', variant: 'calm multi-page', choose_when: 'A small firm with fixed fees.', pages }, 'law-office', { hasFile: () => true });
+  assert.equal(ok.field, 'law');
+  assert.equal(ok.pages!.length, 2);
+  assert.throws(() => parseSample({ ...raw, pages }, 'law-office', { hasFile: (f) => f === 'index.html' }), /fees\.html" is missing/);
+  assert.throws(() => parseSample({ ...raw, pages: [pages[1]] }, 'law-office', { hasFile: () => true }), /start with index\.html/);
+  assert.throws(() => parseSample({ ...raw, pages: [{ ...pages[0], file: '../x.html' }] }, 'law-office'), /plain name/);
+  assert.throws(() => parseSample({ ...raw, field: 'Law Firms' }, 'law-office'), /field/);
+  const { sampleSummary } = await import('#core/recreate/premiumSamples.ts');
+  const sum = sampleSummary(ok, 'https://x.test');
+  assert.equal(sum.pages[1]!.url, 'https://x.test/samples/law-office/fees.html');
+  assert.equal(sum.variant, 'calm multi-page');
+});

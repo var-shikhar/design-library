@@ -6,17 +6,82 @@
   "visitor_goal": "Feel the car, explore its paints, build and numbers, and book a test drive.",
   "motion_level": "bold",
   "why_this_level": "The product is a physical object people want to see and almost touch, and the brand sells speed and craft, so the page itself should feel engineered. Each bold piece shows something real about the car (its shape, paints, parts, looks), while the facts and the booking stay plain so they read at once.",
-  "palette": ["#0c0d0f", "#141619", "#ecebe6", "#969aa1", "#ff5b1f"],
+  "palette": [
+    "#0c0d0f",
+    "#141619",
+    "#ecebe6",
+    "#969aa1",
+    "#ff5b1f"
+  ],
   "type": "Syne extra-bold (wide, engineered) for display and big numbers, Inter Tight for reading text, Space Grotesk in small caps for spec labels.",
   "sections": [
-    { "name": "Header", "purpose": "Brand mark, section links and the test-drive button always in reach.", "piece": null, "patterns": [], "how": "Plain sticky dark bar; Menu button on phones; the current section is marked as you scroll." },
-    {"name": "Opening", "purpose": "Make a big first impression and reveal the car, one deliberate step at a time.", "piece": "clip-path-reveal", "patterns": ["scroll-scrubbed-reveal"], "how": "Idea adapted from the Clip-path reveal, not copied: there a hairline opens into a window while the words slide apart. Here the order is the owner's own idea, the way a designer alters a reference: the three words (Quiet. Quick. Electric.) start clubbed together in one tight row (a tight stack on phones), which builds tension; as you scroll they drift apart to the edges and recede with distance (smaller, wider letter-spacing, paler, a little blur), which releases it and empties the middle. A single ember line then draws across that gap with a small timing strip (00.0 s to 3.4 s, 0-100 km/h), leading the eye to the centre. After a short beat the camera pushes into the line: the paper rushes past and the line opens up and down into the car's dark world, where it stays on as the horizon. The car drives in from the right, nose first, wheels turning with the distance and a short ember trail behind it, slows, dips on its brakes and settles; then it rises a little to make room and the headline, price and two buttons arrive. Everything follows the section's own scroll (sticky stage, no wheel capture, nothing plays by itself). Reduced motion shows the final state."},
-    { "name": "Configure", "purpose": "Let visitors choose a paint and see it on the car.", "piece": "finish-roll", "patterns": ["instant-answer", "living-headline"], "how": "The car stands in a hairline spec box in front of a giant paint name. A swatch click (or arrow keys on the rail) re-letters the giant name one letter at a time while a bright line sweeps along the body and wipes on the new paint; wheels and cabin specs change below and the test-drive form picks the same paint. The pointer slides a soft light along the body. The original's wheel capture was removed." },
-    { "name": "Specs", "purpose": "Give the numbers people compare: acceleration, range, charging, power.", "piece": null, "patterns": [], "how": "Plain on purpose: four big figures and a short table, nothing moving, so the numbers can be read and compared at once." },
-    { "name": "Engineering", "purpose": "Show how the car is built and what it is made of.", "piece": "exploded-view", "patterns": ["handle-it", "one-in-focus", "scroll-scrubbed-reveal"], "how": "The car drawn as nine flat-shaded parts beside a boxed parts list. Scrolling through the sticky section, or dragging the Explode slider, opens it up: each part slides out along its own path with a dashed line home, a leader and a numbered balloon. Pointing at a part lights its row, and pointing at a row lights its part." },
-    { "name": "Gallery", "purpose": "Show the car in different settings and details.", "piece": "focus-ladder", "patterns": ["one-in-focus"], "how": "Seven pictures painted in code step down in size away from the middle; the focused one alone gets a caption. Drag, click a picture, use the arrow buttons or arrow keys. The page scrolls normally (no wheel capture)." },
-    { "name": "Test drive", "purpose": "Book a test drive at a studio.", "piece": null, "patterns": [], "how": "Plain form (name, email, studio, day, paint) beside the three studios. A sample: nothing is sent." },
-    { "name": "Footer", "purpose": "Sample notice and design credits.", "piece": null, "patterns": [], "how": "Plain footer; credits link to each library piece and where its idea came from." }
+    {
+      "name": "Header",
+      "purpose": "Brand mark, section links and the test-drive button always in reach.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain sticky dark bar; Menu button on phones; the current section is marked as you scroll."
+    },
+    {
+      "name": "Opening",
+      "purpose": "Make a big first impression and reveal the car, one deliberate step at a time.",
+      "piece": "clip-path-reveal",
+      "patterns": [
+        "scroll-scrubbed-reveal"
+      ],
+      "how": "Idea adapted from the Clip-path reveal, not copied: there a hairline opens into a window while the words slide apart. Here the order is the owner's own idea, the way a designer alters a reference: the three words (Quiet. Quick. Electric.) start clubbed together in one tight row (a tight stack on phones), which builds tension; as you scroll they drift apart to the edges and recede with distance (smaller, wider letter-spacing, paler, a little blur), which releases it and empties the middle. A single ember line then draws across that gap with a small timing strip (00.0 s to 3.4 s, 0-100 km/h), leading the eye to the centre. After a short beat the camera pushes into the line: the paper rushes past and the line opens up and down into the car's dark world, where it stays on as the horizon. The car drives in from the right, nose first, wheels turning with the distance and a short ember trail behind it, slows, dips on its brakes and settles; then it rises a little to make room and the headline, price and two buttons arrive. Everything follows the section's own scroll (sticky stage, no wheel capture, nothing plays by itself). Reduced motion shows the final state."
+    },
+    {
+      "name": "Configure",
+      "purpose": "Let visitors choose a paint and see it on the car.",
+      "piece": "finish-roll",
+      "patterns": [
+        "instant-answer",
+        "living-headline"
+      ],
+      "how": "The car stands in a hairline spec box in front of a giant paint name. A swatch click (or arrow keys on the rail) re-letters the giant name one letter at a time while a bright line sweeps along the body and wipes on the new paint; wheels and cabin specs change below and the test-drive form picks the same paint. The pointer slides a soft light along the body. The original's wheel capture was removed."
+    },
+    {
+      "name": "Specs",
+      "purpose": "Give the numbers people compare: acceleration, range, charging, power.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain on purpose: four big figures and a short table, nothing moving, so the numbers can be read and compared at once."
+    },
+    {
+      "name": "Engineering",
+      "purpose": "Show how the car is built and what it is made of.",
+      "piece": "exploded-view",
+      "patterns": [
+        "handle-it",
+        "one-in-focus",
+        "scroll-scrubbed-reveal"
+      ],
+      "how": "The car drawn as nine flat-shaded parts beside a boxed parts list. Scrolling through the sticky section, or dragging the Explode slider, opens it up: each part slides out along its own path with a dashed line home, a leader and a numbered balloon. Pointing at a part lights its row, and pointing at a row lights its part."
+    },
+    {
+      "name": "Gallery",
+      "purpose": "Show the car in different settings and details.",
+      "piece": "focus-ladder",
+      "patterns": [
+        "one-in-focus"
+      ],
+      "how": "Seven pictures painted in code step down in size away from the middle; the focused one alone gets a caption. Drag, click a picture, use the arrow buttons or arrow keys. The page scrolls normally (no wheel capture)."
+    },
+    {
+      "name": "Test drive",
+      "purpose": "Book a test drive at a studio.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain form (name, email, studio, day, paint) beside the three studios. A sample: nothing is sent."
+    },
+    {
+      "name": "Footer",
+      "purpose": "Sample notice and design credits.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain footer; credits link to each library piece and where its idea came from."
+    }
   ],
   "avoid": [
     "Motion that hides the numbers: keep specs, prices and the booking form plain and readable.",
@@ -26,5 +91,13 @@
     "A configurator without the result: the visitor must see the chosen paint on the car straight away.",
     "Heavy full-screen shaders on phones; prefer SVG, CSS and small canvases."
   ],
-  "pieces_used": ["clip-path-reveal", "finish-roll", "exploded-view", "focus-ladder"]
+  "pieces_used": [
+    "clip-path-reveal",
+    "finish-roll",
+    "exploded-view",
+    "focus-ladder"
+  ],
+  "field": "automotive",
+  "variant": "Bold product launch",
+  "choose_when": "One car or product launch where the object is the message."
 }

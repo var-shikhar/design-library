@@ -102,5 +102,8 @@
     "mixtape-meter",
     "layer-the-park",
     "sing-along-subtitles"
-  ]
+  ],
+  "field": "pub",
+  "variant": "Bold single page",
+  "choose_when": "A pub with live music and events that sells a night out."
 }

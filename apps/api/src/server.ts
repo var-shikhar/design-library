@@ -422,9 +422,12 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   app.get('/api/v1/premium/samples', async (req) => {
     const origin = `${req.protocol}://${req.host}`;
     const industry = typeof q(req).industry === 'string' ? String(q(req).industry).slice(0, 80) : '';
-    const items = findPremiumSamples(industry).map((sm) => sampleSummary(sm, origin));
-    return { items, total: items.length, library: premiumSamples().length, industry: industry || null,
-      note: items.length ? 'Each sample is a whole site for one industry: open GET /api/v1/premium/samples/<id> for its sections, the piece each uses (or null for a plain section) and what to avoid; the site itself is at url.'
+    const field = typeof q(req).field === 'string' ? String(q(req).field).toLowerCase().slice(0, 40) : '';
+    const items = findPremiumSamples(industry).filter((sm) => !field || sm.field === field).map((sm) => sampleSummary(sm, origin));
+    const fields: Record<string, number> = {};
+    for (const sm of premiumSamples()) if (sm.field) fields[sm.field] = (fields[sm.field] ?? 0) + 1;
+    return { items, total: items.length, library: premiumSamples().length, industry: industry || null, field: field || null, fields,
+      note: items.length ? 'Each sample is a whole site for one industry, with its pages (multi-page samples list several). A field can have several variants: ?field=<id> lists them, and choose_when says when to pick each. Open GET /api/v1/premium/samples/<id> for its sections, the piece each uses (or null for a plain section) and what to avoid; the site itself is at url.'
         : premiumSamples().length ? 'No sample fits that industry. Search pieces by the business instead: GET /api/v1/premium?need=website for a <business> ranks the fitting motion level first.' : 'No sample sites yet.' };
   });
   app.get('/api/v1/premium/samples/:id', async (req) => {

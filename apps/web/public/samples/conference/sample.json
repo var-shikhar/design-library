@@ -88,5 +88,8 @@
     "strands",
     "day-spine",
     "distance-card"
-  ]
+  ],
+  "field": "events",
+  "variant": "Calm single page",
+  "choose_when": "A one-day professional conference where speakers, schedule and venue must read clearly."
 }

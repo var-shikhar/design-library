@@ -94,5 +94,8 @@
     "whos-in-which-room",
     "what-happens-next",
     "trail-questions"
-  ]
+  ],
+  "field": "medical",
+  "variant": "Calm single page",
+  "choose_when": "A family clinic or practice where patients want reassurance, fees and a booking."
 }

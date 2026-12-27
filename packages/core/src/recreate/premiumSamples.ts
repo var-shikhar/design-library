@@ -49,6 +49,18 @@ const SampleSchema = z.object({
   sections: z.array(SectionSchema).min(1).max(40),
   avoid: z.array(text(400)).max(30).default([]),
   pieces_used: z.array(z.string().max(60)).max(40).default([]),
+  /** The field the sample belongs to (e.g. "law", "salon"), so an agent can see every variant of one field. */
+  field: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/, 'field is lower-case letters, digits and dashes').optional(),
+  /** What sets this variant apart from others in its field, in a few words (e.g. "calm single page"). */
+  variant: text(120).optional(),
+  /** When to choose this variant over the others in its field. */
+  choose_when: text(400).optional(),
+  /** The site's pages, first is the home page; each file sits in the sample's folder. Absent means one page. */
+  pages: z.array(z.object({
+    file: z.string().regex(/^[a-z0-9][a-z0-9-]{0,40}\.html$/, 'a page file is a plain name ending in .html'),
+    title: text(80),
+    purpose: text(400),
+  })).min(1).max(12).optional(),
 });
 
 export type PremiumSampleSection = z.infer<typeof SectionSchema>;
@@ -63,12 +75,17 @@ export interface PremiumSample extends z.infer<typeof SampleSchema> {
  * Checks one parsed sample.json for the folder it came from. Throws an Error naming every problem; returns the
  * sample with its url and thumb. `pieces_used` also gains any piece a section uses but the list left out.
  */
-export function parseSample(raw: unknown, folder: string, opts: { hasThumb?: boolean } = {}): PremiumSample {
+export function parseSample(raw: unknown, folder: string, opts: { hasThumb?: boolean; hasFile?: (file: string) => boolean } = {}): PremiumSample {
   const r = SampleSchema.safeParse(raw);
   if (!r.success) throw new Error(`samples/${folder}/sample.json: ${r.error.issues.map((i) => `${i.path.join('.') || '(root)'} ${i.message}`).join('; ')}`);
   const s = r.data;
   const problems: string[] = [];
   if (s.id !== folder) problems.push(`id "${s.id}" must match its folder "${folder}"`);
+  if (s.pages) {
+    if (s.pages[0]!.file !== 'index.html') problems.push('pages must start with index.html');
+    if (new Set(s.pages.map((pg) => pg.file)).size !== s.pages.length) problems.push('pages repeat a file');
+    for (const pg of s.pages) if (opts.hasFile && !opts.hasFile(pg.file)) problems.push(`pages "${pg.file}" is missing from the folder`);
+  }
   const keys = new Set(PREMIUM_DEMOS.map((d) => d.key));
   const pats = new Set(PREMIUM_PATTERNS.map((p) => p.id));
   s.sections.forEach((sec, i) => {
@@ -96,7 +113,7 @@ export function loadPremiumSamples(dir: string = PREMIUM_SAMPLES_DIR): SampleLoa
     try {
       if (!existsSync(join(folder, 'index.html'))) throw new Error(`samples/${name}: index.html is missing`);
       const raw = JSON.parse(readFileSync(file, 'utf8'));
-      out.samples.push(parseSample(raw, name, { hasThumb: existsSync(join(folder, 'thumb.jpg')) }));
+      out.samples.push(parseSample(raw, name, { hasThumb: existsSync(join(folder, 'thumb.jpg')), hasFile: (f) => existsSync(join(folder, f)) }));
     } catch (e) {
       out.errors.push(e instanceof SyntaxError ? `samples/${name}/sample.json: not valid JSON (${e.message})` : (e as Error).message);
     }
@@ -187,7 +204,9 @@ export function rankPremiumSamples(query: string, opts: { leaning?: PremiumMotio
 /** A sample's short form for lists. */
 export function sampleSummary(s: PremiumSample, origin = '') {
   const o = origin.replace(/\/+$/, '');
-  return { id: s.id, title: s.title, industry: s.industry, motion_level: s.motion_level, visitor_goal: s.visitor_goal, pieces_used: s.pieces_used,
+  return { id: s.id, title: s.title, industry: s.industry, field: s.field ?? null, variant: s.variant ?? null, choose_when: s.choose_when ?? null,
+    pages: (s.pages ?? [{ file: 'index.html', title: 'Home', purpose: 'The whole site on one page.' }]).map((pg) => ({ ...pg, url: `${o}${s.url}${pg.file === 'index.html' ? '' : pg.file}` })),
+    motion_level: s.motion_level, visitor_goal: s.visitor_goal, pieces_used: s.pieces_used,
     url: `${o}${s.url}`, thumb: s.thumb ? `${o}${s.thumb}` : null, detail_url: `${o}/api/v1/premium/samples/${s.id}` };
 }
 
