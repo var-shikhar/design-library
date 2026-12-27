@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu · Fennick Corner (sample site)</title>
+<meta name="description" content="Coffee, bakery and brunch at Fennick Corner (a sample site), with prices and dietary marks.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note"><b>Sample site.</b> Fennick Corner is a made-up café, shown in a design reference library. Nothing here is for sale.</p>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#1e5a48"/><circle cx="17" cy="17" r="11" fill="#c58a52"/><path d="M17 8.6c4.2 2.9 4.2 13.9 0 16.8c-4.2-2.9-4.2-13.9 0-16.8z" fill="#f3e9d8"/><path d="M17 10.5v13" stroke="#c58a52" stroke-width="1.3" stroke-linecap="round"/></svg><span><b>Fennick Corner</b><small>Coffee &amp; bakery</small></span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="menu.html" aria-current="page">Menu</a>
+      <a href="coffee.html">Our coffee</a>
+      <a href="shop.html">Shop beans</a>
+      <a href="catering.html">Catering & events</a>
+      <a href="visit.html">Visit</a>
+      <a class="open-line js-open" href="visit.html"><i aria-hidden="true"></i><span>Open daily from 7:00</span></a>
+    </nav>
+    <a class="open js-open" id="open" href="visit.html"><i aria-hidden="true"></i><span>Open daily from 7:00</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="wrap page-head" aria-labelledby="menu-h">
+  <div class="ph-text">
+    <p class="eyebrow">Menu</p>
+    <h1 class="d1" id="menu-h">Coffee all day, bakes until they're gone.</h1>
+    <p class="lede">Brunch is served 8:00–14:00, and 9:00–13:00 on Sundays. Oat and soy milk cost nothing extra. Prices include VAT; there is no service charge.</p>
+  </div>
+</section>
+
+<div class="wrap menu-grid">
+  <aside class="menu-index">
+    <nav aria-label="Menu sections">
+      <ol>
+        <li><a href="#coffee">Coffee</a></li>
+        <li><a href="#filter">Filter &amp; not coffee</a></li>
+        <li><a href="#bakery">Bakery</a></li>
+        <li><a href="#brunch">Brunch</a></li>
+        <li><a href="#little">Little ones &amp; extras</a></li>
+      </ol>
+      <p class="key"><b>V</b> vegetarian<br><b>VG</b> vegan<br><b>OAT</b> vegan with oat milk<br><b>GF</b> no gluten in the recipe<br><b>N</b> contains nuts</p>
+    </nav>
+  </aside>
+
+  <div class="menu-body" id="menu">
+    <div class="filter-bar"><div class="filter" role="group" aria-labelledby="flt-l">
+      <span id="flt-l">Show me what's</span>
+      <button class="chip" type="button" aria-pressed="false" data-f="vg">Vegan</button>
+      <button class="chip" type="button" aria-pressed="false" data-f="gf">Gluten-free</button>
+      <button class="chip" type="button" aria-pressed="false" data-f="nn">Nut-free</button>
+      <p class="result" id="result" aria-live="polite">All <b>40</b> things on the menu.</p>
+</div></div>
+    <section class="mgroup" id="coffee" aria-labelledby="g-coffee">
+      <div class="mgroup-h"><h2 id="g-coffee">Coffee</h2><p>Fennick Blend, or the guest single origin for 30p more · small / large</p></div>
+      <div class="cols">
+        <div class="item" data-tags="v vg gf"><h3>Espresso <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£2.60</span><p>A double shot, always.</p></div>
+        <div class="item" data-tags="v gf oat"><h3>Macchiato <span class="tags"><abbr title="Vegan with oat milk">OAT</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£2.80</span><p>Espresso with a spoon of foam.</p></div>
+        <div class="item" data-tags="v gf oat"><h3>Cortado <span class="tags"><abbr title="Vegan with oat milk">OAT</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£3.10</span><p>Equal parts espresso and warm milk.</p></div>
+        <div class="item" data-tags="v gf oat"><h3>Flat white <span class="tags"><abbr title="Vegan with oat milk">OAT</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£3.40</span><p>The one we are proudest of.</p></div>
+        <div class="item" data-tags="v gf oat"><h3>Cappuccino <span class="tags"><abbr title="Vegan with oat milk">OAT</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£3.30 / £3.80</span><p>Deeper foam, a dust of cocoa if you like.</p></div>
+        <div class="item" data-tags="v gf oat"><h3>Latte <span class="tags"><abbr title="Vegan with oat milk">OAT</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£3.30 / £3.80</span><p>Hot, or iced in summer for the same price.</p></div>
+        <div class="item" data-tags="v vg gf"><h3>Long black <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£2.80 / £3.20</span><p>Espresso over hot water.</p></div>
+        <div class="item" data-tags="v gf oat"><h3>Mocha <span class="tags"><abbr title="Vegan with oat milk">OAT</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£3.70 / £4.20</span><p>With dark chocolate ganache we make on Fridays.</p></div>
+      </div>
+    </section>
+
+    <section class="mgroup" id="filter" aria-labelledby="g-filter">
+      <div class="mgroup-h"><h2 id="g-filter">Filter &amp; not coffee</h2><p>Small / large where there are two prices</p></div>
+      <div class="cols">
+        <div class="item" data-tags="v vg gf"><h3>Batch filter <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£2.80 / £3.30</span><p>This week: Kiriga, Kenya. Free refills while you sit in.</p></div>
+        <div class="item" data-tags="v vg gf"><h3>Pour-over <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£4.20</span><p>Any of our five coffees, brewed to order on a V60.</p></div>
+        <div class="item" data-tags="v gf oat"><h3>Hot chocolate <span class="tags"><abbr title="Vegan with oat milk">OAT</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£3.40 / £3.90</span><p>70% dark, not too sweet.</p></div>
+        <div class="item" data-tags="v gf oat"><h3>Chai <span class="tags"><abbr title="Vegan with oat milk">OAT</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£3.50</span><p>Our own spice mix, brewed in the milk.</p></div>
+        <div class="item" data-tags="v vg gf"><h3>Pot of tea <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£3.00</span><p>Breakfast, Earl Grey, green or chamomile.</p></div>
+        <div class="item" data-tags="v vg gf"><h3>Fresh mint tea <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£2.60</span><p>A big handful of leaves and hot water.</p></div>
+        <div class="item" data-tags="v vg gf"><h3>Orange juice <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£3.20</span><p>Pressed in the morning.</p></div>
+        <div class="item" data-tags="v vg gf"><h3>Sparkling water <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£1.80</span><p>Tap water is free; just ask.</p></div>
+      </div>
+    </section>
+
+    <section class="mgroup" id="bakery" aria-labelledby="g-bakery">
+      <div class="mgroup-h"><h2 id="g-bakery">Bakery</h2><p>Baked here every morning · the time is when it comes out</p></div>
+      <div class="cols">
+        <div class="item" data-tags="v vg"><h3>Sourdough loaf <span class="tags"><abbr title="Vegan">VG</abbr></span></h3><span class="price">£4.80</span><p>Thirty-six hours from flour to shelf.</p><span class="when">7:00</span></div>
+        <div class="item" data-tags="v vg"><h3>Seeded rye <span class="tags"><abbr title="Vegan">VG</abbr></span></h3><span class="price">£5.20</span><p>Dense, dark, keeps for a week.</p><span class="when">7:00</span></div>
+        <div class="item" data-tags="v"><h3>Croissant <span class="tags"><abbr title="Vegetarian">V</abbr></span></h3><span class="price">£2.70</span><p>All butter, laminated the day before.</p><span class="when">7:00</span></div>
+        <div class="item" data-tags="v"><h3>Pain au chocolat <span class="tags"><abbr title="Vegetarian">V</abbr></span></h3><span class="price">£3.10</span><p>Two bars of dark chocolate.</p><span class="when">7:00</span></div>
+        <div class="item" data-tags="v"><h3>Cardamom bun <span class="tags"><abbr title="Vegetarian">V</abbr></span></h3><span class="price">£3.20</span><p>Knotted by hand, brushed with syrup.</p><span class="when">8:30</span></div>
+        <div class="item" data-tags="v n"><h3>Almond croissant <span class="tags"><abbr title="Vegetarian">V</abbr><abbr title="Contains nuts">N</abbr></span></h3><span class="price">£3.40</span><p>Yesterday's croissant, twice baked with frangipane.</p><span class="when">9:00</span></div>
+        <div class="item" data-tags="v vg"><h3>Focaccia slab <span class="tags"><abbr title="Vegan">VG</abbr></span></h3><span class="price">£3.60</span><p>Rosemary, olive oil and sea salt.</p><span class="when">11:00</span></div>
+        <div class="item" data-tags="v vg n"><h3>Banana &amp; walnut bread <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="Contains nuts">N</abbr></span></h3><span class="price">£3.00</span><p>A thick slice, toasted with butter or oat spread.</p><span class="when">All day</span></div>
+        <div class="item" data-tags="v gf n"><h3>Orange &amp; polenta cake <span class="tags"><abbr title="Vegetarian">V</abbr><abbr title="No gluten in the recipe">GF</abbr><abbr title="Contains nuts">N</abbr></span></h3><span class="price">£3.50</span><p>Made with ground almonds instead of flour.</p><span class="when">All day</span></div>
+        <div class="item" data-tags="v"><h3>Brown butter cookie <span class="tags"><abbr title="Vegetarian">V</abbr></span></h3><span class="price">£2.40</span><p>Dark chocolate and flaky salt.</p><span class="when">13:30</span></div>
+      </div>
+    </section>
+
+    <section class="mgroup" id="brunch" aria-labelledby="g-brunch">
+      <div class="mgroup-h"><h2 id="g-brunch">Brunch</h2><p>8:00–14:00 · Sunday 9:00–13:00 · gluten-free bread +£1.00</p></div>
+      <div class="cols">
+        <div class="item" data-tags="v gf"><h3>Toast, butter &amp; jam <span class="tags"><abbr title="Vegetarian">V</abbr><abbr title="With gluten-free bread">GF</abbr></span></h3><span class="price">£4.50</span><p>Two thick slices of sourdough or rye, our own jam.</p></div>
+        <div class="item" data-tags="v gf"><h3>Eggs on sourdough <span class="tags"><abbr title="Vegetarian">V</abbr><abbr title="With gluten-free bread">GF</abbr></span></h3><span class="price">£8.50</span><p>Two free-range eggs, fried, poached or scrambled.</p></div>
+        <div class="item" data-tags="v vg gf"><h3>Mushrooms, chilli &amp; tahini <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="With gluten-free bread">GF</abbr></span></h3><span class="price">£9.50</span><p>Roast mushrooms on toast with chilli oil and herbs.</p></div>
+        <div class="item" data-tags=""><h3>Smoked trout on rye</h3><span class="price">£11.00</span><p>Crème fraîche, pickled cucumber and dill.</p></div>
+        <div class="item" data-tags="v vg"><h3>Bircher <span class="tags"><abbr title="Vegan">VG</abbr></span></h3><span class="price">£6.50</span><p>Oats soaked overnight, grated apple, toasted seeds.</p></div>
+        <div class="item" data-tags="v"><h3>Cheese &amp; kimchi toastie <span class="tags"><abbr title="Vegetarian">V</abbr></span></h3><span class="price">£7.50</span><p>Mature cheddar, our own kimchi, on sourdough.</p></div>
+        <div class="item" data-tags=""><h3>Ham, mustard &amp; Comté toastie</h3><span class="price">£7.80</span><p>With a pickle on the side.</p></div>
+        <div class="item" data-tags="v gf n"><h3>Greens, egg &amp; dukkah <span class="tags"><abbr title="Vegetarian">V</abbr><abbr title="No gluten in the recipe">GF</abbr><abbr title="Contains nuts">N</abbr></span></h3><span class="price">£10.50</span><p>Charred greens, a soft egg, hazelnut dukkah, yoghurt.</p></div>
+      </div>
+    </section>
+
+    <section class="mgroup" id="little" aria-labelledby="g-little">
+      <div class="mgroup-h"><h2 id="g-little">Little ones &amp; extras</h2><p>High chairs by the window</p></div>
+      <div class="cols">
+        <div class="item" data-tags="v"><h3>Egg &amp; soldiers <span class="tags"><abbr title="Vegetarian">V</abbr></span></h3><span class="price">£4.00</span><p>One soft-boiled egg, buttered toast fingers.</p></div>
+        <div class="item" data-tags="v"><h3>Half a cheese toastie <span class="tags"><abbr title="Vegetarian">V</abbr></span></h3><span class="price">£3.80</span><p>With apple slices.</p></div>
+        <div class="item" data-tags="v gf oat"><h3>Babyccino <span class="tags"><abbr title="Vegan with oat milk">OAT</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£0.50</span><p>Warm frothy milk and a marshmallow.</p></div>
+        <div class="item" data-tags="v vg gf"><h3>Avocado <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£2.00</span><p>Half, sliced, with lemon.</p></div>
+        <div class="item" data-tags="gf"><h3>Streaky bacon <span class="tags"><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£2.50</span><p>Three rashers, dry-cured.</p></div>
+        <div class="item" data-tags="v vg gf"><h3>Extra shot <span class="tags"><abbr title="Vegan">VG</abbr><abbr title="No gluten in the recipe">GF</abbr></span></h3><span class="price">£0.60</span><p>We don't do syrups, but we do this.</p></div>
+      </div>
+    </section>
+
+    <div class="allergy">
+      <strong>Allergies and intolerances</strong>
+      Our kitchen and bakery handle gluten, nuts, sesame, milk and eggs, so we cannot promise any dish is free of traces. The full allergen sheet sits by the till; ask whoever is at the counter and they will go through it with you.
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="f-brand">
+      <b>Fennick Corner</b>
+      <p>Coffee bar and bakery, 2 Fennick Street, on the corner of Low Row, Brindle Hill.</p>
+      <p>Monday to Friday 7:00–17:00<br>Saturday 8:00–17:00<br>Sunday 8:30–15:00</p>
+    </div>
+    <div class="f-links">
+      <h2>On this site</h2>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="coffee.html">Our coffee</a></li>
+        <li><a href="shop.html">Shop beans</a></li>
+        <li><a href="catering.html">Catering & events</a></li>
+        <li><a href="visit.html">Visit</a></li>
+      </ul>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p>Three library pieces, each changed to fit a café; every other section is plain on purpose.</p>
+      <ul>
+        <li><a href="/demos/fortune-ring.html">Fortune ring</a> for "On the bar today" (home), from an idea seen on <a href="https://beepybella.world/" rel="noopener noreferrer">Beepy Bella</a>. Our own code and art, Design Library.</li>
+        <li><a href="/demos/window-match.html">Window match</a> for the bean finder (shop), from an idea seen on <a href="https://www.non.world/" rel="noopener noreferrer">NON</a>. Our own code and art, Design Library.</li>
+        <li><a href="/demos/distance-card.html">Distance card</a> for "Getting here" (visit), from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li>
+      </ul>
+    </div>
+    <p class="fine">A made-up café in a sample site for a design reference library. The name, people, farms, prices, address and events are invented; the forms send nothing.</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "id": "cafe-corner",
+  "title": "Fennick Corner · neighbourhood coffee bar and bakery",
+  "industry": "Café (specialty coffee bar with a bakery)",
+  "business": "A made-up neighbourhood specialty coffee café and bakery on a street corner in Brindle Hill: coffee roasted in the back room on Mondays, bread and pastries baked from five every morning, brunch until two, beans sold online, office breakfast boxes and small evening classes.",
+  "visitor_goal": "See what is on today and when the bakes come out, read the menu and prices quickly, find the café, and for regulars: buy the right beans or ask for catering.",
+  "motion_level": "moderate",
+  "why_this_level": "A café sells warmth and appetite, so a few hands-on moments help: a cup you can turn that writes today's coffee round it, a bean finder that answers in your own words, a walking route that draws itself. But people mostly come to read the menu, check the hours and walk in, so menus, prices, hours and forms stay still and plain, and nothing plays by itself.",
+  "palette": ["#f8f3ea", "#efe6d6", "#fffaf3", "#2a1f18", "#6b5a4c", "#1e5a48", "#e3a64e", "#9a5a26"],
+  "type": "Syne 700 for headings in sentence case (wide and friendly, a modern coffee-bar voice), Inter Tight for reading text and dish names, Space Grotesk for small uppercase labels, times and prices. Scale 1.333 from 17px.",
+  "sections": [
+    { "name": "Header (every page)", "purpose": "Name, five page links with the current page marked, and an open-now chip that answers 'are you open?'.", "piece": null, "patterns": [], "how": "Plain sticky bar; the chip reads the visitor's clock once on load (Open now · until 17:00, or when it opens next). On phones a Menu button opens a full-width list." },
+    { "name": "Home: hero with 'On the bar today'", "purpose": "The promise (bread by seven, coffee roasted on Mondays), two actions (menu, find us), today's hours and the next bake, beside the coffee on the bar.", "piece": "fortune-ring", "patterns": ["living-headline", "handle-it", "one-in-focus"], "how": "Kept the idea of one product in a circle with a sentence written round it that rewrites itself on a press. Changed: the tea house split screen and its painted still life were dropped; the cup became a coffee seen from above with latte art (rosetta, heart, tulip) or black filter; the sentence is now real tasting notes in uppercase Space Grotesk with the key flavour in the coffee's own colour; the ornaments became beans, cherries, leaves and a moon for the decaf; 'Steep again' became 'Pour the next one' cycling the four coffees on the bar, with name, origin and price under the ring. Wheel spinning was removed so page scroll is never captured; drag or arrow keys turn the ring, Enter pours. Reduced motion swaps instantly." },
+    { "name": "Home: from the oven", "purpose": "Answer 'when is the good stuff out?' with the morning's bake times.", "piece": null, "patterns": [], "how": "Plain timeline of five bakes with flat drawings; the next bake after the visitor's current time is marked once on load. Becomes a vertical list on phones." },
+    { "name": "Home: menu at a glance", "purpose": "Show prices of the ten things most people order, then send them to the full menu.", "piece": null, "patterns": [], "how": "Two plain price lists with hairlines (no dotted leaders, unlike the restaurant sample), one link." },
+    { "name": "Home: our coffee statement", "purpose": "One proof of craft (roasted twelve kilos every Monday) with who says it.", "piece": null, "patterns": [], "how": "A drawn roaster beside a short quote; the key claim gets a glaze highlight, not the action colour." },
+    { "name": "Home: take some home", "purpose": "Lead regulars to the bean shop.", "piece": null, "patterns": [], "how": "A dark espresso band, the only dark section, with a drawn bag and one glaze button (the green accent has too little contrast on the dark)." },
+    { "name": "Home: hours and address", "purpose": "When and where, at a glance.", "piece": null, "patterns": [], "how": "Plain table with today's row marked from the visitor's clock, the address and one link to Visit." },
+    { "name": "Menu: dietary filter and sections", "purpose": "Read forty dishes and drinks with prices and find what suits a diet fast.", "piece": null, "patterns": ["instant-answer"], "how": "Plain on purpose, our own code: a sticky bar of three toggles (vegan, gluten-free, nut-free) dims what does not fit and says how many things are left; a side index marks the section being read. Dish names in Inter Tight, prices tabular, bake times beside the price." },
+    { "name": "Menu: allergies", "purpose": "Be honest about traces and point to the full sheet.", "piece": null, "patterns": [], "how": "A plain note block at the end of the menu." },
+    { "name": "Our coffee: farms", "purpose": "Show where the coffee comes from and what was paid.", "piece": null, "patterns": [], "how": "A plain table of four farms (place, process, price per kilo, year); on phones each row becomes a labelled card." },
+    { "name": "Our coffee: the roasting week and the bakery", "purpose": "Explain freshness and who bakes, with facts.", "piece": null, "patterns": [], "how": "A four-day plain schedule on a crust band, then a drawn oven beside the baker's story and three facts." },
+    { "name": "Our coffee: brew it like we do", "purpose": "Give two home recipes with numbers.", "piece": null, "patterns": [], "how": "Two recipe cards with dose, water, heat and time, three steps each and a small drawing of the brewer." },
+    { "name": "Shop: bean finder", "purpose": "Turn 'how do you make coffee at home?' into one bag, a grind and a recipe.", "piece": "window-match", "patterns": ["instant-answer"], "how": "Kept the idea of one friendly question, free text or example chips, and the words understood underlined in the visitor's own text. Changed: the plant shop and window became a coffee shop and a shelf; the matcher listens for brewers, milk, taste and time of day; the drawing swaps in the brewer they named (espresso machine, moka pot, cafetière, pour-over, AeroPress, filter machine, cold brew jar) beside a bag whose label takes the chosen coffee's colour; the care badges became grind, dose, water and time; chips fill instantly instead of typing themselves; growing leaves were dropped. The matched coffee is also marked in the full list below." },
+    { "name": "Shop: all five coffees and subscription", "purpose": "Compare the range and buy without the finder.", "piece": null, "patterns": [], "how": "Plain rows (bag, name and origin, tasting notes, best brewers, price and button), then a crust block with subscription and delivery facts." },
+    { "name": "Catering: breakfast boxes and evenings", "purpose": "Show what offices can order and what classes are coming up, with prices.", "piece": null, "patterns": [], "how": "Plain rows for three boxes (per-head price shown) and a dated list of classes and private hire." },
+    { "name": "Catering: ask for a quote", "purpose": "Collect an enquiry and show a price before sending.", "piece": null, "patterns": ["instant-answer"], "how": "Plain form, our own code: kind chips, a people stepper and a live estimate line; three numbered steps say what happens after sending. A sample, so nothing is sent." },
+    { "name": "Visit: getting here", "purpose": "Show the corner, the walk from the tram, the station and the car park, and the step-free door.", "piece": "distance-card", "patterns": ["instant-answer", "pointer-as-tool"], "how": "Kept the idea of a drawn plan with a card of distances hung under it whose rows draw the walking route. Changed: the dark museum page became a light café page; the plan is our street corner in the site's flat colours (green-striped awning, Low Row Gardens, tram stop, car park); the routes end at the step-free side door; the vignettes became the sunny bench, the bike hoops and the gardens over the road; the address row moved under the pictures." },
+    { "name": "Visit: hours and what to expect", "purpose": "Hours, holidays, seats, access, laptops, dogs and payment.", "piece": null, "patterns": [], "how": "Plain hours table and three columns of short facts." },
+    { "name": "Footer (every page)", "purpose": "Address, hours, page links, design credits and the sample notice.", "piece": null, "patterns": [], "how": "Plain dark footer; credits link each piece to its library page and name the site its idea came from." }
+  ],
+  "avoid": [
+    "Spectacle that competes with the food and coffee: 3D cups, particle steam, scroll-jacked heroes",
+    "Moving or animated menu text; prices and dishes must read at a glance",
+    "Stock photos of latte art and laptops; draw the café's own things in one flat style",
+    "Hiding hours, address or bake times behind play",
+    "A row of three identical icon cards for 'quality, community, sustainability'",
+    "Copying the restaurant sample's printed-menu look: this is a daytime counter, not a dinner booking"
+  ],
+  "pieces_used": ["fortune-ring", "window-match", "distance-card"],
+  "field": "cafe",
+  "variant": "Multi-page coffee bar & bakery, moderate motion",
+  "choose_when": "A daytime café, coffee bar or bakery-café whose visitors check what is on and when, read the menu, walk in, and sometimes buy beans or order catering; choose the restaurant sample instead for evening table bookings.",
+  "pages": [
+    { "file": "index.html", "title": "Home", "purpose": "What the café is, what is on the bar today, when the bakes come out, prices at a glance, hours and address." },
+    { "file": "menu.html", "title": "Menu", "purpose": "The full menu with prices, bake times and a dietary filter." },
+    { "file": "coffee.html", "title": "Our coffee", "purpose": "The farms, the Monday roast, the bakery and home recipes: the proof behind the cup." },
+    { "file": "shop.html", "title": "Shop beans", "purpose": "A bean finder that picks one coffee from how you brew, then the full range and subscription." },
+    { "file": "catering.html", "title": "Catering & events", "purpose": "Office breakfast boxes, classes and private hire, with a quote form and live estimate." },
+    { "file": "visit.html", "title": "Visit", "purpose": "The drawn corner with walking routes, hours, access and what to expect inside." }
+  ]
+}

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop beans · Fennick Corner (sample site)</title>
+<meta name="description" content="Tell us how you brew and we pick one of our five coffees for you (a sample site; nothing is sold).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note"><b>Sample site.</b> Fennick Corner is a made-up café, shown in a design reference library. Nothing here is for sale.</p>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#1e5a48"/><circle cx="17" cy="17" r="11" fill="#c58a52"/><path d="M17 8.6c4.2 2.9 4.2 13.9 0 16.8c-4.2-2.9-4.2-13.9 0-16.8z" fill="#f3e9d8"/><path d="M17 10.5v13" stroke="#c58a52" stroke-width="1.3" stroke-linecap="round"/></svg><span><b>Fennick Corner</b><small>Coffee &amp; bakery</small></span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="menu.html">Menu</a>
+      <a href="coffee.html">Our coffee</a>
+      <a href="shop.html" aria-current="page">Shop beans</a>
+      <a href="catering.html">Catering & events</a>
+      <a href="visit.html">Visit</a>
+      <a class="open-line js-open" href="visit.html"><i aria-hidden="true"></i><span>Open daily from 7:00</span></a>
+    </nav>
+    <a class="open js-open" id="open" href="visit.html"><i aria-hidden="true"></i><span>Open daily from 7:00</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="wrap finder" aria-labelledby="shop-h">
+  <div class="ask">
+    <p class="eyebrow">Shop beans · roasted on Mondays</p>
+    <h1 class="d1" id="shop-h">How do you make coffee at home?</h1>
+    <p class="lede">Say it in your own words: the kit, how you take it, when you drink it. We pick one of our five coffees and tell you how to grind and brew it.</p>
+    <div class="field">
+      <div class="fwrap"><div id="mirror" aria-hidden="true"></div><input id="q" type="text" autocomplete="off" spellcheck="false" aria-label="How you make coffee at home" aria-describedby="heard"></div>
+      <button id="go" type="button" aria-label="Find my coffee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Examples">
+      <button class="chip" type="button">A moka pot before work</button>
+      <button class="chip" type="button">Cafetière for two on Sundays</button>
+      <button class="chip" type="button">Espresso machine, mostly flat whites</button>
+      <button class="chip" type="button">V60, and I like it fruity</button>
+      <button class="chip" type="button">Something for after 4pm</button>
+    </div>
+    <div class="heard" id="heard"><span>We heard</span><em>nothing yet</em></div>
+  </div>
+
+  <div class="answer" aria-labelledby="ans-name">
+    <svg id="scene" viewBox="0 0 400 280" aria-hidden="true"></svg>
+    <div class="ans-info" aria-live="polite">
+      <span class="k" id="ans-k">Your coffee</span>
+      <h2 id="ans-name" class="swap">One of five<small id="ans-from">Tell us how you brew</small></h2>
+      <span class="price swap" id="ans-price">from £8.50</span>
+      <p class="why swap" id="ans-why">Type, or tap an example, and the right bag and brewer appear here.</p>
+      <dl class="brew" id="brew">
+        <div><dt>Grind</dt><dd>–</dd></div><div><dt>Coffee</dt><dd>–</dd></div><div><dt>Water</dt><dd>–</dd></div><div><dt>Time</dt><dd>–</dd></div>
+      </dl>
+      <div class="ans-buy">
+        <label class="vh" for="ans-size">Bag size</label>
+        <select id="ans-size" disabled><option value="0">250 g</option><option value="1">1 kg</option></select>
+        <button class="btn btn-solid" id="ans-add" type="button" disabled>Add to bag</button>
+        <button class="again" id="ans-again" type="button">Start again</button>
+      </div>
+      <p class="bagline" id="bagline" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="all-h">
+  <div class="sec-head">
+    <div>
+      <p class="eyebrow">The whole range</p>
+      <h2 id="all-h">All five coffees</h2>
+    </div>
+    <p>Whole bean, or ground to order for your brewer. Every bag carries its roast date and our two recipes on the back.</p>
+  </div>
+  <ul class="beans" id="beans">
+    <li class="bean" data-id="blend">
+      <svg class="bag" viewBox="0 0 56 72" aria-hidden="true"><path d="M8 8h40l4 62H4z" fill="#ead9bd"/><path d="M10 2h36l2 6H8z" fill="#c9b08a"/><rect x="12" y="26" width="32" height="30" rx="3" fill="#1e5a48"/><circle cx="28" cy="38" r="6" fill="#c58a52"/><rect x="18" y="48" width="20" height="3" rx="1.5" fill="#f3e9d8"/></svg>
+      <h3>Fennick Blend<small>Brazil &amp; Guatemala · natural &amp; honey</small></h3>
+      <p class="notes"><span>Tastes of</span>Milk chocolate, hazelnut, a little orange</p>
+      <p class="for">Espresso, moka pot, anything with milk</p>
+      <div class="buy"><span class="price">£8.50 <small>250 g</small></span><small class="kg">1 kg £28</small><button class="btn btn-line" type="button" data-add="Fennick Blend">Add 250 g</button></div>
+    </li>
+    <li class="bean" data-id="arcos">
+      <svg class="bag" viewBox="0 0 56 72" aria-hidden="true"><path d="M8 8h40l4 62H4z" fill="#ead9bd"/><path d="M10 2h36l2 6H8z" fill="#c9b08a"/><rect x="12" y="26" width="32" height="30" rx="3" fill="#a8642c"/><circle cx="28" cy="38" r="6" fill="#f3e9d8"/><rect x="18" y="48" width="20" height="3" rx="1.5" fill="#f3e9d8"/></svg>
+      <h3>Los Arcos<small>Guatemala · honey process</small></h3>
+      <p class="notes"><span>Tastes of</span>Brown sugar, red apple, cocoa</p>
+      <p class="for">Cafetière, AeroPress, filter machine</p>
+      <div class="buy"><span class="price">£9.50 <small>250 g</small></span><small class="kg">1 kg £32</small><button class="btn btn-line" type="button" data-add="Los Arcos">Add 250 g</button></div>
+    </li>
+    <li class="bean" data-id="kiriga">
+      <svg class="bag" viewBox="0 0 56 72" aria-hidden="true"><path d="M8 8h40l4 62H4z" fill="#ead9bd"/><path d="M10 2h36l2 6H8z" fill="#c9b08a"/><rect x="12" y="26" width="32" height="30" rx="3" fill="#7a2f45"/><circle cx="28" cy="38" r="6" fill="#e3a64e"/><rect x="18" y="48" width="20" height="3" rx="1.5" fill="#f3e9d8"/></svg>
+      <h3>Kiriga<small>Kenya · washed</small></h3>
+      <p class="notes"><span>Tastes of</span>Blackcurrant, pink grapefruit, demerara</p>
+      <p class="for">V60, Chemex, black filter</p>
+      <div class="buy"><span class="price">£11.00 <small>250 g</small></span><small class="kg">1 kg £38</small><button class="btn btn-line" type="button" data-add="Kiriga">Add 250 g</button></div>
+    </li>
+    <li class="bean" data-id="dimtu">
+      <svg class="bag" viewBox="0 0 56 72" aria-hidden="true"><path d="M8 8h40l4 62H4z" fill="#ead9bd"/><path d="M10 2h36l2 6H8z" fill="#c9b08a"/><rect x="12" y="26" width="32" height="30" rx="3" fill="#c0563e"/><circle cx="28" cy="38" r="6" fill="#f3e9d8"/><rect x="18" y="48" width="20" height="3" rx="1.5" fill="#f3e9d8"/></svg>
+      <h3>Dimtu Hill<small>Ethiopia · natural</small></h3>
+      <p class="notes"><span>Tastes of</span>Strawberry, jasmine, cocoa nib</p>
+      <p class="for">V60, AeroPress, cold brew</p>
+      <div class="buy"><span class="price">£10.50 <small>250 g</small></span><small class="kg">1 kg £36</small><button class="btn btn-line" type="button" data-add="Dimtu Hill">Add 250 g</button></div>
+    </li>
+    <li class="bean" data-id="decaf">
+      <svg class="bag" viewBox="0 0 56 72" aria-hidden="true"><path d="M8 8h40l4 62H4z" fill="#ead9bd"/><path d="M10 2h36l2 6H8z" fill="#c9b08a"/><rect x="12" y="26" width="32" height="30" rx="3" fill="#3b4a6b"/><circle cx="28" cy="38" r="6" fill="#e3a64e"/><rect x="18" y="48" width="20" height="3" rx="1.5" fill="#f3e9d8"/></svg>
+      <h3>Sugarcane Decaf<small>Colombia · sugarcane decaffeinated</small></h3>
+      <p class="notes"><span>Tastes of</span>Caramel, red grape, cocoa</p>
+      <p class="for">Any brewer, any time after four</p>
+      <div class="buy"><span class="price">£9.00 <small>250 g</small></span><small class="kg">1 kg £30</small><button class="btn btn-line" type="button" data-add="Sugarcane Decaf">Add 250 g</button></div>
+    </li>
+  </ul>
+</section>
+
+<section class="wrap sec-end" aria-labelledby="sub-h">
+  <div class="sub">
+    <div class="sb-t">
+      <p class="eyebrow">Never run out</p>
+      <h2 id="sub-h">A bag every two or four weeks, 10% off</h2>
+      <p>Pick one coffee, or let us send something different each time. Pause, skip or stop whenever you like, from the link in every dispatch email.</p>
+    </div>
+    <ul>
+      <li><span>Posted</span><b>Tuesdays, Royal Mail</b></li>
+      <li><span>Postage</span><b>£3.50, free over £30</b></li>
+      <li><span>Collect from the café</span><b>Free, from Tuesday 10:00</b></li>
+      <li><span>Grind</span><b>Whole bean or to order</b></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="f-brand">
+      <b>Fennick Corner</b>
+      <p>Coffee bar and bakery, 2 Fennick Street, on the corner of Low Row, Brindle Hill.</p>
+      <p>Monday to Friday 7:00–17:00<br>Saturday 8:00–17:00<br>Sunday 8:30–15:00</p>
+    </div>
+    <div class="f-links">
+      <h2>On this site</h2>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="coffee.html">Our coffee</a></li>
+        <li><a href="shop.html">Shop beans</a></li>
+        <li><a href="catering.html">Catering & events</a></li>
+        <li><a href="visit.html">Visit</a></li>
+      </ul>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p>Three library pieces, each changed to fit a café; every other section is plain on purpose.</p>
+      <ul>
+        <li><a href="/demos/fortune-ring.html">Fortune ring</a> for "On the bar today" (home), from an idea seen on <a href="https://beepybella.world/" rel="noopener noreferrer">Beepy Bella</a>. Our own code and art, Design Library.</li>
+        <li><a href="/demos/window-match.html">Window match</a> for the bean finder (shop), from an idea seen on <a href="https://www.non.world/" rel="noopener noreferrer">NON</a>. Our own code and art, Design Library.</li>
+        <li><a href="/demos/distance-card.html">Distance card</a> for "Getting here" (visit), from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li>
+      </ul>
+    </div>
+    <p class="fine">A made-up café in a sample site for a design reference library. The name, people, farms, prices, address and events are invented; the forms send nothing.</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+<script src="finder.js"></script>
+</body>
+</html>
