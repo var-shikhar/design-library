@@ -7,9 +7,6 @@
  * The pages live in apps/web/public/demos and are served at /demos/<key>.html inside a sandbox.
  */
 
-import { PREMIUM_PATTERNS } from './premiumPatterns.ts';
-import { PREMIUM_TYPES, findPremiumType, premiumTypesInQuery, premiumTypesOf } from './premiumTypes.ts';
-import { MOTION_CONTEXT, findPremiumMotion, premiumMotionLeaning, premiumMotionOf, premiumMotionPick, premiumMotionRank, type PremiumMotionLevel } from './premiumMotion.ts';
 
 export interface PremiumDemo {
   key: string;
@@ -450,87 +447,8 @@ export const PREMIUM_GUIDE: Record<string, PremiumGuide> = {
   'six-stages': { trigger: ['click', 'cursor'], patterns: ['one-in-focus', 'chapter-by-chapter', 'living-headline'], use_for: 'A home page that is its own menu, a services overview, a multi-day itinerary, course modules or process steps, laid out as six numbered colour tiles where opening one squeezes the others into slim frames whose giant numerals re-crop, and the opened tile reveals three columns one after another.', sections: ['menu', 'services', 'story', 'about', 'navigation'], avoid_when: 'There are more than about eight sections, each section needs long reading that would be cramped inside one tile, or the brand is quiet and the loud flat colours would clash.', phone_cost: 'light', keywords: ['bento', 'grid', 'tiles', 'expand', 'expanding grid', 'accordion grid', 'numbered', 'big numbers', 'numerals', 'stencil', 'menu', 'home as menu', 'steps', 'stages', 'itinerary', 'route', 'hiking', 'mountain', 'trail', 'elevation', 'profile', 'colour blocks', 'poster', 'memphis'] },
 };
 
-export interface PremiumSearchOptions { trigger?: string; section?: string; phone?: string; pattern?: string; type?: string; motion?: string; limit?: number; offset?: number }
-/** Paging facts that come with every search: how many pieces match in all, how many are in this answer, and how to get the rest. */
-export interface PremiumPageInfo {
-  total: number;
-  shown: number;
-  offset: number;
-  next_offset: number | null;
-  /** A plain hint on how to get the rest (the next offset, or a filter to narrow by). */
-  more: string;
-  /** The types the query words asked for (e.g. "card design" asks for card); pieces of those types rank first. */
-  types_asked: string[];
-  /** The motion level the query's business leans to (calm for "law firm", bold for "pub night"), or null. */
-  motion_asked: 'calm' | 'bold' | null;
-}
-
-/**
- * Find pieces by need: words in the query are matched against the guide, the piece's types and its own description.
- * Types named in the query (by id, name or synonym, e.g. "cards", "pricing", "before and after") weigh strongly, so
- * "card design for a product list" puts pieces typed card and product-showcase first. The answer is the page of
- * results as an array (best first), with the paging facts (total, shown, offset, next_offset, more) on it.
- */
-export function searchPremium(query: string, opts: PremiumSearchOptions = {}) {
-  const words = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !STOP.has(w));
-  const asked = premiumTypesInQuery(query);
-  const typeFilter = opts.type ? (findPremiumType(opts.type)?.id ?? opts.type.toLowerCase()) : '';
-  const motionFilter = opts.motion ? (findPremiumMotion(opts.motion) ?? (opts.motion.toLowerCase() as PremiumMotionLevel)) : '';
-  // A business that leans calm (law, bank, clinic…) or bold (pub, club, festival…): fitting levels rank first.
-  const leaning = premiumMotionLeaning(query);
-  const contextWords = new Set([...MOTION_CONTEXT.calm, ...MOTION_CONTEXT.bold].flatMap((w) => w.split(' ')));
-  const isContext = (w: string) => contextWords.has(w) || contextWords.has(w.replace(/(es|s)$/, ''));
-  // When every word only names the business ("website for a law firm"), every piece may answer, ordered by level.
-  const onlyContext = !!leaning && words.every((w) => isContext(w) || BUSINESS_FILLER.has(w));
-  const out = PREMIUM_DEMOS.map((d) => {
-    const g = PREMIUM_GUIDE[d.key];
-    const types = premiumTypesOf(d.key);
-    const motion = premiumMotionOf(d.key);
-    const pats = g.patterns.map((id) => PREMIUM_PATTERNS.find((p) => p.id === id)!).filter(Boolean);
-    const typeNames = types.map((id) => PREMIUM_TYPES.find((t) => t.id === id)?.name ?? id);
-    const hay = {
-      strong: [d.title, ...g.keywords, ...g.sections, ...g.trigger, ...pats.map((p) => p.name), ...typeNames].join(' ').toLowerCase(),
-      weak: [d.summary, g.use_for, d.interaction, ...pats.flatMap((p) => p.keywords)].join(' ').toLowerCase(),
-      main: (g.sections[0] ?? '').toLowerCase(),
-    };
-    let score = 0;
-    for (const w of words) {
-      const stem = w.replace(/(ing|es|s)$/, '');
-      const hit = (h: string) => (stem.length < 3 ? new RegExp(`\\b${stem}\\b`).test(h) : h.includes(stem));
-      if (hit(hay.strong)) score += 3; else if (hit(hay.weak)) score += 1;
-      if (stem.length >= 3 && hay.main.includes(stem)) score += 1; // the piece's main section fits best
-    }
-    // A type the query asks for counts strongly, most of all when it is the piece's main type.
-    for (const t of asked) if (types.includes(t)) score += types[0] === t ? 5 : 4;
-    const tier = leaning ? premiumMotionRank(leaning, motion) : 0;
-    const pick = leaning ? premiumMotionPick(leaning, d.key) : 0;
-    return { d, g, types, motion, score, tier, pick };
-  })
-    .filter((r) => !opts.trigger || r.g.trigger.includes(opts.trigger as PremiumTrigger))
-    .filter((r) => !opts.section || r.g.sections.some((s) => s.includes(opts.section!.toLowerCase())))
-    .filter((r) => !opts.phone || ORDER[r.g.phone_cost] <= (ORDER[opts.phone as keyof typeof ORDER] ?? 2))
-    .filter((r) => !opts.pattern || r.g.patterns.includes(opts.pattern))
-    .filter((r) => !typeFilter || r.types.includes(typeFilter))
-    .filter((r) => !motionFilter || r.motion === motionFilter)
-    .filter((r) => words.length === 0 || r.score > 0 || (onlyContext && r.tier < 2))
-    // With a leaning, the fitting level comes first (calm then moderate, or bold then moderate), best match first within it.
-    .sort((a, b) => a.tier - b.tier || b.score - a.score || a.pick - b.pick);
-  const total = out.length;
-  const offset = Math.max(0, Math.floor(opts.offset ?? 0));
-  const page = out.slice(offset, offset + Math.max(1, opts.limit ?? 5));
-  const shown = page.length;
-  const next = offset + shown < total ? offset + shown : null;
-  const more = total === 0 ? 'Nothing matches. Try fewer or other words, or browse by type in the catalogue (GET /api/v1/premium/catalogue, or search_premium with catalogue true).'
-    : next === null ? (offset >= total ? `Offset ${offset} is past the end: ${total} match in all.` : `That is all ${total}.`)
-    : `Showing ${offset + 1}-${offset + shown} of ${total}. ${total - next} more: repeat with offset=${next} (or a bigger limit), or narrow with type=<id>, section=, pattern= or motion=calm|moderate|bold.`;
-  const items = page.map((r) => ({ ...r.d, types: r.types, motion: r.motion, guide: r.g, url: premiumDemoUrl(r.d.key), score: r.score }));
-  const info: PremiumPageInfo = { total, shown, offset, next_offset: next, more, types_asked: asked, motion_asked: leaning };
-  return Object.assign(items, info);
-}
-const ORDER = { light: 0, medium: 1, heavy: 2 } as const;
-/** Words that only round out a business name ("law firm", "pub night"), so they ask for no particular piece. */
-const BUSINESS_FILLER = new Set(['firm', 'firms', 'night', 'nights', 'office', 'offices', 'practice', 'company', 'business', 'agency', 'studio', 'shop', 'home', 'homepage', 'landing', 'brand', 'services', 'service']);
-const STOP = new Set(['an', 'of', 'to', 'in', 'on', 'my', 'we', 'it', 'is', 'be', 'or', 'me', 'us', 'the', 'and', 'for', 'with', 'that', 'this', 'effect', 'want', 'need', 'something', 'like', 'page', 'website', 'site', 'component', 'components', 'design', 'designs', 'ui']);
+// Search lives in premiumSearch.ts (strong and weak evidence, canonical sections, suggestions); re-exported here.
+export { searchPremium, type PremiumSearchOptions, type PremiumPageInfo, type PremiumSuggest } from './premiumSearch.ts';
 
 /**
  * Looks: every premium piece can be re-dressed as a different kind of site with ?v=1..6 on its page. A look changes

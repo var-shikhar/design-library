@@ -9,6 +9,7 @@ import { PREMIUM_PATTERNS } from './premiumPatterns.ts';
 import { PREMIUM_TYPES, premiumTypeIndex, premiumTypesOf } from './premiumTypes.ts';
 import { PREMIUM_MOTION_STEP, premiumMotionIndex, premiumMotionOf } from './premiumMotion.ts';
 import { PREMIUM_AS_SECTION } from './premiumSection.ts';
+import { premiumSectionIndex, premiumSectionsOf } from './premiumSections.ts';
 import { premiumSamples, sampleSummary } from './premiumSamples.ts';
 
 /** A use_for line cut to about `max` characters at a word break, so each piece stays on one short line. */
@@ -24,7 +25,8 @@ export const PREMIUM_HOW_TO_CHOOSE = [
   PREMIUM_MOTION_STEP,
   'If a sample site exists for the industry, open it first (GET /api/v1/premium/samples?industry=<word>): it shows which pieces suit that kind of business and which sections stay plain.',
   'Narrow by type (what kind of UI: cards, list, menu, headline…): the counts above say how many pieces of each kind there are.',
-  'Then narrow by section (where it goes) or by pattern (the design idea), and check avoid_when and phone_cost.',
+  'Then narrow by section (where it goes: one of the canonical ids above, e.g. section=team or section=how-it-works; synonyms like "process" or "staff" work too) or by pattern (the design idea), and check avoid_when and phone_cost.',
+  'Read the search answer: total counts only pieces that really fit (strong evidence for your main words, or your filters); items marked weak: true are near misses shown after them when few fit, and are not counted. When few or none fit, suggest names the nearest type, section and motion filters and the closest sample site: follow it rather than forcing a poor fit.',
   'Fetch the full context of the one or two you pick by key: the guide, what happens step by step, still frames, credit and the code.',
   'Build it as one section of a normal page (see "Using a piece as a section" below), and keep the other sections plain.',
 ];
@@ -35,22 +37,27 @@ export function premiumCatalogueJson(opts: CatalogueOptions = {}) {
   const o = (opts.origin ?? '').replace(/\/+$/, '');
   const sections = new Map<string, number>();
   for (const d of PREMIUM_DEMOS) for (const s of PREMIUM_GUIDE[d.key]?.sections ?? []) sections.set(s, (sections.get(s) ?? 0) + 1);
+  const canonical = premiumSectionIndex();
   return {
     total: PREMIUM_DEMOS.length,
     by_type: premiumTypeIndex().map((t) => ({ id: t.id, name: t.name, what: t.what, count: t.count, main: t.main })),
-    by_section: [...sections].map(([section, count]) => ({ section, count })).sort((a, b) => b.count - a.count || a.section.localeCompare(b.section)),
+    /** Canonical sections (where on the page), with counts; section= takes these ids or their synonyms. */
+    by_section: canonical.map(({ id, name, what, synonyms, count, main, raw }) => ({ id, name, what, synonyms, count, main, raw })),
+    /** The pieces' own free-text section names, kept for reading; each maps onto by_section. */
+    by_section_raw: [...sections].map(([section, count]) => ({ section, count })).sort((a, b) => b.count - a.count || a.section.localeCompare(b.section)),
     by_motion: premiumMotionIndex().map(({ id, name, what, suits, count }) => ({ id, name, what, suits, count })),
     by_pattern: PREMIUM_PATTERNS.map((p) => ({ id: p.id, name: p.name, count: PREMIUM_DEMOS.filter((d) => PREMIUM_GUIDE[d.key]?.patterns.includes(p.id)).length })),
     pieces: PREMIUM_DEMOS.map((d) => {
       const g = PREMIUM_GUIDE[d.key];
-      return { key: d.key, title: d.title, types: premiumTypesOf(d.key), motion: premiumMotionOf(d.key), sections: g?.sections ?? [], patterns: g?.patterns ?? [], trigger: g?.trigger ?? [], phone_cost: g?.phone_cost ?? null,
+      return { key: d.key, title: d.title, types: premiumTypesOf(d.key), motion: premiumMotionOf(d.key), sections: g?.sections ?? [], section_ids: premiumSectionsOf(d.key), patterns: g?.patterns ?? [], trigger: g?.trigger ?? [], phone_cost: g?.phone_cost ?? null,
         when: short(g?.use_for ?? d.summary), url: `${o}${premiumDemoUrl(d.key)}`, context_url: `${o}/api/v1/premium/${d.key}/context` };
     }),
     samples: premiumSamples().map((sm) => sampleSummary(sm, o)),
     how_to_choose: PREMIUM_HOW_TO_CHOOSE,
     as_section: PREMIUM_AS_SECTION,
     endpoints: {
-      search: `${o}/api/v1/premium?need=<words>&type=<id>&section=<words>&pattern=<id>&motion=calm|moderate|bold&limit=<n>&offset=<n>`,
+      search: `${o}/api/v1/premium?need=<words>&type=<id>&section=<id>&pattern=<id>&motion=calm|moderate|bold&limit=<n>&offset=<n>`,
+      sections: `${o}/api/v1/premium/sections`,
       samples: `${o}/api/v1/premium/samples?industry=<word>`,
       agent_guide: `${o}/agents.md`,
       types: `${o}/api/v1/premium/types`,
@@ -75,9 +82,11 @@ export function premiumCatalogueMarkdown(opts: CatalogueOptions = {}): string {
     '',
     ...c.by_type.map((t) => `- \`${t.id}\` ${t.name}: ${t.count} (${t.main} as main type). ${t.what}`),
     '',
-    `## By section (where on the page; ${c.by_section.length} sections)`,
+    `## By section (where on the page; ${c.by_section.length} canonical sections)`,
     '',
-    c.by_section.map((s) => `${s.section} ${s.count}`).join(' · '),
+    'Filter with section=<id>; synonyms work too (process, steps -> how-it-works; timetable, agenda -> schedule; staff, doctors -> team; find us, get in touch -> contact). A count of 0 means no piece has it yet.',
+    '',
+    ...c.by_section.map((s) => `- \`${s.id}\` ${s.name}: ${s.count}${s.count ? '' : ' (none yet)'}. ${s.what}`),
     '',
     `## By motion level (how loud a piece is; match it to the business)`,
     '',
@@ -111,7 +120,7 @@ export function premiumCatalogueMarkdown(opts: CatalogueOptions = {}): string {
     '',
     ...c.as_section,
     '',
-    `Search: ${c.endpoints.search}. Every search answer says total (how many match), shown, offset and more (how to get the rest). One piece with its code: ${c.endpoints.context}. Over MCP: ${c.endpoints.mcp}.`,
+    `Search: ${c.endpoints.search}. Every search answer says total (only pieces that really fit: strong evidence for the main words, or the filters alone), shown, offset and more (how to get the rest). Near misses come after the fits, marked weak: true, only when the fits fit in one page, and are not counted. When few or none fit, suggest gives the nearest type, section and motion filters and the closest sample site. One piece with its code: ${c.endpoints.context}. Over MCP: ${c.endpoints.mcp}.`,
     '',
   ].join('\n');
 }

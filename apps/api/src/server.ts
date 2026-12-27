@@ -40,6 +40,7 @@ import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumCredit, premiumDemo
 import { PREMIUM_STEPS, premiumFrames } from '#core/recreate/premiumSteps.ts';
 import { premiumContext } from '#core/recreate/premiumContext.ts';
 import { premiumTypeIndex, premiumTypesOf } from '#core/recreate/premiumTypes.ts';
+import { premiumSectionIndex } from '#core/recreate/premiumSections.ts';
 import { premiumCatalogueJson, premiumCatalogueMarkdown } from '#core/recreate/premiumCatalogue.ts';
 import { premiumMotionIndex, premiumMotionOf } from '#core/recreate/premiumMotion.ts';
 import { findPremiumSamples, premiumSampleById, premiumSamples, premiumSamplesDir, sampleDetail, sampleSummary, usePremiumSamplesDir } from '#core/recreate/premiumSamples.ts';
@@ -353,7 +354,12 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   }));
   app.get('/api/v1/premium/patterns', async () => ({ items: premiumPatternIndex(), total: PREMIUM_PATTERNS.length, note: 'Each pattern is a design idea; filter pieces with GET /api/v1/premium?pattern=<id>.' }));
   // Types: what kind of UI each piece is (cards, list, menu, headline…), with counts, so an agent knows how many it can choose from.
-  app.get('/api/v1/premium/types', async () => ({ items: premiumTypeIndex(), total: premiumTypeIndex().length, pieces: PREMIUM_DEMOS.length, note: 'A piece has 1-3 types, main first. Filter pieces with GET /api/v1/premium?type=<id>; the catalogue (GET /api/v1/premium/catalogue) lists every piece with its types.' }));
+  app.get('/api/v1/premium/types', async () => ({ items: premiumTypeIndex(), total: premiumTypeIndex().length, pieces: PREMIUM_DEMOS.length,
+    sections: premiumSectionIndex().map(({ id, name, count }) => ({ id, name, count })),
+    note: 'A piece has 1-3 types, main first. Filter pieces with GET /api/v1/premium?type=<id>; the catalogue (GET /api/v1/premium/catalogue) lists every piece with its types. sections are the canonical sections (where on the page), in full at GET /api/v1/premium/sections.' }));
+  // Canonical sections: where on the page a piece goes, as a short fixed list with counts, synonyms and the pieces' own names.
+  app.get('/api/v1/premium/sections', async () => ({ items: premiumSectionIndex(), total: premiumSectionIndex().length, pieces: PREMIUM_DEMOS.length,
+    note: 'Filter pieces with GET /api/v1/premium?section=<id>; a synonym works too (process -> how-it-works, timetable -> schedule, staff -> team, get in touch -> contact). count 0 means no piece has that section yet; near names what to try instead (type:<id> is a type). raw lists the pieces\' own free-text section names.' }));
   // The catalogue: the one page an agent reads first. Markdown by default, JSON with ?format=json.
   app.get('/api/v1/premium/catalogue', async (req, reply) => {
     const origin = `${req.protocol}://${req.host}`;
@@ -372,9 +378,10 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
         limit: Math.min(PREMIUM_DEMOS.length, Number(query.limit) || (browsing ? PREMIUM_DEMOS.length : 5)), offset: Math.max(0, Number(query.offset) || 0) });
       return {
         items: found.map((it) => ({ ...it, credit: premiumCredit(it), steps: PREMIUM_STEPS[it.key] ?? [], frames: premiumFrames(it.key) })),
-        total: found.total, shown: found.shown, offset: found.offset, next_offset: found.next_offset, more: found.more, types_asked: found.types_asked, motion_asked: found.motion_asked,
+        total: found.total, shown: found.shown, weak_shown: found.weak_shown, offset: found.offset, next_offset: found.next_offset, more: found.more,
+        types_asked: found.types_asked, sections_asked: found.sections_asked, motion_asked: found.motion_asked, unmatched_words: found.unmatched_words, suggest: found.suggest,
         library: total,
-        note: 'Best matches first. total is how many pieces match; library counts the whole collection. motion is calm, moderate or bold: match it to the business (a query naming the business, like "law firm" or "pub night", ranks the fitting level first; motion= filters). Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself. See every piece at once: GET /api/v1/premium/catalogue.',
+        note: 'Best fits first. total counts only pieces that really fit (strong evidence for the main words of the need, or the filters alone); library counts the whole collection. Items marked weak: true are near misses, shown after the fits only when all fits are on the first page, and not counted. When few or none fit, suggest names the nearest type, section and motion filters and the closest sample site. section= takes a canonical id or synonym (GET /api/v1/premium/sections). motion is calm, moderate or bold: match it to the business (a query naming the business, like "law firm" or "pub night", ranks the fitting level first; motion= filters). Every piece moves only with its trigger (scroll, cursor, click or drag); nothing plays by itself. See every piece at once: GET /api/v1/premium/catalogue.',
       };
     }
     if (q(req).flat === '1' || q(req).flat === 'true') {
@@ -557,7 +564,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       '',
       `Match the motion to the business: ${motion.map((m) => `${m.id} (${m.count}) for ${m.suits.slice(0, 3).join(', ')}`).join('; ')}. A query naming the business ranks the fitting level first (e.g. ${origin}/api/v1/premium?need=website%20for%20a%20law%20firm); motion=calm|moderate|bold filters.`,
       '',
-      `Search: ${origin}/api/v1/premium?need=<words>&type=<id>&section=<words>&pattern=<id>&motion=<level>&limit=<n>&offset=<n> (every answer says total, shown and more). One piece with its code: ${origin}/api/v1/premium/<key>/context.`,
+      `Search: ${origin}/api/v1/premium?need=<words>&type=<id>&section=<id>&pattern=<id>&motion=<level>&limit=<n>&offset=<n> (every answer says total: only pieces that really fit; near misses are marked weak: true and not counted; suggest names the nearest filters and sample when few or none fit). Canonical sections with counts: ${origin}/api/v1/premium/sections. One piece with its code: ${origin}/api/v1/premium/<key>/context.`,
       'Each piece is a full-screen demo: build it as one section of a normal page (the catalogue and every context bundle say how) and keep the other sections plain.',
       '',
       'The long index follows: every piece, top sites, patterns and rules.',
@@ -565,7 +572,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       '## More entry points',
       `- [Premium types](${origin}/api/v1/premium/types): what kind of UI each piece is, with counts; filter with ?type=<id>, e.g. ${origin}/api/v1/premium?type=card`,
       `- [Agent guide page](${origin}/agents): the same guide for people (a JavaScript page; agents read ${origin}/agents.md)`,
-      `- [Premium by need](${origin}/api/v1/premium?need=scroll%20effect%20for%20a%20project%20list): the best pieces for a need, each with its types, motion level, its guide (use_for, sections, avoid_when, phone_cost), its page and its credit. Add type=<id>, motion=, trigger=scroll|cursor|click|drag, section= or phone=light. Every answer says total (how many match), shown and more; page with offset=`,
+      `- [Premium by need](${origin}/api/v1/premium?need=scroll%20effect%20for%20a%20project%20list): the best pieces for a need, each with its types, motion level, its guide (use_for, sections, avoid_when, phone_cost), its page and its credit. Add type=<id>, motion=, trigger=scroll|cursor|click|drag, section= or phone=light. Every answer says total (only real fits; near misses are marked weak), shown, more and, when few fit, suggest; page with offset=`,
       `- [Every premium piece and look](${origin}/api/v1/premium?flat=1)`,
       `- [Copy for AI: one piece with its code](${origin}/api/v1/premium/record-wall/context): Markdown with how to use it as a section, the guide, motion level, patterns, what happens step by step, still frames, credit, looks and the page's own code. Use /api/v1/premium/<key>/context, or search_premium with key over MCP`,
       `- [Discover](${origin}/api/v1/discover?limit=20): live websites we link to but do not copy; add query=dark serif or motion=true. Point people to the link; never copy the site`,

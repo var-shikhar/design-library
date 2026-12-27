@@ -145,7 +145,13 @@ test('Copy for AI: GET /api/v1/premium/:key/context gives one piece as Markdown 
   assert.equal(wall.context_url, '/api/v1/premium/record-wall/context');
   assert.ok(wall.steps.length >= 3 && wall.frames.length === 4);
   const found = await app.inject({ method: 'GET', url: '/api/v1/premium?need=pricing&section=pricing&limit=50' });
-  assert.ok(found.json().items.length > 0 && found.json().items.every((d: any) => d.guide.sections.some((s: string) => s.includes('pricing')) && d.frames.length === 4));
+  // section= is a canonical section now: every item has it among section_ids (its own names may say "plans").
+  assert.ok(found.json().items.length > 0 && found.json().items.every((d: any) => d.section_ids.includes('pricing') && d.frames.length === 4));
+  const sections = (await app.inject({ method: 'GET', url: '/api/v1/premium/sections' })).json();
+  assert.ok(sections.items.some((s: any) => s.id === 'how-it-works' && s.count > 0) && sections.items.find((s: any) => s.id === 'schedule').count === 0);
+  const none = (await app.inject({ method: 'GET', url: '/api/v1/premium?need=zzzz%20qqqq' })).json();
+  assert.equal(none.total, 0);
+  assert.ok(none.suggest && none.suggest.text.length > 0);
   const llms = await app.inject({ method: 'GET', url: '/llms.txt', headers: { host: 'lib.test' } });
   assert.ok(llms.body.includes('/api/v1/premium/record-wall/context'));
 });

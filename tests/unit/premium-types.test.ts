@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { PREMIUM_DEMOS, PREMIUM_GUIDE, premiumCredit, searchPremium } from '../../packages/core/src/recreate/premiumDemos.ts';
 import { PREMIUM_TYPES, PREMIUM_TYPE_OF, premiumTypeIndex, premiumTypesInQuery, premiumTypesOf } from '../../packages/core/src/recreate/premiumTypes.ts';
 import { premiumCatalogueJson, premiumCatalogueMarkdown } from '../../packages/core/src/recreate/premiumCatalogue.ts';
+import { premiumSectionsOf } from '../../packages/core/src/recreate/premiumSections.ts';
 import { premiumContext } from '../../packages/core/src/recreate/premiumContext.ts';
 import { judgeCard, premiumHosts } from '#core/services/discoverQuality.ts';
 import { PREMIUM_SITES } from '../../packages/core/src/recreate/premiumSites.ts';
@@ -45,8 +46,12 @@ test('type words in a query are found by id, name, synonym or phrase', () => {
 test('search answers say how many match in all, how many are shown, and how to get the rest', () => {
   const r = searchPremium('card');
   const all = searchPremium('card', { limit: 1000 });
-  assert.equal(r.total, all.length);
-  assert.equal(all.total, all.length);
+  // total counts only real fits; with a limit bigger than total, weak matches may follow, marked weak: true.
+  const fits = all.filter((x) => !x.weak);
+  assert.equal(r.total, fits.length);
+  assert.equal(all.total, fits.length);
+  assert.equal(all.weak_shown, all.length - fits.length);
+  assert.ok(all.slice(0, fits.length).every((x) => !x.weak), 'real fits come before weak matches');
   assert.ok(r.shown <= 5 && r.shown === r.length);
   assert.ok(r.total >= premiumTypeIndex().find((t) => t.id === 'card')!.count, 'every piece typed card matches "card"');
   assert.equal(r.offset, 0);
@@ -55,7 +60,7 @@ test('search answers say how many match in all, how many are shown, and how to g
   assert.ok(r.every((x) => x.types.includes('card')), 'the first page for "card" is all card-typed pieces');
   const next = searchPremium('card', { offset: 5, limit: 5 });
   assert.equal(next.total, r.total);
-  assert.deepEqual(next.map((x) => x.key), all.slice(5, 10).map((x) => x.key));
+  assert.deepEqual(next.map((x) => x.key), fits.slice(5, 10).map((x) => x.key));
   const last = searchPremium('card', { offset: r.total - 1, limit: 5 });
   assert.equal(last.shown, 1);
   assert.equal(last.next_offset, null);
@@ -88,7 +93,11 @@ test('the catalogue lists every piece once, and its counts add up', () => {
   const patternUses = PREMIUM_DEMOS.reduce((n, d) => n + PREMIUM_GUIDE[d.key]!.patterns.length, 0);
   assert.equal(c.by_pattern.reduce((n, p) => n + p.count, 0), patternUses);
   const sectionUses = PREMIUM_DEMOS.reduce((n, d) => n + PREMIUM_GUIDE[d.key]!.sections.length, 0);
-  assert.equal(c.by_section.reduce((n, s) => n + s.count, 0), sectionUses);
+  assert.equal(c.by_section_raw.reduce((n, s) => n + s.count, 0), sectionUses);
+  // Canonical sections: each piece counts once per canonical section it has.
+  const canonicalUses = PREMIUM_DEMOS.reduce((n, d) => n + premiumSectionsOf(d.key).length, 0);
+  assert.equal(c.by_section.reduce((n, s) => n + s.count, 0), canonicalUses);
+  assert.equal(c.by_section.reduce((n, s) => n + s.main, 0), PREMIUM_DEMOS.length);
   for (const p of c.pieces) {
     assert.ok(p.when.length > 10 && p.when.length <= 125, `${p.key}: when is ${p.when.length} long`);
     assert.equal(p.context_url, `https://lib.test/api/v1/premium/${p.key}/context`);
