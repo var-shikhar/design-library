@@ -65,6 +65,18 @@ Secrets never go in `render.yaml` or any file in the repository.
 6. **Later, R2.** Create a private bucket and an API token with Object Read & Write on it, add the four
    `R2_` variables, and set `DIL_STORAGE_DRIVER=r2`.
 
+## Change to a custom domain
+
+The site's own address lives in one place: the `DIL_PUBLIC_URL` setting on Render (read in `packages/core/src/config.ts` as `publicBaseUrl`). Every absolute link the service writes comes from it: sign-in and media links, the MCP answers, `/llms.txt`, `/agents.md`, the design skill, the catalogue, the site checklist, Copy for AI bundles and the sample-site API. The portal, the Premium pieces and the sample sites use relative links only, so they follow whatever address serves them.
+
+To move to a custom domain (for example `https://library.example.com`):
+1. In Render, open the service, then Settings, Custom Domains, and add the domain. Add the DNS record Render shows at your domain registrar and wait until Render says the certificate is issued.
+2. In Render, Environment: set `DIL_PUBLIC_URL` to the new address (https, no trailing slash) and save. Render restarts the service.
+3. Open `<new address>/llms.txt` and check that its links start with the new address.
+4. Agents connected over MCP should switch to `<new address>/mcp`. The old onrender.com address keeps working, so nothing breaks while they move.
+
+The address is also written in README.md, docs/delivery-report.md and the example in render.yaml, for people to read; change those when convenient. `vercel.json` holds an unfilled placeholder for an optional Vercel front end and is not used on Render.
+
 ## Workspaces, plans and the owner
 
 - Everything that existed before workspaces belongs to the shared library (`WSP-0001`). Its approved

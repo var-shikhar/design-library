@@ -90,6 +90,9 @@ export interface ServerOptions {
 }
 
 export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promise<FastifyInstance> {
+  // The site's own address comes from one place: DIL_PUBLIC_URL (config.publicBaseUrl). Every absolute link the API,
+  // MCP, llms.txt and the agent guide write starts with it, so moving to a custom domain is one setting (docs/deploy.md).
+  const siteOrigin = rt.config.publicBaseUrl;
   const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 2_000_000, trustProxy: true });
   // The sample sites are read and checked once, here at start.
   usePremiumSamplesDir(opts.samplesDir);
@@ -370,7 +373,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // The design skill: the method an agent follows to design with the library (purpose, motion, theme, plan,
   // references altered to the brief, critique, credit). Markdown; ?format=skill gives a SKILL.md with front matter.
   const sendDesignSkill = async (req: FastifyRequest, reply: any) => {
-    const origin = `${req.protocol}://${req.host}`;
+    const origin = siteOrigin;
     reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
     return reply.send(q(req).format === 'skill' ? premiumDesignSkillFile({ origin }) : premiumDesignSkillMarkdown({ origin }));
   };
@@ -386,16 +389,16 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     }
     if (query.format === 'json') return siteChecklistJson({ field });
     reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
-    return reply.send(siteChecklistMarkdown({ origin: `${req.protocol}://${req.host}`, field }));
+    return reply.send(siteChecklistMarkdown({ origin: siteOrigin, field }));
   });
   // Using a piece as a section, and where the shared files live: linked from every context bundle instead of repeated.
   app.get('/api/v1/premium/section-guide', async (req, reply) => {
     reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
-    return reply.send(premiumSectionGuideMarkdown(`${req.protocol}://${req.host}`));
+    return reply.send(premiumSectionGuideMarkdown(siteOrigin));
   });
   // The catalogue: the one page an agent reads first. Markdown by default, JSON with ?format=json.
   app.get('/api/v1/premium/catalogue', async (req, reply) => {
-    const origin = `${req.protocol}://${req.host}`;
+    const origin = siteOrigin;
     if (q(req).format === 'json') return premiumCatalogueJson({ origin });
     reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
     return reply.send(premiumCatalogueMarkdown({ origin }));
@@ -437,7 +440,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   });
   // Sample sites by industry: whole example websites built from the pieces, read and checked at start.
   app.get('/api/v1/premium/samples', async (req) => {
-    const origin = `${req.protocol}://${req.host}`;
+    const origin = siteOrigin;
     const industry = typeof q(req).industry === 'string' ? String(q(req).industry).slice(0, 80) : '';
     const field = typeof q(req).field === 'string' ? String(q(req).field).toLowerCase().slice(0, 40) : '';
     const items = findPremiumSamples(industry).filter((sm) => !field || sm.field === field).map((sm) => sampleSummary(sm, origin));
@@ -451,7 +454,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     const id = String(p(req).id ?? '').slice(0, 60);
     const sm = premiumSampleById(id);
     if (!sm) throw notFound('Sample site', id);
-    return sampleDetail(sm, `${req.protocol}://${req.host}`);
+    return sampleDetail(sm, siteOrigin);
   });
   // A sample's own page. Only known sample ids (checked at start) map to a file; the folder path is never built from raw input.
   app.get('/samples/:id', async (req, reply) => {
@@ -469,7 +472,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // The key must be one of PREMIUM_DEMOS; premiumContext returns null for anything else.
   app.get('/api/v1/premium/:key/context', async (req, reply) => {
     const key = String(p(req).key ?? '');
-    const text = /^[a-z0-9-]{1,60}$/.test(key) ? premiumContext(key, { origin: `${req.protocol}://${req.host}` }) : null;
+    const text = /^[a-z0-9-]{1,60}$/.test(key) ? premiumContext(key, { origin: siteOrigin }) : null;
     if (!text) throw notFound('Premium piece', key.slice(0, 60));
     reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
     return reply.send(text);
@@ -578,10 +581,10 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // The short map (under about 8 KB, so fetch tools do not cut it off); the long index is /llms-full.txt.
   app.get('/llms.txt', async (req, reply) => {
     reply.header('Content-Type', 'text/plain; charset=utf-8').header('Cache-Control', 'public, max-age=300');
-    return reply.send(llmsTxtShort(`${req.protocol}://${req.host}`));
+    return reply.send(llmsTxtShort(siteOrigin));
   });
   app.get('/llms-full.txt', async (req, reply) => {
-    const origin = `${req.protocol}://${req.host}`;
+    const origin = siteOrigin;
     // The public component gallery was retired on 24 Dec 2026 at the owner's request; Premium is the part to build from.
     const pieces = PREMIUM_DEMOS.map((d) => {
       const c = premiumCredit(d);
@@ -647,7 +650,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // The agent guide as plain Markdown, for agents that cannot run the portal's JavaScript page at /agents.
   app.get('/agents.md', async (req, reply) => {
     reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
-    return reply.send(agentGuideMarkdown(`${req.protocol}://${req.host}`));
+    return reply.send(agentGuideMarkdown(siteOrigin));
   });
 
   // ------------------------------------------------------------ live previews
