@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.ts';
 import { ErrorBox, useLoad } from '../ui.tsx';
-import { askTo, Brief, Out, posterOf, Print, SitePrint, useLibrary, WordSearch, type Ask, type Library, type Piece, type Sample } from '../studio.tsx';
+import { askTo, Brief, Out, posterOf, Print, SitePrint, useLibrary, WordSearch, type Ask, type Library, type Piece, type Sample, openingPieces } from '../studio.tsx';
 import { LinkPrint, type LinkCard } from './LinkOuts.tsx';
 
 const EMPTY: Ask = { q: '', section: '', type: '', motion: '', pattern: '', site: '' };
@@ -14,14 +14,15 @@ const EMPTY: Ask = { q: '', section: '', type: '', motion: '', pattern: '', site
 export function Home() {
   const { data: lib, error } = useLibrary();
   const nav = useNavigate();
-  const go = (a: Ask) => nav(`/premium?${askTo(a)}`);
+  const [open, setOpen] = useState<string | null>(null);
+  const go = (a: Ask) => nav(`/premium?${askTo(a)}`, { state: { open } });
   const shelf = useLoad(() => api<{ total: number; items: LinkCard[] }>('/discover', { query: { limit: 40 } }), []);
   const links = (shelf.data?.items ?? []).filter((c) => c.preview?.image).slice(0, 4);
   return (
     <div className="studio home">
       <header className="ask">
         <h1 className="ask-line">A wall of web designs to study, take apart and build from.</h1>
-        <Brief lib={lib} ask={EMPTY} onAsk={go} />
+        <Brief lib={lib} ask={EMPTY} onAsk={go} float={false} open={open} onOpen={setOpen} />
         <WordSearch value="" onChange={(q) => go({ ...EMPTY, q })} label="Search the designs in your own words" placeholder="Or say it in your own words" />
       </header>
       <ErrorBox error={error} />
@@ -61,7 +62,7 @@ function pickSites(all: Sample[]): Sample[] {
 function LongWall({ lib }: { lib: Library | null }) {
   const run = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
-  const items = lib?.items ?? [];
+  const items = lib?.items ?? openingPieces;
   const columns = useMemo(() => {
     const out: { kind: 'big' | 'duo' | 'mid'; items: Piece[] }[] = [];
     const cycle = [['duo', 2], ['big', 1], ['duo', 2], ['mid', 1], ['duo', 2], ['big', 1], ['duo', 2], ['big', 1], ['duo', 2]] as const;
@@ -78,7 +79,6 @@ function LongWall({ lib }: { lib: Library | null }) {
         onPointerUp={() => { if (drag.current?.moved) setTimeout(() => run.current?.classList.remove('is-dragging')); drag.current = drag.current?.moved ? drag.current : null; setTimeout(() => { drag.current = null; }); }}
         onPointerCancel={() => { drag.current = null; run.current?.classList.remove('is-dragging'); }}
         onClickCapture={(e) => { if (drag.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}>
-        {!columns.length && <div className="col col-big"><div className="print"><span className="print-sheet print-empty" /></div></div>}
         {columns.map((c, n) => <div key={c.items[0]!.key} className={`col col-${c.kind}`}>{c.items.map((d) => <Print key={d.key} d={d} eager={n < 3} sizes={c.kind === 'big' ? '(max-width: 760px) 84vw, 860px' : '(max-width: 760px) 40vw, 400px'} />)}</div>)}
         {lib && <Link className="long-end" to="/premium"><b>All {lib.total.pieces}</b><span>See the whole wall</span></Link>}
       </div>

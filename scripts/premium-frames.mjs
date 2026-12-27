@@ -489,7 +489,7 @@ const SPECS = {
   ] },
   'front-page': { first: 1500, acts: [
     async (p) => { await p.mouse.move(W * .5, H * .5); await wheel(p, 420, { steps: 6 }); await wait(1000); },
-    async (p) => { await wheel(p, 1400, { steps: 10 }); await wait(1800); },
+    async (p) => { await wheel(p, 3200, { steps: 14 }); await wait(2600); },
     async (p) => { await p.locator('#sort button[data-k=date]').click(); await wait(900); const c = await centre(p, '#list .nr', 1); await path(p, [[c[0] - 60, c[1]]], 8); await wait(900); },
   ] },
   'counted-sentence': { first: 1500, acts: [

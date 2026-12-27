@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { askFrom, askTo, fits } from '../../apps/web/src/ask.ts';
-import { PREMIUM_DEMOS, PREMIUM_GUIDE } from '#core/recreate/premiumDemos.ts';
+import { PREMIUM_DEMOS, PREMIUM_GUIDE, premiumCredit } from '#core/recreate/premiumDemos.ts';
 import { premiumTypesOf } from '#core/recreate/premiumTypes.ts';
 import { premiumMotionOf } from '#core/recreate/premiumMotion.ts';
 import { premiumSectionIndex } from '#core/recreate/premiumSections.ts';
@@ -30,5 +30,15 @@ test('every print the site names is there, for pieces that exist', () => {
     assert.ok(keys.has(key), `${key} is a piece`);
     assert.ok(best >= 1 && best <= 4, key);
     for (const f of ['1', '2', '3', '4', 'small', 'large']) assert.ok(existsSync(new URL(`public/prints/${key}-${f}.webp`, web)), `${key}-${f}.webp`);
+  }
+});
+
+test('the opening wall, shown before the library loads, says what the library says', () => {
+  const opening = JSON.parse(readFileSync(new URL('src/opening.json', web), 'utf8')) as { key: string; title: string; site: string; url: string }[];
+  assert.ok(opening.length >= 12);
+  for (const o of opening) {
+    const d = PREMIUM_DEMOS.find((x) => x.key === o.key);
+    assert.ok(d, `${o.key} is a piece`);
+    assert.deepEqual([o.title, o.site, o.url], [d.title, premiumCredit(d).site?.name, premiumCredit(d).site?.url], o.key);
   }
 });
