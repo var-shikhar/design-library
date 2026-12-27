@@ -126,6 +126,14 @@ test('pieces built from top sites explain why their layout works', () => {
   }
 });
 
+test('every piece explains why its layout works, in plain words', () => {
+  for (const d of PREMIUM_DEMOS) {
+    assert.ok(d.layout_why && d.layout_why.trim().length > 80, `${d.key} needs layout_why`);
+    assert.doesNotMatch(d.layout_why!, /\d+\s?%/, `${d.key} layout_why should not quote figures`);
+    assert.doesNotMatch(d.layout_why!, /[—–]/, `${d.key} layout_why uses plain punctuation, no dashes`);
+  }
+});
+
 test('every piece has Premium patterns from the catalogue, and every pattern is used', async () => {
   const { PREMIUM_PATTERNS } = await import('../../packages/core/src/recreate/premiumPatterns.ts');
   const ids = new Set(PREMIUM_PATTERNS.map((p) => p.id));
