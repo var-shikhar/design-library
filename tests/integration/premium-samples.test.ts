@@ -123,7 +123,7 @@ test('GET /agents.md is a plain Markdown agent guide, and llms.txt is short and 
 });
 
 test('samples are ranked by industry fit, and a festival is pointed to the pub sample, not the car', async () => {
-  // The real samples folder (law firm, restaurant, pub, car), as the live site has it.
+  // The real samples folder (all sample sites), as the live site has it.
   const real = await buildServer(rt, { webDist: EMPTY });
   try {
     const { rankPremiumSamples } = await import('#core/recreate/premiumSamples.ts');
@@ -135,7 +135,7 @@ test('samples are ranked by industry fit, and a festival is pointed to the pub s
     assert.ok(fest[0]!.reason.length > 10 && fest[0]!.score > fest[1]!.score);
     assert.equal(rankPremiumSamples('festival')[0]!.sample.id, 'pub');
     assert.equal(rankPremiumSamples('law firm')[0]!.sample.id, 'law-firm');
-    assert.equal(rankPremiumSamples('bakery')[0]!.sample.id, 'restaurant');
+    assert.equal(rankPremiumSamples('bakery')[0]!.sample.id, 'cafe-corner'); // the café sample includes a bakery
     assert.equal(rankPremiumSamples('accountant')[0]!.sample.id, 'law-firm');
     // The "nearest sample" in a suggestion picks by industry before motion (it used to name the car for a festival).
     const s = searchPremium('festival line-up', { limit: 3 });
