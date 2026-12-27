@@ -67,7 +67,7 @@ test('"website for a family dental clinic" answers with calm pieces first, more 
   assert.ok(r.slice(0, 5).every((d) => d.motion === 'calm'), show(r));
   assert.ok(!r.some((d) => d.motion === 'bold'));
   // A calm piece that names health in its use comes first.
-  assert.equal(r[0]!.key, 'pulse-story');
+  assert.ok(r[0]!.why.some((w) => /^fits the business \(health\)/.test(w)), show(r));
 });
 
 test('"team of doctors" ranks a team-section piece first, and says when no calm one exists', () => {

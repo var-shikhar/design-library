@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What happens next · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#eeeae2);--fg:var(--v-fg,#25241f);--acc:var(--v-acc,#b4583a);--mut:color-mix(in srgb,var(--fg) 58%,var(--bg));--line:color-mix(in srgb,var(--fg) 16%,var(--bg));--sheet:color-mix(in srgb,var(--fg) 2.5%,var(--bg));--grid:color-mix(in srgb,var(--fg) 6%,transparent);--ease:cubic-bezier(.2,.7,.2,1)}
+body{background:var(--bg);color:var(--fg)}
+.wrap{min-height:100vh;display:flex;flex-direction:column;padding:0 clamp(18px,4.4vw,72px) clamp(46px,7vh,64px)}
+/* the practice's top bar */
+.bar{display:flex;align-items:center;gap:clamp(14px,2.4vw,36px);padding:clamp(14px,2.6vh,24px) 0;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:500 15px/1 Fraunces,serif;letter-spacing:.01em}
+.logo svg{width:20px;height:20px}
+.nav{display:flex;gap:clamp(12px,2vw,28px);margin-left:auto;font:500 13px/1 'Inter Tight',sans-serif;color:var(--mut)}
+.nav b{color:var(--fg);font-weight:600;border-bottom:1px solid var(--fg);padding-bottom:3px}
+/* two columns: the promise on the left, the brief on the right */
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(28px,5.5vw,96px);align-items:center;padding-top:clamp(14px,3vh,34px)}
+.label{display:flex;align-items:center;gap:10px;margin:0 0 clamp(10px,2vh,18px);color:var(--acc)}
+.label::before{content:'';width:22px;height:1px;background:currentColor}
+h1{margin:0;font:300 clamp(34px,min(4.4vw,7.4vh),64px)/.98 Fraunces,serif;letter-spacing:-.025em}
+h1 em{font-style:italic;font-weight:300;color:var(--acc)}
+.lede{max-width:48ch;margin:clamp(8px,1.8vh,16px) 0 0;font:400 clamp(14px,1.05vw,16px)/1.55 'Inter Tight',sans-serif;color:var(--mut)}
+.shead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;margin:clamp(14px,3vh,30px) 0 0;padding-bottom:8px}
+.shead h2{margin:0;font:600 11px/1 'Space Grotesk',monospace;letter-spacing:.18em;text-transform:uppercase}
+.shead span{font:italic 400 13px/1 Fraunces,serif;color:var(--mut)}
+/* the four steps: hairlines, a hanging numeral, a title and one line */
+ol{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.step{position:relative}
+.step::before,.step::after{content:'';position:absolute;left:0;top:0;height:1px;pointer-events:none}
+.step::before{right:0;background:var(--line)}
+.step::after{width:100%;height:2px;top:-.5px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.step.on::after{transform:none}
+.sbtn{all:unset;box-sizing:border-box;display:grid;grid-template-columns:clamp(46px,4.6vw,66px) minmax(0,1fr) auto;align-items:baseline;width:100%;padding:clamp(8px,1.5vh,14px) 0;cursor:pointer}
+.sbtn:focus-visible{outline:1.5px solid var(--acc);outline-offset:3px}
+.num{position:relative;font:300 clamp(24px,min(2.3vw,4.4vh),34px)/1 Fraunces,serif;font-variant-numeric:oldstyle-nums;letter-spacing:-.02em;color:var(--mut);transition:color .3s}
+.step.on .num{color:var(--acc)}
+.tick{position:absolute;left:-2px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;opacity:0;transform:scale(.5);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.tick svg{width:13px;height:13px}
+.step.done .tick{opacity:1;transform:none}
+.step.done .num span{opacity:0}
+.st{display:block;font:600 clamp(14.5px,1.15vw,16.5px)/1.25 'Inter Tight',sans-serif}
+.sd{display:block;margin-top:3px;font:400 clamp(12.5px,.98vw,14px)/1.45 'Inter Tight',sans-serif;color:var(--mut)}
+.here{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s var(--ease),opacity .3s}
+.here>span{overflow:hidden;display:block;min-height:0}
+.hn{display:block;padding-top:6px;font:italic 400 clamp(12.5px,.98vw,14px)/1.4 Fraunces,serif;color:var(--acc)}
+.hn::before{content:'';display:inline-block;width:5px;height:5px;margin:0 8px 2px 0;border-radius:50%;background:currentColor;vertical-align:middle}
+.step.on .here{grid-template-rows:1fr;opacity:1}
+.dur{align-self:start;margin-top:4px;padding-left:12px;font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);opacity:0;transform:translateX(-6px);transition:opacity .25s,transform .3s var(--ease);white-space:nowrap}
+.sbtn:hover .dur,.sbtn:focus-visible .dur,.step.on .dur{opacity:1;transform:none}
+/* how long, end to end */
+.span{display:grid;grid-template-columns:1fr 3fr 2fr 4fr;gap:3px;margin-top:clamp(10px,1.8vh,16px)}
+.span i{height:4px;border-radius:2px;background:var(--line);transition:background .4s}
+.span i.on{background:var(--acc)}.span i.done{background:var(--fg)}
+.spanl{display:grid;grid-template-columns:1fr 3fr 2fr 4fr;gap:3px;margin-top:7px;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+/* the brief, set like a sheet of drawing paper with a title block */
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);padding:clamp(18px,3vh,28px) clamp(18px,2.2vw,32px) 0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+.sheet::before{content:'';position:absolute;inset:6px;border:1px solid var(--line);pointer-events:none}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;position:relative}
+.sh h3{margin:0;font:400 clamp(22px,2vw,28px)/1 Fraunces,serif;letter-spacing:-.015em}
+.sh span{font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.f{position:relative;margin-top:clamp(12px,2.2vh,20px)}
+.fl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font:600 12.5px/1.2 'Inter Tight',sans-serif}
+.to{font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.12em;color:var(--mut);transition:color .3s}
+.f.on .to{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;box-sizing:border-box;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:var(--bg);font:500 12.5px/1 'Inter Tight',sans-serif;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.chip:hover{border-color:var(--fg)}
+.chip[aria-checked=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip:focus-visible{outline:1.5px solid var(--acc);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,18px)}
+input[type=text]{width:100%;padding:9px 0 8px;border:0;border-bottom:1px solid color-mix(in srgb,var(--fg) 35%,var(--bg));background:transparent;color:inherit;font:400 15px/1.2 'Inter Tight',sans-serif;border-radius:0;outline:none;transition:border-color .25s}
+input[type=text]::placeholder{color:color-mix(in srgb,var(--fg) 38%,var(--bg))}
+input[type=text]:focus{border-bottom-color:var(--acc)}
+.band{display:flex;align-items:center;gap:14px}
+.band output{min-width:7.4em;font:400 19px/1 Fraunces,serif;letter-spacing:-.01em;font-variant-numeric:lining-nums}
+input[type=range]{flex:1;appearance:none;-webkit-appearance:none;height:22px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:color-mix(in srgb,var(--fg) 35%,var(--bg))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-7px;border-radius:50%;background:var(--bg);border:1.5px solid var(--fg)}
+input[type=range]:focus-visible::-webkit-slider-thumb{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+input[type=range]::-moz-range-track{height:1px;background:color-mix(in srgb,var(--fg) 35%,var(--bg))}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--bg);border:1.5px solid var(--fg)}
+.ticks{display:flex;justify-content:space-between;margin-top:2px;font:500 9.5px/1 'Space Grotesk',monospace;letter-spacing:.08em;color:var(--mut)}
+.send{all:unset;box-sizing:border-box;position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:clamp(14px,2.6vh,22px);padding:14px 18px;background:var(--fg);color:var(--bg);font:600 14px/1 'Inter Tight',sans-serif;cursor:pointer;transition:background .3s}
+.send:hover{background:var(--acc)}
+.send:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.send[disabled]{background:color-mix(in srgb,var(--fg) 55%,var(--bg));cursor:default}
+.send svg{width:18px;height:12px}
+.msg{min-height:2.6em;margin:9px 0 0;font:400 12.5px/1.35 'Inter Tight',sans-serif;color:var(--mut)}
+.msg button{all:unset;cursor:pointer;color:var(--fg);text-decoration:underline;text-underline-offset:2px}
+.msg button:focus-visible{outline:1.5px solid var(--acc)}
+/* title block in the corner of the sheet */
+.tb{position:relative;display:grid;grid-template-columns:1.4fr 1fr 1fr;margin:clamp(8px,1.4vh,14px) calc(-1*clamp(18px,2.2vw,32px)) 0;border-top:1px solid var(--line);font:500 9.5px/1.2 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.tb div{padding:8px 10px 9px;border-right:1px solid var(--line)}.tb div:last-child{border-right:0}
+.tb b{display:block;margin-top:4px;font:400 13px/1 Fraunces,serif;letter-spacing:0;text-transform:none;color:var(--fg)}
+.chrome{color:var(--mut)}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:900px){.main{grid-template-columns:1fr;align-items:start}.nav span{display:none}}
+@media (max-width:520px){.spanl{display:none}.two{grid-template-columns:1fr}.dur{display:none}.tb{grid-template-columns:1fr 1fr}.tb div:first-child{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-credit-site="Secret Garden Stresa" data-credit-url="https://secretgardenstresa.com/#reservation" data-hint="Fill in the brief or click a step" class="scroll" data-tone="light" data-v-ownbg>
+<div class="wrap">
+  <header class="bar">
+    <span class="logo"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12.5 3.2a7 7 0 1 0 0 13.6A8.5 8.5 0 0 1 12.5 3.2z" fill="var(--acc)"/></svg><span data-v="brand">Atelier Lune</span></span>
+    <nav class="nav" aria-label="Site"><span>Work</span><span>Practice</span><span>Journal</span><b>Start a project</b></nav>
+  </header>
+  <main class="main">
+    <section aria-labelledby="h">
+      <p class="label mono">Start a project</p>
+      <h1 id="h">Four steps,<br><em>no surprises.</em></h1>
+      <p class="lede">We read every brief ourselves. Nothing is booked automatically and nothing is charged until a fee letter is in your hands. This is what happens after you press the button.</p>
+      <div class="shead"><h2>What happens next</h2><span>brief to first drawings, about six weeks</span></div>
+      <ol id="steps">
+        <li class="step" data-s="0"><button class="sbtn" type="button"><span class="num"><span>01</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 13 13"><path d="M2 7l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span><span><span class="st">Tell us about the site</span><span class="sd">A few lines, a postcode, a way to reach you. Read the same day.</span><span class="here"><span><b class="hn">You are here: this is the brief beside you.</b></span></span></span><span class="dur">about a day</span></button></li>
+        <li class="step" data-s="1"><button class="sbtn" type="button"><span class="num"><span>02</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 13 13"><path d="M2 7l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span><span><span class="st">A first walk-through</span><span class="sd">We walk the site with you, measure a little and listen. Free.</span><span class="here"><span><b class="hn">The postcode tells us which of us comes to walk it.</b></span></span></span><span class="dur">1 to 2 weeks</span></button></li>
+        <li class="step" data-s="2"><button class="sbtn" type="button"><span class="num"><span>03</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 13 13"><path d="M2 7l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span><span><span class="st">A fee letter</span><span class="sd">One page: what we draw, by when, and the fee. Nothing hidden.</span><span class="here"><span><b class="hn">Your budget band shapes the fee letter.</b></span></span></span><span class="dur">about a week</span></button></li>
+        <li class="step" data-s="3"><button class="sbtn" type="button"><span class="num"><span>04</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 13 13"><path d="M2 7l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span><span><span class="st">Drawing begins</span><span class="sd">First sketches on the table, then a steady fortnightly rhythm.</span><span class="here"><span><b class="hn">Your start date sets the first sketch meeting.</b></span></span></span><span class="dur">then every 2 weeks</span></button></li>
+      </ol>
+      <div class="span" id="span" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="spanl" aria-hidden="true"><span>Brief</span><span>Walk</span><span>Letter</span><span>Drawing</span></div>
+    </section>
+    <form class="sheet" id="brief" aria-labelledby="bh" novalidate>
+      <div class="sh"><h3 id="bh">Your brief</h3><span>Two minutes</span></div>
+      <div class="f" data-s="0"><div class="fl" id="l-type">What are we designing?<span class="to">→ 01</span></div>
+        <div class="chips" role="radiogroup" aria-labelledby="l-type" data-name="type"><button class="chip" type="button" role="radio" aria-checked="false">New home</button><button class="chip" type="button" role="radio" aria-checked="false">Extension</button><button class="chip" type="button" role="radio" aria-checked="false">Interior</button><button class="chip" type="button" role="radio" aria-checked="false">Something else</button></div></div>
+      <div class="two">
+        <div class="f" data-s="1"><label class="fl" for="pc">Site postcode<span class="to">→ 02</span></label><input type="text" id="pc" placeholder="e.g. LN4 2QT" autocomplete="off"></div>
+        <div class="f" data-s="0"><label class="fl" for="em">Email or phone<span class="to">→ 01</span></label><input type="text" id="em" placeholder="So we can call you back" autocomplete="off"></div>
+      </div>
+      <div class="f" data-s="2"><label class="fl" for="bd">Rough budget<span class="to">→ 03</span></label>
+        <div class="band"><input type="range" id="bd" min="0" max="4" step="1" value="1" aria-valuetext="£100k to £250k"><output id="bo" for="bd">£100k – 250k</output></div>
+        <div class="ticks" aria-hidden="true"><span>under 100k</span><span>250k</span><span>500k</span><span>1m+</span></div></div>
+      <div class="f" data-s="3"><div class="fl" id="l-when">When would you like to start?<span class="to">→ 04</span></div>
+        <div class="chips" role="radiogroup" aria-labelledby="l-when" data-name="when"><button class="chip" type="button" role="radio" aria-checked="false">This spring</button><button class="chip" type="button" role="radio" aria-checked="false">This summer</button><button class="chip" type="button" role="radio" aria-checked="false">Later on</button><button class="chip" type="button" role="radio" aria-checked="false">Not sure yet</button></div></div>
+      <button class="send" id="send" type="submit"><span id="sendl">Request a call</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <p class="msg" id="msg" aria-live="polite">Each answer feeds one of the four steps.</p>
+      <div class="tb" aria-hidden="true"><div>Project<b id="tbp">Not named yet</b></div><div>Sheet<b id="tbs">1 of 4</b></div><div>Drawn by<b>You</b></div></div>
+    </form>
+  </main>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(102) What happens next</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/what-happens-next.js"></script>
+</body>
+</html>

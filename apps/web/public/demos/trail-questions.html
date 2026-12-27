@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trail questions · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#d5eadf);--fg:var(--v-fg,#1f2b28);--acc:var(--v-acc,#e98c4f);--card:#fff;--trail:#fff;--mut:color-mix(in srgb,var(--fg) 62%,var(--bg));--edge:color-mix(in srgb,var(--fg) 7%,transparent);--ease:cubic-bezier(.2,.7,.2,1)}
+body.dark{--card:color-mix(in srgb,var(--fg) 8%,var(--bg));--trail:color-mix(in srgb,var(--fg) 30%,var(--bg))}
+body{background:var(--bg);color:var(--fg);--soft:color-mix(in srgb,var(--fg) 6%,var(--card))}
+.wrap{position:relative;min-height:100vh;padding:0 clamp(16px,4vw,64px) 90px;overflow:hidden}
+.trail{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0;overflow:visible}
+.trail .tp{fill:none;stroke:var(--trail);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 13}
+.trail .wp{fill:var(--bg);stroke:var(--trail);stroke-width:3}
+.trail .wp.on{fill:var(--acc);stroke:var(--acc)}
+.trail .end{fill:var(--acc)}
+.trail .endr{fill:none;stroke:var(--trail);stroke-width:3}
+.badge{position:absolute;left:0;top:0;z-index:3;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--card);box-shadow:0 0 0 3px var(--acc),0 8px 18px color-mix(in srgb,var(--fg) 16%,transparent);display:grid;place-items:center;pointer-events:none;will-change:transform}
+.badge svg{width:30px;height:30px}
+.badge .t{fill:var(--card);stroke:var(--fg);stroke-width:1.6;stroke-linejoin:round}
+.badge .e{fill:var(--fg)}
+.badge .c{fill:color-mix(in srgb,var(--acc) 55%,var(--card))}
+.badge .m{fill:none;stroke:var(--fg);stroke-width:1.4;stroke-linecap:round}
+.bar,.hero,.tools,.faq,.none,.book{position:relative;z-index:1}
+.bar{display:flex;align-items:center;gap:clamp(12px,2.2vw,32px);padding:clamp(14px,2.4vh,22px) 0}
+.logo{display:flex;align-items:center;gap:9px;font:500 17px/1 Fraunces,serif;letter-spacing:-.01em}
+.logo i{width:24px;height:24px;border-radius:50%;background:var(--card);box-shadow:0 0 0 2px var(--acc);display:grid;place-items:center}
+.logo svg{width:16px;height:16px}
+.nav{display:flex;gap:clamp(12px,2vw,26px);margin-left:auto;font:500 13px/1 'Inter Tight',sans-serif;color:var(--mut)}
+.nav b{color:var(--fg);font-weight:600}
+.pill{padding:10px 16px;border-radius:99px;background:var(--fg);color:var(--bg);font:600 13px/1 'Inter Tight',sans-serif;white-space:nowrap}
+.col{max-width:700px;margin:0 auto}
+.hero{text-align:center;padding:clamp(18px,4.6vh,48px) 0 clamp(14px,2.6vh,24px)}
+.label{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:6px 12px;border-radius:99px;background:var(--card);color:var(--fg)}
+.label::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--acc)}
+h1{margin:0;font:400 clamp(38px,min(5vw,9vh),70px)/1 Fraunces,serif;letter-spacing:-.03em}
+h1 em{font-style:italic;color:var(--acc)}
+.sub{max-width:46ch;margin:14px auto 0;font:400 clamp(14.5px,1.1vw,16.5px)/1.5 'Inter Tight',sans-serif;color:var(--mut)}
+.tools{display:flex;align-items:center;gap:14px;margin:clamp(10px,2vh,18px) auto clamp(14px,2.4vh,20px)}
+.sbox{position:relative;flex:1}
+.sbox svg{position:absolute;left:16px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--mut)}
+.sbox input{width:100%;padding:13px 16px 13px 42px;border:1px solid var(--edge);border-radius:99px;background:var(--card);color:inherit;font:400 15px/1.2 'Inter Tight',sans-serif;outline:none;transition:box-shadow .25s}
+.sbox input::placeholder{color:var(--mut)}
+.sbox input:focus{box-shadow:0 0 0 2px var(--acc)}
+.count{font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.faq{list-style:none;margin:0 auto;padding:0;display:flex;flex-direction:column;gap:10px}
+.q{background:var(--card);border-radius:20px;border:1px solid var(--edge);box-shadow:0 0 0 0 var(--acc);transition:box-shadow .3s}
+.q.open{box-shadow:0 0 0 1.5px var(--acc)}
+.q[hidden]{display:none}
+.qb{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;gap:14px;width:100%;padding:clamp(13px,2vh,17px) clamp(14px,1.8vw,20px);cursor:pointer;border-radius:20px}
+.qb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rank{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font:600 12px/1 'Space Grotesk',monospace;color:var(--mut);transition:background .3s,color .3s}
+.q.open .rank{background:var(--acc);color:var(--card)}
+.qt{font:500 clamp(17px,1.45vw,20px)/1.25 Fraunces,serif;letter-spacing:-.01em}
+.qt mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.pl{position:relative;width:30px;height:30px;border-radius:50%;border:1px solid var(--edge);transition:transform .35s var(--ease),background .3s}
+.pl::before,.pl::after{content:'';position:absolute;left:50%;top:50%;width:11px;height:1.5px;margin:-.75px 0 0 -5.5px;background:currentColor;border-radius:1px}
+.pl::after{transform:rotate(90deg)}
+.q.open .pl{transform:rotate(45deg);background:var(--soft)}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s var(--ease)}
+.q.open .ans{grid-template-rows:1fr}
+.ai{overflow:hidden;min-height:0}
+.ag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(14px,2.4vw,30px);padding:0 clamp(14px,1.8vw,20px) 18px calc(clamp(14px,1.8vw,20px) + 44px)}
+.ag.solo{grid-template-columns:minmax(0,1fr)}
+.ag p{margin:0 0 8px;font:400 15px/1.55 'Inter Tight',sans-serif;max-width:52ch}
+.ag p b{font-weight:600}
+.dia{margin:0;width:clamp(190px,22vw,230px)}
+.dia svg{display:block;width:100%;height:auto;border-radius:12px;background:var(--soft)}
+.dia figcaption{margin-top:7px;font:500 10px/1.3 'Space Grotesk',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.d-ink{fill:none;stroke:var(--fg);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.d-fill{fill:var(--card);stroke:var(--fg);stroke-width:1.5;stroke-linejoin:round}
+.d-acc{fill:var(--acc)}
+.d-accl{fill:color-mix(in srgb,var(--acc) 28%,var(--card));stroke:var(--acc);stroke-width:1.5}
+.d-dash{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:4 4;stroke-linecap:round}
+.d-txt{font:600 9px 'Space Grotesk',monospace;letter-spacing:.08em;fill:var(--fg)}
+.d-mut{font:500 8px 'Space Grotesk',monospace;letter-spacing:.06em;fill:var(--fg);opacity:.6}
+.none{margin:6px auto 0;padding:18px 20px;border-radius:20px;border:1.5px dashed color-mix(in srgb,var(--fg) 25%,transparent);font:400 15px/1.5 'Inter Tight',sans-serif;color:var(--mut);text-align:center}
+.book{text-align:center;padding:clamp(40px,8vh,80px) 0 0}
+.book h2{display:inline-block;margin:0;font:400 clamp(28px,3vw,40px)/1.05 Fraunces,serif;letter-spacing:-.02em}
+.book p{margin:10px auto 18px;font:400 15px/1.5 'Inter Tight',sans-serif;color:var(--mut)}
+.bk{all:unset;cursor:pointer;padding:14px 22px;border-radius:99px;background:var(--acc);color:#1d1a17;font:600 14px/1 'Inter Tight',sans-serif;transition:transform .25s var(--ease)}
+.bk:hover{transform:translateY(-2px)}.bk:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.bnote{min-height:1.4em;margin-top:12px!important;font-size:13px!important}
+.chrome{color:var(--mut)}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:1100px){.nav span:first-child{display:none}}
+@media (max-width:760px){.nav{display:none}.bar .pill{margin-left:auto}.faq,.tools,.none{margin-left:34px}.ag{grid-template-columns:1fr;padding-left:clamp(14px,1.8vw,20px)}.dia{width:min(100%,260px)}}
+@media (max-width:480px){.count{display:none}.badge{width:38px;height:38px;margin:-19px 0 0 -19px}.badge svg{width:25px;height:25px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-credit-site="The Cozy Hollow" data-credit-url="https://thecozyhollow.ca/#faq" data-hint="Open a question, or search" class="scroll" data-tone="light" data-v-ownbg>
+<div class="wrap" id="wrap">
+  <svg class="trail" id="trail" aria-hidden="true"></svg>
+  <div class="badge" id="badge" aria-hidden="true"><svg viewBox="-20 -20 40 40"><path class="t" d="M-10 -13C-15 -13 -17 -6 -15 1C-13 7 -11 15 -7.5 15C-4 15 -4 7 0 7C4 7 4 15 7.5 15C11 15 13 7 15 1C17 -6 15 -13 10 -13C6 -13 4 -11 0 -11C-4 -11 -6 -13 -10 -13Z"/><circle class="e" cx="-5" cy="-3" r="1.6"/><circle class="e" cx="5" cy="-3" r="1.6"/><circle class="c" cx="-8.5" cy="1.5" r="2"/><circle class="c" cx="8.5" cy="1.5" r="2"/><path class="m" d="M-3 1.5Q0 4.5 3 1.5"/></svg></div>
+  <header class="bar">
+    <span class="logo"><i><svg viewBox="-20 -20 40 40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" d="M-10 -13C-15 -13 -17 -6 -15 1C-13 7 -11 15 -7.5 15C-4 15 -4 7 0 7C4 7 4 15 7.5 15C11 15 13 7 15 1C17 -6 15 -13 10 -13C6 -13 4 -11 0 -11C-4 -11 -6 -13 -10 -13Z"/></svg></i><span data-v="brand">Gentle Tooth</span></span>
+    <nav class="nav" aria-label="Site"><span>Treatments</span><span>Our team</span><b>Before your visit</b></nav>
+    <span class="pill">Book a visit</span>
+  </header>
+  <section class="hero col">
+    <p class="label mono">Before your first visit</p>
+    <h1>Asked most,<br><em>answered first.</em></h1>
+    <p class="sub">The eight questions nervous patients ask us, in the order they ask them. Follow the trail, or search for yours.</p>
+  </section>
+  <div class="tools col">
+    <label class="sbox"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input id="find" type="text" aria-label="Search the questions" placeholder="Search, e.g. park, stop, eat" autocomplete="off"></label>
+    <span class="count" id="count" aria-live="polite">8 of 8 questions</span>
+  </div>
+  <ol class="faq col" id="faq" aria-label="Questions, most asked first"></ol>
+  <p class="none col" id="none" hidden>Nothing matched. Call the desk and ask: no question is too small.</p>
+  <section class="book col" id="book">
+    <h2>Ready when you are.</h2>
+    <p>A first visit is a conversation, not a treatment.</p>
+    <button class="bk" id="bk" type="button">Book a gentle first visit</button>
+    <p class="bnote" id="bnote" aria-live="polite"></p>
+  </section>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(104) Trail questions</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/trail-questions.js"></script>
+</body>
+</html>

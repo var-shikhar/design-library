@@ -134,6 +134,9 @@ export const PREMIUM_MOTION: Record<string, PremiumMotionLevel> = {
   'six-slips': 'moderate',
   'fold-index': 'moderate',
   'six-stages': 'moderate',
+  'what-happens-next': 'calm',
+  'distance-card': 'calm',
+  'trail-questions': 'calm',
 };
 
 /**
