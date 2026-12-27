@@ -145,6 +145,9 @@ export const PREMIUM_TYPE_OF: Record<string, string[]> = {
   'day-spine': ['list', 'form-input'],
   'strands': ['list', 'form-input'],
   'whos-in-which-room': ['card', 'list'],
+  'what-happens-next': ['list', 'form-input'],
+  'distance-card': ['footer-contact', 'map'],
+  'trail-questions': ['list', 'form-input'],
 };
 
 /** A piece's types, main first; [] for a key that has none yet. */

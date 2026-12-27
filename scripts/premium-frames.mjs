@@ -523,6 +523,21 @@ const SPECS = {
     async (p) => { const c = await centre(p, '.p:not(.hide) .card', 1); await path(p, [c], 10); await wait(600); },
     async (p) => { const c = await centre(p, '.p:not(.hide) .card', 1); await p.mouse.click(c[0], c[1]); await wait(800); },
   ] },
+  'what-happens-next': { first: 1500, acts: [
+    async (p) => { await p.locator('#pc').click(); await p.keyboard.type('LN4 2QT', { delay: 20 }); await wait(900); },
+    async (p) => { await p.locator('#bd').focus(); await p.keyboard.press('ArrowRight'); await wait(900); },
+    async (p) => { await p.locator('#send').click(); await wait(1000); },
+  ] },
+  'distance-card': { first: 1500, acts: [
+    async (p) => { const v = await centre(p, '.vig[data-spot=river] .pic'); await path(p, [v], 10); await wait(700); },
+    async (p) => { const c = await centre(p, '.rt[data-i="2"]'); await path(p, [c], 10); await wait(700); },
+    async (p) => { const c = await centre(p, '.rt[data-i="2"]'); await p.mouse.click(c[0], c[1]); await wait(1100); },
+  ] },
+  'trail-questions': { first: 1500, acts: [
+    async (p) => { await p.locator('#q2').click(); await wait(900); },
+    async (p) => { await p.locator('#find').click(); await p.keyboard.type('stop', { delay: 30 }); await wait(1000); },
+    async (p) => { await p.locator('#find').fill(''); await p.locator('#q4').click(); await wait(1000); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

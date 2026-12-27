@@ -137,6 +137,9 @@ export const PREMIUM_MOTION: Record<string, PremiumMotionLevel> = {
   'day-spine': 'calm',
   'strands': 'calm',
   'whos-in-which-room': 'calm',
+  'what-happens-next': 'calm',
+  'distance-card': 'calm',
+  'trail-questions': 'calm',
 };
 
 /**

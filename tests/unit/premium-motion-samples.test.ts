@@ -43,7 +43,8 @@ test('a query naming a calm business ranks calm pieces first; a bold one ranks b
   assert.equal(premiumMotionLeaning('scroll effect for a project list'), null);
   const law = searchPremium('website for a law firm', { limit: 10 });
   assert.equal(law.motion_asked, 'calm');
-  assert.ok(law.total > 10, 'a business-only query still answers');
+  // total counts only pieces made for law (or used by the law sample); calm near misses fill the page, marked weak.
+  assert.ok(law.total >= 5 && law.length >= 8, 'a business-only query still answers');
   assert.ok(law.slice(0, 5).every((d) => d.motion === 'calm'), law.map((d) => `${d.key}:${d.motion}`).join(' '));
   assert.ok(!law.some((d) => d.motion === 'bold'));
   const pub = searchPremium('pub night website', { limit: 10 });

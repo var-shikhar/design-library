@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distance card · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#17302a);--fg:var(--v-fg,#ece3cd);--acc:var(--v-acc,#c9a24a);--mut:color-mix(in srgb,var(--fg) 62%,var(--bg));--line:color-mix(in srgb,var(--fg) 18%,var(--bg));--card:color-mix(in srgb,var(--fg) 5%,var(--bg));--mapbg:#e8ddc2;--mapink:#1b3830;--route:color-mix(in srgb,var(--acc) 72%,var(--mapink));--ease:cubic-bezier(.2,.7,.2,1)}
+body{background:var(--bg);color:var(--fg)}
+.wrap{min-height:100vh;display:flex;flex-direction:column;padding:0 clamp(18px,4.4vw,72px) clamp(44px,6.6vh,60px)}
+.bar{display:flex;align-items:center;gap:clamp(14px,2.4vw,36px);padding:clamp(14px,2.4vh,22px) 0}
+.logo{display:flex;align-items:center;gap:10px;font:400 19px/1 'Instrument Serif',serif;letter-spacing:.01em}
+.logo svg{width:22px;height:22px}
+.nav{display:flex;gap:clamp(12px,2vw,28px);margin-left:auto;font:500 13px/1 'Inter Tight',sans-serif;color:var(--mut)}
+.nav b{color:var(--fg);font-weight:600}
+.nav b::before{content:'';display:inline-block;width:5px;height:5px;margin:0 7px 2px 0;border-radius:50%;background:var(--acc);vertical-align:middle}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(26px,5vw,84px);align-items:stretch;padding-top:clamp(6px,1.6vh,16px)}
+/* left: the feeling first */
+.words{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.label{margin:0 0 clamp(10px,2vh,18px);letter-spacing:.28em;color:var(--acc)}
+h1{margin:0;font:400 clamp(38px,min(4.7vw,8.6vh),74px)/1 'Instrument Serif',serif;letter-spacing:-.012em}
+h1 em{color:var(--acc)}
+.lede{max-width:42ch;margin:clamp(12px,2.2vh,20px) 0 0;font:400 clamp(14px,1.04vw,16px)/1.55 'Inter Tight',sans-serif;color:var(--mut)}
+.vigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,14px);margin-top:clamp(16px,3.2vh,30px)}
+.vig{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0}
+.vig .pic{position:relative;aspect-ratio:4/3;background:var(--mapbg);overflow:hidden;outline:1px solid transparent;outline-offset:3px;transition:outline-color .25s,transform .35s var(--ease)}
+.vig svg{display:block;width:100%;height:100%}
+.vig:hover .pic,.vig:focus-visible .pic,.vig.on .pic{outline-color:var(--acc);transform:translateY(-2px)}
+.vig b{font:400 16px/1.1 'Instrument Serif',serif}
+.vig .vs{display:block;margin-top:2px;font:400 12px/1.35 'Inter Tight',sans-serif;color:var(--mut)}
+.info{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(12px,2vw,28px);margin-top:clamp(16px,3vh,28px);padding-top:clamp(12px,2vh,16px);border-top:1px solid var(--line)}
+.info .k{display:block;margin-bottom:6px;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.info p{margin:0;font:400 15px/1.35 'Instrument Serif',serif;font-size:17px}
+.info p small{display:block;font:400 12px/1.4 'Inter Tight',sans-serif;color:var(--mut)}
+.copy{all:unset;cursor:pointer;margin-top:7px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:99px;font:500 11px/1 'Inter Tight',sans-serif;transition:border-color .2s,color .2s}
+.copy:hover{border-color:var(--acc)}.copy:focus-visible{outline:1.5px solid var(--acc);outline-offset:2px}
+.copy.ok{color:var(--acc);border-color:var(--acc)}
+.copy svg{width:11px;height:11px}
+/* right: one tall drawing with the distance card hung under it */
+.place{display:flex;flex-direction:column;min-width:0;min-height:0}
+.map{position:relative;flex:1;min-height:clamp(200px,34vh,300px);background:var(--mapbg);overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.card{background:var(--card);border:1px solid var(--line);border-top:0}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px clamp(14px,1.6vw,22px) 10px;border-bottom:1px solid var(--line)}
+.ch h2{margin:0;font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.22em;text-transform:uppercase}
+.ch span{font:italic 400 14px/1 'Instrument Serif',serif;color:var(--mut)}
+.rt{all:unset;box-sizing:border-box;display:grid;grid-template-columns:16px minmax(0,1fr) auto auto;column-gap:12px;align-items:baseline;width:100%;padding:clamp(7px,1.3vh,11px) clamp(14px,1.6vw,22px);border-bottom:1px solid var(--line);cursor:pointer;transition:background .25s}
+.rt:hover{background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.rt:focus-visible{outline:1.5px solid var(--acc);outline-offset:-3px}
+.rt i{width:8px;height:8px;border-radius:50%;border:1px solid var(--mut);transform:translateY(-1px);transition:background .25s,border-color .25s}
+.rt .lb{font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.rt .lb small{display:block;margin-top:4px;font:400 12px/1.2 'Inter Tight',sans-serif;letter-spacing:0;text-transform:none;opacity:.85}
+.rt .v{font:400 clamp(22px,min(2vw,3.8vh),30px)/1 'Instrument Serif',serif;font-variant-numeric:lining-nums;transition:color .25s}
+.rt .t{min-width:4.6em;text-align:right;font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.rt .d{grid-column:2 / -1;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s var(--ease),opacity .3s}
+.rt .d>span{overflow:hidden;min-height:0;font:400 13px/1.45 'Inter Tight',sans-serif;color:var(--fg)}
+.rt .d>span>span{display:block;padding-top:7px;min-height:calc(2.9em + 7px)}
+.rt[aria-checked=true] i{background:var(--acc);border-color:var(--acc)}
+.rt[aria-checked=true] .v{color:var(--acc)}
+.rt[aria-checked=true] .d{grid-template-rows:1fr;opacity:1}
+.sf{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px clamp(14px,1.6vw,22px) 11px;border-top:1px solid var(--line);margin-top:-1px}
+.sf .lb{font:500 10px/1 'Space Grotesk',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.sf b{font:400 17px/1.1 'Instrument Serif',serif;font-weight:400;text-align:right}
+/* the drawing */
+.m-ink{fill:none;stroke:var(--mapink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.m-fill{fill:var(--mapink)}
+.m-paper{fill:var(--mapbg)}
+.m-soft{fill:color-mix(in srgb,var(--mapink) 7%,var(--mapbg))}
+.m-road{fill:none;stroke:color-mix(in srgb,var(--mapink) 12%,var(--mapbg));stroke-linecap:round}
+.m-water{fill:color-mix(in srgb,#5f97a3 32%,var(--mapbg))}
+.m-wave{fill:none;stroke:color-mix(in srgb,var(--mapink) 30%,var(--mapbg));stroke-width:1;stroke-linecap:round}
+.m-txt{font:500 8.5px 'Space Grotesk',monospace;letter-spacing:.16em;fill:var(--mapink);text-transform:uppercase}
+.m-it{font:italic 400 15px 'Instrument Serif',serif;fill:color-mix(in srgb,var(--mapink) 70%,var(--mapbg))}
+.m-acc{fill:var(--route)}
+.m-tree circle{fill:color-mix(in srgb,var(--mapink) 22%,var(--mapbg))}
+#base{transition:opacity .35s}
+.map.focus #base{opacity:.5}
+.spot{opacity:0;transition:opacity .3s}
+.spot circle{fill:none;stroke:var(--route);stroke-width:1.6}
+.spot text{font:500 8.5px 'Space Grotesk',monospace;letter-spacing:.16em;fill:var(--mapink);text-transform:uppercase}
+.spot rect{fill:var(--mapbg)}
+.spot.on{opacity:1}
+.route{fill:none;stroke:var(--route);stroke-width:3;stroke-linecap:round;stroke-dasharray:.1 7}
+.ghost{fill:none;stroke:var(--mapink);stroke-width:1.6;stroke-dasharray:2 5;stroke-linecap:round;opacity:0;transition:opacity .25s}
+.ghost.on{opacity:.6}
+.start circle{fill:var(--mapbg);stroke:var(--route);stroke-width:2}
+.chrome{color:var(--mut)}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:900px){.main{grid-template-columns:1fr}.map{min-height:0;flex:none;aspect-ratio:600/380}.nav span{display:none}}
+@media (max-width:480px){.vig .vs{display:none}.info{grid-template-columns:1fr}.rt{column-gap:8px}.rt .t{min-width:0}}
+@media (max-height:640px) and (min-width:901px){.lede{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-credit-site="Secret Garden Stresa" data-credit-url="https://secretgardenstresa.com/#location" data-hint="Choose where you start" class="scroll" data-tone="dark" data-v-ownbg>
+<div class="wrap">
+  <header class="bar">
+    <span class="logo"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M11 5v6l4 2.5" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-linecap="round"/></svg><span data-v="brand">The Winding House</span></span>
+    <nav class="nav" aria-label="Site"><span>Collection</span><span>Events</span><span>Shop</span><b>Visit</b></nav>
+  </header>
+  <main class="main">
+    <section class="words" aria-labelledby="h">
+      <p class="label mono">Visit us</p>
+      <h1 id="h">Ten minutes from the station, <em>a century from today.</em></h1>
+      <p class="lede">A museum of clocks and instruments in the old ropewalk on Spindle Lane: two quiet floors of turret clocks, ship's chronometers and one very patient pendulum.</p>
+      <div class="vigs" id="vigs">
+        <button class="vig" type="button" data-spot="station"><span class="pic" data-pic="station"></span><span><b>The station</b><span class="vs">Trains every half hour</span></span></button>
+        <button class="vig" type="button" data-spot="river"><span class="pic" data-pic="river"></span><span><b>The river path</b><span class="vs">Flat, with benches</span></span></button>
+        <button class="vig" type="button" data-spot="cafe"><span class="pic" data-pic="cafe"></span><span><b>Café next door</b><span class="vs">Tickets get you tea</span></span></button>
+      </div>
+      <div class="info">
+        <div><span class="k">Open</span><p>Tuesday to Sunday<small>10:00 – 17:00, closed Mondays</small></p></div>
+        <div><span class="k">Address</span><p id="addr">3 Spindle Lane, Old Wharf</p><button class="copy" id="copy" type="button"><svg viewBox="0 0 11 11" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" fill="none" stroke="currentColor"/><path d="M7 1.5H2a.5.5 0 0 0-.5.5v5" fill="none" stroke="currentColor"/></svg><span>Copy address</span></button></div>
+      </div>
+    </section>
+    <section class="place" aria-label="How far everything is">
+      <div class="map" id="map" role="img" aria-label="A drawn plan of the streets around the museum, with the walking route from where you start"></div>
+      <div class="card">
+        <div class="ch"><h2>Getting here</h2><span>choose where you start</span></div>
+        <div id="routes" role="radiogroup" aria-label="Where you start"></div>
+        <div class="sf"><span class="lb">Step-free entrance</span><b>Yes, by the garden gate</b></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(103) Distance card</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/distance-card.js"></script>
+</body>
+</html>

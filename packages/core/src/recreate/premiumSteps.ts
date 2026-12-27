@@ -651,6 +651,27 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Point at a card: it lifts and shows the languages the person speaks and what they are best for.',
     'Click a card: a side sheet slides in with a short bio, details and a demo booking button.',
   ],
+  'what-happens-next': [
+    'Four numbered steps sit between hairlines beside a brief laid out like a drawing sheet, with step 01 lit.',
+    'Focus or change a field: the step it feeds lights up, its numeral turns the accent colour and a hairline draws across it.',
+    'A "you are here" line opens under the lit step, its duration shows at the end of the row and the bar below marks it.',
+    'Click a step and the field it needs takes the focus.',
+    'Press Request a call: step 01 gets a tick and the light moves to step 02 with what happens next.',
+  ],
+  'distance-card': [
+    'A big serif line, three drawn vignettes and the hours sit beside a tall drawn plan with a card of distances under it.',
+    'Point at a vignette and its spot is ringed on the plan while the rest dims.',
+    'Point at a route row to see its walking route faintly on the plan.',
+    'Choose the station, bus stop or car park: the row opens with the way to walk and a dotted route draws itself to the door.',
+    'Press Copy address to copy the address.',
+  ],
+  'trail-questions': [
+    'Eight questions sit in order of worry; the first is open with a small drawing and a tooth badge sits beside it on a dotted trail.',
+    'Click another question: it opens into a card with an accent outline and the open one closes.',
+    'The tooth badge slides along the trail to sit level with the open answer.',
+    'Type in the search box: the list narrows, the matching words are marked and the first match opens.',
+    'The trail runs on past every question to the booking button at the end.',
+  ],
 };
 
 /** How many still frames each piece has. */
