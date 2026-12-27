@@ -34,7 +34,7 @@ let app: FastifyInstance;
 before(async () => {
   db = await freshDb();
   const dir = await mkdtemp(path.join(tmpdir(), 'dil-code-'));
-  const config = loadConfig({ ...process.env, DATABASE_URL: TEST_DB_URL, DIL_STORAGE_DIR: dir, DIL_CAPTURE_ENGINE: 'static', DIL_PUBLIC_READ: 'true' });
+  const config = loadConfig({ ...process.env, DATABASE_URL: TEST_DB_URL, DIL_STORAGE_DIR: dir, DIL_CAPTURE_ENGINE: 'static', DIL_PUBLIC_READ: 'true', DIL_PUBLIC_URL: 'http://lib.test' });
   const storage = createStorage(config.storage);
   rt = { config, db, storage, ctx: (actor: Actor = SYSTEM) => ({ db, storage, config, actor }), close: async () => {} };
   await seedTaxonomy(rt.ctx());

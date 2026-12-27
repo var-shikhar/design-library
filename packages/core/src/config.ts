@@ -129,7 +129,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseDirectUrl: env.DATABASE_DIRECT_URL?.trim() || undefined,
     storage: storageFromEnv(env),
     publicRead: (env.DIL_PUBLIC_READ ?? 'true') === 'true',
-    publicBaseUrl: (env.DIL_PUBLIC_URL ?? 'http://localhost:8080').replace(/\/+$/, ''),
+    // DIL_PUBLIC_URL is the one place for the site's address; Render's own RENDER_EXTERNAL_URL is only a fallback if it is unset.
+    publicBaseUrl: (env.DIL_PUBLIC_URL ?? env.RENDER_EXTERNAL_URL ?? 'http://localhost:8080').replace(/\/+$/, ''),
     bootstrapAdminKey: env.DIL_BOOTSTRAP_ADMIN_KEY || undefined,
     capture: {
       engine,
