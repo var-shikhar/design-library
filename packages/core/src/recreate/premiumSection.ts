@@ -5,6 +5,8 @@
  * how-to-choose guide and at the top of every Copy for AI bundle.
  */
 
+import { premiumAssetsLines } from './premiumAssets.ts';
+
 export const PREMIUM_AS_SECTION: string[] = [
   'Each piece is a full-screen demo. To use it as one section of a normal scrolling page:',
   '1. Wrap it in its own `<section>` with a set height (e.g. `min-height:100svh`, or `300vh` with a `position:sticky; top:0; height:100svh` inner frame for scroll-driven pieces). Drop `html,body{height:100%;overflow:hidden}` from base.css so the page scrolls again.',
@@ -18,3 +20,25 @@ export const PREMIUM_AS_SECTION: string[] = [
 ];
 
 export const premiumAsSectionMarkdown = (): string => ['## Using a piece as a section of a page', '', ...PREMIUM_AS_SECTION].join('\n');
+
+/**
+ * The section guide as its own page (GET /api/v1/premium/section-guide): the steps above plus where the shared files
+ * live. Context bundles link here instead of repeating it, so each bundle stays small.
+ */
+export function premiumSectionGuideMarkdown(origin = ''): string {
+  const o = origin.replace(/\/+$/, '');
+  return [
+    '# Using a Premium piece as a section of a page',
+    '',
+    `Shared by every piece. The design method around it: ${o}/api/v1/premium/design-skill.`,
+    '',
+    ...PREMIUM_AS_SECTION,
+    '',
+    '## Shared files',
+    '',
+    'Every piece loads these from this site:',
+    '',
+    ...premiumAssetsLines(o),
+    '',
+  ].join('\n');
+}

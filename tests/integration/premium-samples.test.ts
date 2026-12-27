@@ -98,23 +98,49 @@ test('with the fixture, the samples list, one sample, the industry filter and th
   const cat = await withSamples.inject({ method: 'GET', url: '/api/v1/premium/catalogue', headers: H });
   assert.ok(cat.body.includes('## Sample sites by industry (1)'));
   const llms = await withSamples.inject({ method: 'GET', url: '/llms.txt', headers: H });
-  assert.ok(llms.body.includes('## Sample sites by industry (1)'));
   assert.ok(llms.body.includes('Law firm (calm)'));
+  const full = await withSamples.inject({ method: 'GET', url: '/llms-full.txt', headers: H });
+  assert.ok(full.body.includes('## Sample sites by industry (1)'));
   const premium = (await withSamples.inject({ method: 'GET', url: '/api/v1/premium' })).json();
   assert.equal(premium.samples[0].id, 'law-office');
 });
 
-test('GET /agents.md is a plain Markdown agent guide, and llms.txt starts short and points to it', async () => {
+test('GET /agents.md is a plain Markdown agent guide, and llms.txt is short and points to it', async () => {
   const r = await noSamples.inject({ method: 'GET', url: '/agents.md', headers: H });
   assert.equal(r.statusCode, 200);
   assert.match(String(r.headers['content-type']), /^text\/markdown/);
   assert.match(r.body, /^# Design Library: guide for coding agents/);
   for (const want of ['## Search and filters', '`motion`', '`industry`', '## Totals and paging', '## One piece by key', '## Sample sites', '## Using a piece as a section',
-    'DEMO.vscroll', '## MCP', 'http://lib.test/mcp', 'search_premium', '## REST examples', 'curl "http://lib.test/api/v1/premium/catalogue"']) assert.ok(r.body.includes(want), want);
+    'DEMO.vscroll', '## Shared files', 'http://lib.test/demos/base.css', '## MCP', 'http://lib.test/mcp', 'search_premium', 'design_skill', '## REST examples', 'curl "http://lib.test/api/v1/premium/catalogue"',
+    'http://lib.test/api/v1/premium/design-skill', 'http://lib.test/api/v1/premium/section-guide', 'http://lib.test/llms-full.txt']) assert.ok(r.body.includes(want), want);
+  // The design skill comes first in the read order, before the catalogue and the samples.
+  const read = r.body.slice(r.body.indexOf('## Read first'));
+  assert.ok(read.indexOf('/design-skill') < read.indexOf('/catalogue') && read.indexOf('/catalogue') < read.indexOf('/samples'));
   const llms = (await noSamples.inject({ method: 'GET', url: '/llms.txt', headers: H })).body;
-  const top = llms.slice(0, llms.indexOf('The long index follows'));
-  assert.ok(top.split('\n').length < 40, `the top block is ${top.split('\n').length} lines`);
-  const cat = top.indexOf('/api/v1/premium/catalogue'), sam = top.indexOf('/api/v1/premium/samples'), guide = top.indexOf('/agents.md');
-  assert.ok(cat > 0 && cat < sam && sam < guide, 'catalogue, then samples, then the agent guide');
-  assert.ok(guide < llms.indexOf('## Premium pieces'));
+  assert.ok(llms.split('\n').length < 60, `llms.txt is ${llms.split('\n').length} lines`);
+  const skill = llms.indexOf('/api/v1/premium/design-skill'), cat = llms.indexOf('/api/v1/premium/catalogue'), sam = llms.indexOf('/api/v1/premium/samples'), guide = llms.indexOf('/agents.md');
+  assert.ok(skill > 0 && skill < cat && cat < sam && sam < guide, 'design skill, catalogue, samples, then the agent guide');
+});
+
+test('samples are ranked by industry fit, and a festival is pointed to the pub sample, not the car', async () => {
+  // The real samples folder (law firm, restaurant, pub, car), as the live site has it.
+  const real = await buildServer(rt, { webDist: EMPTY });
+  try {
+    const { rankPremiumSamples } = await import('#core/recreate/premiumSamples.ts');
+    const { searchPremium } = await import('#core/recreate/premiumDemos.ts');
+    const ids = rankPremiumSamples('x').map((x) => x.sample.id);
+    assert.ok(ids.includes('pub') && ids.includes('automobile'), ids.join(', '));
+    const fest = rankPremiumSamples('music festival');
+    assert.equal(fest[0]!.sample.id, 'pub', fest.map((x) => `${x.sample.id}:${x.score}`).join(' '));
+    assert.ok(fest[0]!.reason.length > 10 && fest[0]!.score > fest[1]!.score);
+    assert.equal(rankPremiumSamples('festival')[0]!.sample.id, 'pub');
+    assert.equal(rankPremiumSamples('law firm')[0]!.sample.id, 'law-firm');
+    assert.equal(rankPremiumSamples('bakery')[0]!.sample.id, 'restaurant');
+    assert.equal(rankPremiumSamples('accountant')[0]!.sample.id, 'law-firm');
+    // The "nearest sample" in a suggestion picks by industry before motion (it used to name the car for a festival).
+    const s = searchPremium('festival line-up', { limit: 3 });
+    assert.ok(s.suggest, 'few fit, so there is a suggestion');
+    assert.equal(s.suggest!.sample?.id, 'pub', s.suggest!.text);
+    assert.match(s.suggest!.text, /Closest sample site/);
+  } finally { await real.close(); }
 });

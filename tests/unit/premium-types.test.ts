@@ -109,7 +109,7 @@ test('the catalogue lists every piece once, and its counts add up', () => {
 
 test('the Copy for AI bundle names the piece\'s types', () => {
   const md = premiumContext('record-wall')!;
-  assert.match(md, /Types \(what kind of UI, main first\): Cards \(`card`\), Galleries \(`gallery`\)/);
+  assert.match(md, /Types \(main first\): Cards \(`card`\), Galleries \(`gallery`\)/);
 });
 
 test('a Discover card whose site is already in Premium is hidden as in_premium, naming the piece', () => {

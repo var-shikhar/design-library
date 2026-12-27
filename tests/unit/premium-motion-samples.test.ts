@@ -121,11 +121,15 @@ test('the catalogue has motion counts, motion per piece, the section guide, and 
   usePremiumSamplesDir(EMPTY);
 });
 
-test('every Copy for AI bundle starts with the section guide and names the motion level', () => {
+test('every Copy for AI bundle links the section guide (not repeated) near the top and names the motion level', async () => {
   assert.ok(PREMIUM_AS_SECTION.length >= 8 && PREMIUM_AS_SECTION.length <= 13);
   assert.ok(PREMIUM_AS_SECTION.some((l) => l.includes('DEMO.vscroll')) && PREMIUM_AS_SECTION.some((l) => /footer/.test(l)));
   const md = premiumContext('proof-wall')!;
-  const guideAt = md.indexOf('## Using a piece as a section of a page');
+  assert.ok(!md.includes('## Using a piece as a section of a page'), 'the shared guide is linked, not repeated');
+  const guideAt = md.indexOf('/api/v1/premium/section-guide');
   assert.ok(guideAt > 0 && guideAt < md.indexOf('## The piece') && guideAt < md.indexOf('## When to use'));
+  const { premiumSectionGuideMarkdown } = await import('../../packages/core/src/recreate/premiumSection.ts');
+  const guide = premiumSectionGuideMarkdown('https://lib.test');
+  assert.ok(PREMIUM_AS_SECTION.every((l) => guide.includes(l)) && guide.includes('https://lib.test/demos/base.js'));
   assert.ok(md.includes('- Motion level: calm'));
 });

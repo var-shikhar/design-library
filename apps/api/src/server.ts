@@ -36,7 +36,7 @@ import { listDiscover, addLinkOut, refreshLinkPreviews } from '#core/services/di
 import { premiumDryRun } from '#core/services/discoverQuality.ts';
 import { PREMIUM_SITES } from '#core/recreate/premiumSites.ts';
 import { PREMIUM_PATTERNS } from '#core/recreate/premiumPatterns.ts';
-import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumCredit, premiumDemoUrl, premiumLookUrl, searchPremium } from '#core/recreate/premiumDemos.ts';
+import { PREMIUM_DEMOS, PREMIUM_GUIDE, PREMIUM_LOOKS, premiumCredit, premiumCreditLine, premiumDemoUrl, premiumLookUrl, searchPremium } from '#core/recreate/premiumDemos.ts';
 import { PREMIUM_STEPS, premiumFrames } from '#core/recreate/premiumSteps.ts';
 import { premiumContext } from '#core/recreate/premiumContext.ts';
 import { premiumTypeIndex, premiumTypesOf } from '#core/recreate/premiumTypes.ts';
@@ -44,7 +44,9 @@ import { premiumSectionIndex } from '#core/recreate/premiumSections.ts';
 import { premiumCatalogueJson, premiumCatalogueMarkdown } from '#core/recreate/premiumCatalogue.ts';
 import { premiumMotionIndex, premiumMotionOf } from '#core/recreate/premiumMotion.ts';
 import { findPremiumSamples, premiumSampleById, premiumSamples, premiumSamplesDir, sampleDetail, sampleSummary, usePremiumSamplesDir } from '#core/recreate/premiumSamples.ts';
-import { agentGuideMarkdown } from '#core/recreate/premiumAgentGuide.ts';
+import { agentGuideMarkdown, llmsTxtShort } from '#core/recreate/premiumAgentGuide.ts';
+import { premiumDesignSkillFile, premiumDesignSkillMarkdown } from '#core/recreate/premiumDesignSkill.ts';
+import { premiumSectionGuideMarkdown } from '#core/recreate/premiumSection.ts';
 import { importCodepen } from '#core/services/recreated.ts';
 
 /**
@@ -360,6 +362,20 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // Canonical sections: where on the page a piece goes, as a short fixed list with counts, synonyms and the pieces' own names.
   app.get('/api/v1/premium/sections', async () => ({ items: premiumSectionIndex(), total: premiumSectionIndex().length, pieces: PREMIUM_DEMOS.length,
     note: 'Filter pieces with GET /api/v1/premium?section=<id>; a synonym works too (process -> how-it-works, timetable -> schedule, staff -> team, get in touch -> contact). count 0 means no piece has that section yet; near names what to try instead (type:<id> is a type). raw lists the pieces\' own free-text section names.' }));
+  // The design skill: the method an agent follows to design with the library (purpose, motion, theme, plan,
+  // references altered to the brief, critique, credit). Markdown; ?format=skill gives a SKILL.md with front matter.
+  const sendDesignSkill = async (req: FastifyRequest, reply: any) => {
+    const origin = `${req.protocol}://${req.host}`;
+    reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
+    return reply.send(q(req).format === 'skill' ? premiumDesignSkillFile({ origin }) : premiumDesignSkillMarkdown({ origin }));
+  };
+  app.get('/api/v1/premium/design-skill', sendDesignSkill);
+  app.get('/design-skill.md', sendDesignSkill);
+  // Using a piece as a section, and where the shared files live: linked from every context bundle instead of repeated.
+  app.get('/api/v1/premium/section-guide', async (req, reply) => {
+    reply.header('Content-Type', 'text/markdown; charset=utf-8').header('Cache-Control', 'public, max-age=300');
+    return reply.send(premiumSectionGuideMarkdown(`${req.protocol}://${req.host}`));
+  });
   // The catalogue: the one page an agent reads first. Markdown by default, JSON with ?format=json.
   app.get('/api/v1/premium/catalogue', async (req, reply) => {
     const origin = `${req.protocol}://${req.host}`;
@@ -377,7 +393,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       const found = searchPremium(String(query.need ?? ''), { trigger: query.trigger as string | undefined, section: query.section as string | undefined, phone: query.phone as string | undefined, pattern: query.pattern as string | undefined, type: query.type as string | undefined, motion: query.motion as string | undefined,
         limit: Math.min(PREMIUM_DEMOS.length, Number(query.limit) || (browsing ? PREMIUM_DEMOS.length : 5)), offset: Math.max(0, Number(query.offset) || 0) });
       return {
-        items: found.map((it) => ({ ...it, credit: premiumCredit(it), steps: PREMIUM_STEPS[it.key] ?? [], frames: premiumFrames(it.key) })),
+        items: found.map((it) => ({ ...it, credit: premiumCredit(it), credit_line: premiumCreditLine(it), steps: PREMIUM_STEPS[it.key] ?? [], frames: premiumFrames(it.key) })),
         total: found.total, shown: found.shown, weak_shown: found.weak_shown, offset: found.offset, next_offset: found.next_offset, more: found.more,
         types_asked: found.types_asked, sections_asked: found.sections_asked, motion_asked: found.motion_asked, unmatched_words: found.unmatched_words, suggest: found.suggest,
         library: total,
@@ -386,13 +402,13 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
     }
     if (q(req).flat === '1' || q(req).flat === 'true') {
       const items = PREMIUM_DEMOS.flatMap((d) => [
-        { key: d.key, title: d.title, look: 'Original', types: premiumTypesOf(d.key), motion: premiumMotionOf(d.key), summary: d.summary, built_with: d.built_with, interaction: d.interaction, layout_why: d.layout_why, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumDemoUrl(d.key), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key) },
+        { key: d.key, title: d.title, look: 'Original', types: premiumTypesOf(d.key), motion: premiumMotionOf(d.key), summary: d.summary, built_with: d.built_with, interaction: d.interaction, layout_why: d.layout_why, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), credit_line: premiumCreditLine(d), from: d.from, url: premiumDemoUrl(d.key), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key) },
         ...looks.map((l) => ({ key: d.key, title: `${d.title} · ${l.name}`, look: l.name, kind: l.kind, mode: l.mode, font: l.font, palette: l.palette, types: premiumTypesOf(d.key), motion: premiumMotionOf(d.key), summary: d.summary, built_with: d.built_with, interaction: d.interaction, guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), from: d.from, url: premiumLookUrl(d.key, l.v) })),
       ]);
       return { items, total };
     }
     return {
-      items: PREMIUM_DEMOS.map((d) => ({ ...d, types: premiumTypesOf(d.key), motion: premiumMotionOf(d.key), guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), url: premiumDemoUrl(d.key), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key), context_url: `/api/v1/premium/${d.key}/context`, looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
+      items: PREMIUM_DEMOS.map((d) => ({ ...d, types: premiumTypesOf(d.key), motion: premiumMotionOf(d.key), guide: PREMIUM_GUIDE[d.key], credit: premiumCredit(d), credit_line: premiumCreditLine(d), url: premiumDemoUrl(d.key), steps: PREMIUM_STEPS[d.key] ?? [], frames: premiumFrames(d.key), context_url: `/api/v1/premium/${d.key}/context`, looks: looks.map((l) => ({ ...l, url: premiumLookUrl(d.key, l.v) })) })),
       looks, total,
       sites: PREMIUM_SITES.map((st) => ({ ...st, piece_url: st.piece ? premiumDemoUrl(st.piece) : null })),
       patterns: PREMIUM_PATTERNS.map((pt) => ({ id: pt.id, name: pt.name, idea: pt.idea, why: pt.why, count: PREMIUM_DEMOS.filter((d) => PREMIUM_GUIDE[d.key].patterns.includes(pt.id)).length })),
@@ -539,7 +555,12 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // ------------------------------------------------------------ for agents: llms.txt
   // A plain-text map for AI agents at a fixed address of its own. People and agents get the same
   // pages everywhere else; nothing changes by who is asking.
+  // The short map (under about 8 KB, so fetch tools do not cut it off); the long index is /llms-full.txt.
   app.get('/llms.txt', async (req, reply) => {
+    reply.header('Content-Type', 'text/plain; charset=utf-8').header('Cache-Control', 'public, max-age=300');
+    return reply.send(llmsTxtShort(`${req.protocol}://${req.host}`));
+  });
+  app.get('/llms-full.txt', async (req, reply) => {
     const origin = `${req.protocol}://${req.host}`;
     // The public component gallery was retired on 24 Dec 2026 at the owner's request; Premium is the part to build from.
     const pieces = PREMIUM_DEMOS.map((d) => {
@@ -557,7 +578,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       '',
       '## Start here',
       '',
-      'Read these three first, in order:',
+      `Read these first, in order. 0. [Design skill](${origin}/api/v1/premium/design-skill): the method (purpose, motion level, theme, page plan, few references altered to the brief, critique, one-line credits). The short map is ${origin}/llms.txt.`,
       `1. [Premium catalogue](${origin}/api/v1/premium/catalogue): counts per type, motion level, section and pattern, every piece on one line, the sample sites and how to choose (?format=json for JSON; search_premium with catalogue true over MCP).`,
       `2. [Sample sites by industry](${origin}/api/v1/premium/samples): whole example sites (?industry=law); ${samples.length ? `${samples.length} now: ${samples.map((sm) => `${sm.industry} (${sm.motion_level})`).join(', ')}` : 'none yet'}. One with its sections: /api/v1/premium/samples/<id>.`,
       `3. [Agent guide](${origin}/agents.md): plain Markdown on searching, filters, paging, samples, using a piece as a section, MCP tools and curl examples.`,
@@ -565,7 +586,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       `Match the motion to the business: ${motion.map((m) => `${m.id} (${m.count}) for ${m.suits.slice(0, 3).join(', ')}`).join('; ')}. A query naming the business ranks the fitting level first (e.g. ${origin}/api/v1/premium?need=website%20for%20a%20law%20firm); motion=calm|moderate|bold filters.`,
       '',
       `Search: ${origin}/api/v1/premium?need=<words>&type=<id>&section=<id>&pattern=<id>&motion=<level>&limit=<n>&offset=<n> (every answer says total: only pieces that really fit; near misses are marked weak: true and not counted; suggest names the nearest filters and sample when few or none fit). Canonical sections with counts: ${origin}/api/v1/premium/sections. One piece with its code: ${origin}/api/v1/premium/<key>/context.`,
-      'Each piece is a full-screen demo: build it as one section of a normal page (the catalogue and every context bundle say how) and keep the other sections plain.',
+      `Each piece is a full-screen demo: build it as one section of a normal page (${origin}/api/v1/premium/section-guide) and keep the other sections plain.`,
       '',
       'The long index follows: every piece, top sites, patterns and rules.',
       '',
@@ -577,7 +598,7 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       `- [Copy for AI: one piece with its code](${origin}/api/v1/premium/record-wall/context): Markdown with how to use it as a section, the guide, motion level, patterns, what happens step by step, still frames, credit, looks and the page's own code. Use /api/v1/premium/<key>/context, or search_premium with key over MCP`,
       `- [Discover](${origin}/api/v1/discover?limit=20): live websites we link to but do not copy; add query=dark serif or motion=true. Point people to the link; never copy the site`,
       `- [Reference previews](${origin}/api/v1/previews?limit=5) and [chosen sections](${origin}/api/v1/sections?ids=SEG-0001): parts of whole pages inside a token budget`,
-      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_premium (catalogue, need, type, section, pattern, motion, key, samples, industry), search_discover, search_design, get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, get_component_reference (a workspace's own components only)`,
+      `- MCP server: ${origin}/mcp (Streamable HTTP, read-only). Tools: search_premium (design_skill, catalogue, need, type, section, pattern, motion, key, samples, industry), search_discover, search_design, get_design_reference, get_design_tokens, get_related_references, preview_references, get_sections, get_component_reference (a workspace's own components only)`,
       '',
       ...(samples.length ? [`## Sample sites by industry (${samples.length})`, ...samples.map((sm) => `- [${sm.title}](${origin}${sm.url}): ${sm.industry}, ${sm.motion_level}. Visitor goal: ${sm.visitor_goal} Pieces: ${sm.pieces_used.join(', ') || 'none'}. Details: ${origin}/api/v1/premium/samples/${sm.id}`), ''] : []),
       `## Premium pieces (${PREMIUM_DEMOS.length}, each in ${PREMIUM_LOOKS.length + 1} looks with ?v=1..${PREMIUM_LOOKS.length})`,

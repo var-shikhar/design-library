@@ -112,17 +112,66 @@ test('has_code keeps only components with code', async () => {
   assert.equal(viaApi.json().items.length, coded.items.length);
 });
 
-test('llms.txt maps the library for agents in plain text', async () => {
+test('llms.txt is a short map for agents, and llms-full.txt keeps the long index', async () => {
   const res = await app.inject({ method: 'GET', url: '/llms.txt', headers: { host: 'lib.test' } });
   assert.equal(res.statusCode, 200);
   assert.match(String(res.headers['content-type']), /^text\/plain/);
   const body = res.body;
   assert.match(body, /^# Design Library/);
-  for (const want of ['## Start here', '## Premium pieces', '## Rules', '/api/v1/premium?need=', 'search_premium', '/mcp']) assert.ok(body.includes(want), want);
-  // The public component gallery was retired on 24 Dec 2026: the map lists premium pages, not components.
-  assert.match(body, /\/demos\/[a-z-]+\.html/);
+  assert.ok(Buffer.byteLength(body) < 8 * 1024, `llms.txt is ${Buffer.byteLength(body)} bytes`);
+  for (const want of ['## Start here', '## Rules', '/api/v1/premium?need=', 'search_premium', '/mcp', 'http://lib.test/api/v1/premium/design-skill', 'http://lib.test/llms-full.txt',
+    'http://lib.test/demos/base.css', 'http://lib.test/demos/base.js', 'http://lib.test/demos/fonts/', 'inter-tight-latin-wght-normal.woff2', '/api/v1/premium/section-guide']) assert.ok(body.includes(want), want);
+  // The read order: design skill, then catalogue, then samples, then search, then one piece.
+  const at = (w: string) => body.indexOf(w);
+  assert.ok(at('/api/v1/premium/design-skill') < at('/api/v1/premium/catalogue') && at('/api/v1/premium/catalogue') < at('/api/v1/premium/samples') && at('/api/v1/premium/samples') < at('/api/v1/premium/<key>/context'));
   assert.ok(!body.includes('## Components'));
   assert.ok(!/localhost/.test(body));
+  const full = await app.inject({ method: 'GET', url: '/llms-full.txt', headers: { host: 'lib.test' } });
+  assert.equal(full.statusCode, 200);
+  assert.match(String(full.headers['content-type']), /^text\/plain/);
+  for (const want of ['## Start here', '## Premium pieces', '## Rules', '/api/v1/premium/design-skill', '/api/v1/premium/record-wall/context']) assert.ok(full.body.includes(want), want);
+  assert.match(full.body, /\/demos\/[a-z-]+\.html/);
+  assert.ok(Buffer.byteLength(full.body) > Buffer.byteLength(body) * 4);
+});
+
+test('the design skill: Markdown with the numbered steps and the critique checklist, a SKILL.md variant and /design-skill.md', async () => {
+  const res = await app.inject({ method: 'GET', url: '/api/v1/premium/design-skill', headers: { host: 'lib.test' } });
+  assert.equal(res.statusCode, 200);
+  assert.match(String(res.headers['content-type']), /^text\/markdown/);
+  const md = res.body;
+  assert.match(md, /^# Design like a designer/);
+  for (let i = 1; i <= 9; i++) assert.match(md, new RegExp(`^## ${i}\\. `, 'm'), `step ${i}`);
+  for (const want of ['## 8. Critique before you finish', 'This site is for', 'calm', 'moderate', 'bold', 'Quiet. Quick. Electric.', 'Why altering beats copying', 'AI slop', 'prefers-reduced-motion',
+    '4.5:1', 'credit_line', 'http://lib.test/api/v1/premium/section-guide', 'http://lib.test/api/v1/premium/catalogue', 'http://lib.test/api/v1/premium/samples']) assert.ok(md.includes(want), want);
+  // The critique is a numbered checklist of at least ten lines.
+  const critique = md.slice(md.indexOf('## 8.'), md.indexOf('## 9.'));
+  assert.ok((critique.match(/^\d+\. \*\*/gm) ?? []).length >= 10);
+  const skill = await app.inject({ method: 'GET', url: '/api/v1/premium/design-skill?format=skill', headers: { host: 'lib.test' } });
+  assert.equal(skill.statusCode, 200);
+  assert.match(skill.body, /^---\nname: design-library-designer\ndescription: ".+"\n---\n/);
+  assert.ok(skill.body.includes('## 8. Critique before you finish'));
+  const alias = await app.inject({ method: 'GET', url: '/design-skill.md', headers: { host: 'lib.test' } });
+  assert.equal(alias.statusCode, 200);
+  assert.equal(alias.body, md);
+  const guide = await app.inject({ method: 'GET', url: '/api/v1/premium/section-guide', headers: { host: 'lib.test' } });
+  assert.equal(guide.statusCode, 200);
+  for (const want of ['DEMO.vscroll', '## Shared files', 'http://lib.test/demos/base.css', 'http://lib.test/demos/fonts/']) assert.ok(guide.body.includes(want), want);
+});
+
+test('a context bundle links the shared text instead of repeating it, and carries a credit line', async () => {
+  // clip-path-reveal is the car sample's opening piece; before the slim-down its bundle was 10,562 bytes.
+  const res = await app.inject({ method: 'GET', url: '/api/v1/premium/clip-path-reveal/context', headers: { host: 'lib.test' } });
+  assert.equal(res.statusCode, 200);
+  const body = res.body;
+  assert.ok(Buffer.byteLength(body) < 10562 - 1500, `${Buffer.byteLength(body)} bytes`);
+  assert.ok(!body.includes('## Using a piece as a section'), 'the section guide is linked, not repeated');
+  assert.ok(body.includes('http://lib.test/api/v1/premium/section-guide') && body.includes('http://lib.test/api/v1/premium/design-skill'));
+  assert.match(body, /^Credit line \(keep it in the page footer\): Idea: .+\. Our own code and art, Design Library\.$/m);
+  assert.ok(body.includes('```html') && body.includes('```js'), 'the code stays');
+  const found = (await app.inject({ method: 'GET', url: '/api/v1/premium?need=pricing&limit=3' })).json();
+  assert.ok(found.items.length > 0 && found.items.every((it: any) => typeof it.credit_line === 'string' && it.credit_line.startsWith('Idea: ')));
+  const list = (await app.inject({ method: 'GET', url: '/api/v1/premium' })).json();
+  assert.ok(list.items.every((it: any) => typeof it.credit_line === 'string'));
 });
 
 test('Copy for AI: GET /api/v1/premium/:key/context gives one piece as Markdown with its code, and 404 for anything else', async () => {
@@ -152,7 +201,7 @@ test('Copy for AI: GET /api/v1/premium/:key/context gives one piece as Markdown 
   const none = (await app.inject({ method: 'GET', url: '/api/v1/premium?need=zzzz%20qqqq' })).json();
   assert.equal(none.total, 0);
   assert.ok(none.suggest && none.suggest.text.length > 0);
-  const llms = await app.inject({ method: 'GET', url: '/llms.txt', headers: { host: 'lib.test' } });
+  const llms = await app.inject({ method: 'GET', url: '/llms-full.txt', headers: { host: 'lib.test' } });
   assert.ok(llms.body.includes('/api/v1/premium/record-wall/context'));
 });
 
@@ -187,12 +236,12 @@ test('the Premium catalogue, the types and the type filter tell an agent how man
   const next = (await app.inject({ method: 'GET', url: '/api/v1/premium?need=card&limit=3&offset=3' })).json();
   assert.equal(next.offset, 3);
   assert.ok(!next.items.some((it: any) => page.items.some((p: any) => p.key === it.key)));
-  // Every listing carries the types, and llms.txt points to the catalogue near the top.
+  // Every listing carries the types, and llms-full.txt points to the catalogue near the top.
   const list = (await app.inject({ method: 'GET', url: '/api/v1/premium' })).json();
   assert.ok(list.items.every((it: any) => Array.isArray(it.types)) && list.types.length > 10);
   const flat = (await app.inject({ method: 'GET', url: '/api/v1/premium?flat=1' })).json();
   assert.ok(flat.items.every((it: any) => Array.isArray(it.types)));
-  const llms = await app.inject({ method: 'GET', url: '/llms.txt', headers: { host: 'lib.test' } });
+  const llms = await app.inject({ method: 'GET', url: '/llms-full.txt', headers: { host: 'lib.test' } });
   const at = llms.body.indexOf('/api/v1/premium/catalogue');
   assert.ok(at > 0 && at < llms.body.indexOf('## Premium pieces'));
 });

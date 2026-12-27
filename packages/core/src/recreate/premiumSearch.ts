@@ -25,7 +25,8 @@ import { PREMIUM_PATTERNS } from './premiumPatterns.ts';
 import { PREMIUM_TYPES, findPremiumType, premiumTypeIndex, premiumTypesOf } from './premiumTypes.ts';
 import { MOTION_CONTEXT, findPremiumMotion, premiumMotionLeaning, premiumMotionOf, premiumMotionPick, premiumMotionRank, type PremiumMotionLevel } from './premiumMotion.ts';
 import { PREMIUM_SECTIONS, findPremiumSection, premiumSectionIndex, premiumSectionsOf } from './premiumSections.ts';
-import { findPremiumSamples, premiumSamples } from './premiumSamples.ts';
+import { findPremiumSamples, rankPremiumSamples } from './premiumSamples.ts';
+import { BUSINESS_GROUPS } from './premiumBusiness.ts';
 
 export interface PremiumSearchOptions { trigger?: string; section?: string; phone?: string; pattern?: string; type?: string; motion?: string; limit?: number; offset?: number }
 
@@ -35,7 +36,7 @@ export interface PremiumSuggest {
   types: { id: string; name: string; count: number }[];
   sections: { id: string; name: string; count: number }[];
   motion: PremiumMotionLevel | null;
-  sample: { id: string; title: string; industry: string; url: string } | null;
+  sample: { id: string; title: string; industry: string; url: string; reason: string } | null;
 }
 
 /** Paging facts that come with every search: how many pieces fit in all, how many are in this answer, and how to get the rest. */
@@ -80,32 +81,11 @@ const TRIGGER_WORDS: Record<string, PremiumTrigger> = { scroll: 'scroll', scroll
 /** Words that split the head of a query from what qualifies it. */
 const SPLIT = new Set(['for', 'with', 'of', 'in', 'on', 'to', 'that', 'which', 'where', 'featuring', 'showing', 'like', 'from']);
 
-/**
- * Kinds of business, for matching what a piece is for. A query word in a group is context, not a concept; a piece
- * whose use_for, keywords, title or section names hold any word of that group fits the business.
- */
-export const BUSINESS_GROUPS: Record<string, string[]> = {
-  law: ['law', 'lawyer', 'legal', 'attorney', 'solicitor', 'notary', 'barrister', 'court'],
-  finance: ['accountant', 'accounting', 'tax', 'finance', 'financial', 'bank', 'banking', 'insurance', 'insurer', 'fintech', 'investment', 'wealth'],
-  health: ['clinic', 'doctor', 'dentist', 'dental', 'medical', 'hospital', 'healthcare', 'health', 'pharmacy', 'therapy', 'therapist', 'physio'],
-  public: ['government', 'council', 'public service', 'civic'],
-  corporate: ['corporate', 'b2b', 'enterprise', 'consulting', 'consultancy', 'saas'],
-  nonprofit: ['nonprofit', 'charity', 'ngo'],
-  nightlife: ['pub', 'bar', 'club', 'nightclub', 'nightlife', 'night out', 'party', 'cocktail', 'brewery', 'drinks'],
-  music: ['music', 'musician', 'band', 'gig', 'concert', 'dj', 'rave', 'festival', 'audio', 'event', 'events'],
-  games: ['games', 'gaming', 'esports'],
-  launch: ['launch'],
-  food: ['restaurant', 'cafe', 'coffee', 'food', 'bakery', 'bistro', 'dining', 'chef', 'kitchen', 'eatery'],
-  travel: ['hotel', 'travel', 'resort', 'tourism', 'hospitality'],
-  retail: ['retail', 'boutique', 'shop', 'store'],
-  fashion: ['fashion', 'clothing', 'apparel', 'beauty', 'cosmetics', 'jewellery', 'jewelry'],
-  auto: ['automobile', 'automotive', 'car', 'dealer', 'dealership', 'vehicle', 'garage', 'motor'],
-  education: ['school', 'education', 'course', 'university', 'college', 'academy', 'learning'],
-  creative: ['studio', 'agency', 'designer', 'photographer', 'photography', 'architecture', 'architect', 'interiors', 'artist'],
-  tech: ['tech', 'ai', 'software', 'app', 'developer', 'startup'],
-  property: ['real estate', 'property', 'realtor'],
-};
-const MOOD = new Set([...MOTION_CONTEXT.calm, ...MOTION_CONTEXT.bold].filter((w) => !w.includes(' ')));
+export { BUSINESS_GROUPS } from './premiumBusiness.ts';
+// Built on first use: premiumMotion.ts and this file import each other through premiumDemos.ts, so MOTION_CONTEXT may
+// not exist yet while this module is first evaluated.
+let moodWords: Set<string> | null = null;
+const MOOD = () => (moodWords ??= new Set([...MOTION_CONTEXT.calm, ...MOTION_CONTEXT.bold].filter((w) => !w.includes(' '))));
 
 const clean = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const stem = (w: string) => (w.length <= 3 ? w : w.endsWith('ies') ? `${w.slice(0, -3)}y` : /(ses|xes|ches|shes)$/.test(w) ? w.slice(0, -2)
@@ -198,7 +178,7 @@ function readQuery(query: string): Reading {
     if (TRIGGER_WORDS[w]) { triggers.push(TRIGGER_WORDS[w]!); anyWord = true; continue; }
     const g = Object.entries(BUSINESS_GROUPS).find(([, ws]) => ws.some((x) => !x.includes(' ') && stem(x) === stem(w)));
     if (g) { groups.add(g[0]); businessWords.push(w); anyWord = true; continue; }
-    if (MOOD.has(w) || MOOD.has(stem(w))) { anyWord = true; continue; }
+    if (MOOD().has(w) || MOOD().has(stem(w))) { anyWord = true; continue; }
     if (FILLER.has(w)) continue;
     anyWord = true;
     concepts.push({ words: [w], types: [], sections: [], head });
@@ -446,10 +426,10 @@ function makeSuggest(query: string, opts: PremiumSearchOptions, ctx: { r: Readin
   if (!types.size && !sections.size && !ctx.typesAsked.length && !ctx.sectionsAsked.length) for (const t of [...typeIdx].sort((a, b) => b.count - a.count).slice(0, 3)) types.add(t.id);
 
   const motion: PremiumMotionLevel | null = ctx.r.leaning ?? (opts.motion ? (findPremiumMotion(opts.motion) ?? null) : null);
-  const samples = premiumSamples();
-  const byWords = ctx.r.businessWords.length ? findPremiumSamples(ctx.r.businessWords.join(' '))[0] : findPremiumSamples(query)[0];
-  const sample = byWords ?? (ctx.r.leaning ? samples.find((s) => s.motion_level === ctx.r.leaning) : undefined) ?? null;
-  const sampleWhy = byWords ? 'Closest sample site' : `A ${ctx.r.leaning} sample site to see the level in use`;
+  // Industry fit first (the business's own words, then the same or a close kind of business), motion only as a tie-breaker.
+  const best = rankPremiumSamples(ctx.r.businessWords.length ? ctx.r.businessWords.join(' ') : query, { leaning: ctx.r.leaning ?? motion })[0];
+  const sample = best && best.score > 0 ? best.sample : null;
+  const sampleWhy = best?.fit === 'industry' || best?.fit === 'kin' ? `Closest sample site (${best.reason.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())})` : `A ${best?.sample.motion_level ?? ctx.r.leaning} sample site to see the level in use`;
 
   const typeList = [...types].filter((id) => typeCount(id) > 0).slice(0, 3).map((id) => ({ id, name: PREMIUM_TYPES.find((t) => t.id === id)!.name, count: typeCount(id) }));
   const secList = [...sections].filter((id) => secCount(id) > 0).slice(0, 3).map((id) => ({ id, name: PREMIUM_SECTIONS.find((s) => s.id === id)!.name, count: secCount(id) }));
@@ -470,5 +450,5 @@ function makeSuggest(query: string, opts: PremiumSearchOptions, ctx: { r: Readin
   const tries = [...secList.map((s) => `section=${s.id} (${s.count})`), ...typeList.map((t) => `type=${t.id} (${t.count})`), ...(motion && !opts.motion ? [`motion=${motion}`] : [])];
   if (tries.length) parts.push(`Nearest filters: ${tries.join(', ')}.`);
   if (sample) parts.push(`${sampleWhy}: ${sample.title} (${sample.url}, details at /api/v1/premium/samples/${sample.id}).`);
-  return { text: parts.join(' '), types: typeList, sections: secList, motion, sample: sample ? { id: sample.id, title: sample.title, industry: sample.industry, url: sample.url } : null };
+  return { text: parts.join(' '), types: typeList, sections: secList, motion, sample: sample ? { id: sample.id, title: sample.title, industry: sample.industry, url: sample.url, reason: best!.reason } : null };
 }

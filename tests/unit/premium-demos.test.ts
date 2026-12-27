@@ -181,7 +181,9 @@ test('the Copy for AI bundle has the guide, steps, credit, looks and the piece\'
     if (c.site) assert.ok(md.includes(c.site.url), `${d.key} credit site`);
     if (c.reel) assert.ok(md.includes(c.reel.url), `${d.key} credit reel`);
     assert.ok(md.includes(c.note.slice(0, 40)), `${d.key} credit note`);
-    assert.equal((md.match(/https:\/\/lib\.test\/demos\/[a-z-]+\.html(\?v=\d)?\n/g) ?? []).length >= 7, true, `${d.key} lists 7 looks`);
+    assert.ok(md.includes(`Page: https://lib.test/demos/${d.key}.html\n`), `${d.key} page`);
+    assert.equal(new Set(md.match(new RegExp(`https://lib\\.test/demos/${d.key}\\.html\\?v=\\d`, 'g')) ?? []).size, 6, `${d.key} lists 6 looks`);
+    assert.match(md, /^Credit line \(keep it in the page footer\): Idea: /m, `${d.key} credit line`);
     assert.ok(md.includes('## What happens') && md.includes(`https://lib.test/frames/${d.key}-4.jpg`), `${d.key} steps and frames`);
   }
   for (const bad of ['', 'nope', '../package', 'record-wall/../../x', 'RECORD-WALL']) assert.equal(premiumContext(bad), null, bad);

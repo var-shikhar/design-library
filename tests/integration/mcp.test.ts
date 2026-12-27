@@ -161,6 +161,35 @@ test('search_premium filters by motion, ranks by the business, and lists sample 
   usePremiumSamplesDir(new URL('../fixtures/no-samples-here/', import.meta.url).pathname);
 });
 
+test('search_premium gives the design skill, ranks the real samples by industry and carries credit_line', async () => {
+  const { usePremiumSamplesDir } = await import('#core/recreate/premiumSamples.ts');
+  const skill: any = await client.callTool({ name: 'search_premium', arguments: { design_skill: true } });
+  assert.ok(!skill.isError, skill.content[0].text);
+  const md = skill.content[0].text as string;
+  for (const want of ['# Design like a designer', '## 1. ', '## 6. Alter each reference', '## 8. Critique before you finish', 'https://adl.test/api/v1/premium/section-guide']) assert.ok(md.includes(want), want);
+  const { tools } = await client.listTools();
+  const sp = tools.find((t) => t.name === 'search_premium')!;
+  assert.ok('design_skill' in (sp.inputSchema.properties ?? {}));
+  assert.match(sp.description ?? '', /design skill first/);
+  assert.match(client.getInstructions() ?? '', /design_skill/);
+
+  usePremiumSamplesDir(); // the real samples folder: law firm, restaurant, pub, car
+  try {
+    const ranked = await call(client, 'search_premium', { samples: true, industry: 'music festival' });
+    assert.equal(ranked.error, false, ranked.text);
+    assert.equal(ranked.json.items[0].id, 'pub', ranked.text.slice(0, 400));
+    assert.ok(ranked.json.items.every((it: any, i: number) => it.rank === i + 1 && typeof it.reason === 'string' && it.reason.length > 5));
+    assert.ok(ranked.json.items[0].score > ranked.json.items[ranked.json.items.length - 1].score);
+    assert.equal(ranked.json.total, ranked.json.items.length);
+    const fest = await call(client, 'search_premium', { industry: 'festival' });
+    assert.equal(fest.json.sample, null);
+    assert.equal(fest.json.nearest_sample.id, 'pub');
+    assert.ok(fest.json.pieces.every((p: any) => typeof p.credit_line === 'string'));
+    const need = await call(client, 'search_premium', { need: 'pricing', limit: 2 });
+    assert.ok(need.json.items.every((i: any) => /^Idea: .+ Our own code and art, Design Library\.$/.test(i.credit_line)));
+  } finally { usePremiumSamplesDir(new URL('../fixtures/no-samples-here/', import.meta.url).pathname); }
+});
+
 test('preview_references and get_sections give parts first', async () => {
   const set = await call(client, 'preview_references', { ids: [refId, pendingId.replace('CMP', 'REF')] });
   assert.equal(set.error, false, set.text);

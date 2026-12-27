@@ -344,6 +344,19 @@ export function premiumCredit(d: PremiumDemo): PremiumCredit {
   return { note: d.from };
 }
 
+/**
+ * The credit in one short line, ready for a page footer: where the idea came from, with its link, and that the piece
+ * is our own. E.g. "Idea: Lando Norris (https://landonorris.com/). Our own code and art, Design Library."
+ */
+export function premiumCreditLine(d: PremiumDemo): string {
+  const c = premiumCredit(d);
+  const tail = 'Our own code and art, Design Library.';
+  if (c.site) return `Idea: ${c.site.name} (${c.site.url}). ${tail}`;
+  if (c.reel) return `Idea: a reel${c.reel.by ? ` by @${c.reel.by}` : ''} (${c.reel.url}). ${tail}`;
+  const from = d.from.replace(/\s+/g, ' ').trim();
+  return `Idea: ${from.length > 90 ? `${from.slice(0, from.lastIndexOf(' ', 90))}…` : from}. ${tail}`.replace(/\.\. /, '. ');
+}
+
 /** What sets a piece moving. Pieces never play by themselves: only this input moves them. */
 export type PremiumTrigger = 'scroll' | 'cursor' | 'click' | 'drag';
 

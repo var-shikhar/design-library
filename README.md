@@ -41,9 +41,10 @@ Live at https://design-library-api.onrender.com (Render free plan with a Neon da
   left out and named on stderr), listed at `GET /api/v1/premium/samples` (`?industry=`), opened in full at
   `/api/v1/premium/samples/<id>`, served at `/samples/<id>/`, and shown on the Premium page and in the catalogue;
   over MCP, `search_premium` with `samples: true` or `industry`. Every piece is a full-screen demo, so the catalogue
-  and every Copy for AI bundle start with a short guide on using a piece as one section of a normal page
-  (`premiumSection.ts`). Agents that read with curl get the agent guide as Markdown at `GET /agents.md`; the top of
-  `/llms.txt` is a short block that points to the catalogue, the samples and that guide first.
+  and every Copy for AI bundle point to a short guide on using a piece as one section of a normal page
+  (`premiumSection.ts`, served at `GET /api/v1/premium/section-guide`). Agents that read with curl get the agent
+  guide as Markdown at `GET /agents.md`; `/llms.txt` is a short map that points to the design skill, the catalogue,
+  the samples and that guide first.
 - **Discover:** 2,425 live websites we link to but do not copy, each with a one-line style note in our own
   words. A motion filter lists the ones that use 3D, GSAP, Lottie, page transitions or smooth scrolling.
   A Discover card whose site is already in Premium (the credited site of a piece, or a top site) is a duplicate, so
@@ -183,6 +184,15 @@ of it) and **recommended** (guidance for using it). AI is optional: by default a
 
 ## For agents
 
+**Design skill.** Finding a piece is not designing a site, so the library also teaches the method:
+`GET /api/v1/premium/design-skill` (also `/design-skill.md`; over MCP `search_premium` with `design_skill: true`;
+`?format=skill` gives a `SKILL.md` with front matter for agent harnesses). It walks an agent from what the site is
+for to a motion level, a theme (palette with one accent, type pairing and scale, spacing, grid, art direction, voice),
+a page plan, a few references altered to the brief (with the car sample's opening as a worked example), a designer's
+critique checklist and a one-line credit per piece (`credit_line`, in every context bundle and search answer). Source:
+`packages/core/src/recreate/premiumDesignSkill.ts`. `/llms.txt` is now a short map (under 8 KB) that names the read
+order and where `base.css`, `base.js` and the fonts live; the long index is `/llms-full.txt`.
+
 Progressive detail keeps context small: level 1 is a few lines per item, level 2 adds structure and
 guidance, level 3 is the full record. Ranking: exact category, then design world, industry, quality,
 responsiveness and completeness.
@@ -199,7 +209,7 @@ MCP tools (all read-only):
 | `preview_references` | Light previews and section lists of several references (see "Parts first") |
 | `get_sections` | Only the chosen sections, inside a token budget |
 | `search_discover` | `query, tag, motion, limit, offset, compact`: Discover cards with their style line |
-| `search_premium` | `catalogue, need, type, trigger, section, phone, pattern, limit, offset, key`: the catalogue, or premium pieces that fit a need, with types, guide, credit and the total that match |
+| `search_premium` | `design_skill, catalogue, need, type, trigger, section, phone, pattern, motion, limit, offset, key, samples, industry`: the design skill, the catalogue, premium pieces that fit a need (with types, guide, credit, `credit_line` and the total that match), or the sample sites ranked by industry fit |
 
 Connect over HTTP (any MCP client that supports streamable HTTP):
 

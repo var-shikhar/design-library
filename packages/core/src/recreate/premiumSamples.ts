@@ -19,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { PREMIUM_DEMOS, premiumDemoUrl } from './premiumDemos.ts';
 import { PREMIUM_PATTERNS } from './premiumPatterns.ts';
+import { BUSINESS_NEIGHBOURS, businessGroupsIn } from './premiumBusiness.ts';
+import { premiumMotionLeaning, type PremiumMotionLevel } from './premiumMotion.ts';
 
 /** Where the sample sites live in this repository (apps/web/public/samples). */
 export const PREMIUM_SAMPLES_DIR = fileURLToPath(new URL('../../../../apps/web/public/samples/', import.meta.url));
@@ -145,6 +147,41 @@ export function findPremiumSamples(industry?: string): PremiumSample[] {
   const all = premiumSamples();
   if (!industry?.trim()) return all;
   return all.map((s) => ({ s, n: sampleMatchScore(s, industry) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).map((x) => x.s);
+}
+
+/** One sample with how well it fits a brief, and why, in plain words. */
+export interface RankedSample { sample: PremiumSample; score: number; fit: 'industry' | 'kin' | 'motion' | 'none'; reason: string }
+
+/** The motion level a kind of business usually wants, for when the brief's words set none. */
+const GROUP_LEVEL: Record<string, PremiumMotionLevel> = { law: 'calm', finance: 'calm', health: 'calm', public: 'calm', corporate: 'calm', nonprofit: 'calm', education: 'calm',
+  food: 'moderate', travel: 'moderate', retail: 'moderate', property: 'moderate', creative: 'moderate', tech: 'moderate',
+  nightlife: 'bold', music: 'bold', games: 'bold', fashion: 'bold', launch: 'bold', auto: 'bold' };
+
+/**
+ * Every sample ranked by how well it fits a brief, closest first. Industry fit comes before motion: the words of the
+ * industry itself, then the same kind of business (a festival and a pub's live music), then a close kind (a music
+ * festival is nearer to a pub than to a car launch), and only then the same motion level as a tie-breaker.
+ */
+export function rankPremiumSamples(query: string, opts: { leaning?: PremiumMotionLevel | null } = {}): RankedSample[] {
+  const asked = businessGroupsIn(query);
+  const leaning = opts.leaning ?? premiumMotionLeaning(query) ?? (asked.length ? GROUP_LEVEL[asked[0]!] ?? null : null);
+  return premiumSamples().map((s): RankedSample => {
+    const own = businessGroupsIn(`${s.industry} ${s.id.replace(/-/g, ' ')} ${s.title} ${s.business}`);
+    const words = sampleMatchScore(s, query);
+    const same = asked.filter((g) => own.includes(g));
+    const kin = asked.flatMap((g) => (BUSINESS_NEIGHBOURS[g] ?? []).map((n, i) => ({ g, n, i }))).filter((x) => own.includes(x.n));
+    const level = leaning && s.motion_level === leaning ? 3 : 0;
+    const score = words * 10 + (same.length ? 20 : 0) + (kin.length ? 8 - Math.min(...kin.map((x) => x.i)) : 0) + level;
+    const why: string[] = [];
+    let fit: RankedSample['fit'] = 'none';
+    if (words >= 5) { fit = 'industry'; why.push(`its industry (${s.industry}) matches the brief`); }
+    else if (same.length) { fit = 'industry'; why.push(`the same kind of business (${same.join(', ')})`); }
+    else if (kin.length) { fit = 'kin'; const k = kin.sort((a, b) => a.i - b.i)[0]!; why.push(`no sample for ${k.g} yet; ${s.industry} is the closest kind of business (${k.g} is near ${k.n})`); }
+    else if (words) { fit = 'kin'; why.push('some words of the brief appear in its business'); }
+    if (level) { if (fit === 'none') fit = 'motion'; why.push(`the same motion level (${s.motion_level})`); }
+    if (fit === 'none') why.push(`no industry fit; motion level ${s.motion_level}`);
+    return { sample: s, score, fit, reason: `${why.join('; ')}.`.replace(/^./, (c) => c.toUpperCase()) };
+  }).sort((a, b) => b.score - a.score || a.sample.id.localeCompare(b.sample.id));
 }
 
 /** A sample's short form for lists. */
