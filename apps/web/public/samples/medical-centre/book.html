@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book an appointment · Ferrow Street Health (sample site)</title>
 <meta name="description" content="Request an appointment with any clinic and get a time by text. A sample website for a made-up medical and dental centre, built for a design reference library. Not a real practice and not medical advice.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Book an appointment · Ferrow Street Health (sample site)">
+<meta property="og:description" content="Request an appointment with any clinic and get a time by text. A sample website for a made-up medical and dental centre, built for a design reference library. Not a real practice and not medical advice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 34 34%27%3E%3Crect width=%2734%27 height=%2734%27 rx=%277%27 fill=%27%23132630%27/%3E%3Crect x=%278%27 y=%277%27 width=%2718%27 height=%276%27 rx=%271.5%27 fill=%27%239ea8e6%27/%3E%3Crect x=%278%27 y=%2714.5%27 width=%2718%27 height=%276%27 rx=%271.5%27 fill=%27%237cc0a6%27/%3E%3Crect x=%278%27 y=%2722%27 width=%2718%27 height=%276%27 rx=%271.5%27 fill=%27%23e8b84a%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,7 +22,7 @@
 <header class="bar">
   <div class="wrap bar-in">
     <a class="logo" href="index.html"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#132630"/><rect x="8" y="7" width="18" height="6" rx="1.5" fill="#9ea8e6"/><rect x="8" y="14.5" width="18" height="6" rx="1.5" fill="#7cc0a6"/><rect x="8" y="22" width="18" height="6" rx="1.5" fill="#e8b84a"/><rect x="15" y="23.5" width="4" height="4.5" fill="#132630"/></svg><span>Ferrow Street Health<small>Medical &amp; dental centre</small></span></a>
-    <nav class="nav" id="nav" aria-label="Main"><a href="treatments.html">Treatments</a><a href="doctors.html">Doctors</a><a href="prices.html">Prices &amp; insurance</a><a href="your-visit.html">Your visit</a><a class="btn btn-solid nav-book" href="book.html">Book an appointment</a></nav>
+    <nav class="nav" id="nav" aria-label="Main"><a href="treatments.html">Treatments</a><a href="doctors.html">Doctors</a><a href="prices.html">Prices &amp; insurance</a><a href="your-visit.html">Your visit</a><a href="contact.html">Contact</a><a class="btn btn-solid nav-book" href="book.html" aria-current="page">Book an appointment</a></nav>
     <a class="btn btn-solid bar-cta" href="book.html" aria-current="page">Book an appointment</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
@@ -38,18 +42,19 @@
         <div class="field"><label for="with">Clinician</label><select id="with" name="with"><option value="">Whoever is free first</option></select><p class="hint">Not sure? The first free person is usually quickest. <a class="link" href="doctors.html">See everyone</a></p></div>
       </fieldset>
       <fieldset><legend><span class="n" aria-hidden="true">3</span>When suits you?</legend>
-        <fieldset class="sub"><legend class="qlabel">Day</legend><div class="chips"><label class="choice"><input type="radio" name="when" value="As soon as possible" checked><span>As soon as possible</span></label><label class="choice"><input type="radio" name="when" value="Tomorrow"><span>Tomorrow</span></label><label class="choice"><input type="radio" name="when" value="This week"><span>This week</span></label><label class="choice"><input type="radio" name="when" value="Next week"><span>Next week</span></label></div></fieldset>
-        <fieldset class="sub"><legend class="qlabel">Time of day</legend><div class="chips"><label class="choice"><input type="radio" name="tod" value="Any time" checked><span>Any time</span></label><label class="choice"><input type="radio" name="tod" value="Morning"><span>Morning</span></label><label class="choice"><input type="radio" name="tod" value="Afternoon"><span>Afternoon</span></label><label class="choice"><input type="radio" name="tod" value="Evening, after 17:00"><span>Evening, after 17:00</span></label></div></fieldset>
+        <fieldset class="sub"><legend class="qlabel">Day</legend><div class="chips days-pick" id="day-pick"><label class="choice"><input type="radio" name="day" value="first" checked><span>First free appointment</span></label></div><p class="hint">Sundays are for urgent appointments only: call the desk.</p></fieldset>
+        <fieldset class="sub"><legend class="qlabel" id="time-legend">Time of day</legend><div class="chips times-pick" id="time-pick"><label class="choice"><input type="radio" name="time" value="Any time" checked><span>Any time</span></label><label class="choice"><input type="radio" name="time" value="Morning"><span>Morning</span></label><label class="choice"><input type="radio" name="time" value="Afternoon"><span>Afternoon</span></label><label class="choice"><input type="radio" name="time" value="Evening, after 17:00"><span>Evening, after 17:00</span></label></div><p class="hint" id="time-hint">We offer the first free time in the part of the day you choose.</p></fieldset>
       </fieldset>
       <fieldset><legend><span class="n" aria-hidden="true">4</span>Your details</legend>
-        <div class="row2"><div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
-        <div class="field"><label for="dob">Date of birth</label><input id="dob" name="dob" placeholder="DD / MM / YYYY" inputmode="numeric" autocomplete="bday"></div>
-        <div class="field"><label for="tel">Mobile number</label><input id="tel" name="tel" type="tel" autocomplete="tel" required><p class="hint">We text your confirmed time here.</p></div>
-        <div class="field"><label for="email">Email <span class="mut">(optional)</span></label><input id="email" name="email" type="email" autocomplete="email"></div></div>
+        <div class="row2"><div class="field"><label for="name">Full name</label><input id="name" aria-describedby="name-err" name="name" autocomplete="name" required><p class="err" id="name-err" hidden></p></div>
+        <div class="field"><label for="dob">Date of birth</label><input id="dob" aria-describedby="dob-err" name="dob" placeholder="DD / MM / YYYY" inputmode="numeric" autocomplete="bday"><p class="err" id="dob-err" hidden></p></div>
+        <div class="field"><label for="tel">Mobile number</label><input id="tel" aria-describedby="tel-err" name="tel" type="tel" autocomplete="tel" required><p class="err" id="tel-err" hidden></p><p class="hint">We text your confirmed time here.</p></div>
+        <div class="field"><label for="email">Email <span class="mut">(optional)</span></label><input id="email" aria-describedby="email-err" name="email" type="email" autocomplete="email"><p class="err" id="email-err" hidden></p></div></div>
         <fieldset class="sub"><legend class="qlabel">How are you paying?</legend><div class="chips"><label class="choice"><input type="radio" name="pay" value="Paying myself" checked><span>Paying myself</span></label><label class="choice"><input type="radio" name="pay" value="Insurance"><span>Insurance</span></label></div></fieldset>
         <div class="row2" id="ins-fields" hidden><div class="field"><label for="insurer">Insurer</label><select id="insurer" name="insurer"><option>Pelham Cover</option><option>Northdeep Health</option><option>Wrenshaw Mutual</option><option>Kestrel Care</option><option>Union Lane Assure</option><option>Harrowgate Staff Plan</option><option>Another insurer</option></select></div><div class="field"><label for="auth">Authorisation code <span class="mut">(if you have it)</span></label><input id="auth" name="auth"></div></div>
         <div class="field"><label for="why">A few words about why <span class="mut">(optional)</span></label><textarea id="why" name="why"></textarea><p class="hint">This helps us give you the right length of appointment. Only your clinician reads it.</p></div>
         <label class="chk"><input type="checkbox" name="new" id="new"> This is my first visit to Ferrow Street Health</label>
+        <label class="chk"><input type="checkbox" name="agree" id="agree" aria-describedby="agree-err"> <span>I have read the <a class="link" href="terms.html#cancelling">cancellation rules</a> and how we use my details in the <a class="link" href="privacy.html">privacy notice</a>.</span></label><p class="err" id="agree-err" hidden></p>
       </fieldset>
     </div>
     <aside class="summary" aria-labelledby="sum-h">
@@ -65,6 +70,21 @@
       <p class="msg" id="msg" role="status">A sample: nothing is sent from this page.</p>
     </aside>
   </form>
+  <section class="done" id="done" tabindex="-1" aria-labelledby="done-h" hidden>
+    <div class="done-top"><span class="done-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><p class="label">Request received · reference <span id="d-ref">FSH-0000</span></p><h2 id="done-h">Thank you, <span id="d-name">there</span>. We will text you a time.</h2></div></div>
+    <p class="done-sample"><b>This is a sample site.</b> Nothing was sent and nothing was stored. At a real centre the steps below would follow.</p>
+    <div class="done-grid">
+      <dl class="done-dl">
+        <div><dt>Clinic</dt><dd id="d-clinic"></dd></div>
+        <div><dt>With</dt><dd id="d-with"></dd></div>
+        <div><dt>When</dt><dd id="d-when"></dd></div>
+        <div><dt id="d-feelabel">Typical fee</dt><dd id="d-fee"></dd></div>
+        <div><dt>Text to</dt><dd id="d-tel"></dd></div>
+      </dl>
+      <div class="done-next"><h3>What happens next</h3><ol><li><b>Within 30 minutes</b> in opening hours, the desk checks the diary and texts you a confirmed time and room.</li><li><b>Reply YES</b> to keep it, or reply with a better time. Free to move up to 24 hours before.</li><li id="d-bring"><b>On the day,</b> come five minutes early and follow your floor's colour from reception.</li></ol></div>
+    </div>
+    <div class="actions"><button class="btn btn-solid" type="button" id="again">Make another request</button><a class="btn btn-line" href="your-visit.html">What happens on the day</a></div>
+  </section>
 </div>
 </main>
 <footer class="foot">
@@ -72,10 +92,12 @@
     <div class="foot-grid">
       <div>
         <p class="brand">Ferrow Street Health</p>
-        <p>12 Ferrow Street, Brennford BR4 2LT<br><a href="tel:+441632960431">01632 960 431</a> (a sample number)<br>hello@ferrowstreet.example</p>
+        <p>12 Ferrow Street, Brennford BR4 2LT<br><a href="tel:+441632960431">01632 960 431</a> (a sample number)<br><a href="mailto:hello@ferrowstreet.example">hello@ferrowstreet.example</a></p>
+        <p class="foot-act"><a href="book.html">Book an appointment</a> · <a href="contact.html">Contact us</a></p>
       </div>
       <div><h2>Opening hours</h2><ul><li>Mon–Fri 7:30–20:00</li><li>Sat 8:30–14:00</li><li>Sun 10:00–13:00, urgent only</li></ul></div>
-      <div><h2>Pages</h2><ul><li><a href="index.html">Home</a></li><li><a href="treatments.html">Treatments</a></li><li><a href="doctors.html">Doctors</a></li><li><a href="prices.html">Prices &amp; insurance</a></li><li><a href="your-visit.html">Your visit</a></li><li><a href="book.html">Book an appointment</a></li></ul></div>
+      <div><h2>Pages</h2><ul><li><a href="index.html">Home</a></li><li><a href="treatments.html">Treatments</a></li><li><a href="doctors.html">Doctors</a></li><li><a href="prices.html">Prices &amp; insurance</a></li><li><a href="your-visit.html">Your visit</a></li><li><a href="contact.html">Contact &amp; patient services</a></li><li><a href="book.html">Book an appointment</a></li></ul></div>
+      <div><h2>Policies</h2><ul><li><a href="privacy.html">Privacy &amp; cookies</a></li><li><a href="terms.html">Terms &amp; cancellations</a></li><li><a href="contact.html#feedback">Feedback &amp; complaints</a></li><li><a href="contact.html#social">Social media</a></li></ul></div>
       <div><h2>Urgent help</h2><p>In an emergency call 999. Out of hours, call 111 for advice. We are not an emergency department.</p></div>
     </div>
     <div class="credits">

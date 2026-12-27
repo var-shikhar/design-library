@@ -231,51 +231,205 @@
     });
   }
 
-  // ---- book: the summary answers as the form is filled in
+  // ---- book: real days and times, a summary that answers as the form is filled in, checks, then a confirmation
   var form = $('#book');
   if (form) {
-    var withSel = $('#with'), insFields = $('#ins-fields'), msg = $('#msg');
+    var withSel = $('#with'), insFields = $('#ins-fields'), msg = $('#msg'), done = $('#done');
+    var dayPick = $('#day-pick'), timePick = $('#time-pick'), timeHint = $('#time-hint'), timeLegend = $('#time-legend');
     var val = function (n) { var el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; };
+    var DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var WEEKDAY = ['07:45', '08:30', '09:15', '10:30', '11:45', '13:30', '14:15', '15:30', '17:15', '18:45'];
+    var SATURDAY = ['08:45', '09:30', '10:15', '11:00', '12:15', '13:15'];
+    var PARTS = ['Any time', 'Morning', 'Afternoon', 'Evening, after 17:00'];
+    var iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    var days = {};
+    var mkChoice = function (box, name, value, label, checked, disabled) {
+      var l = document.createElement('label'); l.className = 'choice';
+      var i = document.createElement('input'); i.type = 'radio'; i.name = name; i.value = value; i.checked = !!checked; i.disabled = !!disabled;
+      var sp = document.createElement('span'); sp.textContent = label;
+      l.appendChild(i); l.appendChild(sp); box.appendChild(l); return i;
+    };
+    var buildDays = function () {
+      while (dayPick.children.length > 1) dayPick.removeChild(dayPick.lastChild);
+      dayPick.querySelector('input').checked = true;
+      var d = new Date(); d.setHours(12, 0, 0, 0);
+      for (var n = 0, k = 0; n < 8 && k < 14; k++) {
+        var dd = new Date(d.getTime() + k * 864e5);
+        if (dd.getDay() === 0) continue;
+        var label = k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : DN[dd.getDay()] + ' ' + dd.getDate() + ' ' + MN[dd.getMonth()];
+        days[iso(dd)] = { date: dd, label: k < 2 ? label + ', ' + DN[dd.getDay()] + ' ' + dd.getDate() + ' ' + MN[dd.getMonth()] : label, today: k === 0 };
+        mkChoice(dayPick, 'day', iso(dd), label);
+        n++;
+      }
+    };
+    // a made-up diary: the same day and clinic always show the same times as taken
+    var taken = function (key, t) { var h = 0, str = key + t; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 997; return h % 10 < 3; };
+    var buildTimes = function () {
+      var day = val('day'), prev = val('time');
+      timePick.innerHTML = '';
+      if (day === 'first' || !days[day]) {
+        timeLegend.textContent = 'Time of day';
+        PARTS.forEach(function (p) { mkChoice(timePick, 'time', p, p, p === prev || (PARTS.indexOf(prev) < 0 && p === 'Any time')); });
+        timeHint.textContent = 'We offer the first free time in the part of the day you choose.';
+        return;
+      }
+      var info = days[day], list = info.date.getDay() === 6 ? SATURDAY : WEEKDAY, now = new Date(), free = 0;
+      timeLegend.textContent = 'Time on ' + info.label;
+      list.forEach(function (t) {
+        var hm = t.split(':'), past = info.today && (+hm[0] * 60 + +hm[1]) < now.getHours() * 60 + now.getMinutes() + 60;
+        var off = past || taken(day + val('clinic'), t);
+        if (!off) free++;
+        var inp = mkChoice(timePick, 'time', t, t, t === prev && !off, off);
+        if (off) inp.parentNode.title = past ? 'Too soon to book online' : 'Already booked';
+      });
+      timeHint.textContent = free ? 'Greyed-out times are already booked. ' + free + ' times are free.' : 'Nothing free online that day: choose another day, or call the desk.';
+    };
     var fillWith = function (clinic, keep) {
       var prev = keep != null ? String(keep) : withSel.value;
       withSel.length = 1;
       PEOPLE.forEach(function (p, i) { if (p[1] === clinic) { var o = document.createElement('option'); o.value = i; o.textContent = p[0]; withSel.appendChild(o); } });
       withSel.value = $('option[value="' + prev + '"]', withSel) ? prev : '';
     };
-    var sum = function () {
-      var c = CLINICS[val('clinic')] || CLINICS.gp;
-      var dd = $('#s-clinic'); dd.innerHTML = '';
+    var whenText = function () {
+      var day = val('day'), t = val('time');
+      if (day === 'first' || !days[day]) return 'First free appointment, ' + (t === 'Any time' || !t ? 'any time' : t.toLowerCase());
+      return days[day].label + (t ? ' at ' + t : ', choose a time');
+    };
+    var feeInfo = function () {
+      var c = CLINICS[val('clinic')] || CLINICS.gp, insured = val('pay') === 'Insurance', isNew = $('#new').checked;
+      var fee = isNew && c.feeNew ? c.feeNew : c.fee, note = isNew && c.feeNew ? c.feeNewNote : c.feeNote;
+      return { c: c, insured: insured, isNew: isNew, fee: insured ? 'Billed to your insurer' : fee, label: insured ? 'Fee' : 'Typical fee, ' + note };
+    };
+    var badgeInto = function (dd, c) {
+      dd.innerHTML = '';
       var badge = document.createElement('span'); badge.className = 'fl fl-' + c.floor; badge.setAttribute('aria-hidden', 'true'); badge.textContent = c.floor === 'g' ? 'G' : c.floor;
       dd.appendChild(badge); dd.appendChild(document.createTextNode(c.name));
-      $('#s-with').textContent = withSel.value ? PEOPLE[+withSel.value][0] : 'Whoever is free first';
-      var tod = val('tod');
-      $('#s-when').textContent = val('when') + ', ' + (tod === 'Any time' ? 'any time' : tod.toLowerCase());
-      var insured = val('pay') === 'Insurance', isNew = $('#new').checked;
-      insFields.hidden = !insured;
-      var fee = isNew && c.feeNew ? c.feeNew : c.fee, note = isNew && c.feeNew ? c.feeNewNote : c.feeNote;
-      var fd = $('#s-fee'); fd.textContent = insured ? 'Billed to your insurer' : fee;
-      $('#s-feelabel').textContent = insured ? 'Fee' : 'Typical fee, ' + note;
-      fd.style.fontSize = insured ? '17px' : '';
-      fd.title = note;
-      $('#s-bring').textContent = isNew ? 'Come ten minutes early with photo ID' + (insured ? ' and your insurance card.' : '.') : 'Come five minutes early.';
     };
+    var sum = function () {
+      var f = feeInfo();
+      badgeInto($('#s-clinic'), f.c);
+      $('#s-with').textContent = withSel.value ? PEOPLE[+withSel.value][0] : 'Whoever is free first';
+      $('#s-when').textContent = whenText();
+      insFields.hidden = !f.insured;
+      var fd = $('#s-fee'); fd.textContent = f.fee;
+      $('#s-feelabel').textContent = f.label;
+      fd.style.fontSize = f.insured ? '17px' : '';
+      $('#s-bring').textContent = f.isNew ? 'Come ten minutes early with photo ID' + (f.insured ? ' and your insurance card.' : '.') : 'Come five minutes early.';
+    };
+    var setErr = function (id, text) {
+      var el = $('#' + id), e = $('#' + id + '-err');
+      if (text) { el.setAttribute('aria-invalid', 'true'); e.textContent = text; e.hidden = false; }
+      else { el.removeAttribute('aria-invalid'); e.textContent = ''; e.hidden = true; }
+      return !text;
+    };
+    var check = function () {
+      var bad = [];
+      var name = $('#name').value.trim(), tel = $('#tel').value.replace(/[\s()-]/g, ''), dob = $('#dob').value.trim(), email = $('#email').value.trim();
+      if (!setErr('name', name.length < 2 ? 'Add your full name, as it is on your ID.' : '')) bad.push('name');
+      var dobBad = '';
+      if (dob) {
+        var m = dob.replace(/\s/g, '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        var dt = m && new Date(+m[3], +m[2] - 1, +m[1]);
+        if (!m || !dt || dt.getDate() !== +m[1] || dt.getMonth() !== +m[2] - 1 || dt > new Date() || +m[3] < 1900) dobBad = 'Write your date of birth as DD / MM / YYYY, for example 04 / 09 / 1986.';
+      }
+      if (!setErr('dob', dobBad)) bad.push('dob');
+      if (!setErr('tel', !/^\+?\d{10,13}$/.test(tel) ? 'Add a mobile number we can text, for example 07700 900 123.' : '')) bad.push('tel');
+      if (!setErr('email', email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Check the email address, or leave it empty.' : '')) bad.push('email');
+      if (!setErr('agree', !$('#agree').checked ? 'Please tick to say you have read the cancellation rules and privacy notice.' : '')) bad.push('agree');
+      var day = val('day');
+      if (day !== 'first' && !val('time')) bad.unshift('time');
+      return bad;
+    };
+    var LABEL = { name: 'your name', dob: 'your date of birth', tel: 'a mobile number', email: 'your email', agree: 'the tick box', time: 'a time' };
     var pc = params.get('clinic'), pw = params.get('with');
     if (CLINICS[pc]) { var r = form.querySelector('input[name="clinic"][value="' + pc + '"]'); if (r) r.checked = true; }
+    buildDays(); buildTimes();
     fillWith(val('clinic'), pw);
     form.addEventListener('change', function (e) {
-      if (e.target.name === 'clinic') fillWith(e.target.value);
+      if (e.target.name === 'clinic') { fillWith(e.target.value); if (val('day') !== 'first') buildTimes(); }
+      if (e.target.name === 'day') buildTimes();
+      if (e.target.type === 'checkbox' && $('#' + e.target.id + '-err') && !$('#' + e.target.id + '-err').hidden) setErr(e.target.id, '');
       sum();
-      msg.classList.remove('done');
     });
+    // clear a field's message while it is being corrected, not on blur, so nothing jumps under the pointer
+    form.addEventListener('input', function (e) { var er = e.target.id && $('#' + e.target.id + '-err'); if (er && !er.hidden) setErr(e.target.id, ''); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var missing = ['name', 'tel'].map(function (id) { return $('#' + id); }).filter(function (el) { return !el.value.trim(); });
-      missing.forEach(function (el) { el.setAttribute('aria-invalid', 'true'); });
-      if (missing.length) { msg.textContent = 'Please add your ' + (missing.length === 2 ? 'name and mobile number' : missing[0].id === 'name' ? 'name' : 'mobile number') + ', so we can text you a time.'; missing[0].focus(); return; }
-      ['name', 'tel'].forEach(function (id) { $('#' + id).removeAttribute('aria-invalid'); });
-      msg.textContent = 'Thank you. This is a sample, so nothing was sent; a real centre would text you a time within 30 minutes.';
-      msg.classList.add('done');
+      var bad = check();
+      if (bad.length) {
+        msg.classList.remove('done');
+        var ls = bad.map(function (b) { return LABEL[b]; });
+        msg.textContent = 'Please check ' + (ls.length > 1 ? ls.slice(0, -1).join(', ') + ' and ' + ls[ls.length - 1] : ls[0]) + ' before sending.';
+        var first = bad[0] === 'time' ? timePick.querySelector('input:not(:disabled)') : $('#' + bad[0]);
+        if (first) first.focus();
+        return;
+      }
+      var f = feeInfo();
+      $('#d-ref').textContent = 'FSH-' + String(Date.now()).slice(-5);
+      $('#d-name').textContent = $('#name').value.trim().split(/\s+/)[0];
+      badgeInto($('#d-clinic'), f.c);
+      $('#d-with').textContent = $('#s-with').textContent;
+      $('#d-when').textContent = whenText();
+      $('#d-feelabel').textContent = f.label;
+      $('#d-fee').textContent = f.fee;
+      $('#d-tel').textContent = $('#tel').value.trim();
+      $('#d-bring').innerHTML = '<b>On the day,</b> ' + (f.isNew ? 'come ten minutes early with photo ID' + (f.insured ? ' and your insurance card' : '') : 'come five minutes early') + ', then follow your floor’s colour from reception.';
+      form.hidden = true; done.hidden = false;
+      done.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+      done.focus({ preventScroll: true });
+    });
+    $('#again').addEventListener('click', function () {
+      form.reset(); msg.textContent = 'A sample: nothing is sent from this page.';
+      ['name', 'dob', 'tel', 'email', 'agree'].forEach(function (id) { setErr(id, ''); });
+      buildDays(); buildTimes(); fillWith(val('clinic')); sum();
+      done.hidden = true; form.hidden = false;
+      form.querySelector('input[name="clinic"]:checked').focus();
     });
     sum();
+  }
+
+  // ---- contact: an enquiry form that checks itself and ends in a clear confirmation
+  var cform = $('#enquiry');
+  if (cform) {
+    var cdone = $('#c-done'), cmsg = $('#c-msg');
+    var NEXT = {
+      general: 'The desk replies within one working day, by email or phone as you asked.',
+      prescription: 'Your doctor reviews the request within two working days and sends it to your pharmacy.',
+      results: 'A clinician or the desk replies within two working days. Results that need action are always phoned through.',
+      register: 'We send a short registration form and book a 15-minute new patient check with a nurse.',
+      feedback: 'The practice manager replies within three working days, and within 20 working days with a full answer to a complaint.',
+      records: 'We confirm who you are, then send your records within one month, free of charge.'
+    };
+    var cErr = function (id, text) {
+      var el = $('#' + id), e = $('#' + id + '-err');
+      if (text) { el.setAttribute('aria-invalid', 'true'); e.textContent = text; e.hidden = false; } else { el.removeAttribute('aria-invalid'); e.hidden = true; e.textContent = ''; }
+      return !text;
+    };
+    $$('a[data-topic]').forEach(function (a) { a.addEventListener('click', function () { $('#c-topic').value = a.getAttribute('data-topic'); }); });
+    var pt = params.get('topic'); if (pt && NEXT[pt]) $('#c-topic').value = pt;
+    cform.addEventListener('input', function (e) { var er = e.target.id && $('#' + e.target.id + '-err'); if (er && !er.hidden) cErr(e.target.id, ''); });
+    cform.addEventListener('change', function (e) { if (e.target.type === 'checkbox' && !$('#' + e.target.id + '-err').hidden) cErr(e.target.id, ''); });
+    cform.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = [], email = $('#c-email').value.trim(), tel = $('#c-tel').value.replace(/[\s()-]/g, '');
+      if (!cErr('c-name', $('#c-name').value.trim().length < 2 ? 'Add your name.' : '')) bad.push('c-name');
+      var emailBad = email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email), telBad = tel && !/^\+?\d{10,13}$/.test(tel);
+      if (!cErr('c-email', emailBad ? 'Check the email address.' : (!email && !tel ? 'Give an email or a phone number, so we can reply.' : ''))) bad.push('c-email');
+      if (!cErr('c-tel', telBad ? 'Check the phone number, for example 07700 900 123.' : '')) bad.push('c-tel');
+      if (!cErr('c-text', $('#c-text').value.trim().length < 10 ? 'Tell us a little more, at least a sentence.' : '')) bad.push('c-text');
+      if (!cErr('c-agree', !$('#c-agree').checked ? 'Please tick to say you have read the privacy notice.' : '')) bad.push('c-agree');
+      if (bad.length) { cmsg.textContent = 'Please check the highlighted fields.'; $('#' + bad[0]).focus(); return; }
+      var topic = $('#c-topic');
+      $('#cd-ref').textContent = 'FSH-M' + String(Date.now()).slice(-4);
+      $('#cd-topic').textContent = topic.options[topic.selectedIndex].text;
+      $('#cd-reply').textContent = email ? 'by email to ' + email : 'by phone on ' + $('#c-tel').value.trim();
+      $('#cd-next').textContent = NEXT[topic.value];
+      cform.hidden = true; cdone.hidden = false; cdone.focus();
+    });
+    $('#c-again').addEventListener('click', function () {
+      cform.reset(); cmsg.textContent = 'A sample: nothing is sent from this page.';
+      ['c-name', 'c-email', 'c-tel', 'c-text', 'c-agree'].forEach(function (id) { cErr(id, ''); });
+      cdone.hidden = true; cform.hidden = false; $('#c-topic').focus();
+    });
   }
 })();
