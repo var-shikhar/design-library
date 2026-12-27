@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.ts';
 import { ErrorBox, useLoad } from '../ui.tsx';
 import { askTo, Brief, Out, posterOf, Print, SitePrint, useLibrary, WordSearch, type Ask, type Library, type Piece, type Sample, openingPieces } from '../studio.tsx';
+import { StepBack } from '../room.tsx';
 import { LinkPrint, type LinkCard } from './LinkOuts.tsx';
 
 const EMPTY: Ask = { q: '', section: '', type: '', motion: '', pattern: '', site: '' };
@@ -27,6 +28,7 @@ export function Home() {
       </header>
       <ErrorBox error={error} />
       <LongWall lib={lib} />
+      {lib && <StepBack lib={lib} />}
 
       {!!lib?.samples.length && (
         <section aria-labelledby="sites">
@@ -61,7 +63,7 @@ function pickSites(all: Sample[]): Sample[] {
 /** The long wall: prints at three sizes, two rows deep, that runs past the edge of the screen. Swipe, drag or use the arrows to walk along it. */
 function LongWall({ lib }: { lib: Library | null }) {
   const run = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean; held: boolean; at: number; lastX: number; v: number } | null>(null);
   const items = lib?.items ?? openingPieces;
   const columns = useMemo(() => {
     const out: { kind: 'big' | 'duo' | 'mid'; items: Piece[] }[] = [];
@@ -70,13 +72,32 @@ function LongWall({ lib }: { lib: Library | null }) {
     for (const [kind, n] of [['big', 1] as const, ...cycle]) { const part = items.slice(at, at + n); if (part.length < n) break; out.push({ kind, items: part }); at += n; }
     return out;
   }, [items]);
+  // Walking has weight: the prints lean with the pace and settle when it stops, and a thrown wall coasts a little.
+  useEffect(() => {
+    const el = run.current; if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let lean = 0, at = el.scrollLeft, raf = 0, last = 0;
+    const tick = (t: number) => {
+      const dt = Math.min(40, t - (last || t - 16)); last = t;
+      const pace = (el.scrollLeft - at) / dt; at = el.scrollLeft;
+      lean += (Math.max(-1, Math.min(1, pace / 2.6)) * 9 - lean) * (1 - Math.exp(-dt / 110));
+      if (Math.abs(lean) < 0.04 && !pace) { lean = 0; last = 0; el.style.removeProperty('--lean'); el.classList.remove('is-walking'); raf = 0; return; }
+      el.style.setProperty('--lean', `${lean.toFixed(2)}deg`); raf = requestAnimationFrame(tick);
+    };
+    const on = () => { if (!raf) { at = el.scrollLeft; el.classList.add('is-walking'); raf = requestAnimationFrame(tick); } };
+    el.addEventListener('scroll', on, { passive: true });
+    return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+  }, []);
+  const throwOn = (v: number) => {
+    const el = run.current; if (!el || Math.abs(v) < 0.25 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let last = 0; const go = (t: number) => { if (drag.current?.held) return; const dt = Math.min(40, t - (last || t - 16)); last = t; const was = el.scrollLeft; el.scrollLeft = was - v * dt; v *= Math.exp(-dt / 340); if (Math.abs(v) > 0.03 && el.scrollLeft !== was) requestAnimationFrame(go); }; requestAnimationFrame(go);
+  };
   const step = (dir: number) => run.current?.scrollBy({ left: dir * run.current.clientWidth * 0.7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   return (
     <section className="long" aria-label="On the wall now">
       <div className="long-run" ref={run} tabIndex={-1}
-        onPointerDown={(e) => { if (e.pointerType === 'mouse' && e.button === 0) drag.current = { x: e.clientX, left: run.current!.scrollLeft, moved: false }; }}
-        onPointerMove={(e) => { const g = drag.current; if (!g) return; const by = e.clientX - g.x; if (!g.moved && Math.abs(by) < 6) return; if (!g.moved) { g.moved = true; run.current!.classList.add('is-dragging'); run.current!.setPointerCapture(e.pointerId); } run.current!.scrollLeft = g.left - by; }}
-        onPointerUp={() => { if (drag.current?.moved) setTimeout(() => run.current?.classList.remove('is-dragging')); drag.current = drag.current?.moved ? drag.current : null; setTimeout(() => { drag.current = null; }); }}
+        onPointerDown={(e) => { if (e.pointerType === 'mouse' && e.button === 0) drag.current = { x: e.clientX, left: run.current!.scrollLeft, moved: false, held: true, at: e.timeStamp, lastX: e.clientX, v: 0 }; }}
+        onPointerMove={(e) => { const g = drag.current; if (!g?.held) return; const by = e.clientX - g.x; if (!g.moved && Math.abs(by) < 6) return; if (!g.moved) { g.moved = true; run.current!.classList.add('is-dragging'); run.current!.setPointerCapture(e.pointerId); } run.current!.scrollLeft = g.left - by; const dt = e.timeStamp - g.at; if (dt > 0) { g.v = g.v * 0.6 + ((e.clientX - g.lastX) / dt) * 0.4; g.at = e.timeStamp; g.lastX = e.clientX; } }}
+        onPointerUp={(e) => { const g = drag.current; if (g) g.held = false; if (g?.moved && e.timeStamp - g.at < 80) throwOn(g.v); if (drag.current?.moved) setTimeout(() => run.current?.classList.remove('is-dragging')); drag.current = drag.current?.moved ? drag.current : null; setTimeout(() => { drag.current = null; }); }}
         onPointerCancel={() => { drag.current = null; run.current?.classList.remove('is-dragging'); }}
         onClickCapture={(e) => { if (drag.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}>
         {columns.map((c, n) => <div key={c.items[0]!.key} className={`col col-${c.kind}`}>{c.items.map((d) => <Print key={d.key} d={d} eager={n < 3} sizes={c.kind === 'big' ? '(max-width: 760px) 84vw, 860px' : '(max-width: 760px) 40vw, 400px'} />)}</div>)}

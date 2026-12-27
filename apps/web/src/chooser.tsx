@@ -30,6 +30,8 @@ export function Chooser({ blanks, tally, float = true, open, onOpen }: Props) {
   if (open && !past && !tucked) setTucked(true);
   if (!open && !past && tucked) setTucked(false);
   const id = useId();
+  // A blank that has just been filled gets its marker line drawn; the ones already there when the page came up do not.
+  const first = useRef(blanks.map((b) => b.text));
   const now = blanks.find((b) => b.id === open);
 
   // The sentence has gone under the header: float it. The strip then sits just below the floating sentence.
@@ -69,7 +71,7 @@ export function Chooser({ blanks, tally, float = true, open, onOpen }: Props) {
     <span key={b.id} className="blank-wrap">{b.before && `${b.before} `}
       <button type="button" className={b.filled ? 'blank is-filled' : 'blank'} data-blank={small === past ? b.id : undefined} aria-expanded={open === b.id} aria-controls={open === b.id ? id : undefined} aria-label={`${b.title}: ${b.text}`}
         onClick={(e) => { const to = open === b.id ? null : b.id; onOpen(to); if (to && e.detail === 0) setTimeout(() => (tray.current?.querySelector<HTMLElement>('.tile[aria-pressed="true"]') ?? tray.current?.querySelector<HTMLElement>('.tile'))?.focus({ preventScroll: true })); }}>
-        <span>{b.text}</span>
+        <span key={b.text} className={b.filled && b.text !== first.current[n] ? 'is-new' : undefined}>{b.text}</span>
       </button>{b.after}{n < blanks.length - 1 && ' '}
     </span>
   ));

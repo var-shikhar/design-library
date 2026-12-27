@@ -40,7 +40,7 @@ function Table({ items, lib, onDrop }: { items: Piece[]; lib: Library; onDrop: (
     { name: 'Weight on phones', of: (d) => (d.guide ? PHONE[d.guide.phone_cost] : '') },
     { name: 'Fits as', more: true, of: (d) => lib.sections.filter((s) => s.pieces.includes(d.key)).map((s) => s.name).join(', ') },
     { name: 'Built with', more: true, of: (d) => d.built_with.join(', ') },
-    { name: 'Why the layout works', more: true, of: (d) => d.layout_why ?? '' },
+    { name: 'Why the layout works', more: true, of: (d) => d.layout_why ?? 'Not written up yet.' },
   ];
   const rows = facts.filter((r) => items.some((d) => r.of(d)));
   const shared = rows.filter((r) => new Set(items.map(r.of)).size === 1);

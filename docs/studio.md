@@ -11,7 +11,7 @@ they find a fitting design and take it with them.
   code, guide, steps, full credit) waits on the piece's own page, `/premium/<key>`.
 - **Finding is a brief.** "I need a pricing section with calm motion for law firms." Each underlined part is a choice, with
   counts. It lives in the address: `?q ?section ?type ?motion ?pattern ?for`. Discover uses the same sentence.
-- **The room stays neutral.** The designs bring the colour. One accent, a vermilion marker line, marks only what the visitor
+- **The room stays neutral.** The designs bring the colour: a lifted print, and a piece's own page, light the wall with the colour of that design. One accent, a vermilion marker line, marks only what the visitor
   chose. One typeface, Archivo (SIL OFL, `src/fonts`), changes its width and weight for every job.
 - **Motion answers the visitor.** A print plays through its four stills as the pointer crosses it, or as it is scrolled up a
   phone screen. Nothing plays by itself, and reduced motion or data saving turns it off.
@@ -45,6 +45,21 @@ python3 scripts/studio-prints.py /tmp/raw <key>     # needs Pillow; set its best
 
 The thinking comes from Mobbin (filters apply at once, previews while browsing filters), Lego and Airbnb as described by Built for Mars (pictures are recognised faster than labels), Baymard (hidden filter options slow people down; say only the differences) and Nielsen Norman Group (three to five items, two at a time on a phone, headings that stay with their column).
 
+## The room: look and motion
+
+One idea: the wall hangs in a room with depth and light, and the visitor moves through it. Everything answers a hand or a scroll; nothing plays by itself.
+
+- **Step back** (`src/room.tsx`, drawn by `src/scene.ts`): on the home page, scrolling backs away from one design until all of them hang in view on a curved wall. Drag turns the room, pointing or tapping lifts a print with its name and credit, and it can be hung again by colour or by motion. Arrow keys and Enter work too.
+- It is plain WebGL with no library (about 5 KB), loads only as the visitor nears it, and draws only while something changes. It uses the small prints, and `src/colour.ts` reads each one's colour in the browser, so a new piece needs no extra step.
+- With reduced motion it is one still view with no scrolling scene. Without WebGL, or with data saving on, it is a plain wall of links.
+- **Light:** a design throws its own colour behind it when lifted and across its own page. The tint has a fixed lightness, so text keeps its contrast in both themes.
+- **Hanging:** prints swing flat as they are scrolled in, the home wall leans with the pace of walking and coasts when thrown, and a new choice on Premium moves the prints that stay to their new places (`rehang` in `src/studio.tsx`).
+
+Learned from, ideas only: Codrops' depth gallery (scroll pace as one shared signal, colour that follows the picture), Joffrey Spitzer's portfolio (one easing family, restraint), the infinite scroll gallery on Codrops (a picture carried whole to its page), Corentin Bernadou's portfolio (motion must mean something) and web.dev on view transitions (move few things, never stretch them).
+
 ## Going back
+
+To undo the room, revert its merge (`git log --merges --grep "The studio as a room"`, then `git revert -m 1 <that commit>`).
+
 
 The site before the studio is commit `290bd8e`. The redesign went to main as the merge `39e5a2f`. To undo it, run `git revert -m 1 39e5a2f` (revert later portal commits first), or redeploy `290bd8e` on the host.
