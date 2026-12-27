@@ -2,22 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ErrorBox } from '../ui.tsx';
 import { CreditLine, Out, posterOf, Print, sectionPhrase, SitePrint, strip, useLibrary, WallSkeleton, type Library, type Piece as PieceT } from '../studio.tsx';
+import { CopyButton } from '../copy.tsx';
+import { PickButton } from '../compare.tsx';
 
 const PHONE = { light: 'Light on phones', medium: 'Medium on phones', heavy: 'Heavy on phones' } as const;
-
-/** Copy text fetched from a URL. Hands the clipboard a pending blob where it can, so Safari keeps the click's permission. */
-async function copyFrom(url: string) {
-  const load = fetch(url).then(async (r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); });
-  if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
-    try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': load.then((t) => new Blob([t], { type: 'text/plain' })) })]); return; } catch { /* fall back below */ }
-  }
-  await navigator.clipboard.writeText(await load);
-}
-function CopyButton({ from, children, title, primary }: { from: string; children: string; title?: string; primary?: boolean }) {
-  const [state, setState] = useState<'' | 'done' | 'failed'>('');
-  const go = async () => { try { await copyFrom(from); setState('done'); } catch { setState('failed'); } setTimeout(() => setState(''), 2200); };
-  return <button type="button" className={primary ? undefined : 'secondary'} title={title} onClick={go}><span aria-live="polite">{state === 'done' ? 'Copied' : state === 'failed' ? 'Could not copy' : children}</span></button>;
-}
 
 /**
  * One piece on the workbench: the design itself, live and large, with its looks, the code and whose idea it was beside
@@ -74,6 +62,7 @@ function Bench({ d, lib }: { d: PieceT; lib: Library }) {
             <CopyButton primary from={`/api/v1/premium/${encodeURIComponent(d.key)}/context`} title="A Markdown brief for a coding agent: guide, steps, credit and the code">Copy for AI</CopyButton>
             <CopyButton from={url}>Copy code</CopyButton>
             <a className="button secondary" href={url} target="_blank" rel="noopener">Full screen<Out /></a>
+            <PickButton id={d.key} title={d.title} words />
           </div>
           {!!d.looks?.length && (
             <fieldset className="looks">

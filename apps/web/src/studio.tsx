@@ -5,12 +5,15 @@
  * caption line; everything else waits on the piece's own page. Finding something works like taking a brief: a sentence
  * with blanks to fill. One accent, a vermilion marker line, and it only marks what the visitor chose.
  */
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from './api.ts';
 import { fits, type Ask } from './ask.ts';
+import { Chooser, type BlankSpec, type Choice } from './chooser.tsx';
+import { PickButton } from './compare.tsx';
 import PRINTS from './prints.json';
+import OPENING_LIST from './opening.json';
 
 export { askFrom, askTo, fits, isAsking, type Ask } from './ask.ts';
 
@@ -19,7 +22,7 @@ export interface Look { v: number; id: string; name: string; kind: string; mode:
 export interface Guide { patterns?: string[]; trigger: string[]; use_for: string; sections: string[]; avoid_when: string; phone_cost: 'light' | 'medium' | 'heavy' }
 export interface Credit { site?: { name: string; url: string }; reel?: { url: string; by?: string; title?: string }; note: string }
 export interface Piece {
-  key: string; title: string; summary: string; interaction: string; url: string; built_with: string[]; motion?: Motion; types?: string[];
+  key: string; title: string; summary: string; interaction: string; url: string; built_with: string[]; motion?: Motion; types?: string[]; section_ids?: string[];
   steps?: string[]; frames?: string[]; layout_why?: string; credit?: Credit; looks?: Look[]; guide?: Guide;
 }
 export interface Named { id: string; name: string; what?: string; count: number }
@@ -55,9 +58,12 @@ export function useLibrary() {
   return { data, error };
 }
 
-/** What hangs first when nothing is asked for: a varied opening, then the newest work. */
-const OPENING = ['filter-gate', 'product-flip', 'counted-sentence', 'field-plates', 'still-life-light', 'brace-yourself', 'exploded-view', 'channel-dive', 'whos-in-which-room',
-  'oversize-claim', 'filed-under', 'clear-skies', 'leader-menu', 'sound-fan', 'fanned-cards', 'versus-split', 'price-ladder', 'copy-pile', 'lit-districts', 'void-figure', 'ink-rise', 'six-stages'];
+/**
+ * What hangs first when nothing is asked for: a varied opening, then the newest work. opening.json holds these pieces'
+ * names and credits, so the wall is up as soon as the page is, before the library itself has loaded.
+ */
+const OPENING = OPENING_LIST.map((o) => o.key);
+export const openingPieces: Piece[] = OPENING_LIST.map((o) => ({ key: o.key, title: o.title, summary: '', interaction: '', url: `/demos/${o.key}.html`, built_with: [], credit: { site: { name: o.site, url: o.url }, note: '' } }));
 function hang(items: Piece[]): Piece[] {
   const first = OPENING.map((k) => items.find((d) => d.key === k)).filter((d): d is Piece => !!d);
   const rest = items.filter((d) => !OPENING.includes(d.key)).reverse();
@@ -74,6 +80,7 @@ function stills(d: Piece): string[] {
   return [best, ...[1, 2, 3, 4].filter((n) => n !== best)].map((n) => `/prints/${d.key}-${n}.webp`);
 }
 const posterSet = (d: Piece) => (prints[d.key] ? `/prints/${d.key}-small.webp 400w, /prints/${d.key}-${prints[d.key]}.webp 800w, /prints/${d.key}-large.webp 1600w` : undefined);
+const smallOf = (d: Piece) => (prints[d.key] ? `/prints/${d.key}-small.webp` : d.frames?.[1] ?? d.frames?.[0]);
 export const posterOf = (d: Piece) => (prints[d.key] ? `/prints/${d.key}-large.webp` : d.frames?.[1] ?? d.frames?.[0]);
 /** The four stills in the order things happen. */
 export const strip = (d: Piece) => (prints[d.key] ? [1, 2, 3, 4].map((n) => `/prints/${d.key}-${n}.webp`) : d.frames ?? []);
@@ -149,6 +156,7 @@ export function Print({ d, sizes = '(max-width: 760px) 94vw, 460px', eager = fal
         </span>
         <span className="print-name">{d.title}</span>
       </Link>
+      <PickButton id={d.key} title={d.title} />
       <figcaption>{note ?? <CreditLine credit={d.credit} />}</figcaption>
     </figure>
   );
@@ -212,57 +220,6 @@ export const WallSkeleton = () => (
 
 /* ------------------------------------------------------------------ the brief: a sentence with blanks */
 
-export interface Option { id: string; label: string; count?: number; hint?: string }
-export interface OptionGroup { name?: string; note?: string; options: Option[]; value?: string; onPick: (id: string) => void }
-
-/** One blank in the sentence. It opens a sheet of choices; on a phone the sheet comes up from the bottom. */
-export function Blank({ text, filled, title, groups, any, onClear }: { text: string; filled: boolean; title: string; groups: OptionGroup[]; any: string; onClear: () => void }) {
-  const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const id = useId();
-  const close = (refocus = true) => { setOpen(false); if (refocus) btn.current?.focus({ preventScroll: true }); };
-  useEffect(() => {
-    if (!open) return;
-    const at = panel.current?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? panel.current?.querySelector<HTMLElement>('button');
-    at?.focus({ preventScroll: true });
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-    const out = (e: PointerEvent) => { const t = e.target as Node; if (!panel.current?.contains(t) && !btn.current?.contains(t)) close(false); };
-    const leave = (e: FocusEvent) => { if (e.relatedTarget && !panel.current?.contains(e.relatedTarget as Node) && e.relatedTarget !== btn.current) setOpen(false); };
-    const p = panel.current;
-    document.addEventListener('keydown', key); document.addEventListener('pointerdown', out); p?.addEventListener('focusout', leave);
-    return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', out); p?.removeEventListener('focusout', leave); };
-  }, [open]);
-  return (
-    <span className="blank-wrap">
-      <button ref={btn} type="button" className={filled ? 'blank is-filled' : 'blank'} aria-expanded={open} aria-controls={open ? id : undefined} aria-label={`${title}: ${text}`} onClick={() => setOpen((o) => !o)}>
-        <span>{text}</span>
-      </button>
-      {open && (
-        <>
-          <span className="sheet-shade" aria-hidden="true" />
-          <div ref={panel} id={id} className="sheet" role="dialog" aria-label={title}>
-            <div className="sheet-head"><b>{title}</b><button type="button" className="sheet-any" aria-pressed={!filled} onClick={() => { onClear(); close(); }}>{any}</button></div>
-            {groups.every((g) => !g.options.length) && <p className="sheet-name" role="status">Loading the choices…</p>}
-            {groups.filter((g) => g.options.length).map((g, n) => (
-              <div key={g.name ?? n} className="sheet-group">
-                {g.name && <p className="sheet-name">{g.name}{g.note && <span> {g.note}</span>}</p>}
-                <ul>
-                  {g.options.map((o) => (
-                    <li key={o.id}><button type="button" aria-pressed={g.value === o.id} disabled={o.count === 0 && g.value !== o.id} onClick={() => { g.onPick(o.id); close(); }}>
-                      <span>{o.label}{o.hint && <small>{o.hint}</small>}</span>{o.count !== undefined && <i>{o.count}</i>}
-                    </button></li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-    </span>
-  );
-}
-
 const MOTION_HINT: Record<Motion, string> = { calm: 'small and quiet, like a law firm', moderate: 'noticeable, like a restaurant', bold: 'the show itself, like a gig' };
 const SECTION_PHRASE: Record<string, string> = {
   hero: 'a hero', about: 'an about section', story: 'a story section', 'project-list': 'a project list', news: 'a news section', features: 'a features section', 'how-it-works': 'a how-it-works section',
@@ -271,47 +228,74 @@ const SECTION_PHRASE: Record<string, string> = {
 };
 export const sectionPhrase = (s?: Pick<Named, 'id' | 'name'>) => (s ? SECTION_PHRASE[s.id] ?? `a ${s.name.toLowerCase()} section` : 'any section');
 
-/** "I need a pricing section with calm motion for law firms." Each underlined part is a choice. */
-export function Brief({ lib, ask, base, onAsk }: { lib: Library | null; ask: Ask; base?: Piece[]; onAsk: (a: Ask) => void }) {
+/** How far a design is from being made for one part or kind: 0 is its main job. A kind of UI it is counts before a part it can fill. */
+const madeFor = (d: Piece, id: string) => {
+  const kind = d.types?.indexOf(id) ?? -1; const part = d.section_ids?.indexOf(id) ?? -1;
+  return Math.min(kind < 0 ? 90 : kind * 10, part < 0 ? 90 : part * 10 + 5) + Math.min(9, d.section_ids?.length ?? 9) / 10;
+};
+/** Those made mainly for it first; otherwise the order they hang in. */
+export const best = (items: Piece[], id: string) => (id ? [...items].sort((a, b) => madeFor(a, id) - madeFor(b, id)) : items);
+
+/** Which sample site shows a kind of business best, for the pictures under "for any site". */
+const SITE_SAMPLE: Record<string, string> = {
+  'law firms': 'law-practice', 'health, clinics and dentists': 'medical-centre', 'B2B and corporate': 'conference', 'restaurants and cafes': 'restaurant', 'studios and agencies': 'architecture-studio',
+  'automobile dealers and services': 'automobile', 'nightlife, pubs and bars': 'pub', 'retail and shops': 'cafe-corner',
+};
+
+/** "I need a pricing section with calm motion for law firms." Each underlined part is a choice, shown in pictures. */
+export function Brief({ lib, ask, base, tally, float, open, onOpen, onAsk }: { lib: Library | null; ask: Ask; base?: Piece[]; tally?: ReactNode; float?: boolean; open: string | null; onOpen: (id: string | null) => void; onAsk: (a: Ask) => void }) {
   const items = base ?? lib?.items ?? [];
   const section = lib?.sections.find((s) => s.id === ask.section);
   const type = lib?.types.find((t) => t.id === ask.type);
   const pattern = lib?.patterns.find((p) => p.id === ask.pattern);
-  const counts = useMemo(() => {
+  // Each choice with how many designs it would give and a picture of one of them, a different one for each where it can be.
+  const sets = useMemo(() => {
     if (!lib) return null;
     const noWhat = items.filter(fits(lib, { ...ask, section: '', type: '' }));
     const noMotion = items.filter(fits(lib, ask, 'motion'));
     const noPattern = items.filter(fits(lib, ask, 'pattern'));
+    const list = (named: Named[], from: Piece[], has: (x: Named) => (d: Piece) => boolean): Choice[] => {
+      const used = new Set<string>();
+      const all = named.filter((x) => x.count > 0).map((x) => ({ x, hits: from.filter(has(x)) }));
+      const faces = new Map<string, string | undefined>();
+      const face = (x: Named, d: Piece) => { used.add(d.key); faces.set(x.id, smallOf(d)); };
+      const rare = [...all].sort((a, b) => a.hits.length - b.hits.length).map(({ x, hits }) => ({ x, order: best(hits.length ? hits : lib.items.filter(has(x)), x.id) }));
+      // A design made mainly for one choice stands for it; the choices left over take the best one still free.
+      for (const { x, order } of rare) { const d = order.find((o) => !used.has(o.key) && madeFor(o, x.id) < 10); if (d) face(x, d); }
+      for (const { x, order } of rare) { const d = order.find((o) => !used.has(o.key)) ?? order[0]; if (d && !faces.has(x.id)) face(x, d); }
+      return all.map(({ x, hits }) => ({ id: x.id, label: x.name, count: hits.length, face: faces.get(x.id) }));
+    };
+    const inSection = new Map(lib.sections.map((s) => [s.id, new Set(s.pieces)]));
+    const names = new Set(lib.sections.map((s) => s.name.toLowerCase()));
+    const used = new Set<string>();
+    const siteFace = (name: string, level: string) => {
+      const s = lib.samples.find((x) => x.id === SITE_SAMPLE[name]);
+      if (s?.thumb) return s.thumb;
+      const d = lib.items.find((x) => x.motion === level && !used.has(x.key));
+      if (d) used.add(d.key);
+      return d && smallOf(d);
+    };
     return {
-      section: new Map(lib.sections.map((s) => { const set = new Set(s.pieces); return [s.id, noWhat.filter((d) => set.has(d.key)).length]; })),
-      type: new Map(lib.types.map((t) => [t.id, noWhat.filter((d) => d.types?.includes(t.id)).length])),
-      motion: new Map(lib.motion.map((m) => [m.id as string, noMotion.filter((d) => d.motion === m.id).length])),
-      pattern: new Map(lib.patterns.map((p) => [p.id, noPattern.filter((d) => d.guide?.patterns?.includes(p.id)).length])),
+      section: list(lib.sections, noWhat, (x) => (d) => !!inSection.get(x.id)?.has(d.key)),
+      // Kinds already named as a part of the page (pricing, testimonials) are not offered twice.
+      type: list(lib.types.filter((t) => t.id === ask.type || !names.has(t.name.toLowerCase().split(' and ')[0]!)), noWhat, (x) => (d) => !!d.types?.includes(x.id)),
+      motion: list(lib.motion, noMotion, (x) => (d) => d.motion === x.id).map((c) => ({ ...c, hint: MOTION_HINT[c.id as Motion] })),
+      pattern: list(lib.patterns, noPattern, (x) => (d) => !!d.guide?.patterns?.includes(x.id)),
+      site: lib.motion.map((m) => ({ id: m.id, options: m.suits.map((s) => ({ id: s, label: s[0]!.toUpperCase() + s.slice(1), face: siteFace(s, m.id) })) })),
     };
   }, [lib, items, ask]);
   const what = section ? sectionPhrase(section) + (type ? ` (${type.name.toLowerCase()})` : '') : type ? type.name.toLowerCase() : !lib && (ask.section || ask.type) ? sectionPhrase({ id: ask.section, name: (ask.section || ask.type).replace(/-/g, ' ') }) : 'any section';
-  const opts = (list: Named[] = [], c?: Map<string, number>) => list.filter((x) => x.count > 0).map((x) => ({ id: x.id, label: x.name, count: c?.get(x.id) }));
-  return (
-    <p className="brief">
-      I need{' '}
-      <Blank text={what} filled={!!(section || type)} title="What are you making?" any="Any section" onClear={() => onAsk({ ...ask, section: '', type: '' })}
-        groups={[
-          { name: 'A part of the page', value: ask.section, options: opts(lib?.sections, counts?.section), onPick: (id) => onAsk({ ...ask, section: id, type: '' }) },
-          { name: 'Or a kind of UI', value: ask.type, options: opts(lib?.types, counts?.type), onPick: (id) => onAsk({ ...ask, type: id, section: '' }) },
-        ]} />{' '}
-      with{' '}
-      <Blank text={ask.motion ? `${ask.motion} motion` : 'any motion'} filled={!!ask.motion} title="How much should it move?" any="Any motion" onClear={() => onAsk({ ...ask, motion: '', site: '' })}
-        groups={[{ value: ask.motion, options: (lib?.motion ?? []).map((m) => ({ id: m.id, label: m.name, count: counts?.motion.get(m.id), hint: MOTION_HINT[m.id] })),
-          onPick: (id) => onAsk({ ...ask, motion: id, site: lib?.motion.find((m) => m.id === id)?.suits.includes(ask.site) ? ask.site : '' }) }]} />{' '}
-      for{' '}
-      <Blank text={ask.site || 'any site'} filled={!!ask.site} title="Who is it for?" any="Any site" onClear={() => onAsk({ ...ask, site: '' })}
-        groups={(lib?.motion ?? []).map((m) => ({ name: `${m.name} motion suits`, value: ask.site, options: m.suits.map((s) => ({ id: s, label: s })), onPick: (id: string) => onAsk({ ...ask, site: id, motion: m.id }) }))} />
-      {pattern && <>, using the idea{' '}
-        <Blank text={`“${pattern.name}”`} filled title="Which design idea?" any="Any idea" onClear={() => onAsk({ ...ask, pattern: '' })}
-          groups={[{ value: ask.pattern, options: opts(lib?.patterns, counts?.pattern), onPick: (id) => onAsk({ ...ask, pattern: id }) }]} /></>}
-      <span className="brief-stop">.</span>
-    </p>
-  );
+  const blanks: BlankSpec[] = [
+    { id: 'what', before: 'I need', text: what, filled: !!(ask.section || ask.type), title: 'What are you making?', any: 'Any section', onClear: () => onAsk({ ...ask, section: '', type: '' }),
+      sets: [{ name: 'Part of the page', value: ask.section, options: sets?.section ?? [], onPick: (id) => onAsk({ ...ask, section: id, type: '' }) }, { name: 'Kind of UI', value: ask.type, options: sets?.type ?? [], onPick: (id) => onAsk({ ...ask, type: id, section: '' }) }] },
+    { id: 'motion', before: 'with', text: ask.motion ? `${ask.motion} motion` : 'any motion', filled: !!ask.motion, title: 'How much should it move?', any: 'Any motion', onClear: () => onAsk({ ...ask, motion: '', site: '' }),
+      sets: [{ value: ask.motion, options: sets?.motion ?? [], onPick: (id) => onAsk({ ...ask, motion: id, site: lib?.motion.find((m) => m.id === id)?.suits.includes(ask.site) ? ask.site : '' }) }] },
+    { id: 'site', before: 'for', text: ask.site || 'any site', filled: !!ask.site, title: 'Who is it for?', any: 'Any site', onClear: () => onAsk({ ...ask, site: '' }),
+      sets: (sets?.site ?? []).map((m) => ({ name: m.id, value: ask.site, options: m.options, onPick: (id: string) => onAsk({ ...ask, site: id, motion: m.id }) })) },
+    ...(pattern ? [{ id: 'pattern', before: 'using the idea', text: `“${pattern.name}”`, filled: true, title: 'Which design idea?', any: 'Any idea', onClear: () => onAsk({ ...ask, pattern: '' }),
+      sets: [{ value: ask.pattern, options: sets?.pattern ?? [], onPick: (id: string) => onAsk({ ...ask, pattern: id }) }] }] : []),
+  ];
+  return <Chooser blanks={blanks} tally={tally} float={float} open={open} onOpen={onOpen} />;
 }
 
 /** The same request in the visitor's own words. */

@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api, atLeast } from '../api.ts';
 import { useSession } from '../session.tsx';
 import { ErrorBox, Status, useNearEnd } from '../ui.tsx';
-import { Blank, Out, WordSearch } from '../studio.tsx';
+import { Out, WordSearch } from '../studio.tsx';
+import { Chooser } from '../chooser.tsx';
 
 interface LinkPreview { image: string | null; embed: string | null; frameable: boolean; checked_at?: string; note?: string }
 export interface LinkCard { id: string; name: string; url: string; site: string; author: string | null; description: string; tags: string[]; credit: string | null; found_on?: { name: string; url: string } | null; preview?: LinkPreview; style?: { line: string } | null; status?: string }
@@ -49,6 +50,7 @@ export function LinkOuts() {
       await res.reload();
     } finally { setChecking(null); }
   };
+  const [open, setOpen] = useState<string | null>(null);
   const drafts = items.filter((c) => c.status === 'pending_review');
   const [approving, setApproving] = useState<string | null>(null);
   const approveShown = async () => {
@@ -64,16 +66,14 @@ export function LinkOuts() {
     <div className="studio discover">
       <header className="ask">
         <h1 className="ask-line">Discover: real sites by other people, to study on their own pages.</h1>
-        <p className="brief">
-          Show me{' '}
-          <Blank text={KINDS.find(([id]) => id === kind)?.[1] ?? 'any site'} filled={!!kind} title="What kind of site?" any="Any kind" onClear={() => set({ kind: '' })}
-            groups={[{ value: kind, options: KINDS.map(([id, label]) => ({ id, label: cap(label) })), onPick: (id) => set({ kind: id }) }]} />,{' '}
-          <Blank text={LOOKS.find(([id]) => id === look)?.[1] ?? 'any look'} filled={!!look} title="What should they look like?" any="Any look" onClear={() => set({ look: '' })}
-            groups={[{ value: look, options: LOOKS.map(([id, label]) => ({ id, label: cap(label) })), onPick: (id) => set({ look: id }) }]} />,{' '}
-          <Blank text={motion ? 'really moving' : 'any motion'} filled={motion} title="Should they move?" any="Either is fine" onClear={() => set({ motion: '' })}
-            groups={[{ value: motion ? '1' : '', options: [{ id: '1', label: 'Really moving', hint: '3D, page transitions, smooth scrolling' }], onPick: (id) => set({ motion: id }) }]} />
-          <span className="brief-stop">.</span>
-        </p>
+        <Chooser open={open} onOpen={setOpen} tally={res.data ? <><b>{total.toLocaleString('en')}</b> {total === 1 ? 'site' : 'sites'}</> : undefined} blanks={[
+          { id: 'kind', before: 'Show me', after: ',', text: KINDS.find(([id]) => id === kind)?.[1] ?? 'any site', filled: !!kind, title: 'What kind of site?', any: 'Any kind', onClear: () => set({ kind: '' }),
+            sets: [{ value: kind, options: KINDS.map(([id, label]) => ({ id, label: cap(label) })), onPick: (id) => set({ kind: id }) }] },
+          { id: 'look', before: '', after: ',', text: LOOKS.find(([id]) => id === look)?.[1] ?? 'any look', filled: !!look, title: 'What should they look like?', any: 'Any look', onClear: () => set({ look: '' }),
+            sets: [{ value: look, options: LOOKS.map(([id, label]) => ({ id, label: cap(label) })), onPick: (id) => set({ look: id }) }] },
+          { id: 'motion', before: '', text: motion ? 'really moving' : 'any motion', filled: motion, title: 'Should they move?', any: 'Either is fine', onClear: () => set({ motion: '' }),
+            sets: [{ value: motion ? '1' : '', options: [{ id: '1', label: 'Really moving', hint: '3D, page transitions, smooth scrolling' }], onPick: (id) => set({ motion: id }) }] },
+        ]} />
         <WordSearch value={words} onChange={(v) => set({ q: v })} label="Search Discover by name, site, maker or style" placeholder="Or search by name, maker or style" />
         {curator && (
           <p className="lcard-tools">
@@ -83,7 +83,7 @@ export function LinkOuts() {
         )}
       </header>
       <ErrorBox error={res.error} />
-      <div className="wall-bar">
+      <div className="wall-bar" data-results>
         <p aria-live="polite">{res.data ? <span><b>{total.toLocaleString('en')}</b> {total === 1 ? 'site' : 'sites'}</span> : 'Looking…'}{(q || motion || tag) && <button type="button" className="link" onClick={() => setParams(new URLSearchParams(), { replace: true })}>Start over</button>}</p>
         <button type="button" className="link" aria-pressed={tag === 'showcase-reel'} onClick={() => set({ tag: tag ? '' : 'showcase-reel' })}>{tag ? 'All sites' : 'Only the showcase reel'}</button>
       </div>

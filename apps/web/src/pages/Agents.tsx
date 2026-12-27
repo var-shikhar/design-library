@@ -33,7 +33,7 @@ export function AgentIntegration() {
         lead="People browse Premium and Discover here. Agents read the same library through a REST API and an MCP server, and take only what they need: a motion piece that fits a need, a live site with a given style, or a single section of a reference." />
       <div className="agent-quick">
         <a className="quick" href="/api/v1/premium/design-skill"><b>Design skill</b><span>The method to design a site with the library, from purpose to critique. Read it first; as a SKILL.md with <code>?format=skill</code>.</span></a>
-        <a className="quick" href="/api/v1/premium/catalogue"><b>Premium catalogue</b><span>Every Premium piece on one line, with counts per type, section and pattern. Read it first.</span></a>
+        <a className="quick" href="/api/v1/premium/catalogue"><b>Premium catalogue</b><span>Every Premium piece on one line, with counts per type, section and pattern. Read it second.</span></a>
         <a className="quick" href="/llms.txt"><b>llms.txt</b><span>A short plain-text map: what to read in which order, the endpoints and where the shared files live. The long index is <code>/llms-full.txt</code>.</span></a>
         <a className="quick" href="/agents.md"><b>agents.md</b><span>This guide as plain Markdown, for agents that read with curl or a fetch tool.</span></a>
         <a className="quick" href="#rest"><b>REST API</b><span>JSON over HTTPS under <code>/api/v1</code>. Public reading needs no key.</span></a>

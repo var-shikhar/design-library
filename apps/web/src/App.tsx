@@ -11,6 +11,8 @@ import { Home } from './pages/Home.tsx';
 import { LinkOuts } from './pages/LinkOuts.tsx';
 import { Premium } from './pages/Premium.tsx';
 import { Piece } from './pages/Piece.tsx';
+import { Compare } from './pages/Compare.tsx';
+import { CompareTray } from './compare.tsx';
 import { Samples } from './pages/Samples.tsx';
 import { Ideas, KnowledgeList } from './pages/Knowledge.tsx';
 import { Worlds, WorldDetail } from './pages/Worlds.tsx';
@@ -46,6 +48,14 @@ export function App() {
     addEventListener('scroll', note, { passive: true });
     return () => removeEventListener('scroll', note);
   }, [key]);
+  // How wide a classic scrollbar is, so what runs edge to edge lines up with the text beside it.
+  useEffect(() => {
+    const el = document.documentElement;
+    const measure = () => { el.style.setProperty('--bar', `${innerWidth - el.clientWidth}px`); el.style.setProperty('--top', `${document.querySelector<HTMLElement>('.topbar-in')?.offsetHeight ?? 60}px`); };
+    measure();
+    addEventListener('resize', measure);
+    return () => removeEventListener('resize', measure);
+  }, []);
   const staff = atLeast(user, 'agent');
   return (
     <div className="site">
@@ -100,6 +110,7 @@ export function App() {
           <Route path="/discover" element={<LinkOuts />} />
           <Route path="/premium" element={<Premium />} />
           <Route path="/premium/:key" element={<Piece />} />
+          <Route path="/compare" element={<Compare />} />
           <Route path="/sample-sites" element={<Samples />} />
           <Route path="/patterns" element={<Ideas />} />
           <Route path="/interactions" element={<KnowledgeList type="interaction" title="Interactions" intro="Interaction references described from visual evidence: what changes, when, and how fast. No code runs here." />} />
@@ -161,6 +172,7 @@ export function App() {
           </nav>
         </div>
       </footer>
+      {/^\/($|premium|explore)/.test(pathname) && <CompareTray />}
       <nav className="dock" aria-label="Main">
         {([...MAIN.slice(0, 3), ['/explore', 'Search']] as const).map(([to, label]) => <NavLink key={to} to={to}><span>{label}</span></NavLink>)}
       </nav>

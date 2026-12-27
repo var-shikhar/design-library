@@ -35,6 +35,16 @@ FRAMES_RAW=/tmp/raw node scripts/premium-frames.mjs <key>
 python3 scripts/studio-prints.py /tmp/raw <key>     # needs Pillow; set its best still in BEST if it is not the second
 ```
 
+## Choosing and comparing
+
+- **Choosing** (`src/chooser.tsx`): a blank opens a strip of small pictures in place, one per choice, with counts. The designs stay in view right below and change with every tap. Scrolled past, the sentence and its open strip float over the wall on glass. Glass is for things that float above designs only.
+- Each picture is a design made mainly for that choice (`madeFor` in `src/studio.tsx`), and results hang in the same order, best made first.
+- On a phone an answer hangs two to a row unless the visitor picks the wall.
+- **Comparing** (`src/compare.tsx`, `/compare?with=a,b,c`): the corner of any print adds it, four at most. Crossing one picture plays all of them to the same step. What they share is said once; the table holds what differs.
+- `src/opening.json` holds the names and credits of the first designs, so the wall is up before the library has loaded. The unit test fails if it falls out of step with the pieces.
+
+The thinking comes from Mobbin (filters apply at once, previews while browsing filters), Lego and Airbnb as described by Built for Mars (pictures are recognised faster than labels), Baymard (hidden filter options slow people down; say only the differences) and Nielsen Norman Group (three to five items, two at a time on a phone, headings that stay with their column).
+
 ## Going back
 
 The site before the studio is commit `290bd8e`. The redesign went to main as the merge `39e5a2f`. To undo it, run `git revert -m 1 39e5a2f` (revert later portal commits first), or redeploy `290bd8e` on the host.
