@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prices and insurance · Ferrow Street Health (sample site)</title>
+<meta name="description" content="Self-pay prices for every clinic and the insurers we bill directly. A sample website for a made-up medical and dental centre, built for a design reference library. Not a real practice and not medical advice.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Ferrow Street Health is made up, shown in a design library. Nothing here is medical advice.</p>
+<div class="strip"><div class="wrap strip-in">
+  <span><span class="dot" aria-hidden="true"></span><span id="today">Open Monday to Friday <b>7:30–20:00</b></span></span>
+  <span class="where">12 Ferrow Street, Brennford</span>
+  <a class="tel" href="tel:+441632960431">01632 960 431</a>
+</div></div>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#132630"/><rect x="8" y="7" width="18" height="6" rx="1.5" fill="#9ea8e6"/><rect x="8" y="14.5" width="18" height="6" rx="1.5" fill="#7cc0a6"/><rect x="8" y="22" width="18" height="6" rx="1.5" fill="#e8b84a"/><rect x="15" y="23.5" width="4" height="4.5" fill="#132630"/></svg><span>Ferrow Street Health<small>Medical &amp; dental centre</small></span></a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="treatments.html">Treatments</a><a href="doctors.html">Doctors</a><a href="prices.html" aria-current="page">Prices &amp; insurance</a><a href="your-visit.html">Your visit</a><a class="btn btn-solid nav-book" href="book.html">Book an appointment</a></nav>
+    <a class="btn btn-solid bar-cta" href="book.html">Book an appointment</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+<main id="main">
+<section class="phead wrap" aria-labelledby="ph">
+  <p class="label">Prices and insurance</p>
+  <h1 id="ph">Prices you can read before you book.</h1>
+  <p class="lede">Self-pay prices for our most booked treatments, and how we bill your insurer directly. Every price includes the clinician’s time and any letter from the visit.</p>
+  <div class="pay-switch" role="group" aria-label="How are you paying?" hidden><button type="button" data-pay="self" aria-pressed="true">I’m paying myself</button><button type="button" data-pay="ins" aria-pressed="false">I have insurance</button></div>
+</section>
+<div class="section wrap" id="price-list"><section class="price-group" aria-labelledby="pg-gp">
+  <div><h2 id="pg-gp"><span class="fl fl-g" aria-hidden="true">G</span>Family doctors</h2><p class="mut small">Ground floor · <a class="link" href="treatments.html#gp">what’s included</a></p></div>
+  <table class="ptable"><thead><tr><th scope="col">Treatment</th><th scope="col" class="pcol" style="text-align:right">You pay</th></tr></thead><tbody><tr><th scope="row">Appointment, 15 minutes</th><td data-self="£65" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£65</td></tr><tr><th scope="row">Long appointment, 30 minutes<small>For more than one problem</small></th><td data-self="£110" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£110</td></tr><tr><th scope="row">Video appointment</th><td data-self="£50" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£50</td></tr><tr><th scope="row">Blood test with a nurse<small>Lab fee from £18 on top</small></th><td data-self="£40" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£40</td></tr><tr><th scope="row">Health check, 45 minutes<small>Bloods, heart and a doctor’s review</small></th><td data-self="£195" data-ins="Check your policy">£195</td></tr><tr><th scope="row">Letter or form<small>Fit notes, insurance forms</small></th><td data-self="£25" data-ins="Not covered, self-pay">£25</td></tr></tbody></table>
+</section><section class="price-group" aria-labelledby="pg-kids">
+  <div><h2 id="pg-kids"><span class="fl fl-g" aria-hidden="true">G</span>Children's clinic</h2><p class="mut small">Ground floor · <a class="link" href="treatments.html#kids">what’s included</a></p></div>
+  <table class="ptable"><thead><tr><th scope="col">Treatment</th><th scope="col" class="pcol" style="text-align:right">You pay</th></tr></thead><tbody><tr><th scope="row">Child appointment, 15 minutes</th><td data-self="£55" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£55</td></tr><tr><th scope="row">Baby check at 6–8 weeks</th><td data-self="£90" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£90</td></tr><tr><th scope="row">Childhood vaccinations<small>Per vaccine</small></th><td data-self="from £45" data-ins="Check your policy">from £45</td></tr></tbody></table>
+</section><section class="price-group" aria-labelledby="pg-dental">
+  <div><h2 id="pg-dental"><span class="fl fl-1" aria-hidden="true">1</span>Dental</h2><p class="mut small">First floor · <a class="link" href="treatments.html#dental">what’s included</a></p></div>
+  <table class="ptable"><thead><tr><th scope="col">Treatment</th><th scope="col" class="pcol" style="text-align:right">You pay</th></tr></thead><tbody><tr><th scope="row">New patient exam with x-rays</th><td data-self="£75" data-ins="Check your policy">£75</td></tr><tr><th scope="row">Check-up</th><td data-self="£52" data-ins="Check your policy">£52</td></tr><tr><th scope="row">Hygienist, 30 minutes</th><td data-self="£68" data-ins="Check your policy">£68</td></tr><tr><th scope="row">Filling<small>White fillings, one surface</small></th><td data-self="from £120" data-ins="Check your policy">from £120</td></tr><tr><th scope="row">Root canal, front tooth</th><td data-self="£420" data-ins="Check your policy">£420</td></tr><tr><th scope="row">Emergency appointment<small>Pain relief and a plan</small></th><td data-self="£85" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£85</td></tr><tr><th scope="row">Child check-up<small>Under 16</small></th><td data-self="£30" data-ins="Check your policy">£30</td></tr></tbody></table>
+</section><section class="price-group" aria-labelledby="pg-physio">
+  <div><h2 id="pg-physio"><span class="fl fl-2" aria-hidden="true">2</span>Physiotherapy</h2><p class="mut small">Second floor · <a class="link" href="treatments.html#physio">what’s included</a></p></div>
+  <table class="ptable"><thead><tr><th scope="col">Treatment</th><th scope="col" class="pcol" style="text-align:right">You pay</th></tr></thead><tbody><tr><th scope="row">First assessment, 45 minutes</th><td data-self="£78" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£78</td></tr><tr><th scope="row">Follow-up, 30 minutes</th><td data-self="£60" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£60</td></tr><tr><th scope="row">Sports massage, 45 minutes</th><td data-self="£55" data-ins="Not covered, self-pay">£55</td></tr></tbody></table>
+</section><section class="price-group" aria-labelledby="pg-women">
+  <div><h2 id="pg-women"><span class="fl fl-2" aria-hidden="true">2</span>Women's health</h2><p class="mut small">Second floor · <a class="link" href="treatments.html#women">what’s included</a></p></div>
+  <table class="ptable"><thead><tr><th scope="col">Treatment</th><th scope="col" class="pcol" style="text-align:right">You pay</th></tr></thead><tbody><tr><th scope="row">Consultation, 30 minutes</th><td data-self="£110" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£110</td></tr><tr><th scope="row">Smear test</th><td data-self="£95" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£95</td></tr><tr><th scope="row">Coil fitting<small>Device included</small></th><td data-self="£220" data-ins="Check your policy">£220</td></tr><tr><th scope="row">Menopause review</th><td data-self="£120" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£120</td></tr></tbody></table>
+</section><section class="price-group" aria-labelledby="pg-skin">
+  <div><h2 id="pg-skin"><span class="fl fl-2" aria-hidden="true">2</span>Skin clinic</h2><p class="mut small">Second floor · <a class="link" href="treatments.html#skin">what’s included</a></p></div>
+  <table class="ptable"><thead><tr><th scope="col">Treatment</th><th scope="col" class="pcol" style="text-align:right">You pay</th></tr></thead><tbody><tr><th scope="row">Mole check, whole body<small>With camera images kept in your record</small></th><td data-self="£140" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£140</td></tr><tr><th scope="row">Dermatology consultation</th><td data-self="£180" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£180</td></tr><tr><th scope="row">Follow-up</th><td data-self="£120" data-ins="&lt;b&gt;Usually covered&lt;/b&gt;">£120</td></tr></tbody></table>
+</section></div>
+<section class="section wrap" aria-labelledby="ins-h">
+  <div class="sec-head"><div><p class="label">Insurance</p><h2 id="ins-h">We bill these insurers directly.</h2></div><p>With direct billing you pay only your excess on the day. With any other insurer, pay us and claim it back: we give you an itemised receipt with the codes your insurer asks for.</p></div>
+  <ul class="insurers"><li>Pelham Cover<span>Direct billing</span></li><li>Northdeep Health<span>Direct billing</span></li><li>Wrenshaw Mutual<span>Direct billing</span></li><li>Kestrel Care<span>Direct billing, not dental</span></li><li>Union Lane Assure<span>Pay and claim back</span></li><li>Harrowgate Staff Plan<span>Direct billing</span></li></ul>
+  <ol class="steps3">
+    <li><h3>Get a code from your insurer</h3><p>Most policies ask you to call them first. They give you an authorisation code.</p></li>
+    <li><h3>Add it when you book</h3><p>Type it in the booking form, or tell reception when you arrive.</p></li>
+    <li><h3>We send them the bill</h3><p>You pay any excess on the day. Nothing else, unless your policy runs out.</p></li>
+  </ol>
+</section>
+<section class="section wrap split" aria-labelledby="self-h">
+  <div><p class="label">Paying yourself</p><h2 id="self-h">Pay after your visit, not before.</h2></div>
+  <div class="prose"><p>Pay at the end of the appointment by card or phone. Dental treatment over £300 can be split into three monthly payments at no extra cost.</p><p>Cancel or move an appointment free up to 24 hours before. Later than that, or if you miss it, we charge half the fee, once. Children’s appointments are never charged for a late cancellation.</p><p style="margin-top:24px"><a class="btn btn-solid" href="book.html">Book an appointment <span class="arr" aria-hidden="true">→</span></a></p></div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="brand">Ferrow Street Health</p>
+        <p>12 Ferrow Street, Brennford BR4 2LT<br><a href="tel:+441632960431">01632 960 431</a> (a sample number)<br>hello@ferrowstreet.example</p>
+      </div>
+      <div><h2>Opening hours</h2><ul><li>Mon–Fri 7:30–20:00</li><li>Sat 8:30–14:00</li><li>Sun 10:00–13:00, urgent only</li></ul></div>
+      <div><h2>Pages</h2><ul><li><a href="index.html">Home</a></li><li><a href="treatments.html">Treatments</a></li><li><a href="doctors.html">Doctors</a></li><li><a href="prices.html">Prices &amp; insurance</a></li><li><a href="your-visit.html">Your visit</a></li><li><a href="book.html">Book an appointment</a></li></ul></div>
+      <div><h2>Urgent help</h2><p>In an emergency call 999. Out of hours, call 111 for advice. We are not an emergency department.</p></div>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Calm on purpose: three library pieces, each changed to fit a medical centre, and plain sections everywhere else.</p>
+      <ul><li><a href="/demos/strands.html">Strands</a> for &ldquo;Doctors: A to Z&rdquo;. Idea: Le Guess Who? (<a href="https://leguesswho.com/lineup" rel="noopener noreferrer">https://leguesswho.com/lineup</a>). Our own code and art, Design Library.</li><li><a href="/demos/pulse-story.html">Pulse story</a> for &ldquo;Your visit: follow the floor line&rdquo;. Idea: Heartbeat Drum Machine (<a href="https://www.heartbeatdrummachine.com/" rel="noopener noreferrer">https://www.heartbeatdrummachine.com/</a>). Our own code and art, Design Library.</li><li><a href="/demos/distance-card.html">Distance card</a> for &ldquo;Your visit: getting here&rdquo;. Idea: Secret Garden Stresa (<a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">https://secretgardenstresa.com/#location</a>). Our own code and art, Design Library.</li></ul>
+    </div>
+    <p class="fine">A made-up medical and dental centre in a sample site for a design reference library. The names, prices, insurers, people and address are invented, and nothing here is medical advice.</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>
