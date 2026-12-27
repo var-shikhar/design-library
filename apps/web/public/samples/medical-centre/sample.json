@@ -6,22 +6,138 @@
   "visitor_goal": "Find the right clinic for what is wrong, see who works when and what it costs (self-pay or insured), know how to get there and what happens on arrival, and send a booking request.",
   "motion_level": "calm",
   "why_this_level": "Patients arrive unwell or worried and often in a hurry; a centre with six clinics must first make the building easy to understand. So the look borrows from hospital wayfinding (floor signs, floor colours, a lobby directory) and motion only answers a question the visitor just asked: point at a clinic and its floor lights, choose a day and the list folds to who is in, scroll the first-visit steps and the floor line draws to the next stop, choose how you are coming and the route draws on the plan. No 3D, no moving hero, nothing plays by itself.",
-  "palette": ["#f2f4f2", "#ffffff", "#132630", "#4a5b62", "#0b6670", "#e8b84a", "#7cc0a6", "#9ea8e6"],
+  "palette": [
+    "#f2f4f2",
+    "#ffffff",
+    "#132630",
+    "#4a5b62",
+    "#0b6670",
+    "#e8b84a",
+    "#7cc0a6",
+    "#9ea8e6"
+  ],
   "type": "Space Grotesk (plain, slightly technical, like building signage) for headings, signs, names and prices; Inter Tight for reading. Scale 1.25 from 17px. One petrol-teal accent for actions; three floor colours (sunflower G, mint 1, periwinkle 2) used only as small floor badges, edges and the floor line.",
   "sections": [
-    {"name": "Header (every page)", "purpose": "A facts strip with today's opening hours and the phone number, then the name, five pages and one booking button.", "piece": null, "patterns": [], "how": "Plain: the strip reads the visitor's weekday and shows that day's hours; the current page is underlined in the accent; on phones a Menu button opens a full-width list ending in the booking button."},
-    {"name": "Home: opening and lobby directory", "purpose": "Promise doctor, dentist and physio under one roof, with the booking button, three facts, and a map of the building in one glance.", "piece": null, "patterns": ["instant-answer"], "how": "Plain on purpose apart from one small answer: a dark lobby directory board lists the six clinics by floor, top floor first like a real sign, and pointing at or focusing a clinic lights its floor in a tiny drawn section of the building. Each row is a link to that clinic."},
-    {"name": "Home: what brings you in", "purpose": "Route a worried visitor from a symptom in their own words to the right clinic and floor.", "piece": null, "patterns": [], "how": "Plain ruled list of six plain-language needs, each with its floor badge, clinic and how soon; no row of icon cards."},
-    {"name": "Home: one record", "purpose": "Explain the one advantage of a multi-specialty centre: shared notes, with consent.", "piece": null, "patterns": [], "how": "Plain two columns: a short paragraph and three ticks beside a still drawing of one patient folder with three floor-coloured tabs."},
-    {"name": "Home: find us and hours", "purpose": "Address, how close the tram is, and the week's hours with today marked.", "piece": null, "patterns": [], "how": "Plain; today's row in the hours table gets a small Today tag from the visitor's weekday. Ends in a teal band repeating the booking button."},
-    {"name": "Treatments: six clinics", "purpose": "Show what each clinic treats, who you see, how soon, whether you need a referral and the self-pay prices.", "piece": null, "patterns": [], "how": "Plain on purpose: a sticky side index of clinics with floor badges (the one being read is marked), then one block per clinic with a treatment list and a facts card with Book and Meet the team buttons that carry the clinic to the next page."},
-    {"name": "Doctors: A to Z", "purpose": "Show all eighteen people in one honest order, which clinic and floor each works on, the days they are in, and let the visitor book with one of them.", "piece": "strands", "patterns": ["instant-answer", "one-in-focus"], "how": "Changed for a medical centre: the festival's curated paths became the six clinics grouped by floor in the pinned key, and each row's coloured edge is its floor colour (the building's wayfinding colour, not a programme colour). Drawn book spines became ringed initials; days run as seven small day boxes instead of a date list; the letter index was dropped (eighteen names do not need it), hanging initials kept. Day buttons fold rows in place, pointing at a clinic dims everyone else, clicking keeps it as a filter and the counts and a plain sentence follow. A row opens for a bio, what they are best for, languages and a Book with button that fills the booking form. Arrives filtered from a clinic's Meet the team link."},
-    {"name": "Prices: fee tables and insurance", "purpose": "Publish what each treatment costs, and answer 'is it covered?' in the same place.", "piece": null, "patterns": ["instant-answer"], "how": "Plain tables per clinic beside its name and floor; one small switch (I'm paying myself / I have insurance) changes the price column to usually covered, check your policy or not covered. Then the insurers billed directly, three plain steps for an insured visit, and the self-pay and cancellation rules."},
-    {"name": "Your visit: follow the floor line", "purpose": "Make a first visit predictable: the door, check-in, which colour to follow, the room, paying.", "piece": "pulse-story", "patterns": ["chapter-by-chapter", "scroll-scrubbed-reveal"], "how": "Changed for a medical centre: the heartbeat trace on chart paper became the yellow wayfinding line on a drawn ground-floor plan, drawing from stop to stop as the visitor scrolls the five steps. Kept the big step number, one line per step and three plain facts under it. Instead of one pinned screen whose chapter swaps, the steps scroll normally beside a sticky plan (no scroll capture), the current step gets an accent edge, and the stops fill as they are reached. Reduced motion shows the whole line at once; on phones the plan sits pinned above the steps."},
-    {"name": "Your visit: getting here", "purpose": "Distances from the tram, station, bus and car park, with the way to walk.", "piece": "distance-card", "patterns": ["instant-answer", "pointer-as-tool"], "how": "Changed for a medical centre: no feeling-first headline or drawn vignettes (patients want the facts), a fourth way in (car park with patient parking), and plain access facts (blue-badge bays, cycle racks, level entrance) beside the address and a Copy button. The rows are the control: choosing one opens its directions and draws its dotted route on our own street plan, pointing at a row previews it faintly. The plan is two inks plus the accent, with the centre as a teal sign."},
-    {"name": "Your visit: questions", "purpose": "Answer what people ask the desk, in four groups.", "piece": null, "patterns": [], "how": "Plain disclosure rows in two columns (appointments, results and prescriptions, children, access and support)."},
-    {"name": "Book: request form and summary", "purpose": "Send a booking request and know exactly what it will cost and what happens next.", "piece": null, "patterns": ["instant-answer"], "how": "Plain on purpose: an emergency notice first, then four numbered questions (clinic, clinician, when, your details) with large radio cards and chips; a dark summary card beside it repeats the clinic with its floor badge, the person, the time, the typical fee (or billed to your insurer) and three next steps, updating as the form is filled. Arrives pre-filled from a clinic or a person. A sample: nothing is sent."},
-    {"name": "Footer (every page)", "purpose": "Address, hours, pages, urgent help, a clear sample notice and the design credits.", "piece": null, "patterns": [], "how": "Plain dark footer; credits link to each library piece and the site its idea came from."}
+    {
+      "name": "Header (every page)",
+      "purpose": "A facts strip with today's opening hours and the phone number, then the name, five pages and one booking button.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain: the strip reads the visitor's weekday and shows that day's hours; the current page is underlined in the accent; on phones a Menu button opens a full-width list ending in the booking button."
+    },
+    {
+      "name": "Home: opening and lobby directory",
+      "purpose": "Promise doctor, dentist and physio under one roof, with the booking button, three facts, and a map of the building in one glance.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain on purpose apart from one small answer: a dark lobby directory board lists the six clinics by floor, top floor first like a real sign, and pointing at or focusing a clinic lights its floor in a tiny drawn section of the building. Each row is a link to that clinic."
+    },
+    {
+      "name": "Home: what brings you in",
+      "purpose": "Route a worried visitor from a symptom in their own words to the right clinic and floor.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain ruled list of six plain-language needs, each with its floor badge, clinic and how soon; no row of icon cards."
+    },
+    {
+      "name": "Home: one record",
+      "purpose": "Explain the one advantage of a multi-specialty centre: shared notes, with consent.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain two columns: a short paragraph and three ticks beside a still drawing of one patient folder with three floor-coloured tabs."
+    },
+    {
+      "name": "Home: find us and hours",
+      "purpose": "Address, how close the tram is, and the week's hours with today marked.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain; today's row in the hours table gets a small Today tag from the visitor's weekday. Ends in a teal band repeating the booking button."
+    },
+    {
+      "name": "Treatments: six clinics",
+      "purpose": "Show what each clinic treats, who you see, how soon, whether you need a referral and the self-pay prices.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain on purpose: a sticky side index of clinics with floor badges (the one being read is marked), then one block per clinic with a treatment list and a facts card with Book and Meet the team buttons that carry the clinic to the next page."
+    },
+    {
+      "name": "Doctors: A to Z",
+      "purpose": "Show all eighteen people in one honest order, which clinic and floor each works on, the days they are in, and let the visitor book with one of them.",
+      "piece": "strands",
+      "patterns": [
+        "instant-answer",
+        "one-in-focus"
+      ],
+      "how": "Changed for a medical centre: the festival's curated paths became the six clinics grouped by floor in the pinned key, and each row's coloured edge is its floor colour (the building's wayfinding colour, not a programme colour). Drawn book spines became ringed initials; days run as seven small day boxes instead of a date list; the letter index was dropped (eighteen names do not need it), hanging initials kept. Day buttons fold rows in place, pointing at a clinic dims everyone else, clicking keeps it as a filter and the counts and a plain sentence follow. A row opens for a bio, what they are best for, languages and a Book with button that fills the booking form. Arrives filtered from a clinic's Meet the team link."
+    },
+    {
+      "name": "Prices: fee tables and insurance",
+      "purpose": "Publish what each treatment costs, and answer 'is it covered?' in the same place.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain tables per clinic beside its name and floor; one small switch (I'm paying myself / I have insurance) changes the price column to usually covered, check your policy or not covered. Then the insurers billed directly, three plain steps for an insured visit, and the self-pay and cancellation rules."
+    },
+    {
+      "name": "Your visit: follow the floor line",
+      "purpose": "Make a first visit predictable: the door, check-in, which colour to follow, the room, paying.",
+      "piece": "pulse-story",
+      "patterns": [
+        "chapter-by-chapter",
+        "scroll-scrubbed-reveal"
+      ],
+      "how": "Changed for a medical centre: the heartbeat trace on chart paper became the yellow wayfinding line on a drawn ground-floor plan, drawing from stop to stop as the visitor scrolls the five steps. Kept the big step number, one line per step and three plain facts under it. Instead of one pinned screen whose chapter swaps, the steps scroll normally beside a sticky plan (no scroll capture), the current step gets an accent edge, and the stops fill as they are reached. Reduced motion shows the whole line at once; on phones the plan sits pinned above the steps."
+    },
+    {
+      "name": "Your visit: getting here",
+      "purpose": "Distances from the tram, station, bus and car park, with the way to walk.",
+      "piece": "distance-card",
+      "patterns": [
+        "instant-answer",
+        "pointer-as-tool"
+      ],
+      "how": "Changed for a medical centre: no feeling-first headline or drawn vignettes (patients want the facts), a fourth way in (car park with patient parking), and plain access facts (blue-badge bays, cycle racks, level entrance) beside the address and a Copy button. The rows are the control: choosing one opens its directions and draws its dotted route on our own street plan, pointing at a row previews it faintly. The plan is two inks plus the accent, with the centre as a teal sign."
+    },
+    {
+      "name": "Your visit: questions",
+      "purpose": "Answer what people ask the desk, in four groups.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain disclosure rows in two columns (appointments, results and prescriptions, children, access and support)."
+    },
+    {
+      "name": "Book: request form and summary",
+      "purpose": "Send a booking request and know exactly what it will cost and what happens next.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain on purpose: an emergency notice first, then four numbered questions (clinic, clinician, when, your details) with large radio cards and chips. 'When' offers the first free appointment or one of the next eight open days, then that day's times with booked ones struck through. A dark summary card beside it repeats the clinic with its floor badge, the person, the day and time, the typical fee (or billed to your insurer) and three next steps, updating as the form is filled. Fields are checked in plain words beside each one (name, mobile, date of birth, email, the policy tick), then the form gives way to a confirmation with a reference, the details, what happens next and a clear note that it is a sample and nothing was sent. Arrives pre-filled from a clinic or a person."
+    },
+    {
+      "name": "Contact: phone lines, message form and patient services",
+      "purpose": "Give the right number for each floor, take questions that are not bookings, and explain prescriptions, results, registering, records and complaints.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain on purpose: a ruled list of phone lines with floor badges beside a message form (topic, name, email or phone, message, privacy tick) that checks itself and ends in a confirmation saying what happens next for that topic. Below, six short service blocks each link to the form with the topic chosen; an About block and sample-only social buttons close the page."
+    },
+    {
+      "name": "Privacy and terms pages",
+      "purpose": "Say plainly what is kept, why, who sees it and for how long, and the booking, cancellation, payment and insurance rules.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain reading pages: a sticky 'On this page' index beside short numbered sections, a retention table, and a booking button at the end. Clearly marked as sample text."
+    },
+    {
+      "name": "Footer (every page)",
+      "purpose": "Address, phone, email, hours, every page, the policies, urgent help, a clear sample notice and the design credits.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain dark footer; credits link to each library piece and the site its idea came from."
+    }
   ],
   "avoid": [
     "Stock photos of smiling doctors, stethoscopes or a red medical cross: the building itself (floors, signs, a plan) is the picture.",
@@ -31,16 +147,59 @@
     "Moving heroes, 3D, parallax or auto-playing carousels of doctors.",
     "Scroll capture in the first-visit steps: the page must keep scrolling normally while the line draws."
   ],
-  "pieces_used": ["strands", "pulse-story", "distance-card"],
+  "pieces_used": [
+    "strands",
+    "pulse-story",
+    "distance-card"
+  ],
   "field": "medical",
   "variant": "Calm multi-page centre with a wayfinding look",
   "choose_when": "A centre or polyclinic with several specialties, floors or many clinicians, where visitors must first find the right clinic, person and price, and a first visit needs explaining; pick the single-page clinic sample for a small family practice.",
   "pages": [
-    {"file": "index.html", "title": "Home", "purpose": "The promise, the lobby directory, routing from symptoms to clinics, the shared record, hours and the booking button."},
-    {"file": "treatments.html", "title": "Treatments", "purpose": "Each clinic's treatments, who you see, how soon, referral and self-pay prices, with links to book or meet the team."},
-    {"file": "doctors.html", "title": "Doctors", "purpose": "All eighteen clinicians A to Z, filtered by clinic or day, each with a booking link."},
-    {"file": "prices.html", "title": "Prices and insurance", "purpose": "Fee tables with a self-pay or insurance switch, insurers billed directly and the payment rules."},
-    {"file": "your-visit.html", "title": "Your visit", "purpose": "The first visit step by step on a floor plan, how to get here, and common questions."},
-    {"file": "book.html", "title": "Book an appointment", "purpose": "The booking request form with a live summary of the fee and what happens next."}
+    {
+      "file": "index.html",
+      "title": "Home",
+      "purpose": "The promise, the lobby directory, routing from symptoms to clinics, the shared record, hours and the booking button."
+    },
+    {
+      "file": "treatments.html",
+      "title": "Treatments",
+      "purpose": "Each clinic's treatments, who you see, how soon, referral and self-pay prices, with links to book or meet the team."
+    },
+    {
+      "file": "doctors.html",
+      "title": "Doctors",
+      "purpose": "All eighteen clinicians A to Z, filtered by clinic or day, each with a booking link."
+    },
+    {
+      "file": "prices.html",
+      "title": "Prices and insurance",
+      "purpose": "Fee tables with a self-pay or insurance switch, insurers billed directly and the payment rules."
+    },
+    {
+      "file": "your-visit.html",
+      "title": "Your visit",
+      "purpose": "The first visit step by step on a floor plan, how to get here, and common questions."
+    },
+    {
+      "file": "contact.html",
+      "title": "Contact and patient services",
+      "purpose": "Phone lines per floor, a message form with a confirmation, prescriptions, results, registering, records, complaints and about the centre."
+    },
+    {
+      "file": "book.html",
+      "title": "Book an appointment",
+      "purpose": "The booking request: clinic, clinician, day and time, details, a live summary of the fee, checks and a confirmation with what happens next."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy and cookies",
+      "purpose": "What the centre keeps, why, who sees it, how long, your rights and cookies (sample text)."
+    },
+    {
+      "file": "terms.html",
+      "title": "Terms and cancellations",
+      "purpose": "Booking, cancelling and moving, running late, paying, insurance, children, video calls and complaints (sample text)."
+    }
   ]
 }

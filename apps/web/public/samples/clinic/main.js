@@ -15,7 +15,7 @@
     if (e.target.tagName === 'A') { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
   });
   var navLinks = [].slice.call(nav.querySelectorAll('a'));
-  var secs = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  var secs = navLinks.map(function (a) { var h = a.getAttribute('href'); return h.charAt(0) === '#' ? document.querySelector(h) : null; });
   function markNav() {
     var y = window.scrollY + window.innerHeight * 0.35, cur = -1;
     secs.forEach(function (s, i) { if (s && s.offsetTop <= y) cur = i; });
@@ -41,6 +41,9 @@
     });
     return { pick: pick, chips: chips };
   }
+
+  // the policy pages share the header only
+  if (!$('people')) return;
 
   // =====================================================================================================
   // Our team: "Who's in which room", changed for a clinic. Choosing a day (who is in) or a role re-flows the
@@ -154,7 +157,7 @@
       whom.value = String(p.i);
       var map = { doctor: p.room === 'On video' ? 'video' : 'gp', nurse: 'nurse', physio: 'physio' };
       if (map[p.grp]) kind.value = map[p.grp];
-      setActive(0); summary();
+      setActive(0); buildDays(); buildTimes(); summary();
     }
     sheet.hidden = true;
   });
@@ -166,7 +169,7 @@
   // =====================================================================================================
   var steps = [].slice.call(document.querySelectorAll('.step'));
   var fields = [].slice.call(document.querySelectorAll('.slip .f'));
-  var kind = $('kind'), whom = $('whom'), sum = $('sum'), form = $('slip'), send = $('send'), sendL = $('sendL'), msg = $('msg');
+  var kind = $('kind'), whom = $('whom'), sum = $('sum'), form = $('slip'), msg = $('msg');
   var MSG0 = msg.textContent, active = -1, sent = false;
   PEOPLE.forEach(function (p) {
     if (p.grp === 'desk') return;
@@ -197,50 +200,141 @@
     });
   });
   var who = radioChips(form.querySelector('[data-name=who]'), summary);
-  var part = radioChips(form.querySelector('[data-name=part]'), summary);
-  var dayChips = [].slice.call($('dayPick').querySelectorAll('.chip'));
-  dayChips.forEach(function (c) {
-    c.addEventListener('click', function () { c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); summary(); });
-  });
-  kind.addEventListener('change', summary); whom.addEventListener('change', summary);
+  // Step 2: real days and times. The first chip asks for the first free time; a date shows that day's times,
+  // with booked ones struck through (a made-up diary that stays the same for the same day and appointment).
+  var dayPick = $('dayPick'), timePick = $('timePick'), timeHint = $('timeHint'), timeL = $('timeL');
+  var DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var SLOTS = { wk: ['08:20', '09:00', '09:40', '10:20', '11:00', '11:40', '14:00', '14:40', '15:20', '16:00', '16:40', '17:40'], sat: ['09:00', '09:40', '10:20', '11:00', '11:40', '12:20'], video: ['16:00', '16:40', '17:20', '18:00', '19:20', '20:00', '20:40'] };
+  var pickDay = null, pickTime = null, days = [];
+  function chipGroup(box, items, cur, onPick) { // items: [{v, label, off}]
+    box.innerHTML = '';
+    var btns = items.map(function (it) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('role', 'radio');
+      b.textContent = it.label; b.dataset.v = it.v;
+      if (it.off) { b.disabled = true; b.title = it.off; b.setAttribute('aria-label', it.label + ', ' + it.off); }
+      b.setAttribute('aria-checked', it.v === cur ? 'true' : 'false');
+      box.appendChild(b); return b;
+    });
+    var live = btns.filter(function (b) { return !b.disabled; });
+    function sync() { var on = live.filter(function (b) { return b.getAttribute('aria-checked') === 'true'; })[0] || live[0]; live.forEach(function (b) { b.tabIndex = b === on ? 0 : -1; }); }
+    live.forEach(function (b, k) {
+      b.addEventListener('click', function () { btns.forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); }); sync(); onPick(b.dataset.v); });
+      b.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return; e.preventDefault(); var n = live[(k + d + live.length) % live.length]; n.click(); n.focus();
+      });
+    });
+    sync();
+    return live.length;
+  }
+  function buildDays() {
+    days = []; var d = new Date(); d.setHours(12, 0, 0, 0);
+    for (var k = 0; days.length < 7 && k < 14; k++) {
+      var dd = new Date(d.getTime() + k * 864e5); if (dd.getDay() === 0) continue;
+      var short = DN[dd.getDay()] + ' ' + dd.getDate() + ' ' + MN[dd.getMonth()];
+      days.push({ v: 'd' + k, date: dd, today: k === 0, long: (k === 0 ? 'today, ' : k === 1 ? 'tomorrow, ' : '') + short, label: k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : short });
+    }
+    var video = kind.value === 'video';
+    var items = [{ v: 'first', label: 'First free' }].concat(days.map(function (x) { return { v: x.v, label: x.label, off: video && x.date.getDay() === 6 ? 'no video calls on Saturdays' : '' }; }));
+    if (pickDay && !items.some(function (i) { return i.v === pickDay && !i.off; })) pickDay = null;
+    if (!pickDay) pickDay = 'first';
+    chipGroup(dayPick, items, pickDay, function (v) { pickDay = v; pickTime = null; buildTimes(); summary(); });
+  }
+  function dayInfo() { return days.filter(function (x) { return x.v === pickDay; })[0]; }
+  function taken(key) { var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997; return h % 10 < 3; }
+  function buildTimes() {
+    var info = dayInfo(), video = kind.value === 'video';
+    if (!info) {
+      var parts = ['Any time', 'Morning', 'Afternoon'].concat(video ? ['Evening'] : []);
+      if (parts.indexOf(pickTime) < 0) pickTime = 'Any time';
+      timeL.firstChild.nodeValue = 'Part of the day ';
+      chipGroup(timePick, parts.map(function (p) { return { v: p, label: p }; }), pickTime, function (v) { pickTime = v; summary(); });
+      timeHint.textContent = 'We offer the first free time in the part of the day you choose.';
+      return;
+    }
+    var list = video ? SLOTS.video : info.date.getDay() === 6 ? SLOTS.sat : SLOTS.wk, now = new Date();
+    var items = list.map(function (t) {
+      var hm = t.split(':'), past = info.today && +hm[0] * 60 + +hm[1] < now.getHours() * 60 + now.getMinutes() + 60;
+      return { v: t, label: t, off: past ? 'too soon to book online' : taken(info.v + kind.value + t + info.date.getDate()) ? 'already booked' : '' };
+    });
+    if (!items.some(function (i) { return i.v === pickTime && !i.off; })) pickTime = null;
+    timeL.firstChild.nodeValue = 'Time on ' + info.label + ' ';
+    var free = chipGroup(timePick, items, pickTime, function (v) { pickTime = v; summary(); clearErr(); });
+    timeHint.textContent = free ? 'Struck-through times are already booked. ' + free + ' free.' : 'Nothing free online that day. Choose another day, or call the desk.';
+  }
+  kind.addEventListener('change', function () { buildDays(); buildTimes(); summary(); });
+  whom.addEventListener('change', summary);
 
   var KIND = { gp: 'a 20-minute GP appointment', long: 'a 40-minute GP appointment', video: 'a 15-minute video appointment', child: 'a 20-minute child appointment', nurse: 'a nurse appointment', physio: 'a first physio session', check: 'a full health check' };
   var FEE = { gp: 75, long: 130, video: 55, child: 60, nurse: 40, physio: 70, check: 190 };
-  function listJoin(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1]; }
-  function summary() {
-    var w = ['for you', 'for your child', 'for someone you care for'][who.chips.findIndex(function (c) { return c.getAttribute('aria-checked') === 'true'; })];
-    var d = dayChips.filter(function (c) { return c.getAttribute('aria-pressed') === 'true'; }).map(function (c) { return c.textContent; });
-    var pt = ['', ' morning', ' afternoon'][part.chips.findIndex(function (c) { return c.getAttribute('aria-checked') === 'true'; })];
-    var person = whom.value ? ' with ' + PEOPLE[+whom.value].name : '';
-    var when = d.length ? 'on ' + listJoin(d) + pt : (pt ? 'any' + pt : 'on any day');
-    sum.textContent = 'Your request: ' + KIND[kind.value] + ' ' + w + person + ', ' + when + '. Fee £' + FEE[kind.value] + ', paid after the visit.';
+  var WHO = ['for you', 'for your child', 'for someone you care for'];
+  function whoIdx() { return who.chips.findIndex(function (c) { return c.getAttribute('aria-checked') === 'true'; }); }
+  function whenText() {
+    var info = dayInfo();
+    if (!info) return 'at the first free time' + (pickTime && pickTime !== 'Any time' ? ' in the ' + pickTime.toLowerCase() : '');
+    return info.long + (pickTime ? ' at ' + pickTime : ' (choose a time)');
   }
-  summary();
+  function summary() {
+    var person = whom.value ? ' with ' + PEOPLE[+whom.value].name : '';
+    sum.textContent = 'Your request: ' + KIND[kind.value] + ' ' + WHO[whoIdx()] + person + ', ' + whenText() + '. Fee £' + FEE[kind.value] + ', paid after the visit.';
+  }
+  buildDays(); buildTimes(); summary();
 
+  // Step 3: plain checks beside each field, then a confirmation in place of the form
+  var done = $('slipDone');
+  function setErr(id, text) {
+    var el = $(id), e = $(id + '-err');
+    if (text) { el.setAttribute('aria-invalid', 'true'); e.textContent = text; e.hidden = false; } else { el.removeAttribute('aria-invalid'); e.textContent = ''; e.hidden = true; }
+    return !text;
+  }
+  function clearErr() { if (msg.textContent !== MSG0 && !sent) msg.textContent = MSG0; }
+  form.addEventListener('input', function (e) { var er = e.target.id && $(e.target.id + '-err'); if (er && !er.hidden) setErr(e.target.id, ''); });
+  $('agree').addEventListener('change', function () { if (!$('agree-err').hidden) setErr('agree', ''); });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (sent) return;
-    var missing = [$('name'), $('tel')].filter(function (x) { return !x.value.trim(); });
-    if (missing.length) {
-      msg.textContent = 'Please add your name and a mobile number, so we can text you the time.';
-      missing[0].focus(); setActive(2); return;
+    var tel = $('tel').value.replace(/[\s()-]/g, ''), email = $('email').value.trim(), bad = [];
+    if (dayInfo() && !pickTime) bad.push(['time', 'a time on that day']);
+    if (!setErr('name', $('name').value.trim().length < 2 ? 'Add the name of the person coming in.' : '')) bad.push(['name', 'your name']);
+    if (!setErr('tel', !/^\+?\d{10,13}$/.test(tel) ? 'Add a mobile number we can text, for example 07700 900 123.' : '')) bad.push(['tel', 'a mobile number']);
+    if (!setErr('email', email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Check the email address, or leave it empty.' : '')) bad.push(['email', 'the email']);
+    if (!setErr('agree', !$('agree').checked ? 'Please tick to say you have read the cancellation rules.' : '')) bad.push(['agree', 'the tick box']);
+    if (bad.length) {
+      var ls = bad.map(function (b) { return b[1]; });
+      msg.textContent = 'Please check ' + (ls.length > 1 ? ls.slice(0, -1).join(', ') + ' and ' + ls[ls.length - 1] : ls[0]) + '.';
+      var first = bad[0][0] === 'time' ? timePick.querySelector('.chip:not([disabled])') : $(bad[0][0]);
+      if (first) first.focus();
+      setActive(bad[0][0] === 'time' ? 1 : 2);
+      return;
     }
     sent = true;
+    $('d-ref').textContent = 'HL-' + String(Date.now()).slice(-5);
+    $('d-name').textContent = $('name').value.trim().split(/\s+/)[0];
+    $('d-kind').textContent = KIND[kind.value].replace(/^a /, '').replace(/^./, function (c) { return c.toUpperCase(); });
+    $('d-who').textContent = ['You', 'Your child', 'Someone you care for'][whoIdx()];
+    $('d-with').textContent = whom.value ? PEOPLE[+whom.value].name : 'Whoever is free first';
+    $('d-when').textContent = whenText().replace(/^./, function (c) { return c.toUpperCase(); });
+    $('d-fee').textContent = '£' + FEE[kind.value] + ', paid after the visit';
+    $('d-tel').textContent = $('tel').value.trim();
+    $('d-visit').textContent = kind.value === 'video' ? 'The video link arrives by text ten minutes before. You pay after the call, by a card link in the same text.' : 'Come five minutes early to 14 Hollis Lane, the blue door. You pay after the visit.';
     steps[0].classList.add('done'); steps[1].classList.add('done');
     active = -1; setActive(2);
     steps[2].querySelector('.hn').textContent = 'Next: a text within the hour with your time and room.';
-    send.disabled = true; sendL.textContent = 'Request sent: see step 3';
-    msg.textContent = 'A sample: nothing was sent. In a real clinic, step 3 would follow. ';
-    var again = document.createElement('button'); again.type = 'button'; again.textContent = 'Start again';
-    again.addEventListener('click', reset); msg.appendChild(again);
+    form.classList.add('sent'); done.hidden = false;
+    var r = form.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.6) form.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    done.focus({ preventScroll: true });
   });
   var HN2 = steps[2].querySelector('.hn').textContent;
-  function reset() {
+  $('again').addEventListener('click', function () {
     sent = false; steps[0].classList.remove('done'); steps[1].classList.remove('done');
     steps[2].querySelector('.hn').textContent = HN2;
-    send.disabled = false; sendL.textContent = 'Send my request'; msg.textContent = MSG0;
-    active = -1; setActive(0); send.focus();
-  }
+    form.reset(); ['name', 'tel', 'email', 'agree'].forEach(function (id) { setErr(id, ''); });
+    pickDay = null; pickTime = null; buildDays(); buildTimes(); summary();
+    msg.textContent = MSG0; form.classList.remove('sent'); done.hidden = true;
+    active = -1; setActive(0);
+    var c = form.querySelector('[data-name=who] [aria-checked=true]'); if (c) c.focus();
+  });
 
   // =====================================================================================================
   // Questions: "Trail questions", changed for a clinic. Ordered by worry; one answer open at a time; some answers

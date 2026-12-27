@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hollis Lane Family Clinic · Wrenford (sample site)</title>
-<meta name="description" content="A sample website for a made-up family health clinic, built for a design reference library. Not a real clinic and not medical advice.">
+<meta name="description" content="Family doctors, nurses and physiotherapy in Wrenford: twenty-minute appointments, fixed published fees and same-day slots. A sample website for a made-up clinic, built for a design reference library. Not a real clinic and not medical advice.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hollis Lane Family Clinic · Wrenford (sample site)">
+<meta property="og:description" content="Family doctors, nurses and physio with twenty-minute appointments and published fees. A made-up clinic in a design reference library.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%2716%27 fill=%27%23fbf8f3%27/%3E%3Cpath d=%27M8 28V15a8 8 0 0 1 16 0v13z%27 fill=%27%232d5a87%27/%3E%3Ccircle cx=%2716%27 cy=%2714%27 r=%273%27 fill=%27%23f6e3d4%27/%3E%3Ccircle cx=%2720.5%27 cy=%2722%27 r=%271.4%27 fill=%27%23e2a27a%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,7 +17,7 @@
 
 <header class="bar" id="top">
   <div class="wrap bar-in">
-    <a class="logo" href="#top" aria-label="Hollis Lane Family Clinic, home">
+    <a class="logo" href="#top" aria-current="page" aria-label="Hollis Lane Family Clinic, home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 29V14a9 9 0 0 1 18 0v15" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 29h24" stroke="currentColor" stroke-width="1.6"/><circle cx="21" cy="22" r="1.3" fill="var(--warm)"/></svg>
       <span>Hollis Lane <small>Family Clinic</small></span>
     </a>
@@ -103,7 +107,7 @@
           <tr><th scope="row">Full health check</th><td>60 minutes with blood tests and a written summary</td><td>£190</td></tr>
         </tbody>
       </table>
-      <p class="fee-foot">Lab tests are quoted before we take them. Cancel up to two hours ahead at no charge.</p>
+      <p class="fee-foot">Lab tests are quoted before we take them. <a href="terms.html#cancelling">Cancel up to two hours ahead</a> at no charge.</p>
     </div>
   </section>
 
@@ -151,7 +155,7 @@
         <h2 id="book-h">Ask for an appointment. Here is what happens next.</h2>
         <ol class="steps" id="steps">
           <li class="step" data-s="0"><button class="sbtn" type="button"><span class="num"><span>1</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i></span><span class="st">Tell us who and what</span><span class="dur">1 minute</span><span class="sd">A few words is enough. Only the clinical team reads what you write.</span><span class="here"><span><span class="hn">You are here: who is the appointment for?</span></span></span></button></li>
-          <li class="step" data-s="1"><button class="sbtn" type="button"><span class="num"><span>2</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i></span><span class="st">Choose when suits you</span><span class="dur">30 seconds</span><span class="sd">Pick the days and the part of the day. We find the closest free time.</span><span class="here"><span><span class="hn">You are here: which days work for you?</span></span></span></button></li>
+          <li class="step" data-s="1"><button class="sbtn" type="button"><span class="num"><span>2</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i></span><span class="st">Choose when suits you</span><span class="dur">30 seconds</span><span class="sd">Pick a day and a time, or ask for the first free one.</span><span class="here"><span><span class="hn">You are here: which day and time work for you?</span></span></span></button></li>
           <li class="step" data-s="2"><button class="sbtn" type="button"><span class="num"><span>3</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i></span><span class="st">We text to confirm</span><span class="dur">Within an hour</span><span class="sd">In opening hours, with the time, the room and the fee. Reply to change it.</span><span class="here"><span><span class="hn">You are here: where should we send the text?</span></span></span></button></li>
           <li class="step" data-s="3"><button class="sbtn" type="button"><span class="num"><span>4</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i></span><span class="st">Your visit</span><span class="dur">20 minutes</span><span class="sd">Come five minutes early. Rosa or Imran will meet you at the desk.</span><span class="here"><span><span class="hn">After the visit you pay at the desk, by card or phone.</span></span></span></button></li>
         </ol>
@@ -186,31 +190,39 @@
           <textarea id="about" rows="2" placeholder="For example: a cough that has lasted three weeks"></textarea>
         </label>
         <fieldset class="f" data-s="1">
-          <legend class="fl">Which days suit? <span class="to">Step 2</span></legend>
-          <div class="chips" data-name="days" id="dayPick">
-            <button type="button" class="chip" aria-pressed="false">Mon</button>
-            <button type="button" class="chip" aria-pressed="false">Tue</button>
-            <button type="button" class="chip" aria-pressed="false">Wed</button>
-            <button type="button" class="chip" aria-pressed="false">Thu</button>
-            <button type="button" class="chip" aria-pressed="false">Fri</button>
-            <button type="button" class="chip" aria-pressed="false">Sat</button>
-          </div>
+          <legend class="fl">Which day? <span class="to">Step 2</span></legend>
+          <div class="chips" role="radiogroup" aria-label="Day" id="dayPick"></div>
+          <p class="hint">Sundays we are closed. Video calls run on weekdays only.</p>
         </fieldset>
         <fieldset class="f" data-s="1">
-          <legend class="fl">Part of the day <span class="to">Step 2</span></legend>
-          <div class="chips" role="radiogroup" data-name="part">
-            <button type="button" class="chip" role="radio" aria-checked="true">Any time</button>
-            <button type="button" class="chip" role="radio" aria-checked="false">Morning</button>
-            <button type="button" class="chip" role="radio" aria-checked="false">Afternoon</button>
-          </div>
+          <legend class="fl" id="timeL">Part of the day <span class="to">Step 2</span></legend>
+          <div class="chips" role="radiogroup" aria-labelledby="timeL" id="timePick"></div>
+          <p class="hint" id="timeHint">We offer the first free time in the part of the day you choose.</p>
         </fieldset>
         <div class="two">
-          <label class="f" data-s="2"><span class="fl">Your name <span class="to">Step 3</span></span><input id="name" type="text" autocomplete="name" required></label>
-          <label class="f" data-s="2"><span class="fl">Mobile, for the text <span class="to">Step 3</span></span><input id="tel" type="tel" autocomplete="tel" required></label>
+          <label class="f" data-s="2"><span class="fl">Your name <span class="to">Step 3</span></span><input id="name" type="text" autocomplete="name" required aria-describedby="name-err"><span class="err" id="name-err" hidden></span></label>
+          <label class="f" data-s="2"><span class="fl">Mobile, for the text <span class="to">Step 3</span></span><input id="tel" type="tel" autocomplete="tel" required aria-describedby="tel-err"><span class="err" id="tel-err" hidden></span></label>
         </div>
+        <label class="f" data-s="2"><span class="fl">Email <span class="opt">optional, for the receipt</span> <span class="to">Step 3</span></span><input id="email" type="email" autocomplete="email" aria-describedby="email-err"><span class="err" id="email-err" hidden></span></label>
+        <div class="f agree" data-s="2"><label class="chk"><input type="checkbox" id="agree" aria-describedby="agree-err"><span>I have read the <a href="terms.html#cancelling">cancellation rules</a> and the <a href="privacy.html">privacy notice</a>.</span></label><span class="err" id="agree-err" hidden></span></div>
         <p class="sum" id="sum" aria-live="polite"></p>
         <button class="send" type="submit" id="send"><span id="sendL">Send my request</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
         <p class="msg" id="msg" role="status">A sample: nothing is sent from this page.</p>
+        <div class="slip-done" id="slipDone" tabindex="-1" aria-labelledby="done-h" hidden>
+          <p class="done-ref">Request received · reference <b id="d-ref">HL-0000</b></p>
+          <h3 id="done-h">Thank you, <span id="d-name">there</span>. We will text you within the hour.</h3>
+          <p class="done-sample"><b>This is a sample site.</b> Nothing was sent and nothing was stored. At a real clinic, the text in step 3 would follow.</p>
+          <dl class="done-dl">
+            <div><dt>Appointment</dt><dd id="d-kind"></dd></div>
+            <div><dt>For</dt><dd id="d-who"></dd></div>
+            <div><dt>With</dt><dd id="d-with"></dd></div>
+            <div><dt>When</dt><dd id="d-when"></dd></div>
+            <div><dt>Fee</dt><dd id="d-fee"></dd></div>
+            <div><dt>Text to</dt><dd id="d-tel"></dd></div>
+          </dl>
+          <ol class="done-next"><li>Rosa or Imran checks the diary and texts you the time, the room and the fee.</li><li>Reply YES to keep it, or reply to change it. Free to cancel up to two hours before.</li><li id="d-visit">Come five minutes early to 14 Hollis Lane, the blue door. You pay after the visit.</li></ol>
+          <div class="done-act"><button class="btn btn-solid" type="button" id="again">Make another request</button><a class="btn btn-line" href="#visit">How to find us</a></div>
+        </div>
       </form>
     </div>
   </section>
@@ -225,7 +237,7 @@
       <ol class="qs" id="qs"></ol>
       <div class="trail-end">
         <span class="end-dot" aria-hidden="true"></span>
-        <div><p class="end-t">Still unsure? Call the desk on 01632 960 218 <span class="opt">(a sample number)</span>, or</p>
+        <div><p class="end-t">Still unsure? Call the desk on <a href="tel:+441632960218">01632 960 218</a> <span class="opt">(a sample number)</span>, or</p>
         <a class="btn btn-solid" href="#book">Book an appointment</a></div>
       </div>
     </div>
@@ -240,6 +252,7 @@
       <div class="visit-grid">
         <div>
           <h3>Getting here</h3>
+          <address class="addr">14 Hollis Lane, Wrenford WR2 7HL</address>
           <ul class="plain">
             <li><b>Bus</b>Routes 7 and 12 stop outside the library, two minutes' walk.</li>
             <li><b>Car</b>Two step-free bays at the door; more in Mill Street car park.</li>
@@ -257,9 +270,10 @@
           </dl>
         </div>
         <div>
-          <h3>Call us</h3>
-          <p class="big-tel">01632 960 218</p>
+          <h3>Call or write</h3>
+          <p class="big-tel"><a href="tel:+441632960218">01632 960 218</a></p>
           <p class="mut">A sample number. The desk answers from 8:00.</p>
+          <p class="mail"><a href="mailto:desk@hollislane.example">desk@hollislane.example</a><br><span class="mut">For questions, not bookings or symptoms. We reply the same working day.</span></p>
           <p class="urgent">If it is an emergency, call the emergency services, not the clinic.</p>
         </div>
       </div>
@@ -268,12 +282,19 @@
 </main>
 
 <footer class="foot">
-  <div class="wrap foot-in">
-    <div>
-      <p class="logo foot-logo"><span>Hollis Lane <small>Family Clinic</small></span></p>
-      <p>Family doctors, nurses and physiotherapy, 14 Hollis Lane, Wrenford.</p>
-      <p class="small">A made-up clinic in a sample site for a design reference library. The names, fees, people and address are invented, and nothing here is medical advice.</p>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="logo foot-logo"><span>Hollis Lane <small>Family Clinic</small></span></p>
+        <p>Family doctors, nurses and physiotherapy.<br>14 Hollis Lane, Wrenford WR2 7HL</p>
+        <p><a href="tel:+441632960218">01632 960 218</a> (a sample number)<br><a href="mailto:desk@hollislane.example">desk@hollislane.example</a></p>
+        <p><a class="foot-btn" href="#book">Book an appointment</a></p>
+      </div>
+      <div><h2>Opening hours</h2><ul><li>Mon–Fri 8:00–18:30</li><li>Sat 9:00–13:00</li><li>Sun closed</li><li>Video calls weekdays until 21:00</li></ul></div>
+      <div><h2>On this site</h2><ul><li><a href="#fees">Treatments and fees</a></li><li><a href="#team">Our team</a></li><li><a href="#book">Book</a></li><li><a href="#questions">Questions</a></li><li><a href="#visit">Visit</a></li></ul></div>
+      <div><h2>Policies</h2><ul><li><a href="privacy.html">Privacy and cookies</a></li><li><a href="terms.html">Terms and cancellations</a></li></ul><h2 class="h2-gap">Follow us</h2><p class="small" id="social-note">Sample: the clinic is made up, so it has no real social media accounts to link to.</p></div>
     </div>
+    <p class="urgent-foot">In an emergency call 999. When we are closed, call 111 for advice.</p>
     <div class="credits">
       <h2>Design credits</h2>
       <p class="small">Calm on purpose: three library pieces, changed to fit a clinic, and plain sections everywhere else.</p>
@@ -283,6 +304,7 @@
         <li><a href="/demos/trail-questions.html">Trail questions</a> for "Questions", from an idea seen on <a href="https://thecozyhollow.ca/#faq" rel="noopener noreferrer">The Cozy Hollow</a></li>
       </ul>
     </div>
+    <p class="small fine">A made-up clinic in a sample site for a design reference library. The names, fees, people and address are invented, and nothing here is medical advice.</p>
   </div>
 </footer>
 <script src="main.js"></script>
