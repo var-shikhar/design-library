@@ -1,0 +1,92 @@
+{
+  "id": "conference",
+  "title": "Shade 27, one day on designing cooler cities",
+  "industry": "Events (one-day professional conference, summit or symposium)",
+  "business": "A made-up one-day conference for architects, planners, doctors and engineers on designing cities for hot summers: sixteen speakers in four strands, one room with no parallel sessions, at a converted mill (Weavers' Hall, Kestergate).",
+  "visitor_goal": "See who speaks and when, pick a ticket, and find the venue.",
+  "motion_level": "calm",
+  "why_this_level": "A professional audience comes to check the speakers, the programme, the price and the place, often to make a case to an employer. The page should read like a well-set programme: type, alignment and a few drawn marks do the work, and motion only follows a choice (a strand dims the list, a talk opens, a route draws on the plan).",
+  "palette": [
+    "#fafaf7",
+    "#f2f0ea",
+    "#1b1f23",
+    "#5a6067",
+    "#a8461f",
+    "#4f6b3a",
+    "#2f6690",
+    "#86651c"
+  ],
+  "type": "Space Grotesk (architectural, slightly technical) for headings, names, times and labels; Inter Tight for reading text and talk titles. Terracotta 'sun' accent; four muted strand colours only as small marks.",
+  "sections": [
+    {
+      "name": "Header",
+      "purpose": "The conference mark, four links and the ticket button.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain sticky bar with square-cornered buttons; a Menu button on phones; the current section is underlined."
+    },
+    {
+      "name": "Hero",
+      "purpose": "Date, place, what the day is about and the two next steps.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain on purpose: date and venue first, one sentence headline, a short paragraph, two buttons and a still line drawing of a street at 16:00 with the building's shade hatched across it, the brand idea in one picture. Three plain facts below (16 speakers, 1 room, the hours)."
+    },
+    {
+      "name": "Speakers",
+      "purpose": "Show all sixteen speakers, what they do and when they speak, and the four strands that run through the day.",
+      "piece": "strands",
+      "patterns": [
+        "instant-answer",
+        "one-in-focus"
+      ],
+      "how": "Changed for a one-day conference of sixteen names: one A to Z list with a thin strand-colour edge per row and large hanging initials, beside a pinned key of four strands; pointing at a strand dims everyone else, choosing it filters and the count says how many are left. Dropped the day filter (one day), the letter index (sixteen names fit) and the book spines; added each talk's time, and a row opens to the talk with a link that jumps to it in the programme."
+    },
+    {
+      "name": "Programme",
+      "purpose": "The whole day from doors to drinks, readable at a glance.",
+      "piece": "day-spine",
+      "patterns": [
+        "chapter-by-chapter"
+      ],
+      "how": "Changed for one day: the pinned spine names parts of the day (Morning, Midday, Afternoon, Evening) instead of days; times in a narrow muted column; each talk is its speaker with a strand square over the title; breaks are lighter, hatched like shade, with a dotted leader to their end time. Dropped the giant cropped word and the 'pretend it's' Now clock, because people read this weeks ahead. A talk opens in place; on phones the part name sticks under the header."
+    },
+    {
+      "name": "Tickets",
+      "purpose": "Four tickets, who each is for and the price, with one button each.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain on purpose: a well-set table with a heavy top rule, ticket name, who it is for, a large price and an even Choose button; one line of what every ticket includes and the refund rule. On phones each row stacks. A sample: choosing only says so."
+    },
+    {
+      "name": "Venue",
+      "purpose": "Where it is, how far from the station, tram and car park, and the access facts.",
+      "piece": "distance-card",
+      "patterns": [
+        "instant-answer",
+        "pointer-as-tool"
+      ],
+      "how": "Changed for a conference: facts first on the left (address with a Copy button, doors, access) instead of three drawn vignettes; on the right a drawn street plan in the site's stone and ink with a card of distances under it (station, tram, car park, bike). Choosing a row opens the way to walk and draws that route to the hall's door in terracotta."
+    },
+    {
+      "name": "Footer",
+      "purpose": "Event details, a sample notice and the design credits.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain dark footer; credits link to each library piece and the site its idea came from."
+    }
+  ],
+  "avoid": [
+    "A countdown timer, ticket scarcity warnings or flashing 'last seats': a professional audience reads them as pressure.",
+    "A speaker grid of stock headshots with hover effects as the only way to see who speaks; names, roles and times matter more.",
+    "Parallel-track grids or a schedule that hides breaks; set the day as one readable column.",
+    "Neon gradients, 3D or a video hero for a sober professional topic.",
+    "A map embed that brings in another company's colours and cookies; a drawn plan and distances answer the question.",
+    "Anything that plays by itself, sound, or scroll hijacking."
+  ],
+  "pieces_used": [
+    "strands",
+    "day-spine",
+    "distance-card"
+  ]
+}
