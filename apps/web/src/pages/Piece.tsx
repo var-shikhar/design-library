@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ErrorBox } from '../ui.tsx';
-import { CreditLine, Out, posterOf, Print, sectionPhrase, SitePrint, strip, useLibrary, WallSkeleton, type Library, type Piece as PieceT } from '../studio.tsx';
+import { CreditLine, Out, posterOf, Print, sectionPhrase, SitePrint, smallOf, strip, useLibrary, WallSkeleton, type Library, type Piece as PieceT } from '../studio.tsx';
 import { CopyButton } from '../copy.tsx';
 import { PickButton } from '../compare.tsx';
+import { colourOf } from '../colour.ts';
 
 const PHONE = { light: 'Light on phones', medium: 'Medium on phones', heavy: 'Heavy on phones' } as const;
 
@@ -30,6 +31,9 @@ function Bench({ d, lib }: { d: PieceT; lib: Library }) {
   // On a phone a live design would swallow the scroll, so it starts as a picture and plays when asked.
   const [live, setLive] = useState(() => !matchMedia('(hover: none), (max-width: 760px)').matches);
   useEffect(() => { document.title = `${d.title}: Design Library`; return () => { document.title = TITLE; }; }, [d.title]);
+  // The design lights the wall around it, in the colour it leaves in the eye.
+  const [light, setLight] = useState<string>();
+  useEffect(() => { let on = true; const im = new Image(); im.src = smallOf(d) ?? ''; im.decode().then(() => { const c = colourOf(im); if (on) setLight(`rgb(${c.rgb.map((v) => Math.round(v * 255)).join(' ')})`); }, () => {}); return () => { on = false; }; }, [d]);
   const order = useMemo(() => { try { const w = sessionStorage.getItem('studio-wall')?.split(' ').filter((k) => lib.byKey.has(k)); if (w?.includes(d.key)) return w; } catch { /* storage may be blocked */ } return lib.items.map((x) => x.key); }, [lib, d.key]);
   const at = order.indexOf(d.key);
   const [prev, next] = [lib.byKey.get(order[at - 1] ?? ''), lib.byKey.get(order[at + 1] ?? '')];
@@ -39,7 +43,7 @@ function Bench({ d, lib }: { d: PieceT; lib: Library }) {
   const sections = lib.sections.filter((s) => s.pieces.includes(d.key));
   const pick = (v: number) => { const n = new URLSearchParams(params); if (v) n.set('look', String(v)); else n.delete('look'); setParams(n, { replace: true, preventScrollReset: true }); };
   return (
-    <article className="bench">
+    <article className="bench" style={light ? ({ '--light': light } as React.CSSProperties) : undefined} data-lit={light ? '' : undefined}>
       <nav className="bench-nav" aria-label="Designs">
         <Link to="/premium" onClick={(e) => { if (history.state?.idx > 0) { e.preventDefault(); nav(-1); } }}>← Back to the wall</Link>
         <span>

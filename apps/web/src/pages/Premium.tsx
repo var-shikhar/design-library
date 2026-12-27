@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { api } from '../api.ts';
 import { ErrorBox, useLoad } from '../ui.tsx';
-import { askFrom, askTo, best, Brief, fits, isAsking, openingPieces, sectionPhrase, splitTitle, useLibrary, Wall, WallSkeleton, WordSearch, type Ask, type Piece, type Sample } from '../studio.tsx';
+import { askFrom, askTo, best, Brief, fits, isAsking, openingPieces, rehang, sectionPhrase, splitTitle, useLibrary, Wall, WallSkeleton, WordSearch, type Ask, type Piece, type Sample } from '../studio.tsx';
 
 const VIEW_KEY = 'studio-view';
 /** The order of the wall a visitor is looking at, so "next" on a piece's page follows it. */
@@ -16,7 +16,7 @@ export function Premium() {
   const { data: lib, error } = useLibrary();
   const [params, setParams] = useSearchParams();
   const ask = useMemo(() => askFrom(params), [params]);
-  const setAsk = (a: Ask) => setParams(askTo(a), { replace: true });
+  const setAsk = (a: Ask) => { const go = () => setParams(askTo(a), { replace: true }); if (a.q !== ask.q || document.querySelector('.float')) go(); else rehang(go); };
   // A choice begun on the home page carries on here with its strip still open.
   const from = useLocation().state as { open?: string } | null;
   const [open, setOpen] = useState<string | null>(from?.open ?? null);
@@ -24,7 +24,7 @@ export function Premium() {
   // On a phone, an answer hangs two to a row, so several can be compared at a glance, unless the visitor prefers the wall.
   const phone = useMedia('(max-width: 760px)');
   const dense = kept ?? (phone && isAsking(ask));
-  const view = (d: boolean) => { setDense(d); try { localStorage.setItem(VIEW_KEY, d ? 'contact' : 'wall'); } catch { /* storage may be blocked */ } };
+  const view = (d: boolean) => { rehang(() => setDense(d)); try { localStorage.setItem(VIEW_KEY, d ? 'contact' : 'wall'); } catch { /* storage may be blocked */ } };
 
   // Words are ranked by the library's own search, best first; near misses come back marked weak and hang apart.
   const [found, setFound] = useState<{ q: string; keys: { key: string; weak?: boolean }[] } | null>(null);

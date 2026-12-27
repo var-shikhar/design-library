@@ -12,6 +12,7 @@ import { api } from './api.ts';
 import { fits, type Ask } from './ask.ts';
 import { Chooser, type BlankSpec, type Choice } from './chooser.tsx';
 import { PickButton } from './compare.tsx';
+import { colourOf } from './colour.ts';
 import PRINTS from './prints.json';
 import OPENING_LIST from './opening.json';
 
@@ -80,12 +81,35 @@ function stills(d: Piece): string[] {
   return [best, ...[1, 2, 3, 4].filter((n) => n !== best)].map((n) => `/prints/${d.key}-${n}.webp`);
 }
 const posterSet = (d: Piece) => (prints[d.key] ? `/prints/${d.key}-small.webp 400w, /prints/${d.key}-${prints[d.key]}.webp 800w, /prints/${d.key}-large.webp 1600w` : undefined);
-const smallOf = (d: Piece) => (prints[d.key] ? `/prints/${d.key}-small.webp` : d.frames?.[1] ?? d.frames?.[0]);
+export const smallOf = (d: Piece) => (prints[d.key] ? `/prints/${d.key}-small.webp` : d.frames?.[1] ?? d.frames?.[0]);
 export const posterOf = (d: Piece) => (prints[d.key] ? `/prints/${d.key}-large.webp` : d.frames?.[1] ?? d.frames?.[0]);
+/** The best still at its middle size. */
+export const stillOf = (d: Piece) => stills(d)[0];
 /** The four stills in the order things happen. */
 export const strip = (d: Piece) => (prints[d.key] ? [1, 2, 3, 4].map((n) => `/prints/${d.key}-${n}.webp`) : d.frames ?? []);
 
 const calmDevice = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+
+type Turning = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<unknown> } };
+const canTurn = () => !!(document as Turning).startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Go to a piece's page with this picture of it flying over to its place there. */
+export function carry(el: HTMLElement | null, go: () => void) {
+  if (!canTurn()) { el?.classList.contains('room-carried') && el.remove(); go(); return; }
+  el?.classList.add('is-taken');
+  (document as Turning).startViewTransition!(() => flushSync(go)).finished.catch(() => {});
+}
+/**
+ * The wall hangs itself again: prints that stay move to their new places, new ones come up, the others go. Only what is
+ * on screen moves, and the page can be used while it does.
+ */
+export function rehang(change: () => void) {
+  if (!canTurn()) { change(); return; }
+  const inView = () => [...document.querySelectorAll<HTMLElement>('.wall [data-print], .contact [data-print]')].filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; }).slice(0, 24);
+  const name = (els: HTMLElement[]) => els.forEach((el) => { el.style.viewTransitionName = `p-${el.dataset.print}`; });
+  const clear = () => document.querySelectorAll<HTMLElement>('[data-print]').forEach((el) => { el.style.viewTransitionName = ''; });
+  const root = document.documentElement; root.classList.add('is-rehanging'); name(inView());
+  (document as Turning).startViewTransition!(() => { flushSync(change); clear(); name(inView()); }).finished.catch(() => {}).finally(() => { clear(); root.classList.remove('is-rehanging'); });
+}
 
 /** On touch screens a print plays through its stills as it is scrolled up the screen. One listener serves every print. */
 const watched = new Map<Element, (p: number) => void>();
@@ -121,6 +145,8 @@ export function Print({ d, sizes = '(max-width: 760px) 94vw, 460px', eager = fal
   const [i, setI] = useState(0);
   const [ready, setReady] = useState(false);
   const sheet = useRef<HTMLSpanElement>(null);
+  // The picture throws its own colour on the wall while it is lifted.
+  const lit = () => { const s = sheet.current; const im = s?.querySelector('img'); if (!s || !im?.naturalWidth || s.style.getPropertyValue('--light')) return; s.style.setProperty('--light', `rgb(${colourOf(im).rgb.map((v) => Math.round(v * 255)).join(' ')})`); };
   const load = useCallback(() => {
     if (ready || frames.length < 2 || calmDevice()) return;
     void Promise.all(frames.slice(1).map((src) => new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = src; }))).then(() => setReady(true));
@@ -140,16 +166,14 @@ export function Print({ d, sizes = '(max-width: 760px) 94vw, 460px', eager = fal
   const nav = useNavigate();
   // Opening a piece carries its print over to the workbench, where the browser can do that. Any other click is a plain link.
   const open = (e: React.MouseEvent) => {
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<unknown> } };
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !canTurn()) return;
     e.preventDefault();
-    sheet.current?.classList.add('is-taken');
-    doc.startViewTransition(() => flushSync(() => nav(`/premium/${d.key}`))).finished.catch(() => {});
+    carry(sheet.current, () => nav(`/premium/${d.key}`));
   };
   return (
-    <figure className="print">
+    <figure className="print" data-print={d.key}>
       <Link className="print-link" to={`/premium/${d.key}`} draggable={false} onClick={open}>
-        <span className="print-sheet" ref={sheet} onPointerMove={scrub} onPointerLeave={() => setI(0)}>
+        <span className="print-sheet" ref={sheet} onPointerEnter={(e) => { if (e.pointerType === 'mouse') lit(); }} onPointerMove={scrub} onPointerLeave={() => setI(0)}>
           <img src={frames[0]} srcSet={posterSet(d)} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" width={800} height={500} draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
           {shown > 0 && <img className="print-still" src={frames[shown]} alt="" draggable={false} />}
           <span className="print-ticks" aria-hidden="true">{frames.map((f, n) => <i key={f} className={n === shown ? 'on' : ''} />)}</span>
