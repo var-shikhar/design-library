@@ -238,14 +238,55 @@
   }
   function kickProof() { pTarget = proofTarget(); if (!pRun) { pRun = true; requestAnimationFrame(proofLoop); } }
 
-  // ---------- contact form: a sample, nothing is sent ----------
+  // ---------- contact: a three-step request (details and a time, a summary, a confirmation). A sample: nothing is sent ----------
   var form = document.getElementById('form'), status = document.getElementById('formStatus');
+  var review = document.getElementById('review'), done = document.getElementById('done'), list = document.getElementById('reviewList');
+  var daysBox = document.getElementById('days');
+  (function () { // the next five working days, skipping weekends and the Christmas and New Year bank holidays
+    var off = {}, key = function (x) { return x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate(); }, y0 = new Date().getFullYear();
+    [y0, y0 + 1].forEach(function (y) { [[y, 0, 1], [y, 11, 25], [y, 11, 26]].forEach(function (h) {
+      var x = new Date(h[0], h[1], h[2], 12); while (x.getDay() === 0 || x.getDay() === 6 || off[key(x)]) x.setDate(x.getDate() + 1); off[key(x)] = true;
+    }); });
+    var d = new Date(); d.setHours(12, 0, 0, 0);
+    for (var made = 0; made < 5;) {
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() === 0 || d.getDay() === 6 || off[key(d)]) continue;
+      var lab = document.createElement('label'), inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'day'; inp.value = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      lab.appendChild(inp); lab.appendChild(document.createTextNode(' ' + d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })));
+      daysBox.appendChild(lab); made++;
+    }
+  })();
+  function picked(n) { var el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; }
+  function show(el) { [form, review, done].forEach(function (x) { x.hidden = x !== el; }); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start' }); }
+  function row(k, v) { var w = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; w.appendChild(dt); w.appendChild(dd); list.appendChild(w); }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var name = form.elements.name.value.trim(), email = form.elements.email.value.trim();
-    if (!name || !/^\S+@\S+\.\S+$/.test(email)) { status.textContent = 'Please add your name and a valid email so we can reply.'; (name ? form.elements.email : form.elements.name).focus(); return; }
-    status.textContent = 'Thank you, ' + name + '. This is a sample site, so nothing was sent.';
+    if (!name) { status.textContent = 'Please add your name, so we know who to ask for.'; form.elements.name.focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { status.textContent = email ? 'That email address does not look complete.' : 'Please add your email, so we can confirm the call.'; form.elements.email.focus(); return; }
+    if (!picked('day')) { status.textContent = 'Please choose a day for the call.'; daysBox.querySelector('input').focus(); return; }
+    status.textContent = '';
+    list.textContent = '';
+    row('Name', name); row('Email', email);
+    if (form.elements.phone.value.trim()) row('Phone', form.elements.phone.value.trim());
+    row('About', form.elements.area.value);
+    row('Call', picked('how') + ', ' + picked('day') + ', ' + picked('time').toLowerCase());
+    var msg = form.elements.msg.value.trim();
+    if (msg) row('Your note', msg.length > 160 ? msg.slice(0, 157) + '...' : msg);
+    show(review);
   });
+  document.getElementById('change').addEventListener('click', function () { show(form); form.elements.name.focus({ preventScroll: true }); });
+  document.getElementById('confirm').addEventListener('click', function () {
+    var how = picked('how'), phone = form.elements.phone.value.trim();
+    document.getElementById('doneWhen').textContent = picked('day') + ', ' + picked('time').toLowerCase();
+    document.getElementById('doneDay').textContent = picked('day').split(' ')[0];
+    document.getElementById('doneCall').textContent = how === 'Video' ? 'We email a video link the day before; the call lasts thirty minutes, free.'
+      : how === 'At our office' ? 'Come to 14 Northgate and ring the bell; thirty minutes, free. The entrance is step-free.'
+      : 'A solicitor calls ' + (phone || 'the number in our email reply') + ' for thirty minutes, free.';
+    show(done);
+  });
+  document.getElementById('again').addEventListener('click', function () { form.reset(); show(form); form.elements.name.focus({ preventScroll: true }); });
 
   // ---------- one scroll and resize handler ----------
   function onScroll() {

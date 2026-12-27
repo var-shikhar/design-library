@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book a free call · Linden Row Employment Law (sample site)</title>
 <meta name="description" content="Book a free 20-minute call and find the office. A sample website for a made-up employment law firm, built for a design reference library. Not a real firm and not legal advice.">
+<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'><rect%20width='32'%20height='32'%20rx='6'%20fill='%23f4f4f0'/><path%20d='M15.5%206.5C12%203.6%205.6%204.8%204.6%2010.6c-.9%205.3%203.4%2011%2011.9%2016.9C25%2021.6%2028.6%2015.8%2027.4%2010.6%2026.2%205.1%2019.6%203.9%2015.5%206.5z'%20fill='none'%20stroke='%237d2638'%20stroke-width='2.2'%20stroke-linejoin='round'/><path%20d='M15.5%206.5c.4%206.8.6%2013.6%201%2021'%20fill='none'%20stroke='%237d2638'%20stroke-width='1.8'%20stroke-linecap='round'/></svg>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Linden Row Employment Law (sample)">
+<meta property="og:title" content="Book a free call · Linden Row Employment Law (sample site)">
+<meta property="og:description" content="Book a free 20-minute call and find the office. A sample website for a made-up employment law firm, built for a design reference library. Not a real firm and not legal advice.">
+<meta name="theme-color" content="#f4f4f0">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -41,6 +47,7 @@
 
   <section class="sec sec-tight" aria-labelledby="form-h">
     <div class="wrap book">
+      <div class="book-main">
       <form class="form" id="book" novalidate aria-labelledby="form-h">
         <h2 id="form-h" class="field full" style="font-size:var(--t-h3)">Tell us a little first</h2>
         <fieldset>
@@ -73,7 +80,7 @@
         </div>
         <div class="field">
           <label for="f-email">Email</label>
-          <input id="f-email" name="email" type="email" autocomplete="email" required>
+          <input id="f-email" name="email" type="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required>
         </div>
         <div class="field">
           <label for="f-who">Someone in particular?</label>
@@ -88,17 +95,67 @@
             <option value="joe-benn">Joe Benn</option>
           </select>
         </div>
+        <fieldset class="when" aria-describedby="when-h">
+          <legend>When should we call?</legend>
+          <p class="hint" id="when-h">Pick a day and a part of the day. A solicitor calls within that window; if a time limit is close, we call today instead.</p>
+          <div class="when-row">
+            <span class="when-k" id="how-k">How</span>
+            <div class="seg" role="radiogroup" aria-labelledby="how-k">
+              <label><input type="radio" name="how" value="Phone" checked><span>Phone</span></label>
+              <label><input type="radio" name="how" value="Video"><span>Video</span></label>
+            </div>
+          </div>
+          <div class="when-row">
+            <span class="when-k" id="day-k">Day</span>
+            <div class="seg days" id="days" role="radiogroup" aria-labelledby="day-k"></div>
+          </div>
+          <div class="when-row">
+            <span class="when-k" id="slot-k">Time</span>
+            <div class="seg" role="radiogroup" aria-labelledby="slot-k">
+              <label><input type="radio" name="slot" value="9am to 12pm" checked><span>9am to 12pm</span></label>
+              <label><input type="radio" name="slot" value="12pm to 3pm"><span>12pm to 3pm</span></label>
+              <label><input type="radio" name="slot" value="3pm to 6pm"><span>3pm to 6pm</span></label>
+            </div>
+          </div>
+        </fieldset>
         <div class="field full">
           <label for="f-note">In a few lines, what happened?</label>
           <textarea id="f-note" name="note" aria-describedby="f-note-h"></textarea>
           <span class="hint" id="f-note-h">Optional. Only a solicitor reads this.</span>
         </div>
         <div class="form-foot">
-          <button class="btn btn-solid" type="submit">Book a free call</button>
-          <p>We will call within two working days. Your details are used only to arrange the call.</p>
+          <button class="btn btn-solid" type="submit">Check my booking</button>
+          <p>Next you see a summary before anything is booked. Your details are used only to arrange the call (see <a href="privacy.html">privacy</a>).</p>
         </div>
-        <p class="sent" id="sent" role="status" hidden></p>
+        <p class="form-err" id="book-err" role="alert" hidden></p>
       </form>
+
+      <section class="review" id="review" aria-labelledby="review-h" tabindex="-1" hidden>
+        <p class="label"><b>2 of 3</b>Check your booking</p>
+        <h2 id="review-h">Is this right?</h2>
+        <dl class="review-list" id="review-list"></dl>
+        <p class="answer" id="review-urgent" hidden></p>
+        <div class="review-actions">
+          <button class="btn btn-solid" type="button" id="confirm">Confirm the booking</button>
+          <button class="btn btn-line" type="button" id="change">Change details</button>
+        </div>
+        <p class="small">By confirming you agree to how we arrange the call in our <a href="terms.html#call">terms</a>. The call is free and you can move it any time.</p>
+      </section>
+
+      <section class="done" id="done" aria-labelledby="done-h" tabindex="-1" hidden>
+        <p class="label"><b>3 of 3</b>Booked</p>
+        <h2 id="done-h">Your free call is booked.</h2>
+        <p class="done-when" id="done-when"></p>
+        <p class="done-ref">Reference <b id="done-ref"></b></p>
+        <ol class="done-steps">
+          <li><b>Within a few hours</b><span>We check for a conflict and email you a confirmation with the solicitor&rsquo;s name.</span></li>
+          <li><b id="done-day">On the day</b><span id="done-call">The solicitor calls you in your window.</span></li>
+          <li><b>Need to move it?</b><span>Reply to the email or call <a href="tel:+441615550144">0161 555 0144</a>. No charge, no questions.</span></li>
+        </ol>
+        <p class="sample-sent">This is a sample site: nothing was sent and no call is booked. On a real site you would now get the email above.</p>
+        <p><button class="btn btn-line" type="button" id="again">Book another call</button></p>
+      </section>
+      </div>
 
       <aside class="next" aria-labelledby="next-h">
         <h2 id="next-h">What happens next</h2>
@@ -117,7 +174,7 @@
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="visit-h">
+  <section class="sec" id="visit" aria-labelledby="visit-h">
     <div class="wrap visit">
       <div>
         <p class="label"><b>&rarr;</b>Visiting us</p>
@@ -186,10 +243,11 @@
   <div class="wrap foot-in">
     <div>
       <p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="logo-name"><b>Linden Row</b><small>Employment law</small></span></p>
-      <p>14 Linden Row, Ashmere AS1 4LR<br><a href="contact.html">0161 555 0144</a> &middot; Monday to Friday, 8.30 to 6</p>
+      <p>14 Linden Row, Ashmere AS1 4LR<br><a href="tel:+441615550144">0161 555 0144</a> &middot; <a href="mailto:hello@lindenrow.example">hello@lindenrow.example</a></p>
+      <p>Monday to Friday, 8.30am to 6pm<br>Evening calls on request; interpreters and BSL too</p>
       <p class="small">A made-up firm in a sample site for a design reference library. The names, people, fees, quotes and address are invented, and nothing here is legal advice.</p>
     </div>
-    <nav class="foot-nav" aria-label="Footer">
+    <nav class="foot-nav" aria-label="Footer pages">
       <h2>Pages</h2>
       <ul>
         <li><a href="index.html">Home</a></li>
@@ -197,7 +255,17 @@
         <li><a href="people.html">People</a></li>
         <li><a href="fees.html">Fees</a></li>
         <li><a href="insights.html">Insights</a></li>
-        <li><a href="contact.html">Contact</a></li>
+        <li><a href="contact.html" aria-current="page">Book a free call</a></li>
+      </ul>
+    </nav>
+    <nav class="foot-nav" aria-label="Legal and access">
+      <h2>Good to know</h2>
+      <ul>
+        <li><a href="privacy.html">Privacy and cookies</a></li>
+        <li><a href="terms.html">Terms of business</a></li>
+        <li><a href="terms.html#complaints">Complaints</a></li>
+        <li><a href="contact.html#visit">Visiting and access</a></li>
+        <li><a href="privacy.html#social">LinkedIn <small class="foot-tag">sample</small></a></li>
       </ul>
     </nav>
     <div class="credits">
@@ -210,6 +278,7 @@
       </ul>
     </div>
   </div>
+  <div class="wrap foot-low"><p class="small">&copy; 2026 Linden Row Employment Law (a sample, not a real firm). On a real site: the regulator, the firm&rsquo;s registration number and its insurer would be named here.</p></div>
 </footer>
 <script src="main.js"></script>
 </body>

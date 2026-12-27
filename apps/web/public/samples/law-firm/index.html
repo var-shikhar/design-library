@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marsh &amp; Okoro · Family and property lawyers (sample site)</title>
-<meta name="description" content="A sample website for a made-up family and property law firm, built for a design reference library. Not a real firm and not legal advice.">
+<meta name="description" content="Family and property lawyers in Kellbridge: divorce, children, buying and selling a home, wills and tenancies, on fixed fees with a free first call. A sample website for a made-up firm, built for a design reference library. Not legal advice.">
+<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'><rect%20width='32'%20height='32'%20rx='5'%20fill='%232c5e52'/><path%20d='M8%2023V10l8%208%208-8v13'%20fill='none'%20stroke='%23f6f4ef'%20stroke-width='2.4'%20stroke-linejoin='round'/></svg>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Marsh &amp; Okoro (sample)">
+<meta property="og:title" content="Marsh &amp; Okoro · Family and property lawyers (sample site)">
+<meta property="og:description" content="Family and property lawyers in Kellbridge: divorce, children, buying and selling a home, wills and tenancies, on fixed fees with a free first call. A sample website for a made-up firm, built for a design reference library. Not legal advice.">
+<meta name="theme-color" content="#f6f4ef">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,7 +19,7 @@
 
 <header class="bar" id="top">
   <div class="wrap bar-in">
-    <a class="logo" href="#top" aria-label="Marsh and Okoro, home">
+    <a class="logo" href="#top" aria-current="page" aria-label="Marsh and Okoro, home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 23V10l8 8 8-8v13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <span>Marsh <i>&amp;</i> Okoro</span>
     </a>
@@ -124,32 +130,67 @@
       <p class="eyebrow">Contact</p>
       <h2 id="contact-h">Book a free 30-minute call.</h2>
       <p>Tell us a little about your situation and when suits you. We reply within one working day.</p>
-      <dl class="addr">
-        <div><dt>Office</dt><dd>14 Northgate, Kellbridge</dd></div>
-        <div><dt>Hours</dt><dd>Monday to Friday, 9:00 to 17:30</dd></div>
-        <div><dt>Phone</dt><dd>01632 960 412 (a sample number)</dd></div>
+      <dl class="addr" id="visit">
+        <div><dt>Office</dt><dd>14 Northgate, Kellbridge KB1 2NG</dd></div>
+        <div><dt>Hours</dt><dd>Monday to Friday, 9:00 to 17:30; evening calls by arrangement</dd></div>
+        <div><dt>Phone</dt><dd><a href="tel:+441632960412">01632 960 412</a> (a sample number)</dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:hello@marshokoro.example">hello@marshokoro.example</a></dd></div>
+        <div><dt>Getting here</dt><dd>Five minutes&rsquo; walk from Kellbridge station, up Northgate. Pay-and-display parking opposite, at Northgate car park.</dd></div>
+        <div><dt>Access</dt><dd>Step-free entrance, a ground-floor meeting room, an accessible toilet and a hearing loop. Interpreters on request.</dd></div>
       </dl>
     </div>
-    <form class="form" id="form" novalidate>
+    <div class="book-col">
+    <form class="form" id="form" novalidate aria-label="Book a free first call">
+      <p class="form-step">Step 1 of 3 &middot; Your details and a time</p>
       <div class="f2">
         <label>Your name<input name="name" type="text" autocomplete="name" required></label>
         <label>Email<input name="email" type="email" autocomplete="email" required></label>
       </div>
       <div class="f2">
-        <label>Phone <span class="opt">(optional)</span><input name="phone" type="tel" autocomplete="tel"></label>
+        <label><span>Phone <span class="opt">(optional)</span></span><input name="phone" type="tel" autocomplete="tel"></label>
         <label>What is it about?
           <select name="area"><option>Divorce or separation</option><option>Children</option><option>Buying or selling a home</option><option>Wills or probate</option><option>Landlord or tenant</option><option>Not sure yet</option></select>
         </label>
       </div>
-      <label>A few lines about what has happened<textarea name="msg" rows="4"></textarea></label>
-      <fieldset class="times"><legend>Best time for the call</legend>
-        <label><input type="radio" name="time" value="morning" checked> Morning</label>
-        <label><input type="radio" name="time" value="afternoon"> Afternoon</label>
-        <label><input type="radio" name="time" value="evening"> After 17:00</label>
+      <label><span>A few lines about what has happened <span class="opt">(optional)</span></span><textarea name="msg" rows="4"></textarea></label>
+      <fieldset class="times"><legend>How would you like to talk?</legend>
+        <label><input type="radio" name="how" value="Phone" checked> Phone</label>
+        <label><input type="radio" name="how" value="Video"> Video</label>
+        <label><input type="radio" name="how" value="At our office"> At our office</label>
       </fieldset>
-      <button class="btn btn-solid" type="submit">Request my call</button>
-      <p class="form-status" id="formStatus" role="status"></p>
+      <fieldset class="times days" id="days"><legend>Which day suits you?</legend></fieldset>
+      <fieldset class="times"><legend>Best time for the call</legend>
+        <label><input type="radio" name="time" value="Morning, 9:00 to 12:00" checked> Morning</label>
+        <label><input type="radio" name="time" value="Afternoon, 12:00 to 17:00"> Afternoon</label>
+        <label><input type="radio" name="time" value="After 17:00"> After 17:00</label>
+      </fieldset>
+      <button class="btn btn-solid" type="submit">Check my request</button>
+      <p class="form-status" id="formStatus" role="alert"></p>
+      <p class="form-small">Your details are used only to arrange the call. See <a href="privacy.html">privacy</a>.</p>
     </form>
+    <div class="review" id="review" tabindex="-1" hidden>
+      <p class="form-step">Step 2 of 3 &middot; Check your request</p>
+      <h3>Is this right?</h3>
+      <dl class="addr" id="reviewList"></dl>
+      <div class="review-actions">
+        <button class="btn btn-solid" type="button" id="confirm">Request my call</button>
+        <button class="btn btn-line" type="button" id="change">Change details</button>
+      </div>
+      <p class="form-small">The first call is free and you can move it any time. See our <a href="terms.html#first-call">terms</a>.</p>
+    </div>
+    <div class="review" id="done" tabindex="-1" hidden>
+      <p class="form-step">Step 3 of 3 &middot; Requested</p>
+      <h3>Thank you. Your call is requested.</h3>
+      <p class="done-when" id="doneWhen"></p>
+      <ol class="done-steps">
+        <li><b>Within one working day</b><span>We email to confirm the time and the name of the solicitor who will call.</span></li>
+        <li><b id="doneDay">On the day</b><span id="doneCall">A solicitor calls you for thirty minutes, free.</span></li>
+        <li><b>Need to move it?</b><span>Reply to the email or call <a href="tel:+441632960412">01632 960 412</a>.</span></li>
+      </ol>
+      <p class="sample-sent">This is a sample site: nothing was sent and no call is booked. On a real site you would now get the email above.</p>
+      <button class="btn btn-line" type="button" id="again">Start again</button>
+    </div>
+    </div>
   </section>
 </main>
 
@@ -157,9 +198,18 @@
   <div class="wrap foot-in">
     <div>
       <p class="logo foot-logo"><span>Marsh <i>&amp;</i> Okoro</span></p>
-      <p>Family and property lawyers, 14 Northgate, Kellbridge.</p>
+      <p>Family and property lawyers<br>14 Northgate, Kellbridge KB1 2NG</p>
+      <p><a href="tel:+441632960412">01632 960 412</a> &middot; <a href="mailto:hello@marshokoro.example">hello@marshokoro.example</a><br>Monday to Friday, 9:00 to 17:30</p>
       <p class="small">A made-up firm in a sample site for a design reference library. The names, fees, quotes and address are invented, and nothing here is legal advice.</p>
     </div>
+    <nav class="foot-nav" aria-label="Footer: on this site">
+      <h2>On this site</h2>
+      <ul><li><a href="#areas">What we handle</a></li><li><a href="#steps">How it works</a></li><li><a href="#fees">Fees</a></li><li><a href="#team">Team</a></li><li><a href="#proof">What clients say</a></li><li><a href="#contact">Book a free call</a></li></ul>
+    </nav>
+    <nav class="foot-nav" aria-label="Footer: good to know">
+      <h2>Good to know</h2>
+      <ul><li><a href="privacy.html">Privacy and cookies</a></li><li><a href="terms.html">Terms of business</a></li><li><a href="terms.html#complaints">Complaints</a></li><li><a href="#visit">Visiting and access</a></li><li><a href="privacy.html#social">LinkedIn <small class="foot-tag">sample</small></a></li></ul>
+    </nav>
     <div class="credits">
       <h2>Design credits</h2>
       <p class="small">Calm on purpose: three library pieces, toned down, and plain sections everywhere else.</p>
@@ -170,6 +220,7 @@
       </ul>
     </div>
   </div>
+  <div class="wrap"><p class="small foot-low">&copy; 2026 Marsh &amp; Okoro (a sample, not a real firm). On a real site: the regulator, the firm&rsquo;s registration number and its insurer would be named here.</p></div>
 </footer>
 <script src="main.js"></script>
 </body>

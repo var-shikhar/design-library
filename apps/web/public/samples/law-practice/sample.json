@@ -6,22 +6,134 @@
   "visitor_goal": "Work out which side of the firm is for them, see what their problem costs and how long they have, trust the person who will handle it, and book a free 20-minute call.",
   "motion_level": "calm",
   "why_this_level": "Visitors are often in the middle of a dismissal or a staff dispute, with a deadline running. They want the fee, the time limit and a person, fast. Every moving thing answers a question they just asked (which side am I on, who would look after me, which note is for me, how do I get there); nothing plays by itself, there is no 3D and no moving hero, and reduced motion shows every end state at once.",
-  "palette": ["#f4f4f0", "#e8eae5", "#fbfbf9", "#15202b", "#4f5b66", "#7d2638"],
+  "palette": [
+    "#f4f4f0",
+    "#e8eae5",
+    "#fbfbf9",
+    "#15202b",
+    "#4f5b66",
+    "#7d2638"
+  ],
   "type": "Inter Tight 600 with tight tracking for headings and 400 for reading; Instrument Serif for figures, fees, quotes and one italic phrase per page headline; Space Grotesk only for small uppercase margin labels. Scale 1.25 from 17px. One claret accent.",
   "sections": [
-    {"name": "Every page: header", "purpose": "The firm's name, five pages and one booking button always in reach, with the current page marked.", "piece": null, "patterns": [], "how": "Plain sticky bar; the current page is underlined in claret (aria-current). Under 860px a Menu button opens a full-width list with the booking button at its foot."},
-    {"name": "Home: opening", "purpose": "Say what the firm is for, who it serves and the main action in one screen.", "piece": null, "patterns": [], "how": "Plain on purpose: a sans headline with one serif italic phrase in claret, a lede with the three promises, two buttons, and a line drawing of the office's townhouse with a claret door. Three facts in serif under a hairline."},
-    {"name": "Home: which side are you on", "purpose": "Let an employee or an employer see at once the problems the firm handles for them and the usual first step and its price.", "piece": null, "patterns": ["instant-answer"], "how": "Our own two-way switch (tabs with arrow keys): the list of five situations, each linking to its chapter on the advice page, and a card with the usual first step and its fee swap in place."},
-    {"name": "Home: how it starts", "purpose": "Explain the three steps and warn about the short time limit.", "piece": null, "patterns": [], "how": "Plain numbered columns under heavy rules, then a claret-edged note on the three-month time limit."},
-    {"name": "Home: proof and latest insights", "purpose": "Build trust with numbers and one named quote, and show the firm writes clearly.", "piece": null, "patterns": [], "how": "Large serif numbers, one quote in serif beside its source, and three ruled rows linking to notes in the Briefing (a link opens that note)."},
-    {"name": "What we advise on: margin index and chapters", "purpose": "One chapter per problem: situations, what the firm does, fixed fee, timing and time limit.", "piece": null, "patterns": ["chapter-by-chapter"], "how": "Our own pinned index in the left margin marks the chapter being read; each chapter is plain text, two ruled lists and a fact row with the fee in serif. On phones the index sits at the top as a plain list."},
-    {"name": "Our people: who acts for whom", "purpose": "Show the nine people, which side each acts for and their role, and let the visitor book with one of them.", "piece": "whos-in-which-room", "patterns": ["instant-answer"], "how": "Kept the idea: tiles with a head count that double as filters, role chips, a live 'n of 9' counter and a Reset link, a uniform grid that re-flows in place and a side sheet per person. Changed: the three tiles are the two sides of the desk and 'Everyone' instead of offices (a person on both teams shows under either side); monograms in serif with a faint linden leaf for everyone instead of drawn portraits; claret tags name the side; no hover lift and no languages tooltip (languages moved into the sheet); the sheet's button books a call with that person (it preselects them on the contact form). Phones get compact rows."},
-    {"name": "Our people: how we work", "purpose": "Four promises, including never acting for both sides.", "piece": null, "patterns": [], "how": "Plain two-column text."},
-    {"name": "Fees: two fee lists and the small print", "purpose": "Publish every fixed fee for employees and employers, what it includes and who usually pays.", "piece": null, "patterns": [], "how": "Plain ruled tables with fees in serif and a 'who usually pays' column (the settlement review is usually paid by the employer, marked in claret). On phones each row becomes a stacked card with the fee on the right. Then three plain notes."},
-    {"name": "Insights: the Briefing sheet", "purpose": "Show the firm's short notes as a newsletter sheet anyone can skim, sort and open.", "piece": "front-page", "patterns": ["one-in-focus", "instant-answer"], "how": "Kept the idea: a ruled broadsheet with a masthead, a dateline between rules, three ruled columns and numbered rows that unfold, with the outlined number filling with ink, and sort buttons that move the rows smoothly. Changed: no paste-up board, no dropping letters, no stamp and no count-up; the rules only draw in once if they first come into view as you scroll (anything on screen at load is already drawn); rows open on click or Enter, not on hover; the three columns are notes, a note from the partners with a drawn time-limit line, and dates for the diary; sort by newest, oldest or side."},
-    {"name": "Contact: the booking form beside what happens next", "purpose": "Book the free call with the fewest fields, and see what happens after sending.", "piece": null, "patterns": ["instant-answer"], "how": "Plain labelled form; entering the date of the dismissal or last incident answers at once with the usual three-months-less-one-day limit (and a same-day call if it is close). The four steps sit beside the form, pinned on desktop. A sample: nothing is sent."},
-    {"name": "Contact: visiting us", "purpose": "Show how to reach the office from the tram, the station and the car park, including the step-free door.", "piece": "distance-card", "patterns": ["instant-answer"], "how": "Kept the idea: a drawn plan with a card of distances hung under it instead of a map, where choosing a starting row opens the way and draws the route on the plan (pointing at a row shows it faintly). Changed: city streets with a lime-tree lane and a passage instead of a riverside; the office in claret; the car-park route ends at the step-free side door; no vignettes and no copy button; the facts (address, hours, access) sit on the left; labels grow and the route thickens on phones."},
-    {"name": "Every page: closing band and footer", "purpose": "Repeat the main action, then firm details, pages, the sample notice and design credits.", "piece": null, "patterns": [], "how": "A dark band with one sentence and the booking button (not on the contact page), then a plain dark footer; credits link each piece and the site its idea came from."}
+    {
+      "name": "Every page: header",
+      "purpose": "The firm's name, five pages and one booking button always in reach, with the current page marked.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain sticky bar; the current page is underlined in claret (aria-current). Under 860px a Menu button opens a full-width list with the booking button at its foot."
+    },
+    {
+      "name": "Home: opening",
+      "purpose": "Say what the firm is for, who it serves and the main action in one screen.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain on purpose: a sans headline with one serif italic phrase in claret, a lede with the three promises, two buttons, and a line drawing of the office's townhouse with a claret door. Three facts in serif under a hairline."
+    },
+    {
+      "name": "Home: which side are you on",
+      "purpose": "Let an employee or an employer see at once the problems the firm handles for them and the usual first step and its price.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Our own two-way switch (tabs with arrow keys): the list of five situations, each linking to its chapter on the advice page, and a card with the usual first step and its fee swap in place."
+    },
+    {
+      "name": "Home: how it starts",
+      "purpose": "Explain the three steps and warn about the short time limit.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain numbered columns under heavy rules, then a claret-edged note on the three-month time limit."
+    },
+    {
+      "name": "Home: proof and latest insights",
+      "purpose": "Build trust with numbers and one named quote, and show the firm writes clearly.",
+      "piece": null,
+      "patterns": [],
+      "how": "Large serif numbers, one quote in serif beside its source, and three ruled rows linking to notes in the Briefing (a link opens that note)."
+    },
+    {
+      "name": "What we advise on: margin index and chapters",
+      "purpose": "One chapter per problem: situations, what the firm does, fixed fee, timing and time limit.",
+      "piece": null,
+      "patterns": [
+        "chapter-by-chapter"
+      ],
+      "how": "Our own pinned index in the left margin marks the chapter being read; each chapter is plain text, two ruled lists and a fact row with the fee in serif. On phones the index sits at the top as a plain list."
+    },
+    {
+      "name": "Our people: who acts for whom",
+      "purpose": "Show the nine people, which side each acts for and their role, and let the visitor book with one of them.",
+      "piece": "whos-in-which-room",
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Kept the idea: tiles with a head count that double as filters, role chips, a live 'n of 9' counter and a Reset link, a uniform grid that re-flows in place and a side sheet per person. Changed: the three tiles are the two sides of the desk and 'Everyone' instead of offices (a person on both teams shows under either side); monograms in serif with a faint linden leaf for everyone instead of drawn portraits; claret tags name the side; no hover lift and no languages tooltip (languages moved into the sheet); the sheet's button books a call with that person (it preselects them on the contact form). Phones get compact rows."
+    },
+    {
+      "name": "Our people: how we work",
+      "purpose": "Four promises, including never acting for both sides.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain two-column text."
+    },
+    {
+      "name": "Fees: two fee lists and the small print",
+      "purpose": "Publish every fixed fee for employees and employers, what it includes and who usually pays.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain ruled tables with fees in serif and a 'who usually pays' column (the settlement review is usually paid by the employer, marked in claret). On phones each row becomes a stacked card with the fee on the right. Then three plain notes."
+    },
+    {
+      "name": "Insights: the Briefing sheet",
+      "purpose": "Show the firm's short notes as a newsletter sheet anyone can skim, sort and open.",
+      "piece": "front-page",
+      "patterns": [
+        "one-in-focus",
+        "instant-answer"
+      ],
+      "how": "Kept the idea: a ruled broadsheet with a masthead, a dateline between rules, three ruled columns and numbered rows that unfold, with the outlined number filling with ink, and sort buttons that move the rows smoothly. Changed: no paste-up board, no dropping letters, no stamp and no count-up; the rules only draw in once if they first come into view as you scroll (anything on screen at load is already drawn); rows open on click or Enter, not on hover; the three columns are notes, a note from the partners with a drawn time-limit line, and dates for the diary; sort by newest, oldest or side."
+    },
+    {
+      "name": "Insights: the Briefing by email",
+      "purpose": "Let a reader get the notes for their side once a month.",
+      "piece": null,
+      "patterns": [],
+      "how": "A plain sign-up: which notes (employees, employers or both) as chips, one email field and a button; the answer says when the first one arrives and that this sample sends nothing."
+    },
+    {
+      "name": "Contact: the booking form beside what happens next",
+      "purpose": "Book the free call in three steps (details and a call window, a summary to check, a confirmation), and see what happens next.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain labelled form; entering the date of the dismissal or last incident answers at once with the usual three-months-less-one-day limit (and a same-day call if it is close). Phone or video, one of the next five working days and a three-hour window are plain chips. The button opens a summary to check or change, then a confirmation with a reference, what happens next and how to move it. The four steps sit beside the form, pinned on desktop. A sample: nothing is sent."
+    },
+    {
+      "name": "Contact: visiting us",
+      "purpose": "Show how to reach the office from the tram, the station and the car park, including the step-free door.",
+      "piece": "distance-card",
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Kept the idea: a drawn plan with a card of distances hung under it instead of a map, where choosing a starting row opens the way and draws the route on the plan (pointing at a row shows it faintly). Changed: city streets with a lime-tree lane and a passage instead of a riverside; the office in claret; the car-park route ends at the step-free side door; no vignettes and no copy button; the facts (address, hours, access) sit on the left; labels grow and the route thickens on phones."
+    },
+    {
+      "name": "Privacy, terms and not found",
+      "purpose": "Say how booking details are used, that the site sets no cookies, how fees, cancelling and complaints work, and help anyone who lands on a wrong link.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain reading pages on the same margin grid: a contents list in the margin, short sections in plain words, one sample notice; the 404 page lists the five places most people want."
+    },
+    {
+      "name": "Every page: closing band and footer",
+      "purpose": "Repeat the main action, then firm details, pages, the sample notice and design credits.",
+      "piece": null,
+      "patterns": [],
+      "how": "A dark band with one sentence and the booking button (not on the contact page), then one plain dark footer on every page: address, phone, email and hours, the pages, legal and access links (privacy, terms, complaints, visiting), a LinkedIn link that leads to the sample note, design credits and a line for the regulator."
+    }
   ],
   "avoid": [
     "3D, particles, shaders or a moving hero: a person facing a dismissal needs the fee and the deadline, not a show.",
@@ -31,16 +143,54 @@
     "Playful touches (stamps, stickers, redaction bars) that make a dispute feel like a game.",
     "Anything that plays by itself, sound, or scroll capture."
   ],
-  "pieces_used": ["whos-in-which-room", "front-page", "distance-card"],
+  "pieces_used": [
+    "whos-in-which-room",
+    "front-page",
+    "distance-card"
+  ],
   "field": "law",
   "variant": "Calm multi-page, two-sided practice",
   "choose_when": "A firm with distinct client groups (employees and employers, buyers and sellers, landlords and tenants) and enough people, fees and writing to need several pages: practice areas, people, fees, articles and a booking page. Choose the single-page law-firm sample for a small firm that fits on one quiet page.",
   "pages": [
-    {"file": "index.html", "title": "Home", "purpose": "The promise, the side switch with each side's usual first step, how it starts, proof, latest notes and the booking button."},
-    {"file": "advice.html", "title": "What we advise on", "purpose": "Ten practice areas as chapters, five per side, each with situations, what we do, fee, timing and time limit."},
-    {"file": "people.html", "title": "Our people", "purpose": "Who acts for employees and who for employers, filterable, with a sheet per person and four promises."},
-    {"file": "fees.html", "title": "Fees", "purpose": "Two fixed-fee lists with what each includes and who usually pays, then the small print."},
-    {"file": "insights.html", "title": "Insights", "purpose": "The Briefing: numbered short notes that sort and unfold, a note from the partners and diary dates."},
-    {"file": "contact.html", "title": "Book a free call", "purpose": "The booking form with an instant time-limit answer, what happens next, and how to reach the office."}
+    {
+      "file": "index.html",
+      "title": "Home",
+      "purpose": "The promise, the side switch with each side's usual first step, how it starts, proof, latest notes and the booking button."
+    },
+    {
+      "file": "advice.html",
+      "title": "What we advise on",
+      "purpose": "Ten practice areas as chapters, five per side, each with situations, what we do, fee, timing and time limit."
+    },
+    {
+      "file": "people.html",
+      "title": "Our people",
+      "purpose": "Who acts for employees and who for employers, filterable, with a sheet per person and four promises."
+    },
+    {
+      "file": "fees.html",
+      "title": "Fees",
+      "purpose": "Two fixed-fee lists with what each includes and who usually pays, then the small print."
+    },
+    {
+      "file": "insights.html",
+      "title": "Insights",
+      "purpose": "The Briefing: numbered short notes that sort and unfold, a note from the partners, diary dates and a monthly email sign-up."
+    },
+    {
+      "file": "contact.html",
+      "title": "Book a free call",
+      "purpose": "Book the free call in three steps (details and a call window, a summary, a confirmation) with an instant time-limit answer, what happens next, and how to reach the office."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy and cookies",
+      "purpose": "What the firm collects when you book or instruct it, why, how long it keeps it, your rights, and why the site sets no cookies."
+    },
+    {
+      "file": "terms.html",
+      "title": "Terms of business",
+      "purpose": "The free call, fees and paying, moving or cancelling, ending the work, your file and the complaints steps."
+    }
   ]
 }

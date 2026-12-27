@@ -21,9 +21,9 @@
     var navIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
       var cur = null; links.forEach(function (a) { var id = a.getAttribute('href').slice(1); if (seen[id] && !cur) cur = a; });
-      links.forEach(function (a) { if (a === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      links.forEach(function (a) { if (a.getAttribute('href').charAt(0) !== '#') return; if (a === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    links.forEach(function (a) { var t = document.querySelector(a.getAttribute('href')); if (t) navIO.observe(t); });
+    links.forEach(function (a) { var h = a.getAttribute('href'); if (h.charAt(0) !== '#') return; var t = document.querySelector(h); if (t) navIO.observe(t); });
   }
 
   // ---------- drawings: each project as a quiet elevation in ink on a tinted plate ----------
@@ -105,13 +105,13 @@
   ];
   var TINT = ['#e4e1d9', '#dcdcd5', '#e7e1d6', '#d8dcd7', '#e6e0d4', '#dddad3', '#d9dcd8'];
   var WORK = [
-    { t: 'Weir House', l: 'A timber house beside the mill weir, closed to the lane and opened right up to the water.', f: [['Place', 'Lower Harwick'], ['Year', '2024'], ['Type', 'New house, 210 m²'], ['Build cost', 'about £780,000']] },
-    { t: 'Tanner\u2019s Yard', l: 'A Victorian tannery shed turned into four homes behind the old arched doors; the chimney stays.', f: [['Place', 'Harwick'], ['Year', '2023'], ['Type', 'Conversion, four homes'], ['Build cost', 'about £1.3m']] },
-    { t: 'Orchard Studio', l: 'A one-room workshop for a ceramicist, set between old apple trees, with one big north window.', f: [['Place', 'Selby Cross'], ['Year', '2021'], ['Type', 'Garden studio, 38 m²'], ['Build cost', 'about £96,000']] },
-    { t: 'Harwick Reading Room', l: 'A small library extension whose sawtooth roof brings soft north light to every desk.', f: [['Place', 'Harwick'], ['Year', '2022'], ['Type', 'Public building, 310 m²'], ['Build cost', 'about £1.1m']] },
-    { t: 'Flat 4, Quay Terrace', l: 'A 1960s flat re-planned around one long oak wall that hides the kitchen, the stores and a desk.', f: [['Place', 'Harwick Quay'], ['Year', '2024'], ['Type', 'Interior, 86 m²'], ['Build cost', 'about £120,000']] },
-    { t: 'Ash Lane', l: 'A brick room on the back of a 1930s house, with a deep window seat and a parapet instead of a roof.', f: [['Place', 'Kettlesby'], ['Year', '2023'], ['Type', 'Extension, 44 m²'], ['Build cost', 'about £160,000']] },
-    { t: 'Coombe Cottages', l: 'Two small holiday cottages that step down a field, each with one room facing the valley.', f: [['Place', 'Coombe End'], ['Year', '2020'], ['Type', 'Two new cottages'], ['Build cost', 'about £540,000']] }
+    { t: 'Weir House', id: 'weir-house', l: 'A timber house beside the mill weir, closed to the lane and opened right up to the water.', f: [['Place', 'Lower Harwick'], ['Year', '2024'], ['Type', 'New house, 210 m²'], ['Build cost', 'about £780,000']] },
+    { t: 'Tanner\u2019s Yard', id: 'tanners-yard', l: 'A Victorian tannery shed turned into four homes behind the old arched doors; the chimney stays.', f: [['Place', 'Harwick'], ['Year', '2023'], ['Type', 'Conversion, four homes'], ['Build cost', 'about £1.3m']] },
+    { t: 'Orchard Studio', id: 'orchard-studio', l: 'A one-room workshop for a ceramicist, set between old apple trees, with one big north window.', f: [['Place', 'Selby Cross'], ['Year', '2021'], ['Type', 'Garden studio, 38 m²'], ['Build cost', 'about £96,000']] },
+    { t: 'Harwick Reading Room', id: 'reading-room', l: 'A small library extension whose sawtooth roof brings soft north light to every desk.', f: [['Place', 'Harwick'], ['Year', '2022'], ['Type', 'Public building, 310 m²'], ['Build cost', 'about £1.1m']] },
+    { t: 'Flat 4, Quay Terrace', id: 'quay-terrace', l: 'A 1960s flat re-planned around one long oak wall that hides the kitchen, the stores and a desk.', f: [['Place', 'Harwick Quay'], ['Year', '2024'], ['Type', 'Interior, 86 m²'], ['Build cost', 'about £120,000']] },
+    { t: 'Ash Lane', id: 'ash-lane', l: 'A brick room on the back of a 1930s house, with a deep window seat and a parapet instead of a roof.', f: [['Place', 'Kettlesby'], ['Year', '2023'], ['Type', 'Extension, 44 m²'], ['Build cost', 'about £160,000']] },
+    { t: 'Coombe Cottages', id: 'coombe-cottages', l: 'Two small holiday cottages that step down a field, each with one room facing the valley.', f: [['Place', 'Coombe End'], ['Year', '2020'], ['Type', 'Two new cottages'], ['Build cost', 'about £540,000']] }
   ];
   // the drawing order follows WORK; map each project to its drawing
   var DRAWFOR = [0, 1, 3, 2, 4, 5, 6];
@@ -121,6 +121,13 @@
   // the focus spans columns 4 to 9 of the grid so its caption lines up with the page. Changed from the library piece:
   // no wheel capture, no drag, no fixed full-screen stage, drawings instead of painted photos, gaps between plates,
   // an index list for scanning, and the focus moves only on a click, a tap or the arrow keys.
+  // ---------- PROJECTS PAGE: each case study shows its project's drawing on its plate ----------
+  [].forEach.call(document.querySelectorAll('[data-draw]'), function (el) {
+    var i = +el.getAttribute('data-draw');
+    el.innerHTML = '<svg viewBox="0 0 300 200" focusable="false" aria-hidden="true"><rect width="300" height="200" fill="' + TINT[i] + '"/>' + DRAW[DRAWFOR[i]]() + '</svg>';
+  });
+
+  if ($('row')) (function () {
   var row = $('row'), ladder = $('ladder'), info = document.querySelector('.focus-info'), indexEl = $('index');
   var capN = $('capN'), capT = $('capT'), capL = $('capL'), capF = $('capF'), prev = $('prev'), next = $('next');
   var n = WORK.length, cur = 3;
@@ -156,6 +163,7 @@
     var w = WORK[cur];
     capN.textContent = 'No. ' + (cur < 9 ? '0' : '') + (cur + 1) + ' of ' + (n < 10 ? '0' : '') + n;
     capT.textContent = w.t; capL.textContent = w.l;
+    var capA = $('capA'); if (capA) { capA.href = 'projects.html#' + w.id; capA.textContent = 'Read about ' + w.t; }
     capF.innerHTML = w.f.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
     idxBtns.forEach(function (b, k) { if (k === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     prev.disabled = cur === 0; next.disabled = cur === n - 1;
@@ -176,12 +184,14 @@
     plates.forEach(function (p) { p.style.transition = 'none'; }); layout();
     requestAnimationFrame(function () { plates.forEach(function (p) { p.style.transition = ''; }); });
   }, 80); });
+  })();
 
   // ---------- START A PROJECT: What happens next, altered ----------
   // Four stages run across the page above a drawing's scale bar counted in weeks; the lit stage's span is marked over
   // the bar. Every field of the note says which stage it feeds and lights it. Changed from the library piece: the
   // steps sit above the form instead of beside it, the duration bar became a scale bar, plain radio chips replace the
   // slider, no drawing-paper grid or title block, no springy tick.
+  if ($('note')) (function () {
   var stages = [].slice.call(document.querySelectorAll('.stage'));
   var fields = [].slice.call(document.querySelectorAll('.note .f'));
   var scale = document.querySelector('.scale');
@@ -210,33 +220,42 @@
     });
   });
   var form = $('note'), send = $('send'), status = $('status'), STATUS0 = status.textContent, HERE1 = stages[1].querySelector('.here').textContent;
+  var sentBox = $('sent'), sentList = $('sentList');
+  function picked(n) { var el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; }
+  function sentRow(k, v) { var w = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; w.appendChild(dt); w.appendChild(dd); sentList.appendChild(w); }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (sent) return;
     var name = form.elements.name.value.trim(), contact = form.elements.contact.value.trim();
-    if (!name || !contact) {
-      status.textContent = 'Please add your name and an email or phone number, so we can reply.';
-      (name ? form.elements.contact : form.elements.name).focus();
-      return;
-    }
+    var isMail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact), isPhone = contact.replace(/[^0-9]/g, '').length >= 10 && !/@/.test(contact);
+    if (!name) { status.textContent = 'Please add your name, so we know who to reply to.'; form.elements.name.focus(); return; }
+    if (!isMail && !isPhone) { status.textContent = contact ? 'That does not look like a full email address or phone number.' : 'Please add an email or phone number, so we can reply.'; form.elements.contact.focus(); return; }
     sent = true; stages[0].classList.add('done');
-    stages[1].querySelector('.here').textContent = 'We will call within two days.';
+    stages[1].querySelector('.here').textContent = 'We will reply within two working days.';
     active = -1; setActive(1);
     send.disabled = true; send.textContent = 'Note sent';
-    status.textContent = 'A sample: nothing was sent. In real life stage 01 would now be done. ';
-    var again = document.createElement('button'); again.type = 'button'; again.textContent = 'Start again';
-    again.addEventListener('click', function () {
-      sent = false; stages[0].classList.remove('done'); stages[1].querySelector('.here').textContent = HERE1;
-      send.disabled = false; send.textContent = 'Send the note'; status.textContent = STATUS0; active = -1; setActive(0); form.elements.name.focus();
-    });
-    status.appendChild(again);
+    status.textContent = '';
+    sentList.textContent = '';
+    sentRow('From', name); sentRow('Reply to', contact);
+    if (form.elements.site.value.trim()) sentRow('Site', form.elements.site.value.trim());
+    sentRow('Project', picked('kind')); sentRow('Budget', picked('budget')); sentRow('Start', picked('when'));
+    var idea = form.elements.msg.value.trim();
+    if (idea) sentRow('Your note', idea.length > 140 ? idea.slice(0, 137) + '...' : idea);
+    $('sentNext').textContent = (picked('kind') === 'Interior' ? 'Ines Abara' : 'Mara or Jonah') + ' will read it this week and ' + (isMail ? 'email' : 'ring') + ' you within two working days to arrange the first conversation, at ' + (form.elements.site.value.trim() || 'your site') + ' or in the studio.';
+    sentBox.hidden = false; sentBox.focus({ preventScroll: true });
   });
+  $('again').addEventListener('click', function () {
+    sent = false; stages[0].classList.remove('done'); stages[1].querySelector('.here').textContent = HERE1;
+    send.disabled = false; send.textContent = 'Send the note'; status.textContent = STATUS0; sentBox.hidden = true; form.reset(); active = -1; setActive(0); form.elements.name.focus();
+  });
+  })();
 
   // ---------- FOOTER: Press-kit mark, altered ----------
   // Right-click or long-press the mark (or use the button) for a plain paper menu: copy the mark as SVG, download
   // it, or copy the studio colours as CSS. Changed from the library piece: no painted scene, no enamel plate, no
   // toast or rowing animation; the result is said in a status line and the code is shown to select if copying is
   // blocked. Elsewhere the browser's own menu stays.
+  if ($('kit')) (function () {
   var mark = $('mark'), kitBtn = $('kitBtn'), kit = $('kit'), kitStatus = $('kitStatus'), opener = null, code = null;
   var MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="512" height="512">\n  <title>Kerne Hollis mark</title>\n  <rect width="28" height="28" fill="#f2f1ec"/>\n  <path d="M2 2h24v24H2z M14 2v9 M2 15h7" fill="none" stroke="#151515" stroke-width="1.6"/>\n  <path d="M9 15a5 5 0 0 1 5-4" fill="none" stroke="#151515" stroke-width=".9"/>\n</svg>';
   var CSS = ':root {\n  --kh-ink: #151515;\n  --kh-paper: #f2f1ec;\n  --kh-oxide: #9b3a22;\n  --kh-stone: #dedbd2;\n}';
@@ -296,4 +315,5 @@
       copy(text, function (ok) { kitStatus.textContent = ok ? what + ' copied. The code is below too.' : 'Copying is blocked here; select the code below instead.'; showCode(text); });
     });
   });
+  })();
 })();
