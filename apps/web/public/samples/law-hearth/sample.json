@@ -1,20 +1,21 @@
 {
-  "id": "law-entry-c",
+  "id": "law-hearth",
   "title": "Ashcombe & Rye, kind and plain-spoken solicitors for life's big moments",
   "industry": "Legal services (high-street law firm for private clients and small businesses)",
   "business": "A made-up 14-person law firm with a town-centre office in Kestlebury and a small one in the market town of Fernley: separation and children, homes, wills and probate, work problems for employees and small employers, and small-business contracts. Most clients come once, worried, at a turning point. Fixed fees and a free 30-minute first call.",
-  "visitor_goal": "Feel that someone kind will listen, find which of the five teams is for them in their own words, see in plain numbers what it costs, know who they would talk to, and book a free first call (or ring).",
+  "visitor_goal": "Feel that someone kind will listen, say in their own words what's happening and see what would happen next, see in plain numbers what it costs, know who they would talk to, and book a free first call (or ring).",
   "motion_level": "calm",
-  "why_this_level": "Visitors arrive worried: after a death, a separation, a dismissal, or before the biggest purchase of their life. The site should feel like a calm room, so nothing plays by itself and there is no 3D, no moving hero and no show. Motion is small and always an answer to something the visitor did: their own words are underlined as they type and a drawn vignette changes to match; the sentence on Our people re-counts with rolling numbers; one money question opens at a time; the steps beside the booking form light as each part is filled; the line drawings draw themselves stroke by stroke as they are scrolled to, and undraw going back; numbered steps fill as they pass the reading line; the side index marks the part being read; cards lift a little under a pointer. Reduced motion shows every end state at once.",
+  "why_this_level": "Visitors arrive worried: after a death, a separation, a dismissal, or before the biggest purchase of their life. The site should feel like a calm room, so nothing plays by itself and there is no 3D, no moving hero and no show. Motion is small and always an answer to something the visitor did: the line drawings draw themselves stroke by stroke as they are scrolled to, and undraw going back; the home note folds away when the visitor taps to send it and a calm 'what would happen next' card opens, its drawing drawing itself and its four stops arriving one after another; on the fees letter each opened line gets a heather rule that draws down beside it, the payment worker's figures flash softly when a fee is picked, and Bea's signature draws as it is scrolled to; the sentence on Our people re-counts with rolling numbers; the steps beside the booking form light as each part is filled; numbered steps fill as they pass the reading line; the side index marks the part being read; cards lift a little under a pointer. Reduced motion shows every end state at once.",
   "palette": [
-    "#f7f1e8",
-    "#efe5d6",
-    "#fcf9f4",
-    "#2b2420",
-    "#695c52",
+    "#eaefe6",
+    "#dce5d6",
+    "#f8faf5",
+    "#222821",
+    "#444f42",
     "#5d3b63",
     "#f1d3b9",
-    "#ebe1ea"
+    "#ebe1ea",
+    "#24302a"
   ],
   "type": "Fraunces (a soft, humane serif) for headings and all reading text, so pages read like a letter from a person, with one heather italic word per headline; Inter Tight only for labels, buttons, fields and small print. Scale 1.25 from 18px. One heather accent (#5d3b63); apricot and pale heather only inside the drawings.",
   "sections": [
@@ -23,23 +24,23 @@
       "purpose": "The firm, five pages and one wording of the main action always in reach, with the current page marked; on a phone the action sits in thumb reach.",
       "piece": null,
       "patterns": [],
-      "how": "A plain sticky bar on paper with our own arched-doorway mark; the current page is underlined in heather. Under 980px a Menu button opens a full-width list with the booking button at its foot; under 720px a fixed bar at the bottom holds Book a free call and Call us. A thin sample note sits above everything."
+      "how": "A plain sticky bar on sage paper with our own teacup mark (a cup on its saucer with two curls of steam, heather line over an apricot fill); the current page is underlined in heather. Under 980px a Menu button opens a full-width list with the booking button at its foot; under 720px a fixed bar at the bottom holds Book a free call and Call us. A thin sample note sits above everything."
     },
     {
       "name": "Home: opening",
       "purpose": "Reassurance first: say the visitor doesn't have to sort it out alone, how the free call works and how to book, in one screen.",
       "piece": null,
       "patterns": [],
-      "how": "Plain on purpose: a large serif headline ending in the italic word 'alone.', a lede that states the free call and the written fixed price, one button and the phone number. Beside it our own line drawing of a calm room (two armchairs facing each other over a teapot, an arched window, a lamp) inside a soft arch. Three promises under a hairline."
+      "how": "Plain on purpose: a large serif headline ending in the italic word 'alone.', a lede that states the free call and the written fixed price, one button and the phone number. Beside it our own line drawing of a calm room (two armchairs facing each other over a teapot, a tall sash window with its curtains tied back, a plant, a framed picture, a floor lamp) set on a soft pebble of deeper sage with a loose pencil ring around it. Three promises under a hairline."
     },
     {
-      "name": "Home: tell us what's happening",
-      "purpose": "Let a worried visitor describe their situation in their own words, or tap what others often say, and see which team they'd talk to, the usual first step and its price, and one thing worth knowing now.",
-      "piece": "window-match",
+      "name": "Home: leave Bea a short note",
+      "purpose": "Let a worried visitor say what's happening in a few lines of their own, then show them, step by step, what would follow: who would ring and when, what the call starts with, the fixed price, and one thing worth knowing now.",
+      "piece": null,
       "patterns": [
         "instant-answer"
       ],
-      "how": "Kept the idea of Window match: one big question, a wide text box, example chips that type themselves in on a tap, a keyword matcher in the page that underlines the visitor's own words and answers. Altered: the subject is a person's situation, not a window (separation, a death, a first home, a settlement agreement, an unpaid invoice, a will); the answer is a person and a next step, not a product (who you'd talk to, the usual first step with its fixed fee, one reassuring fact, a booking link that carries the area into the form); the drawn window became six small line vignettes in an arched card (a teapot, two coats on a peg, a front door, an envelope and rings, a lanyard and mug, a shopfront) that cross-fade to match; care badges, price tag and 'try another' were dropped; a note says nothing typed leaves the page and it is a signpost, not advice."
+      "how": "Our own idea for this firm, built around Bea who answers the phone. A note on lined paper with a heather margin rule reads 'Dear Bea,' and the visitor completes it: 'This is about' (a plain list of twelve situations plus 'not sure yet'), 'In my own words' on ruled lines, 'It needs sorting' (this week, next few weeks, no rush) and 'What I'd like most is' (someone to listen, where I stand, what it will cost), choices circled by hand. Nothing answers while they write. A tap on 'Fold it up' folds the note away and opens a calm card: the area's drawing draws itself, then a dashed path of four stops (Bea reads your note, quoting their words; who rings and how soon, asking first if a message is safe; what the call starts with, following what they want most; the fixed price) and one thing worth knowing now. 'Book this free call' carries the area into the booking form; 'Change my note' unfolds it. Keywords read their own words only when they chose 'not sure'; a blank note gets a message by the first line."
     },
     {
       "name": "Home: five kinds of big moment",
@@ -60,7 +61,7 @@
       "purpose": "Put trust right after the promise: one long quote and three numbers, three named people with a line in their own voice, and the two offices with hours and step-free access.",
       "piece": null,
       "patterns": [],
-      "how": "A large italic serif quote beside three serif figures (labelled sample figures); people as soft cards with initials in an apricot seal; each office as a line drawing of its building that draws itself as it is scrolled to, then its colour washes in."
+      "how": "A large italic serif quote beside three serif figures (labelled sample figures); people as soft cards with initials in an apricot seal; each office as a line drawing of its building (flat-topped glazed doors, no arches) that draws itself as it is scrolled to, then its colour washes in."
     },
     {
       "name": "What we help with: five chapters",
@@ -69,7 +70,7 @@
       "patterns": [
         "chapter-by-chapter"
       ],
-      "how": "Each chapter has a sticky arch on the left holding its drawing and the names of the team (linked to their profiles), and plain text on the right: two ruled lists, a fee strip in serif, a quiet note, and for family a safety note with the national helpline and the promise not to leave messages. Pills at the top jump to each chapter."
+      "how": "Each chapter has a sticky sage pebble on the left holding its drawing and the names of the team (linked to their profiles), and plain text on the right: two ruled lists, a fee strip in serif, a quiet note, and for family a safety note with the national helpline and the promise not to leave messages. Pills at the top jump to each chapter."
     },
     {
       "name": "Fees: the whole price list",
@@ -81,14 +82,13 @@
       "how": "Four promises under heather rules, then one table per area with a sticky side index that marks the table being read as you scroll (pills on phones). Each table links to what's included on What we help with."
     },
     {
-      "name": "Fees: the questions people ask about money",
-      "purpose": "Answer money worries in the order people have them, one at a time, ending at the booking button.",
-      "piece": "trail-questions",
+      "name": "Fees: the letter about money",
+      "purpose": "Answer the six money worries people have before they ring, plainly and in writing, and let them work out their own payments for a fixed fee.",
+      "piece": null,
       "patterns": [
-        "one-in-focus",
         "instant-answer"
       ],
-      "how": "Kept the idea of Trail questions: questions ordered by worry ('Can I afford this?' first), one open at a time, a dotted trail with waypoints down to the action. Altered: law-firm money questions instead of a dental visit; our paper, heather and Fraunces instead of the demo's white and apricot outline; the friendly tooth badge and the search box were dropped (six questions don't need search, and a mascot would undercut a law firm); the trail ends at 'Still unsure? Ask us.' and the booking button."
+      "how": "Our own idea: a letter on its own paper from the firm (teacup letterhead, 'A sample letter' tag, 'Dear you,'). Each worry is a line of the letter, with the question as a small heather note in the margin and a one-sentence answer in the letter's own voice; any number of lines can be open, each opening into a fuller paragraph with a heather rule that draws down beside it. Inside 'When do I pay?' a payment worker: pick a fixed fee and the letter shows our fee, VAT at 20%, the total, and the payments (thirds, once on completion for homes, or paid by your employer for a settlement agreement), with a note about disbursements. The letter is signed by Bea in a drawn signature and ends with a P.S. and the booking button."
     },
     {
       "name": "Our people: fourteen of us, in one sentence",
@@ -121,14 +121,14 @@
       "purpose": "The pages a regulated firm must have, in the same calm voice.",
       "piece": null,
       "patterns": [],
-      "how": "A side index that marks the part being read, plain serif text, the complaint steps as numbered circles that fill as they pass, the Legal Ombudsman and the regulator named. The 404 page shows one empty armchair by the arched window and five ways back."
+      "how": "A side index that marks the part being read, plain serif text, the complaint steps as numbered circles that fill as they pass, the Legal Ombudsman and the regulator named. The 404 page shows one empty armchair beside a tall curtained window on a sage pebble and five ways back."
     },
     {
       "name": "Every page: footer",
       "purpose": "Same contact details and hours everywhere, the regulator line, legal links and the design credits.",
       "piece": null,
       "patterns": [],
-      "how": "A warm dark-brown footer: the promise in italic serif, both offices with address, phone, email and hours, the pages, a regulator line marked as a sample, legal links, and one credit line per piece used."
+      "how": "A deep forest-green footer: the promise in italic serif, both offices with address, phone, email and hours, the pages, a regulator line marked as a sample, legal links, one credit line per library piece used (Counted sentence, What happens next) and a line saying the drawings, the mark, the note to Bea and the money letter are our own design."
     }
   ],
   "avoid": [
@@ -137,22 +137,22 @@
     "Anything that moves by itself: no auto-playing hero, carousel or ticker",
     "Legal jargon on the first screen; prices hidden behind 'contact us'",
     "Forms that ask for documents or case details before a first call",
-    "Leaving voicemails without asking if it is safe to"
+    "Leaving voicemails without asking if it is safe to",
+    "Arched windows and doorways as a frame or motif (kept clear of the library's Window match demo)",
+    "Live matching that answers while the visitor is still typing: the answer waits until they fold the note"
   ],
   "pieces_used": [
-    "window-match",
     "counted-sentence",
-    "trail-questions",
     "what-happens-next"
   ],
   "field": "law",
-  "variant": "Warm and personal: paper, line drawings, a serif that reads like a letter",
-  "choose_when": "A private-client or high-street firm whose clients come once, frightened, at a big moment (divorce, a death, a home, a dismissal) and should first feel kind people in a calm room: their own words as the way in, fees in plain numbers, a free first call. Pick law-firm for one quiet page, law-practice for a crisper firm with distinct client groups.",
+  "variant": "Warm and personal: drawn, reassuring, on soft sage",
+  "choose_when": "Pick law-hearth for a high-street firm whose clients come once, frightened, at a big moment and should first feel kind people in a calm room: sage paper, hand-drawn art, a note to the receptionist as the way in, fees as a plain letter. Pick law-firm for one quiet page, law-practice for a crisp two-sided firm, law-broadsheet for an editorial newspaper look with a plain-English rewrite on scroll.",
   "pages": [
     {
       "file": "index.html",
       "title": "Home",
-      "purpose": "Reassure, let the visitor say what's happening in their own words, show the five areas with fees, the free call, proof, people and offices, and book."
+      "purpose": "Reassure, let the visitor leave Bea a short note and see what would happen next, show the five areas with fees, the free call, proof, people and offices, and book."
     },
     {
       "file": "help.html",
@@ -162,7 +162,7 @@
     {
       "file": "fees.html",
       "title": "Fees",
-      "purpose": "Every fixed fee with and without VAT, estimates, hourly rates, promises about money and the money questions in order of worry."
+      "purpose": "Every fixed fee with and without VAT, estimates, hourly rates, promises about money, and a letter about money that works out your payments."
     },
     {
       "file": "people.html",

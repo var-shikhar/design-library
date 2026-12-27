@@ -30,7 +30,7 @@
   //    passes the reading line, and unmark it on the way back.
   // 3. Long pages with a side index (fees, privacy, terms, complaints) mark the part you are reading.
   (function () {
-    var arts = $$('svg.art').filter(function (svg) { return !svg.closest('.answer'); }).map(function (svg) {
+    var arts = $$('svg.art').filter(function (svg) { return !svg.closest('.next-card'); }).map(function (svg) {
       var lines = $$('.ln', svg).filter(function (el) { return !el.getAttribute('stroke-dasharray'); });
       lines.forEach(function (el) { el.setAttribute('pathLength', '1'); });
       var fills = $$('.wash,.tint', svg).map(function (el) { return { el: el, base: +(el.getAttribute('opacity') || 1) }; });
@@ -82,12 +82,13 @@
     update();
   })();
 
-  // ---- home: "Tell us what's happening" (our version of the Window match idea). The visitor writes in their own
-  // words or taps an example; a small matcher on this page (keywords only) underlines the words it understood,
-  // picks one area and answers with who they'd talk to, the usual first step and one thing worth knowing now.
-  var say = $('#say');
-  if (say) {
-    var mirror = $('#say-mirror'), heard = $('#heard span') || $('#heard'), chips = $$('.chip[data-say]');
+  // ---- home: a note to Bea (our own idea). The visitor completes a short note: the closest line from a plain list
+  // and, if they like, a few words of their own, how soon it needs sorting and what they want most. Nothing answers
+  // while they write; only when they fold the note up (a tap) does a calm card open with the path that would follow:
+  // today, the call (who rings and when), what we start with on the call, and the fixed price. A few keywords on this
+  // page read their own words when they chose "not sure". Nothing is sent anywhere.
+  var note = $('#bea-note');
+  if (note) {
     var A = function (s) { return new RegExp(s, 'gi'); };
     var Q = '[\u2019\']?';
     var LISTEN = [
@@ -109,23 +110,20 @@
       { area: 'business', w: 1, re: A('\\b(business|company|customer|client|contract|agreement|shop)\\b') },
     ];
     var ANS = {
-      start: { k: 'Wherever you start', h: 'A kind voice, then a plan', who: 'Bea, who answers our phone, finds the right person for you.', step: 'A free 30-minute call, by phone, video or in person.', know: 'You don\u2019t need to prepare anything. Just tell us what\u2019s happened.', more: 'See everything we help with', link: 'help.html' },
-      family: { k: 'It sounds like this is about', h: 'Separating, and what comes next', who: 'Clare, Priya or Sam in our family team.', step: 'A free call, then if you like a first meeting: \u00a3250 + VAT, with your options in writing.', know: 'You don\u2019t have to move out of the family home to start a divorce, and moving out doesn\u2019t mean giving up your share.', more: 'How we help with separation', link: 'help.html#family' },
-      familyKids: { k: 'It sounds like this is about', h: 'Separating, with children to think about', who: 'Priya, who looks after arrangements for children, or Clare.', step: 'A free call, then if you like a first meeting: \u00a3250 + VAT, with your options in writing.', know: 'Most families agree arrangements for the children without going to court. Mediators and courts all start from what\u2019s best for them.', more: 'How we help with separation', link: 'help.html#family' },
-      homes: { k: 'It sounds like this is about', h: 'Buying or selling a home', who: 'Lucy or Owen in Kestlebury, or Jordan in Fernley.', step: 'A written quote within a day. Buying a freehold home up to \u00a3350,000 is \u00a31,050 + VAT.', know: 'Searches, the Land Registry fee and Stamp Duty come on top of our fee. We list every one in your quote.', more: 'How we help with homes', link: 'help.html#homes' },
-      homesBuy: { k: 'It sounds like this is about', h: 'Buying your home', who: 'Lucy, who looks after most first-time buyers, or Jordan in Fernley.', step: 'A written quote within a day. Buying a freehold home up to \u00a3350,000 is \u00a31,050 + VAT.', know: 'Tell the estate agent our details and we\u2019ll order the searches on day one. Most purchases take 10 to 14 weeks.', more: 'How we help with homes', link: 'help.html#homes' },
-      homesSell: { k: 'It sounds like this is about', h: 'Selling your home', who: 'Lucy or Owen in Kestlebury, or Jordan in Fernley.', step: 'A written quote within a day. Selling a home is \u00a3895 + VAT, including paying off your mortgage.', know: 'Finding your deeds, guarantees and any building certificates early can save weeks later.', more: 'How we help with homes', link: 'help.html#homes' },
-      wills: { k: 'It sounds like this is about', h: 'Making a will', who: 'Gareth or Anita in our wills team.', step: 'Two meetings, one at home if you prefer. A single will is \u00a3220 + VAT.', know: 'Marriage cancels an existing will in England and Wales, and an unmarried partner may inherit nothing without one.', more: 'How we help with wills', link: 'help.html#wills' },
-      willsDeath: { k: 'We\u2019re sorry. It sounds like', h: 'Someone you love has died', who: 'Anita, who will visit you at home if that\u2019s easier, or Gareth.', step: 'A free call when you\u2019re ready. Applying for the grant of probate is \u00a31,200 + VAT.', know: 'Nothing about the estate needs doing in the first few weeks. Register the death and look after yourself first.', more: 'How we help after a death', link: 'help.html#wills' },
-      work: { k: 'It sounds like this is about', h: 'A problem at work', who: 'Martin or Elif in our work team.', step: 'A free call; then, if you need it, an hour\u2019s advice for \u00a3195 + VAT.', know: 'Many work claims must start within three months less one day. If that might be you, call us this week.', more: 'How we help with work problems', link: 'help.html#work' },
-      workSettle: { k: 'It sounds like this is about', h: 'A settlement agreement', who: 'Elif, who reviews most of our settlement agreements, or Martin.', step: 'One call to go through it clause by clause: \u00a3450 + VAT, usually paid by your employer.', know: 'Don\u2019t sign it, or resign, until you\u2019ve had advice. It isn\u2019t valid without it.', more: 'How we help with work problems', link: 'help.html#work' },
-      workBoss: { k: 'It sounds like this is about', h: 'Getting it right as an employer', who: 'Martin, who advises small employers, or Elif.', step: 'A free call. Contracts are \u00a3350 + VAT; our advice line is \u00a395 + VAT a month.', know: 'A fair process matters as much as the decision. Talk to us before a hard conversation, not after.', more: 'How we help employers', link: 'help.html#work' },
-      business: { k: 'It sounds like this is about', h: 'A contract for your business', who: 'Rosa, who looks after small businesses.', step: 'A free call. Reviewing a contract up to 20 pages is \u00a3350 + VAT; your terms are \u00a3750 + VAT.', know: 'Don\u2019t sign a contract you\u2019re unsure about. A quick call first is cheaper than a dispute later.', more: 'How we help businesses', link: 'help.html#business' },
-      businessDebt: { k: 'It sounds like this is about', h: 'Getting an unpaid invoice paid', who: 'Rosa, who looks after small businesses.', step: 'A letter before action for \u00a3180 + VAT is often all it takes.', know: 'Even without a signed contract, emails and invoices can show what was agreed. Keep them together.', more: 'How we help businesses', link: 'help.html#business' },
+      start: { c: 'Bea', k: 'Wherever you start', h: 'A kind voice, then a plan', who: 'Bea, who answers our phone, finds the right person for you.', step: 'A free 30-minute call, by phone, video or in person.', know: 'You don\u2019t need to prepare anything. Just tell us what\u2019s happened.', more: 'See everything we help with', link: 'help.html' },
+      family: { c: 'Clare', k: 'It sounds like this is about', h: 'Separating, and what comes next', who: 'Clare, Priya or Sam in our family team.', step: 'A free call, then if you like a first meeting: \u00a3250 + VAT, with your options in writing.', know: 'You don\u2019t have to move out of the family home to start a divorce, and moving out doesn\u2019t mean giving up your share.', more: 'How we help with separation', link: 'help.html#family' },
+      familyKids: { c: 'Priya', k: 'It sounds like this is about', h: 'Separating, with children to think about', who: 'Priya, who looks after arrangements for children, or Clare.', step: 'A free call, then if you like a first meeting: \u00a3250 + VAT, with your options in writing.', know: 'Most families agree arrangements for the children without going to court. Mediators and courts all start from what\u2019s best for them.', more: 'How we help with separation', link: 'help.html#family' },
+      homes: { c: 'Lucy', k: 'It sounds like this is about', h: 'Buying or selling a home', who: 'Lucy or Owen in Kestlebury, or Jordan in Fernley.', step: 'A written quote within a day. Buying a freehold home up to \u00a3350,000 is \u00a31,050 + VAT.', know: 'Searches, the Land Registry fee and Stamp Duty come on top of our fee. We list every one in your quote.', more: 'How we help with homes', link: 'help.html#homes' },
+      homesBuy: { c: 'Lucy', k: 'It sounds like this is about', h: 'Buying your home', who: 'Lucy, who looks after most first-time buyers, or Jordan in Fernley.', step: 'A written quote within a day. Buying a freehold home up to \u00a3350,000 is \u00a31,050 + VAT.', know: 'Tell the estate agent our details and we\u2019ll order the searches on day one. Most purchases take 10 to 14 weeks.', more: 'How we help with homes', link: 'help.html#homes' },
+      homesSell: { c: 'Lucy', k: 'It sounds like this is about', h: 'Selling your home', who: 'Lucy or Owen in Kestlebury, or Jordan in Fernley.', step: 'A written quote within a day. Selling a home is \u00a3895 + VAT, including paying off your mortgage.', know: 'Finding your deeds, guarantees and any building certificates early can save weeks later.', more: 'How we help with homes', link: 'help.html#homes' },
+      wills: { c: 'Gareth', k: 'It sounds like this is about', h: 'Making a will', who: 'Gareth or Anita in our wills team.', step: 'Two meetings, one at home if you prefer. A single will is \u00a3220 + VAT.', know: 'Marriage cancels an existing will in England and Wales, and an unmarried partner may inherit nothing without one.', more: 'How we help with wills', link: 'help.html#wills' },
+      willsDeath: { c: 'Anita', k: 'We\u2019re sorry. It sounds like', h: 'Someone you love has died', who: 'Anita, who will visit you at home if that\u2019s easier, or Gareth.', step: 'A free call when you\u2019re ready. Applying for the grant of probate is \u00a31,200 + VAT.', know: 'Nothing about the estate needs doing in the first few weeks. Register the death and look after yourself first.', more: 'How we help after a death', link: 'help.html#wills' },
+      work: { c: 'Martin', k: 'It sounds like this is about', h: 'A problem at work', who: 'Martin or Elif in our work team.', step: 'A free call; then, if you need it, an hour\u2019s advice for \u00a3195 + VAT.', know: 'Many work claims must start within three months less one day. If that might be you, call us this week.', more: 'How we help with work problems', link: 'help.html#work' },
+      workSettle: { c: 'Elif', k: 'It sounds like this is about', h: 'A settlement agreement', who: 'Elif, who reviews most of our settlement agreements, or Martin.', step: 'One call to go through it clause by clause: \u00a3450 + VAT, usually paid by your employer.', know: 'Don\u2019t sign it, or resign, until you\u2019ve had advice. It isn\u2019t valid without it.', more: 'How we help with work problems', link: 'help.html#work' },
+      workBoss: { c: 'Martin', k: 'It sounds like this is about', h: 'Getting it right as an employer', who: 'Martin, who advises small employers, or Elif.', step: 'A free call. Contracts are \u00a3350 + VAT; our advice line is \u00a395 + VAT a month.', know: 'A fair process matters as much as the decision. Talk to us before a hard conversation, not after.', more: 'How we help employers', link: 'help.html#work' },
+      business: { c: 'Rosa', k: 'It sounds like this is about', h: 'A contract for your business', who: 'Rosa, who looks after small businesses.', step: 'A free call. Reviewing a contract up to 20 pages is \u00a3350 + VAT; your terms are \u00a3750 + VAT.', know: 'Don\u2019t sign a contract you\u2019re unsure about. A quick call first is cheaper than a dispute later.', more: 'How we help businesses', link: 'help.html#business' },
+      businessDebt: { c: 'Rosa', k: 'It sounds like this is about', h: 'Getting an unpaid invoice paid', who: 'Rosa, who looks after small businesses.', step: 'A letter before action for \u00a3180 + VAT is often all it takes.', know: 'Even without a signed contract, emails and invoices can show what was agreed. Keep them together.', more: 'How we help businesses', link: 'help.html#business' },
     };
-    var vigs = $$('.answer [data-v]'), out = { k: $('#ans-kicker'), h: $('#ans-h'), who: $('#ans-who'), step: $('#ans-step'), know: $('#ans-know'), go: $('#ans-go'), more: $('#ans-more') };
-    var current = 'start';
-
     var analyse = function (text) {
       var hits = [], score = { family: 0, homes: 0, wills: 0, work: 0, business: 0 }, flags = {};
       LISTEN.forEach(function (l) {
@@ -147,54 +145,87 @@
       return { hits: kept, area: best, flags: flags };
     };
 
-    var show = function (r) {
-      // underline what we understood, in the visitor's own words
-      var t = say.value, html = '', i = 0;
-      r.hits.forEach(function (h) { html += esc(t.slice(i, h.s)) + '<mark>' + esc(t.slice(h.s, h.e)) + '</mark>'; i = h.e; });
-      mirror.innerHTML = html + esc(t.slice(i)) + '\n';
-      var words = [];
-      r.hits.forEach(function (h) { var w = h.w.toLowerCase(); if (words.indexOf(w) < 0 && words.length < 6) words.push(w); });
-      heard.innerHTML = words.length ? words.map(function (w) { return '<span class="tag">' + esc(w) + '</span>'; }).join(' ') : (t.trim() ? 'nothing we recognise yet; try a few more words, or book a call and tell us' : 'nothing yet');
+    var card = $('#next-card'), about = $('#n-about'), words = $('#n-words'), aboutErr = $('#n-about-err');
+    var F2 = function (id) { return document.getElementById(id); };
+    var pick = function (n) { var el = note.querySelector('[name="' + n + '"]:checked'); return el ? el.value : ''; };
+    var areaOf = function (key) { return key === 'start' ? '' : key.replace(/(Kids|Buy|Sell|Death|Settle|Boss|Debt)$/, ''); };
+    var refine = function (r) {
       var key = r.area, f = r.flags;
       if (key === 'family' && f.kid) key = 'familyKids';
       if (key === 'homes') key = f.sell && !f.buy ? 'homesSell' : f.buy ? 'homesBuy' : 'homes';
       if (key === 'wills' && f.death) key = 'willsDeath';
       if (key === 'work') key = f.settle ? 'workSettle' : f.boss ? 'workBoss' : 'work';
       if (key === 'business' && f.debt) key = 'businessDebt';
-      if (key === current) return;
-      current = key;
-      var a = ANS[key];
-      out.k.textContent = a.k; out.h.textContent = a.h; out.who.textContent = a.who; out.step.textContent = a.step; out.know.textContent = a.know;
-      out.go.href = r.area === 'start' ? 'contact.html#book' : 'contact.html?area=' + r.area + '#book';
-      out.go.textContent = r.area === 'start' ? 'Book a free call' : 'Book a free call about this';
-      out.more.innerHTML = '<a href="' + a.link + '">' + esc(a.more) + '</a>';
-      vigs.forEach(function (v) { v.classList.toggle('on', v.getAttribute('data-v') === r.area); });
+      return key;
     };
-
-    var timer;
-    var run = function () { show(analyse(say.value)); };
-    say.addEventListener('input', function () {
-      chips.forEach(function (c) { if (c.getAttribute('aria-pressed') === 'true' && c.getAttribute('data-say') !== say.value) c.setAttribute('aria-pressed', 'false'); });
-      clearTimeout(timer); timer = setTimeout(run, 90);
-    });
-    say.addEventListener('scroll', function () { mirror.scrollTop = say.scrollTop; });
-    var typing;
-    chips.forEach(function (c) {
-      c.addEventListener('click', function () {
-        var text = c.getAttribute('data-say');
-        chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); });
-        clearInterval(typing);
-        if (reduce) { say.value = text; run(); return; }
-        // the example writes itself in, quickly, as if typed; it only ever starts from this click
-        var n = 0; say.value = '';
-        typing = setInterval(function () {
-          n = Math.min(text.length, n + 2);
-          say.value = text.slice(0, n); run();
-          if (n >= text.length) clearInterval(typing);
-        }, 16);
+    var vigs = $$('#next-card [data-v]');
+    var vigLines = vigs.map(function (v) { var l = $$('.ln', v); l.forEach(function (el) { el.setAttribute('pathLength', '1'); }); return l; });
+    var drawVig = function (area) {
+      vigs.forEach(function (v, i) {
+        var on = v.getAttribute('data-v') === (area || 'start');
+        v.classList.toggle('on', on);
+        if (!on || reduce) return;
+        // the drawing draws itself once, as the answer to the fold
+        vigLines[i].forEach(function (el) { el.style.transition = 'none'; el.style.strokeDasharray = '1 2'; el.style.strokeDashoffset = '1'; });
+        void v.getBoundingClientRect();
+        vigLines[i].forEach(function (el, j) { el.style.transition = 'stroke-dashoffset .9s ease ' + (0.15 + j * 0.03) + 's'; el.style.strokeDashoffset = '0'; });
       });
+    };
+    var short = function (t) { t = t.replace(/\s+/g, ' ').trim(); return t.length > 140 ? t.slice(0, 137).replace(/\s+\S*$/, '') + '\u2026' : t; };
+    var fill = function () {
+      var chosen = about.value, own = words.value.trim(), key = chosen;
+      if (!chosen || chosen === 'unsure') key = own ? refine(analyse(own)) : 'start';
+      var a = ANS[key] || ANS.start, when = pick('when'), want = pick('want'), area = areaOf(key);
+      F2('nc-k').textContent = key === 'willsDeath' ? 'We\u2019re so sorry. What would happen next' : 'Your note, folded. What would happen next';
+      F2('nc-h').textContent = a.h;
+      F2('nc-1').innerHTML = own
+        ? 'You wrote: <q>' + esc(short(own)) + '</q> She passes your note to ' + esc(a.c === 'Bea' ? 'the right person' : a.c) + ', so you won\u2019t have to explain it twice.'
+        : (key === 'start' ? 'She finds the right person for you, so you won\u2019t have to explain it twice.' : 'She passes it to ' + esc(a.c) + ', so you won\u2019t have to explain it twice.');
+      F2('nc-when2').textContent = when === 'soon' ? 'Within a few hours' : when === 'plan' ? 'When it suits you' : 'Within a working day';
+      F2('nc-2h').textContent = (a.c === 'Bea' ? 'Bea' : a.c) + ' rings you';
+      F2('nc-2').textContent = a.who + ' The call comes from 01632 960 214, and we ask first whether it\u2019s safe to leave you a message.' +
+        (when === 'soon' ? ' If it can\u2019t wait, ring us now: a person answers from 9:00 to 17:30.' : when === 'plan' ? ' Pick any day in the next two weeks; nothing is urgent.' : '');
+      F2('nc-3h').textContent = want === 'cost' ? 'The price comes first' : want === 'stand' ? 'Where you stand, plainly' : 'Mostly, we listen';
+      F2('nc-3').textContent = want === 'cost' ? 'Before anything else, we tell you what it would cost and what that covers. No surprises later.'
+        : want === 'stand' ? 'We tell you plainly where you stand, what your options are and what usually happens next.'
+        : 'Tell it in your own order, for as long as you need within the 30 minutes. There\u2019s no form to get through.';
+      F2('nc-4').textContent = a.step + ' Nothing starts until you say yes.';
+      F2('nc-know').textContent = a.know;
+      var go = F2('nc-go');
+      go.href = area ? 'contact.html?area=' + area + '#book' : 'contact.html#book';
+      F2('nc-more').innerHTML = '<a href="' + a.link + '">' + esc(a.more) + '</a>';
+      drawVig(area);
+    };
+    var setErr = function (on) {
+      aboutErr.classList.toggle('show', on);
+      if (on) about.setAttribute('aria-invalid', 'true'); else about.removeAttribute('aria-invalid');
+    };
+    about.addEventListener('change', function () { if (about.value) setErr(false); });
+    words.addEventListener('input', function () { if (words.value.trim()) setErr(false); });
+    var openCard = function () {
+      fill();
+      note.hidden = true;
+      card.hidden = false;
+      if (!reduce) { card.classList.add('opening'); void card.offsetWidth; requestAnimationFrame(function () { card.classList.remove('opening'); }); }
+      $$('.nc-path li', card).forEach(function (li, i) { li.style.transitionDelay = reduce ? '' : (0.12 + i * 0.12) + 's'; });
+      F2('nc-h').focus({ preventScroll: true });
+      var top = card.getBoundingClientRect().top;
+      if (top < 80 || top > window.innerHeight * 0.6) card.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    };
+    note.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!about.value && !words.value.trim()) { setErr(true); about.focus(); return; }
+      setErr(false);
+      if (reduce) { openCard(); return; }
+      // the note folds away (answering the tap), then the card opens in its place
+      note.classList.add('folding');
+      setTimeout(function () { note.classList.remove('folding'); openCard(); }, 460);
     });
-    if (say.value) run();
+    F2('nc-back').addEventListener('click', function () {
+      card.hidden = true; note.hidden = false;
+      note.scrollIntoView({ block: 'nearest' });
+      about.focus();
+    });
   }
 
   // ---- people: the sentence is the filter (our version of the Counted sentence idea). Words pick a team, office
@@ -246,19 +277,34 @@
     apply(true);
   }
 
-  // ---- fees: questions in the order people worry (our version of the Trail questions idea). One open at a time;
-  // the open question's waypoint on the dotted trail fills in, and the trail ends at the booking button.
-  var qs = $$('.trail .q');
-  if (qs.length) {
-    var openQ = function (btn) {
-      qs.forEach(function (q) {
-        var on = q === btn && q.getAttribute('aria-expanded') !== 'true';
-        q.setAttribute('aria-expanded', String(on));
-        document.getElementById(q.getAttribute('aria-controls')).hidden = !on;
-        q.parentNode.classList.toggle('open', on);
-      });
+  // ---- fees: the letter about money (our own idea). The lines open as native details; inside "When do I pay?" the
+  // visitor picks a fixed fee and the letter works out VAT, the total and each payment, as an answer to that choice.
+  var payFee = $('#pay-fee');
+  if (payFee) {
+    var money = function (n) { return '\u00a3' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+    var payOut = { fee: $('#pay-fee-v'), vat: $('#pay-vat'), total: $('#pay-total'), parts: $('#pay-parts'), note: $('#pay-note') };
+    var tick = function (el) { if (reduce) return; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); };
+    var work = function (first) {
+      var v = payFee.value.split('|'), fee = +v[0], how = v[1], vat = Math.round(fee * 20) / 100, total = fee + vat;
+      payOut.fee.textContent = money(fee); payOut.vat.textContent = money(vat); payOut.total.textContent = money(total);
+      var parts;
+      if (how === 'once') {
+        parts = '<li><b>' + money(total) + '</b>once, on the day you complete, from the money we hold for you</li>';
+        payOut.note.textContent = 'Searches, the Land Registry fee and any Stamp Duty come on top, listed one by one in your quote and never marked up.';
+      } else if (how === 'employer') {
+        parts = '<li><b>' + money(total) + '</b>usually paid by your employer, straight to us, as part of the agreement</li>';
+        payOut.note.textContent = 'If your employer won\u2019t pay the whole fee, we tell you the difference before we start.';
+      } else {
+        var third = Math.floor(total / 3 * 100) / 100, last = Math.round((total - third * 2) * 100) / 100;
+        parts = '<li><b>' + money(third) + '</b>when you ask us to start</li><li><b>' + money(third) + '</b>halfway, at the point in your letter</li><li><b>' + money(last) + '</b>when the work is finished</li>';
+        payOut.note.textContent = 'Anything paid to someone else, like a court fee, is listed separately in your letter and never marked up.';
+      }
+      payOut.parts.innerHTML = parts;
+      payOut.parts.classList.toggle('one', how !== 'thirds');
+      if (!first) [payOut.fee, payOut.vat, payOut.total].forEach(tick);
     };
-    qs.forEach(function (q) { q.addEventListener('click', function () { openQ(q); }); });
+    payFee.addEventListener('change', function () { work(false); });
+    work(true);
   }
 
   // ---- contact: booking a free call (our version of the What happens next idea). The numbered steps beside the
