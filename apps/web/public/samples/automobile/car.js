@@ -26,7 +26,8 @@ window.TESSEL = (function () {
     h += '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#1b1c1f" stroke="#55585e" stroke-width="1.5"/>';
     return h;
   }
-  // The whole car in one paint. id: a unique prefix for the gradients. opts.shadow (default true).
+  // The whole car in one paint. id: a unique prefix for the gradients. opts.shadow (default true), opts.wheels
+  // (default true; false leaves them out so a caller can draw and turn them itself with wheel()).
   function svg(id, p, opts) {
     opts = opts || {};
     var h = '<defs>' +
@@ -55,7 +56,7 @@ window.TESSEL = (function () {
     h += '<path d="M60,214 C90,210 126,206 170,202" stroke="#ff5b1f" stroke-width="1.5" opacity=".7"/>';
     h += '<path d="M930,170 L963,180 L963,191 L928,181 Z" fill="#ff2d2a"/>';
     h += '<text x="500" y="241" font-family="Space Grotesk, monospace" font-size="11" font-weight="600" letter-spacing="3" fill="#fff" opacity=".45">TESSEL GT</text>';
-    h += wheel(210, 268, p, id) + wheel(790, 268, p, id);
+    if (opts.wheels !== false) h += wheel(210, 268, p, id) + wheel(790, 268, p, id);
     return h;
   }
   return { BODY: BODY, GLASS: GLASS, PAINTS: PAINTS, svg: svg, wheel: wheel };
