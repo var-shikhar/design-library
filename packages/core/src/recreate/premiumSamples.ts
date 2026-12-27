@@ -183,7 +183,9 @@ export function rankPremiumSamples(query: string, opts: { leaning?: PremiumMotio
   const asked = businessGroupsIn(query);
   const leaning = opts.leaning ?? premiumMotionLeaning(query) ?? (asked.length ? GROUP_LEVEL[asked[0]!] ?? null : null);
   return premiumSamples().map((s): RankedSample => {
-    const own = businessGroupsIn(`${s.industry} ${s.id.replace(/-/g, ' ')} ${s.title} ${s.business}`);
+    // The kind of business comes from the sample's field, industry, id and title, not its longer business text,
+    // where passing words (insurers, public health) would give it kinds it is not.
+    const own = businessGroupsIn(`${s.field ?? ''} ${s.industry} ${s.id.replace(/-/g, ' ')} ${s.title}`);
     const words = sampleMatchScore(s, query);
     const same = asked.filter((g) => own.includes(g));
     const kin = asked.flatMap((g) => (BUSINESS_NEIGHBOURS[g] ?? []).map((n, i) => ({ g, n, i }))).filter((x) => own.includes(x.n));
