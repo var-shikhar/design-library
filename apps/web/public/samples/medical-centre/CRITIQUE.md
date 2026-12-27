@@ -15,3 +15,21 @@ First build checked at 1440x900 and 390x844 on all six pages, judged as a demand
 11. **Kept on purpose.** Floor colours appear only as badges, edges and the line, never as text or backgrounds; Space Grotesk on every heading reads as signage rather than a brand flourish; no photographs (the building is the picture).
 12. **Still generic / known limits.** Radio cards and day chips are familiar controls, kept because patients should not learn new ones. Street and plan labels on phones are about 9-11px on screen even after enlarging; the lists beside them carry the same facts in full size. The strip's "Open today" hours follow the visitor's clock, so the thumbnail shows Sunday's hours.
 13. **Contrast.** Ink on paper 14.1:1, muted 6.4:1, teal 6.0:1, white on teal 6.7:1, ink on the three floor colours 6.8-8.5:1; the inactive step numbers are decorative (aria-hidden).
+
+## Completeness check (Dec 27)
+
+Audited against what a real multi-specialty centre needs on its site, then fixed.
+
+**Missing before:**
+- No contact page: one phone number, no email link, no way to send a question that is not a booking, nothing on repeat prescriptions, results, registering, records or complaints, and no "about the centre". The FAQ mentioned a patient account that was never explained.
+- No privacy and cookies page, no terms or cancellation page (the rules sat only at the foot of the prices page), no 404 page.
+- Booking: "when" was only ASAP / tomorrow / this week; no real day or time. The only check was name and mobile, and sending just changed one line of text: no reference, no summary, no next steps.
+- Head: no favicon and no Open Graph tags. Footer: no policy links, email not a link. The desktop nav wrapped onto two lines between 1000 and 1150 px once a page was added.
+
+**Added:**
+- `contact.html`: phone lines per floor with floor badges, a mailto link, address and hours, an enquiry form (topic, name, email or phone, message, privacy tick) with plain checks beside each field and a confirmation that says what happens next for that topic; six patient-service blocks (register, repeat prescriptions, results, patient account, records, feedback and complaints) that open the form with the topic chosen; About the centre; social buttons that point to a "sample: no real accounts" note. Added to the main nav and footer.
+- `privacy.html` and `terms.html`: plain sample text with a sticky "On this page" index, a retention table, a cancellation section the booking form links to, and a booking button at the end. `404.html` in the wayfinding style (a corridor sign and a crossed-out door G.404) with links back; it uses root paths so it works from any address.
+- Booking: the first free appointment or one of the next eight open days (Sundays skipped), then that day's times with booked ones struck through and too-soon times blocked; the summary shows the day and time. Checks for name, mobile, date of birth format, email format and a tick for the cancellation rules and privacy notice, with messages beside each field (cleared while typing, so nothing jumps under the pointer). On success the form gives way to a confirmation: reference, clinic, person, day and time, fee, number to text, three next steps, "This is a sample site, nothing was sent", and "Make another request".
+- Every page: favicon (inline SVG), Open Graph title and description, a five-column footer (contact with mailto, hours, all pages, policies, urgent help), the current page marked in the nav (or the footer for the policy pages), menu breakpoint moved to 1150 px.
+
+**Checked:** 10 pages (9 listed plus 404) at 1440 and 390, 364 internal links, 0 dead, no `href="#"`, no sideways scroll, no console errors, no requests outside the site; booking and contact forms run from empty (errors shown) to confirmation and back.

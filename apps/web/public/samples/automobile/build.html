@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build and price &middot; Orrin Tessel GT (sample site)</title>
+<meta name="description" content="Build and price a Tessel GT, the made-up electric grand tourer in a sample site: version, paint, wheels, cabin and options, with a running total.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Build and price &middot; Orrin Tessel GT (sample site)">
+<meta property="og:description" content="Build and price a Tessel GT, the made-up electric grand tourer in a sample site: version, paint, wheels, cabin and options, with a running total.">
+<meta name="theme-color" content="#0c0d0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0d0f'/%3E%3Cpath d='M4 22 L12 10 H28 L20 22 Z' fill='none' stroke='%23ecebe6' stroke-width='2'/%3E%3Cpath d='M11 22 L19 10' stroke='%23ff5b1f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="sub">
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Orrin and the Tessel GT are made up, shown in a design library. Prices and figures are invented.</p>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="logo" href="index.html" aria-label="Orrin, home">
+      <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg>
+      <span>ORRIN</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">The car</a><a href="build.html" aria-current="page">Build and price</a><a href="charging.html">Range and charging</a><a href="ownership.html">Ownership</a><a href="studios.html">Studios</a>
+      <a class="nav-cta" href="test-drive.html">Book a test drive</a>
+    </nav>
+    <a class="btn btn-acc bar-cta" href="test-drive.html">Book a test drive</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="phead">
+    <div class="wrap phead-in">
+      <div>
+        <p class="eyebrow">Build and price</p>
+        <h1>Your Tessel, <em>priced as you go.</em></h1>
+        <p class="lede">Choose a version, a paint, wheels, a cabin and options. The price updates with every choice and includes VAT and delivery.</p>
+        
+      </div>
+      
+    </div>
+  </section>
+
+  <section class="builder" aria-label="Build your Tessel GT">
+    <div class="wrap build-in">
+      <div class="build-stage">
+        <div class="build-car"><svg id="bCar" viewBox="0 0 1000 340" role="img" aria-label="The Tessel GT in the chosen paint"></svg></div>
+        <p class="mono build-cap" id="bCap" aria-live="polite">Tessel GT &middot; Ember orange</p>
+        <div class="bsteps">
+          <fieldset class="opt"><legend><span>01</span>Version</legend><div class="opts" id="oTrim" role="radiogroup" aria-label="Version"></div></fieldset>
+          <fieldset class="opt"><legend><span>02</span>Paint</legend><div class="opts paints" id="oPaint" role="radiogroup" aria-label="Paint"></div></fieldset>
+          <fieldset class="opt"><legend><span>03</span>Wheels</legend><div class="opts" id="oWheel" role="radiogroup" aria-label="Wheels"></div></fieldset>
+          <fieldset class="opt"><legend><span>04</span>Cabin</legend><div class="opts" id="oCabin" role="radiogroup" aria-label="Cabin"></div></fieldset>
+          <fieldset class="opt"><legend><span>05</span>Options</legend><div class="opts" id="oPacks"></div></fieldset>
+        </div>
+      </div>
+      <aside class="summary" aria-labelledby="bs-h">
+        <h2 id="bs-h">Your build</h2>
+        <dl id="bLines"></dl>
+        <div class="total"><span class="mono">Total price</span><b id="bTotal">&mdash;</b></div>
+        <p class="small">Includes VAT, delivery to your home and the first year&rsquo;s road tax. Estimated delivery: <b id="bEta">spring 2027</b>.</p>
+        <p class="small">Build code <b class="code-b" id="bCode">&mdash;</b> <span class="muted">(quote it at a studio to see this car)</span></p>
+        <div class="sum-actions">
+          <a class="btn btn-acc" id="bDrive" href="test-drive.html">Test drive this spec</a>
+          <button class="btn btn-line" type="button" id="bReserveOpen" aria-expanded="false" aria-controls="bReserve">Reserve for &pound;1,000</button>
+        </div>
+        <div class="reserve" id="bReserve" hidden>
+          <p class="small">A reservation holds a build slot. The &pound;1,000 is refundable until you sign an order. <a class="link" href="terms.html#reserve">Reservation terms</a></p>
+          <div class="field" id="frName"><label for="rName">Full name</label><input id="rName" autocomplete="name"><span class="err" aria-live="polite"></span></div>
+          <div class="field" id="frEmail"><label for="rEmail">Email</label><input id="rEmail" type="email" autocomplete="email"><span class="err" aria-live="polite"></span></div>
+          <div class="field"><label for="rStudio">Delivering studio</label><select id="rStudio"><option>Thames Wharf, London</option><option>Mill Yard, Manchester</option><option>Harbourside, Bristol</option></select></div>
+          <button class="btn btn-acc" type="button" id="bReserveGo">Continue to secure payment</button>
+        </div>
+        <div class="done" id="bDone" role="status" tabindex="-1"><h3>Reservation ready (sample)</h3><p id="bDoneText"></p></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="fin-h">
+    <div class="wrap two-col">
+      <div><p class="eyebrow">Paying for it</p><h2 id="fin-h" class="sec-h">Buy, finance <em>or lease.</em></h2></div>
+      <div class="plain">
+        <p>Pay in full on delivery, spread the cost over two to five years, or lease through a business. A product specialist will set out every option in writing, with the total cost, before you decide.</p>
+        <ul class="ticks"><li>Trade in your current car: we&rsquo;ll value it at the test drive.</li><li>Company car drivers: the Tessel GT sits in the lowest benefit-in-kind band.</li><li>No haggling: the price you build here is the price at every studio.</li></ul>
+        <p><a class="link" href="studios.html#contact">Ask about finance or leasing</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-cols">
+    <div>
+      <p class="logo"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg><span>ORRIN</span></p>
+      <p class="small">The Tessel GT, an electric four-seat grand tourer, sold and serviced through three Orrin studios.</p>
+      <p><a class="btn btn-acc" href="test-drive.html">Book a test drive</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Talk to us</h2>
+      <p class="small"><a href="tel:+441632960512">01632 960 512</a><br><a href="mailto:hello@orrin.example">hello@orrin.example</a><br>Every day 9:00&ndash;19:00</p>
+      <p class="small">Roadside help, any hour:<br><a href="tel:+441632960599">01632 960 599</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Studios</h2>
+      <p class="small">Thames Wharf, London<br>Mill Yard, Manchester<br>Harbourside, Bristol</p>
+      <p class="small"><a href="studios.html">Addresses and hours</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Pages</h2>
+      <ul class="foot-links"><li><a href="index.html">The car</a></li><li><a href="build.html" aria-current="page">Build and price</a></li><li><a href="charging.html">Range and charging</a></li><li><a href="ownership.html">Ownership</a></li><li><a href="studios.html">Studios</a></li><li><a href="test-drive.html">Book a test drive</a></li></ul>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <a href="privacy.html">Privacy and cookies</a><a href="terms.html">Test drive and order terms</a>
+    <span class="foot-social">Follow us: <a href="#social-note">Instagram</a> <a href="#social-note">YouTube</a></span>
+  </div>
+  <div class="wrap foot-in">
+    <div>
+      <p class="small" id="social-note">Sample site. Orrin and the Tessel GT are made up for a design reference library: the car, figures, prices, studios, phone numbers and people are invented, and Orrin has no real Instagram or YouTube account (those links lead here). The drawings are our own code. Forms on this site send nothing.</p>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Bold on purpose: four library pieces carry the product, plain sections carry the facts.</p>
+      <ul>
+        <li>Opening: idea adapted from the <a href="/demos/clip-path-reveal.html">Clip-path reveal</a> (a line that opens the view), itself from an idea shown in a <a href="https://www.instagram.com/reel/DgS-GIaSB0z/" rel="noopener noreferrer">reel by charles.unemployed</a> (no site named)</li>
+        <li><a href="/demos/finish-roll.html">Finish roll</a> for "Configure", from an idea seen on <a href="https://www.duten.com/en/" rel="noopener noreferrer">Duten</a></li>
+        <li><a href="/demos/exploded-view.html">Exploded view</a> for "Engineering", from an idea seen on <a href="https://www.standardequipment.ca/" rel="noopener noreferrer">Standard Equipment</a></li>
+        <li><a href="/demos/focus-ladder.html">Focus ladder</a> for "Gallery", from an idea seen on <a href="https://www.snohetta.com/" rel="noopener noreferrer">Snøhetta</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="car.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

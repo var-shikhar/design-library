@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gift vouchers · Oriel, hair and colour (sample site)</title>
+<meta name="description" content="Gift vouchers for any service at Oriel, a made-up salon in a sample site: choose an amount or a service, write a note and pick how it arrives.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gift vouchers · Oriel (sample site)">
+<meta property="og:description" content="Gift vouchers for any service at Oriel, a made-up salon in a sample site: choose an amount or a service, write a note and pick how it arrives.">
+<meta name="theme-color" content="#f4ece4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a2c4b'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13Z M16 27V10 M9 20h14' fill='none' stroke='%23f4ece4' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="sample-bar">Sample site · Oriel is a made-up hair salon, built to show which library designs suit a salon.</p>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 26 32" aria-hidden="true"><path d="M2 31V13a11 11 0 0 1 22 0v18Z"/><path d="M13 31V9M2 21h22"/></svg><span>Oriel<small>Hair and colour</small></span></a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="services.html">Services and prices</a><a href="stylists.html">Stylists</a><a href="colour.html">Colour book</a><a href="visit.html">Visit</a></nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <a class="btn btn-solid" href="book.html"><span class="wide-only">Book an appointment</span><span class="narrow-only">Book</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head compact">
+    <div class="wrap head-grid">
+      <div>
+        <span class="label">Gift vouchers</span>
+        <h1>Give someone an <em>unhurried</em> afternoon.</h1>
+        <p class="lede">Choose an amount or a service, write a note, and we&rsquo;ll send the voucher by email on the day you pick, or post a printed card.</p>
+      </div>
+      <aside><p class="label">Any service &middot; any stylist &middot; twelve months</p></aside>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0" aria-label="Choose a gift voucher">
+    <div class="wrap booking">
+      <div class="steps">
+        <div class="step">
+          <fieldset><legend><span>01</span>What&rsquo;s it for?</legend>
+            <p class="hint">An amount to spend on anything, or one service with a senior stylist.</p>
+            <div class="choices" id="vKind" role="radiogroup" aria-label="Voucher amount or service"></div>
+            <div class="field vcustom" id="fCustom" hidden><label for="vAmount">Your amount <small>(&pound;20 to &pound;300)</small></label><input id="vAmount" inputmode="numeric" autocomplete="off"><span class="err" aria-live="polite"></span></div>
+          </fieldset>
+        </div>
+        <div class="step">
+          <fieldset><legend><span>02</span>Which card?</legend>
+            <div class="choices" id="vCard" role="radiogroup" aria-label="Card colour"></div>
+          </fieldset>
+        </div>
+        <div class="step">
+          <fieldset><legend><span>03</span>Who&rsquo;s it for?</legend>
+            <div class="field" id="fTo"><label for="vTo">Their name</label><input id="vTo" autocomplete="off"><span class="err" aria-live="polite"></span></div>
+            <div class="field" id="fMsg"><label for="vMsg">A note on the card <small>(optional, <span id="vLeft">140</span> characters left)</small></label><textarea id="vMsg" maxlength="140" placeholder="Happy birthday. Something just for you."></textarea></div>
+          </fieldset>
+        </div>
+        <div class="step">
+          <fieldset><legend><span>04</span>How should it arrive?</legend>
+            <div class="choices" id="vSend" role="radiogroup" aria-label="Delivery"></div>
+            <div class="field" id="fWhen"><label for="vWhen">Send it on</label><select id="vWhen"></select></div>
+            <div class="field" id="fToEmail"><label for="vToEmail">Their email</label><input id="vToEmail" type="email" autocomplete="off"><span class="err" aria-live="polite"></span></div>
+            <div class="field" id="fAddr" hidden><label for="vAddr">Postal address for the card</label><textarea id="vAddr" autocomplete="street-address"></textarea><span class="err" aria-live="polite"></span></div>
+          </fieldset>
+        </div>
+        <div class="step">
+          <fieldset><legend><span>05</span>Your details</legend>
+            <div class="two">
+              <div class="field" id="fFrom"><label for="vFrom">Your name</label><input id="vFrom" autocomplete="name"><span class="err" aria-live="polite"></span></div>
+              <div class="field" id="fEmail"><label for="vEmail">Your email <small>(for the receipt)</small></label><input id="vEmail" type="email" autocomplete="email"><span class="err" aria-live="polite"></span></div>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+      <aside class="summary" aria-labelledby="vsum-h">
+        <h2 id="vsum-h">Your voucher</h2>
+        <div class="vcard" id="vPreview" data-card="oat" aria-hidden="true">
+          <svg viewBox="0 0 26 32"><path d="M2 31V13a11 11 0 0 1 22 0v18Z"/><path d="M13 31V9M2 21h22"/></svg>
+          <span class="vc-brand">Oriel</span>
+          <b class="vc-val" id="pVal">&pound;50</b>
+          <span class="vc-for" id="pFor">For someone lovely</span>
+          <span class="vc-msg" id="pMsg"></span>
+        </div>
+        <dl>
+          <dt>Voucher</dt><dd id="sKind">&mdash;</dd>
+          <dt>For</dt><dd id="sTo">&mdash;</dd>
+          <dt>Arrives</dt><dd id="sSend">&mdash;</dd>
+        </dl>
+        <div class="total"><span class="label">To pay</span><b id="sTotal">&mdash;</b></div>
+        <button class="btn btn-solid" type="button" id="vGo">Continue to payment</button>
+        <p class="small" id="vNote">Valid for twelve months. See the <a class="link" href="terms.html#vouchers">voucher terms</a>.</p>
+        <div class="done" id="vDone" role="status" tabindex="-1">
+          <h3>Voucher ready to pay for (sample)</h3>
+          <p id="vDoneText"></p>
+          <p><button class="link linkbtn" type="button" id="vAgain">Start another voucher</button></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec band" aria-labelledby="vq-h">
+    <div class="wrap faq">
+      <div class="sec-head" style="grid-column:1/-1;margin-bottom:0"><span class="label">Vouchers, plainly</span><h2 id="vq-h">What people ask before they buy one.</h2></div>
+      <div class="faq-list">
+        <details><summary>How do they book?</summary><p>Online, by phone or at the desk, with the voucher number in the notes. If the service costs more than the voucher, they pay the rest on the day; if it costs less, the balance stays on the voucher.</p></details>
+        <details><summary>Can they choose the stylist?</summary><p>Yes, any stylist at any level. A service voucher is priced at senior level; if they choose a director, the difference is paid on the day.</p></details>
+        <details><summary>What if they want colour?</summary><p>They&rsquo;ll need a free patch test 48 hours before, as everyone does. We&rsquo;ll book both together.</p></details>
+        <details><summary>How long does a voucher last?</summary><p>Twelve months from the day it&rsquo;s bought. The date is printed on the card and in the email.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="closer" aria-labelledby="closer-h">
+    <div class="wrap closer-in">
+      <h2 id="closer-h">Or treat yourself. <em>Choose a time.</em></h2>
+      <div class="actions"><a class="btn btn-solid" href="book.html">Book an appointment</a><a class="link" href="book.html?s=consult">Or a free colour consultation</a></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><svg viewBox="0 0 26 32" aria-hidden="true"><path d="M2 31V13a11 11 0 0 1 22 0v18Z"/><path d="M13 31V9M2 21h22"/></svg><span>Oriel<small>Hair and colour</small></span></a>
+      <p>A hair and colour salon of seven stylists in Bellfounder&rsquo;s Yard, off Market Street in Stannard.</p>
+      <p><a class="foot-cta" href="book.html">Book an appointment</a></p>
+    </div>
+    <div class="foot-col"><h2>Find us</h2><p>Bellfounder&rsquo;s Yard<br>22 Market Street<br>Stannard</p><p><a href="visit.html">Getting here</a></p></div>
+    <div class="foot-col"><h2>Hours</h2><p>Tue, Wed, Fri 9&ndash;6<br>Thu 10&ndash;8<br>Sat 8.30&ndash;4<br>Sun, Mon closed</p></div>
+    <div class="foot-col"><h2>Contact</h2><p><a href="tel:+441632960418">01632 960 418</a><br><a href="mailto:hello@oriel.example">hello@oriel.example</a></p><p><a href="visit.html#message">Send us a message</a></p></div>
+    <div class="foot-col"><h2>Pages</h2><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services and prices</a></li><li><a href="stylists.html">Stylists</a></li><li><a href="colour.html">Colour book</a></li><li><a href="visit.html">Visit</a></li><li><a href="book.html">Book</a></li><li><a href="vouchers.html" aria-current="page">Gift vouchers</a></li></ul></div>
+    <div class="foot-legal"><a href="privacy.html">Privacy and cookies</a><a href="terms.html">Booking and cancellation terms</a><span class="foot-social">Follow us: <a href="#social-note">Instagram</a> <a href="#social-note">Facebook</a></span></div>
+    <div class="credits"><h2>Design credits</h2><ul><li><a href="/demos/leader-menu.html">Leader menu</a> for the price list on Services and prices. Idea: <a href="https://www.lepetitbleucafe.com/" rel="noopener noreferrer">Le Petit Bleu</a>. Our own code and art, Design Library.</li><li><a href="/demos/colour-memory.html">Colour memory</a> for the colour book. Idea: <a href="https://afterglow.place/site/" rel="noopener noreferrer">Afterglow</a>. Our own code and art, Design Library.</li><li><a href="/demos/distance-card.html">Distance card</a> for getting here on Visit. Idea: <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li></ul></div>
+    <p class="sample-note" id="social-note">Sample site. Oriel is a made-up salon in a design reference library: the names, prices, people, reviews and address are invented, and it has no real Instagram or Facebook account (those links lead here). The pictures are our own drawings.</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+<script src="forms.js"></script>
+</body>
+</html>

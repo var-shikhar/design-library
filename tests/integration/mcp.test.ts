@@ -166,10 +166,20 @@ test('search_premium gives the design skill, ranks the real samples by industry 
   const skill: any = await client.callTool({ name: 'search_premium', arguments: { design_skill: true } });
   assert.ok(!skill.isError, skill.content[0].text);
   const md = skill.content[0].text as string;
-  for (const want of ['# Design like a designer', '## 1. ', '## 6. Alter each reference', '## 8. Critique before you finish', 'https://adl.test/api/v1/premium/section-guide']) assert.ok(md.includes(want), want);
+  for (const want of ['# Design like a designer', '## 1. ', '## 6. Alter each reference', '## 8. Make it complete', '## 9. Critique before you finish', 'https://adl.test/api/v1/premium/section-guide', 'https://adl.test/api/v1/premium/site-checklist']) assert.ok(md.includes(want), want);
+  // The site checklist: all fields, or one field with industry.
+  const all: any = await client.callTool({ name: 'search_premium', arguments: { site_checklist: true } });
+  assert.ok(!all.isError, all.content[0].text);
+  assert.match(all.content[0].text, /^# What a complete site needs/);
+  assert.ok(all.content[0].text.includes('## By field') && all.content[0].text.includes('(`shop`)'));
+  const salon: any = await client.callTool({ name: 'search_premium', arguments: { site_checklist: true, industry: 'hair salon' } });
+  const st = salon.content[0].text as string;
+  assert.ok(st.includes('### Hair and beauty salon (`salon`)') && !st.includes('## By field') && st.includes('href="#"'), st.slice(0, 300));
   const { tools } = await client.listTools();
   const sp = tools.find((t) => t.name === 'search_premium')!;
   assert.ok('design_skill' in (sp.inputSchema.properties ?? {}));
+  assert.ok('site_checklist' in (sp.inputSchema.properties ?? {}));
+  assert.match(client.getInstructions() ?? '', /site_checklist/);
   assert.match(sp.description ?? '', /design skill first/);
   assert.match(client.getInstructions() ?? '', /design_skill/);
 

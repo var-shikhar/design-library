@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What&rsquo;s on &middot; The Lamplighter (sample site)</title>
+<meta name="description" content="This week and next at The Lamplighter, a made-up pub in a sample site: live music, the Tuesday quiz, open mic, folk sessions and Sunday roasts.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What&rsquo;s on &middot; The Lamplighter (sample site)">
+<meta property="og:description" content="This week and next at The Lamplighter, a made-up pub in a sample site: live music, the Tuesday quiz, open mic, folk sessions and Sunday roasts.">
+<meta name="theme-color" content="#120d0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120d0b'/%3E%3Cpath d='M16 4v3M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11zM12 28h8' fill='none' stroke='%23ffb547' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="sample-bar">Sample site &middot; The Lamplighter is a made-up pub, built to show which library designs suit a pub.</p>
+<header class="hdr">
+  <a class="logo" href="index.html">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4"/><path d="M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11z"/><path d="M12 28h8"/><path d="M14 16l2 3 2-3"/></svg>
+    <span>The Lamplighter</span>
+  </a>
+  <nav id="nav" aria-label="Main"><a href="whats-on.html" aria-current="page">What&rsquo;s on</a><a href="menu.html">Food &amp; drink</a><a href="hire.html">Private hire</a><a href="visit.html">Find us</a></nav>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="btn btn-glow" href="book.html"><span class="lg">Book a table</span><span class="sm" aria-hidden="true">Book</span></a>
+</header>
+
+<main id="main">
+  <section class="phead">
+    <div class="wrap">
+      <p class="eyebrow">What&rsquo;s on</p>
+      <h1>Two weeks <em>of nights out.</em></h1>
+      <p class="lede">Live music Friday and Saturday, the quiz on Tuesday, open mic on Thursday and a roast with records on Sunday. Most nights are free; tables go fast on gig nights.</p>
+      <div class="actions"><a class="btn btn-glow" href="book.html">Book a table</a><a class="btn btn-line" href="#play">Want to play here?</a></div>
+    </div>
+  </section>
+
+  <section class="listings" aria-label="Listings">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Show"><button class="chip" type="button" data-f="all" aria-pressed="true">Everything</button><button class="chip" type="button" data-f="live" aria-pressed="false">Live music</button><button class="chip" type="button" data-f="quiz" aria-pressed="false">Quiz</button><button class="chip" type="button" data-f="mic" aria-pressed="false">Open mic</button><button class="chip" type="button" data-f="session" aria-pressed="false">Sessions</button><button class="chip" type="button" data-f="food" aria-pressed="false">Food nights</button></div>
+      <p class="filter-out" id="filterOut" aria-live="polite">Showing all 14 nights.</p>
+      <section class="wk" id="wk-this" aria-labelledby="wk-this-h"><h2 class="wk-h" id="wk-this-h">This week</h2><ol class="evs"><li class="ev" data-type="food"><span class="ev-day">MON<small>18:00</small></span><div class="ev-body"><span class="ev-tag tag-food">Food nights</span><h3>Pie &amp; board games</h3><p>Pick a game off the shelf, we bring the pie. The shelf has 60 games and a very old Scrabble.</p></div><span class="ev-entry">Free</span><a class="btn btn-line small" href="book.html?night=mon&amp;wk=0">Book a table<span class="sr"> for Pie and board games</span></a></li><li class="ev" data-type="quiz"><span class="ev-day">TUE<small>20:00</small></span><div class="ev-body"><span class="ev-tag tag-quiz">Quiz</span><h3>Quiz night</h3><p>Eight rounds, teams of up to six, free to play. Picture round on the tables at 19:45.</p></div><span class="ev-entry">Free to play</span><a class="btn btn-line small" href="book.html?night=tue&amp;wk=0">Book a table<span class="sr"> for Quiz night</span></a></li><li class="ev" data-type="session"><span class="ev-day">WED<small>20:30</small></span><div class="ev-body"><span class="ev-tag tag-session">Sessions</span><h3>Folk session in the snug</h3><p>Bring an instrument or just listen. Tunes start slow and finish fast.</p></div><span class="ev-entry">Free</span><a class="btn btn-line small" href="book.html?night=wed&amp;wk=0">Book a table<span class="sr"> for Folk session in the snug</span></a></li><li class="ev" data-type="mic"><span class="ev-day">THU<small>20:00</small></span><div class="ev-body"><span class="ev-tag tag-mic">Open mic</span><h3>Open mic</h3><p>Sign up at the bar from 19:00, three songs each, house guitar and keyboard.</p></div><span class="ev-entry">Free</span><a class="btn btn-line small" href="book.html?night=thu&amp;wk=0">Book a table<span class="sr"> for Open mic</span></a></li><li class="ev" data-type="live"><span class="ev-day">FRI<small>21:00</small></span><div class="ev-body"><span class="ev-tag tag-live">Live music</span><h3>Live: The Night Ferries</h3><p>Five-piece soul and swing, two sets with a break for the raffle.</p></div><span class="ev-entry">Free entry</span><a class="btn btn-line small" href="book.html?night=fri&amp;wk=0">Book a table<span class="sr"> for Live: The Night Ferries</span></a></li><li class="ev" data-type="live"><span class="ev-day">SAT<small>21:30</small></span><div class="ev-body"><span class="ev-tag tag-live">Live music</span><h3>Live: Copper &amp; Coal</h3><p>Loud guitars, louder harmonies. Doors 20:30, earplugs at the bar.</p></div><span class="ev-entry">&pound;5 on the door</span><a class="btn btn-line small" href="book.html?night=sat&amp;wk=0">Book a table<span class="sr"> for Live: Copper and Coal</span></a></li><li class="ev" data-type="food"><span class="ev-day">SUN<small>13:00</small></span><div class="ev-body"><span class="ev-tag tag-food">Food nights</span><h3>Roast &amp; slow records</h3><p>Vinyl from the house collection, all afternoon. Roasts from 13:00 until they run out.</p></div><span class="ev-entry">Free</span><a class="btn btn-line small" href="book.html?night=sun&amp;wk=0">Book a table<span class="sr"> for Roast and slow records</span></a></li></ol><p class="wk-none" hidden>Nothing of that kind this week.</p></section><section class="wk" id="wk-next" aria-labelledby="wk-next-h"><h2 class="wk-h" id="wk-next-h">Next week</h2><ol class="evs"><li class="ev" data-type="food"><span class="ev-day">MON<small>18:00</small></span><div class="ev-body"><span class="ev-tag tag-food">Food nights</span><h3>Pie &amp; board games</h3><p>The chess club takes the back table; everyone else gets the rest.</p></div><span class="ev-entry">Free</span><a class="btn btn-line small" href="book.html?night=mon&amp;wk=1">Book a table<span class="sr"> for Pie and board games</span></a></li><li class="ev" data-type="quiz"><span class="ev-day">TUE<small>20:00</small></span><div class="ev-body"><span class="ev-tag tag-quiz">Quiz</span><h3>Quiz night: music special</h3><p>Name that intro, eight rounds, teams of up to six.</p></div><span class="ev-entry">Free to play</span><a class="btn btn-line small" href="book.html?night=tue&amp;wk=1">Book a table<span class="sr"> for Quiz night: music special</span></a></li><li class="ev" data-type="session"><span class="ev-day">WED<small>20:30</small></span><div class="ev-body"><span class="ev-tag tag-session">Sessions</span><h3>Songwriters in the round</h3><p>Four writers, one stage, one song each in turn.</p></div><span class="ev-entry">Free</span><a class="btn btn-line small" href="book.html?night=wed&amp;wk=1">Book a table<span class="sr"> for Songwriters in the round</span></a></li><li class="ev" data-type="mic"><span class="ev-day">THU<small>20:00</small></span><div class="ev-body"><span class="ev-tag tag-mic">Open mic</span><h3>Open mic</h3><p>Sign up at the bar from 19:00, three songs each.</p></div><span class="ev-entry">Free</span><a class="btn btn-line small" href="book.html?night=thu&amp;wk=1">Book a table<span class="sr"> for Open mic</span></a></li><li class="ev" data-type="live"><span class="ev-day">FRI<small>21:00</small></span><div class="ev-body"><span class="ev-tag tag-live">Live music</span><h3>Live: Paper Lanterns</h3><p>Indie pop with a horn section. They play the stage and the bar.</p></div><span class="ev-entry">Free entry</span><a class="btn btn-line small" href="book.html?night=fri&amp;wk=1">Book a table<span class="sr"> for Live: Paper Lanterns</span></a></li><li class="ev" data-type="live"><span class="ev-day">SAT<small>21:30</small></span><div class="ev-body"><span class="ev-tag tag-live">Live music</span><h3>Live: The Low Tides</h3><p>Surf rock and sea shanties, in that order.</p></div><span class="ev-entry">&pound;5 on the door</span><a class="btn btn-line small" href="book.html?night=sat&amp;wk=1">Book a table<span class="sr"> for Live: The Low Tides</span></a></li><li class="ev" data-type="food"><span class="ev-day">SUN<small>13:00</small></span><div class="ev-body"><span class="ev-tag tag-food">Food nights</span><h3>Roast &amp; slow records</h3><p>Guest selector: the landlord&rsquo;s dad, and his jazz.</p></div><span class="ev-entry">Free</span><a class="btn btn-line small" href="book.html?night=sun&amp;wk=1">Book a table<span class="sr"> for Roast and slow records</span></a></li></ol><p class="wk-none" hidden>Nothing of that kind next week.</p></section>
+    </div>
+  </section>
+
+  <section class="band2" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h" class="sec-h">How the regular nights <em>work.</em></h2>
+      <div class="cards3">
+        <div class="pcard" id="quiz-rules"><h3>Quiz night</h3><p class="mono-l">Tuesdays &middot; 20:00 &middot; free</p><ul><li>Teams of up to six; pick up an answer sheet at the bar from 19:30.</li><li>Eight rounds: news, pictures, music, and one the quizmaster won&rsquo;t explain.</li><li>Phones face down. A phone on the table costs the team five points.</li><li>The winners get a free table of sharing boards next week.</li></ul><a class="link" href="book.html?night=tue&amp;wk=0">Book a quiz table</a></div>
+        <div class="pcard" id="mic-rules"><h3>Open mic</h3><p class="mono-l">Thursdays &middot; 20:00 &middot; free</p><ul><li>Sign up at the bar from 19:00; first come, first on.</li><li>Three songs or ten minutes, whichever comes first.</li><li>House guitar, keyboard, two mics and someone on the desk.</li><li>Poetry and comedy welcome; keep it friendly for the room.</li></ul><a class="link" href="visit.html?topic=mic#contact">Ask about a slot</a></div>
+        <div class="pcard"><h3>Live nights</h3><p class="mono-l">Fridays and Saturdays &middot; 21:00</p><ul><li>Fridays are free entry; Saturdays are &pound;5 on the door, all of it to the band.</li><li>Doors 30 minutes before; the music stops at midnight.</li><li>The stage is small, so it&rsquo;s loud near the front and quieter by the fire.</li><li>Booked tables are kept until 21:00 on gig nights.</li></ul><a class="link" href="book.html?night=sat&amp;wk=0">Book for Saturday</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="play" id="play" aria-labelledby="play-h">
+    <div class="wrap play-in">
+      <div><p class="eyebrow">Bands and acts</p><h2 id="play-h">Want to <em>play here?</em></h2></div>
+      <div><p class="lede">We book local and touring acts about two months ahead. Send a link to something we can listen to and the dates you&rsquo;re free; we answer every message within a week.</p><div class="actions"><a class="btn btn-glow" href="visit.html?topic=band#contact">Send us your music</a></div></div>
+    </div>
+  </section>
+
+  <section class="closer">
+    <div class="wrap closer-in">
+      <h2>Pick your night. <em>Bring your people.</em></h2>
+      <div class="actions"><a class="btn btn-glow" href="book.html">Book a table</a><a class="btn btn-line" href="whats-on.html">See what&rsquo;s on</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-cols">
+    <div class="foot-brand">
+      <p class="logo foot-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4"/><path d="M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11z"/><path d="M12 28h8"/><path d="M14 16l2 3 2-3"/></svg><span>The Lamplighter</span></p>
+      <p>3 Foundry Yard, Northgate<br>on the corner of Mill Road</p>
+      <p><a href="tel:+441632960733">01632 960 733</a><br><a href="mailto:hello@lamplighter.example">hello@lamplighter.example</a></p>
+      <p><a class="btn btn-glow" href="book.html">Book a table</a></p>
+    </div>
+    <div>
+      <h2 class="label foot-h">Opening hours</h2>
+      <p class="small">Bar: Mon&ndash;Wed 12:00&ndash;23:00, Thu&ndash;Sat 12:00&ndash;00:30, Sun 12:00&ndash;22:30<br>Kitchen: Mon&ndash;Sat 12:00&ndash;21:00, Sun 12:00&ndash;18:00</p>
+    </div>
+    <div>
+      <h2 class="label foot-h">Pages</h2>
+      <ul class="foot-links"><li><a href="index.html">Home</a></li><li><a href="whats-on.html" aria-current="page">What&rsquo;s on</a></li><li><a href="menu.html">Food &amp; drink</a></li><li><a href="hire.html">Private hire</a></li><li><a href="visit.html">Find us</a></li><li><a href="book.html">Book a table</a></li></ul>
+    </div>
+    <div>
+      <h2 class="label foot-h" id="nl-h">The week, every Monday</h2>
+      <p class="small">This week&rsquo;s gigs and quiz themes by email. No offers, one click to stop.</p>
+      <div class="nl" role="group" aria-labelledby="nl-h">
+        <label class="sr" for="nlEmail">Your email</label>
+        <input id="nlEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        <button class="btn btn-line small" type="button" id="nlGo">Sign up</button>
+      </div>
+      <p class="nl-status" id="nlStatus" role="status"></p>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <a href="privacy.html">Privacy and cookies</a><a href="terms.html">Booking terms and house rules</a>
+    <span class="foot-social">Follow us: <a href="#social-note">Instagram</a> <a href="#social-note">Facebook</a></span>
+  </div>
+  <div class="wrap foot-grid">
+    <div>
+      <p class="small" id="social-note">Sample site. The Lamplighter, its bands, events, menu, prices, address, phone and map are made up, and it has no real Instagram or Facebook account (those links lead here). Every drawing is made in code. Forms on this site send nothing.</p>
+    </div>
+    <div class="credits">
+      <h2 class="label">Design credits</h2>
+      <ul>
+        <li><a href="/demos/dot-matrix-reveal.html">Dot matrix reveal</a> (hero sign) · idea from the reel "10 portfolio components that hit different" by charles.unemployed (<a href="https://www.instagram.com/reel/Dgdf7OCBXHL/" rel="noopener">reel</a>)</li>
+        <li><a href="/demos/mixtape-meter.html">Mixtape meter</a> (what's on) · idea from <a href="https://www.cassettemusic.com/" rel="noopener">Cassette</a></li>
+        <li><a href="/demos/layer-the-park.html">Layer the park</a> (the room) · idea from <a href="https://www.imreallyatrex.com/jam" rel="noopener">ImReallyATRex</a></li>
+        <li><a href="/demos/sing-along-subtitles.html">Sing-along subtitles</a> (quiz &amp; mic) · idea from <a href="https://www.malaproject.com/" rel="noopener">MÁLÀ Project</a></li>
+      </ul>
+      <p class="small">Our own versions of those ideas, from the design library's Premium pieces.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

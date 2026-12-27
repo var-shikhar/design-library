@@ -15,3 +15,22 @@ Read as a demanding senior designer after the first build, at 1440 px and 390 px
 11. **Does each piece earn its place?** The ring shows real information (four coffees, origin, price) and is the one show moment; the finder answers the shop's main question; the distance card replaces a map embed. Menu, hours, farms, boxes and forms stay plain on purpose.
 12. **Still generic.** An eyebrow label with a dot opens almost every section, and rounded crust cards are a common café look. *Kept:* they keep six pages consistent; the oven timeline, the written ring, the drawn corner and real numbers (prices paid per kilo, bake times) carry the character.
 13. **Different from the restaurant sample.** A daytime counter, not a dinner booking: sans display type, hairline price lists instead of a printed card, flat drawings instead of a lit still life, and no booking flow.
+
+## Completeness check (Dec 27)
+
+Audited against what a real neighbourhood café with an online bean shop and catering needs on its site.
+
+**Missing before**
+- The shop dead-ended: "Add to bag" only counted items and said there was no checkout; the subscription had no way to start.
+- Classes listed dates and prices but had no way to book a place; the catering form did not check the date.
+- No email address anywhere and no way to write to the café except by phone.
+- No privacy page, no order/delivery/returns terms, no 404 page.
+- Footer had no phone, email or legal links; no favicon or Open Graph tags on any page.
+
+**Added**
+- Shop: a bag under the bean list (quantities, remove, collect or post with a live total, free post over £30) and a three-step checkout (bag, delivery and details with address only when posting, check) ending in an order number and a clear "sample: nothing ordered or charged". The finder and every "Add 250 g" feed the bag; the subscription block has its own button.
+- Catering: "Book a place" on each class (and "Ask about a date" for hire) fills the quote form with the class, its date and one person; the form now requires a day from today on and names it in the confirmation.
+- Visit: email address and a contact form (name, email, topic, message) with validation and a confirmation.
+- New pages: privacy.html (with cookies and a "no real account" note the Instagram link points to), terms.html (orders, postage, subscriptions, returns, catering/class/hire cancellations), 404.html in the site's style.
+- Every page: favicon (inline SVG), Open Graph title and description, theme colour; one footer with address, hours, phone, email, page links, the small print, design credits and the sample notice.
+- Checked: 9 pages, 264 links, no dead links or anchors, no console errors, no outside requests, no sideways scroll at 390 px; every form run to its confirmation at 1440 and 390 px.

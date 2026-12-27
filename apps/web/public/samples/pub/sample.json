@@ -2,8 +2,8 @@
   "id": "pub",
   "title": "The Lamplighter · live music and quiz nights",
   "industry": "Pub",
-  "business": "A made-up corner pub with a small stage, a fireplace, live music Thursday to Saturday, an open mic and a Tuesday quiz.",
-  "visitor_goal": "Feel the atmosphere, see what's on this week, then find the place.",
+  "business": "A made-up corner pub with a small stage, a fireplace, live music Friday and Saturday, an open mic, a Tuesday quiz, proper pub food, table booking and private hire rooms.",
+  "visitor_goal": "Feel the atmosphere, see what is on this week and next, read the menu, then book a table or a room, or find the place.",
   "motion_level": "bold",
   "why_this_level": "A pub with live music sells a night out, so the site can be loud: a sign made of bulbs, a week that plays like a tape, a room you light up layer by layer and karaoke lines on an old TV. Motion still only answers the visitor (pointer, scroll, click), and the listings, food, hours and map stay readable and still.",
   "palette": [
@@ -20,11 +20,11 @@
   "type": "Syne 800 in capitals for headings and the sign, for a loud poster feel; Inter Tight for reading text; Space Grotesk for labels, times and counters.",
   "sections": [
     {
-      "name": "Header",
-      "purpose": "Name, links to each part of the night and a This week button.",
+      "name": "Header (all pages)",
+      "purpose": "Name, the four inner pages and Book a table always in reach; the current page is marked.",
       "piece": null,
       "patterns": [],
-      "how": "Plain sticky bar on the night colour; the logo bulb glows softly."
+      "how": "Plain sticky bar on the night colour; the logo bulb glows softly. Links to What's on, Food & drink, Private hire and Find us, with the current page in amber and underlined; one glowing Book a table button (Book on narrow phones). Below 900px a Menu button opens the links as a full-width list (Escape closes it), and the name wraps onto two lines so nothing runs off a 390px screen. Every page has a favicon, Open Graph tags and a skip link."
     },
     {
       "name": "Hero sign",
@@ -45,7 +45,7 @@
         "living-headline",
         "pointer-as-tool"
       ],
-      "how": "The track list became the week's listings and the tape counter shows the day and time. A sticky frame inside a tall section turns its scroll progress into the tape position (no wheel capture): the reel turns, a poster, ticket stub, starburst, speaker card or note is slapped on the collage for each night, and the letters of THIS WEEK fill like level meters with peak lines; pointing at a letter pumps it. The Side button flips to next week."
+      "how": "The track list became the week's listings and the tape counter shows the day and time. A sticky frame inside a tall section turns its scroll progress into the tape position (no wheel capture): the reel turns, a poster, ticket stub, starburst, speaker card or note is slapped on the collage for each night, and the letters of THIS WEEK fill like level meters with peak lines; pointing at a letter pumps it. The Side button flips to next week. A link under the list opens the full listings page."
     },
     {
       "name": "The room",
@@ -62,7 +62,7 @@
       "purpose": "Show the short menu and prices clearly.",
       "piece": null,
       "patterns": [],
-      "how": "Plain card grid with line icons and prices; only a warm glow on hover, because food choices need easy reading even on a loud site."
+      "how": "Plain card grid with line icons and prices; only a warm glow on hover, because food choices need easy reading even on a loud site. Ends with links to the full menu and to Book a table."
     },
     {
       "name": "Quiz & open mic",
@@ -79,14 +79,60 @@
       "purpose": "Address, opening hours and how to get there.",
       "piece": null,
       "patterns": [],
-      "how": "Plain address, hours table and a still drawn map; finding the pub must be instant."
+      "how": "Plain address, hours table and a still drawn map; finding the pub must be instant. Adds the phone and email, and links to Find us and Book a table."
     },
     {
-      "name": "Footer",
-      "purpose": "Sample notice and design credits.",
+      "name": "What's on page: two weeks of listings",
+      "purpose": "Let a visitor see every night for this week and next, filter by kind of night, and book a table for one.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain on purpose: a big poster heading, filter chips (Everything, Live music, Quiz, Open mic, Sessions, Food nights) that hide other nights and say how many are shown, then each night as a ruled row with the day and time, a coloured tag, the act and one line, the entry price and a Book a table link that carries the night into the booking form. Cards explain how the quiz, open mic and live nights work, and a band-booking panel leads to the message form."
+    },
+    {
+      "name": "Food & drink page: full menu",
+      "purpose": "Show every dish and drink with prices and diet marks, and the allergy and ID rules, so nobody has to ask at the bar.",
       "piece": null,
       "patterns": [],
-      "how": "Plain dark footer; credits link each piece to its library page and name where its idea came from."
+      "how": "Plain printed-menu layout: a sticky row of section links, then small plates, mains, Sunday roast, puddings, under-12s, draught, low and no, wine, soft and hot drinks, each as a ruled list with a dotted leader to the price and V, VE and GF marks. An allergy panel and the Challenge 25 note close it. No drink promotions."
+    },
+    {
+      "name": "Book a table page",
+      "purpose": "Book a table: party size, day, time and area, with what is on that night and the rules for the table in view.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain stepped form: party size chips (13+ points to private hire), the next three weeks as day chips each naming that night's event, free times (some taken, past times today unavailable), where to sit with a note per area, then name, mobile, optional email and notes. A sticky summary shows the night's event, how long the table is kept and the deposit for groups of 9 to 12; Request this table checks each field and then says what would happen, that this sample sent nothing."
+    },
+    {
+      "name": "Private hire page",
+      "purpose": "Sell the three rooms and party food, then take an enquiry.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain: three room cards with a drawn floor plan, capacity and price, a party food table, then an enquiry form (occasion, date for the next six months, guests, room, food, contact details) beside what is included and a link to the hire terms; it checks numbers and contact details and ends in a sample confirmation."
+    },
+    {
+      "name": "Find us page",
+      "purpose": "Address, bar and kitchen hours, travel, access and house rules, and a message form.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain: the still drawn map beside the address, phone, email and a bar and kitchen hours table; four cards for train, bus, bike and car; a disclosure list for step-free access, noise, children, dogs, ID and lost property; and a message form that reads ?topic= from links (for example bands wanting to play)."
+    },
+    {
+      "name": "Privacy, terms and 404",
+      "purpose": "The legal pages a pub that takes bookings and deposits needs, and a way back from a broken link.",
+      "piece": null,
+      "patterns": [],
+      "how": "Privacy and cookies; booking terms and house rules (tables, group deposits, private hire deposits and cancellation, gig entry, house rules, quiz rules), each with a sticky contents list and a sample-text note. The 404 page says the bulb has blown, with an unlit 0 between two glowing 4s and links back."
+    },
+    {
+      "name": "Footer (all pages)",
+      "purpose": "Address, phone, email, hours, every page, a weekly-listings sign-up, legal links, the sample notice and design credits.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain dark footer in four columns (where and how to reach us with Book a table, bar and kitchen hours, page links, a weekly email sign-up that checks the address and then says this sample kept nothing), a legal row (privacy and cookies, booking terms and house rules, social links that lead to the sample note), then the sample notice and credits linking each piece to its library page and where its idea came from."
     }
   ],
   "avoid": [
@@ -95,7 +141,8 @@
     "Motion that plays by itself or loops forever with nobody there",
     "Burying this week's listings, hours or the address under effects",
     "Sound that starts without the visitor turning it on",
-    "Low-contrast text over the glow: keep listings cream on near-black"
+    "Low-contrast text over the glow: keep listings cream on near-black",
+    "A booking form that hides what is on that night or the deposit until the end; keep both in the summary."
   ],
   "pieces_used": [
     "dot-matrix-reveal",
@@ -104,6 +151,48 @@
     "sing-along-subtitles"
   ],
   "field": "pub",
-  "variant": "Bold single page",
-  "choose_when": "A pub with live music and events that sells a night out."
+  "variant": "Bold home page with full inner pages",
+  "choose_when": "A pub, bar or music venue with live music and events that sells a night out and also needs listings, a menu, table booking and private hire.",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "purpose": "The lit sign, this week's nights as a tape, the room you light layer by layer, the short food list, the quiz and open mic on an old TV, and where to find the pub."
+    },
+    {
+      "file": "whats-on.html",
+      "title": "What's on",
+      "purpose": "Every night this week and next, filtered by kind, with entry prices, how the regular nights work and how bands can ask to play."
+    },
+    {
+      "file": "menu.html",
+      "title": "Food & drink",
+      "purpose": "The full food and drink menu with prices, diet marks, allergy information and the ID rule."
+    },
+    {
+      "file": "book.html",
+      "title": "Book a table",
+      "purpose": "Book a table for up to 12: size, day with that night's event, time and area, with the table rules and any deposit in view."
+    },
+    {
+      "file": "hire.html",
+      "title": "Private hire",
+      "purpose": "The snug, the back room and the whole pub with capacities and prices, party food, and an enquiry form."
+    },
+    {
+      "file": "visit.html",
+      "title": "Find us",
+      "purpose": "Address, map, bar and kitchen hours, travel, access and house rules, and a message form."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy and cookies",
+      "purpose": "What the pub keeps for bookings, hire, the weekly email and messages, for how long, and that the site sets no cookies."
+    },
+    {
+      "file": "terms.html",
+      "title": "Booking terms and house rules",
+      "purpose": "Table bookings, group deposits, private hire, gig entry, house rules and quiz rules."
+    }
+  ]
 }

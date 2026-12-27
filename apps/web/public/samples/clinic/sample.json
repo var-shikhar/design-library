@@ -55,7 +55,7 @@
         "chapter-by-chapter",
         "instant-answer"
       ],
-      "how": "Changed for a clinic: four patient steps (who and what, when suits, we text to confirm, your visit) beside a soft rounded appointment slip instead of the architect's grid paper and title block; the budget slider became day and time chips; a plain sentence under the form sums up the request and its fee as it is filled in. Fields still light their step, the steps column stays pinned, and sending ticks steps 1 and 2 (a sample: nothing is sent)."
+      "how": "Changed for a clinic: four patient steps (who and what, when suits, we text to confirm, your visit) beside a soft rounded appointment slip instead of the architect's grid paper and title block; the budget slider became day and time chips: the first free time or one of the next seven open days, then that day's times with booked ones struck through (video calls offer evening times on weekdays only). A plain sentence under the form sums up the request and its fee as it is filled in. Fields still light their step and the steps column stays pinned. Name, mobile, optional email and a tick for the cancellation rules are checked in plain words beside each field; sending ticks steps 1 and 2 and the slip turns into a confirmation with a reference, the details, what happens next and a clear sample notice (nothing is sent)."
     },
     {
       "name": "Questions",
@@ -69,17 +69,24 @@
     },
     {
       "name": "Visit",
-      "purpose": "Address, getting here, opening hours and the phone number.",
+      "purpose": "Address, getting here, access, opening hours, the phone number and the email address.",
       "piece": null,
       "patterns": [],
       "how": "Plain on purpose: three columns of facts with hairlines and an emergency line set apart; no map embed and no interaction, because one address and four lines of travel answer it."
     },
     {
-      "name": "Footer",
-      "purpose": "Clinic details, a clear sample notice and the design credits.",
+      "name": "Privacy and terms pages",
+      "purpose": "Say plainly what the clinic keeps and why, and the booking, cancellation and payment rules.",
       "piece": null,
       "patterns": [],
-      "how": "Plain dark footer; credits link to each library piece and the site its idea came from."
+      "how": "Plain reading pages in the same header and footer: a pinned 'On this page' index beside short sections, a small retention table, and a booking button at the end. Clearly marked as sample text."
+    },
+    {
+      "name": "Footer",
+      "purpose": "Contact details, hours, quick links, the policies, the emergency line, a clear sample notice and the design credits.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain dark footer in four columns (clinic and booking button, hours, links to each section, policies and a sample-only social note), then the emergency line and the credits, which link to each library piece and the site its idea came from."
     }
   ],
   "avoid": [
@@ -96,6 +103,23 @@
     "trail-questions"
   ],
   "field": "medical",
-  "variant": "Calm single page",
-  "choose_when": "A family clinic or practice where patients want reassurance, fees and a booking."
+  "variant": "Calm single page, with policy pages",
+  "choose_when": "A family clinic or practice where patients want reassurance, fees and a booking.",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "purpose": "The whole clinic on one page: promise, treatments and fees, the team by day, the booking slip with its confirmation, questions and how to visit."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy and cookies",
+      "purpose": "What the clinic keeps, who reads it, how long and your rights (sample text)."
+    },
+    {
+      "file": "terms.html",
+      "title": "Terms and cancellations",
+      "purpose": "Booking, cancelling, running late, paying, children and video calls (sample text)."
+    }
+  ]
 }

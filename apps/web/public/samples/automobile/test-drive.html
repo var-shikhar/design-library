@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a test drive &middot; Orrin Tessel GT (sample site)</title>
+<meta name="description" content="Book a free test drive of the made-up Tessel GT: start from a studio or your home, choose a day, a time and a paint. This form sends nothing.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Book a test drive &middot; Orrin Tessel GT (sample site)">
+<meta property="og:description" content="Book a free test drive of the made-up Tessel GT: start from a studio or your home, choose a day, a time and a paint. This form sends nothing.">
+<meta name="theme-color" content="#0c0d0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0d0f'/%3E%3Cpath d='M4 22 L12 10 H28 L20 22 Z' fill='none' stroke='%23ecebe6' stroke-width='2'/%3E%3Cpath d='M11 22 L19 10' stroke='%23ff5b1f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="sub">
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Orrin and the Tessel GT are made up, shown in a design library. Prices and figures are invented.</p>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="logo" href="index.html" aria-label="Orrin, home">
+      <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg>
+      <span>ORRIN</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">The car</a><a href="build.html">Build and price</a><a href="charging.html">Range and charging</a><a href="ownership.html">Ownership</a><a href="studios.html">Studios</a>
+      <a class="nav-cta" href="test-drive.html" aria-current="page">Book a test drive</a>
+    </nav>
+    <a class="btn btn-acc bar-cta" href="test-drive.html" aria-current="page">Book a test drive</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="phead">
+    <div class="wrap phead-in">
+      <div>
+        <p class="eyebrow">Test drive</p>
+        <h1>An hour, <em>on your roads.</em></h1>
+        <p class="lede">Choose where to start, a day and a time. A product specialist brings the car, rides along if you like, and answers every question. No sales pitch, no cost.</p>
+        
+      </div>
+      
+    </div>
+  </section>
+
+  <section class="booking-sec" aria-label="Book a test drive">
+    <div class="wrap booking">
+      <div class="bsteps">
+        <fieldset class="opt"><legend><span>01</span>Where should we start?</legend><div class="opts" id="dWhere" role="radiogroup" aria-label="Start from"></div><p class="hint" id="whereNote"></p>
+          <div class="field" id="fdPost" hidden><label for="dPost">Your postcode</label><input id="dPost" autocomplete="postal-code"><span class="err" aria-live="polite"></span></div>
+        </fieldset>
+        <fieldset class="opt"><legend><span>02</span>Which day?</legend><p class="hint">The next two weeks.</p><div class="days" id="dDays" role="radiogroup" aria-label="Day"></div></fieldset>
+        <fieldset class="opt"><legend><span>03</span>What time?</legend><div class="times" id="dTimes" role="radiogroup" aria-label="Time"><p class="empty">Choose a day first.</p></div></fieldset>
+        <fieldset class="opt"><legend><span>04</span>Which paint?</legend><div class="opts paints" id="dPaint" role="radiogroup" aria-label="Paint"></div></fieldset>
+        <fieldset class="opt"><legend><span>05</span>Your details</legend>
+          <div class="f2">
+            <div class="field" id="fdName"><label for="dName">Full name</label><input id="dName" autocomplete="name"><span class="err" aria-live="polite"></span></div>
+            <div class="field" id="fdEmail"><label for="dEmail">Email</label><input id="dEmail" type="email" autocomplete="email"><span class="err" aria-live="polite"></span></div>
+          </div>
+          <div class="field" id="fdPhone"><label for="dPhone">Mobile</label><input id="dPhone" type="tel" autocomplete="tel"><span class="err" aria-live="polite"></span></div>
+          <div class="field"><label for="dNotes">Anything we should know? <small>(optional)</small></label><textarea id="dNotes" placeholder="A route you'd like to try, a child seat to fit, access needs"></textarea></div>
+          <p class="hint">Drivers must be 21 or over and bring a photocard driving licence. We insure you for the drive.</p>
+        </fieldset>
+      </div>
+      <aside class="summary" aria-labelledby="ds-h">
+        <h2 id="ds-h">Your drive</h2>
+        <svg class="sum-car" id="dCar" viewBox="0 0 1000 340" aria-hidden="true"></svg>
+        <dl>
+          <dt>Start</dt><dd id="oWhere">&mdash;</dd>
+          <dt>Day</dt><dd id="oDay">&mdash;</dd>
+          <dt>Time</dt><dd id="oTime">&mdash;</dd>
+          <dt>Paint</dt><dd id="oPaint">&mdash;</dd>
+          <dt>Length</dt><dd>About an hour</dd>
+        </dl>
+        <button class="btn btn-acc" type="button" id="dGo">Request my test drive</button>
+        <p class="small" id="dNote">Free, with no obligation. Move or cancel any time.</p>
+        <p class="small">See the <a class="link" href="terms.html#drives">test drive terms</a> and how we use your details in our <a class="link" href="privacy.html">privacy notice</a>.</p>
+        <div class="done" id="dDone" role="status" tabindex="-1"><h3>Request ready (sample)</h3><p id="dDoneText"></p></div>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-cols">
+    <div>
+      <p class="logo"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg><span>ORRIN</span></p>
+      <p class="small">The Tessel GT, an electric four-seat grand tourer, sold and serviced through three Orrin studios.</p>
+      <p><a class="btn btn-acc" href="test-drive.html">Book a test drive</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Talk to us</h2>
+      <p class="small"><a href="tel:+441632960512">01632 960 512</a><br><a href="mailto:hello@orrin.example">hello@orrin.example</a><br>Every day 9:00&ndash;19:00</p>
+      <p class="small">Roadside help, any hour:<br><a href="tel:+441632960599">01632 960 599</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Studios</h2>
+      <p class="small">Thames Wharf, London<br>Mill Yard, Manchester<br>Harbourside, Bristol</p>
+      <p class="small"><a href="studios.html">Addresses and hours</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Pages</h2>
+      <ul class="foot-links"><li><a href="index.html">The car</a></li><li><a href="build.html">Build and price</a></li><li><a href="charging.html">Range and charging</a></li><li><a href="ownership.html">Ownership</a></li><li><a href="studios.html">Studios</a></li><li><a href="test-drive.html" aria-current="page">Book a test drive</a></li></ul>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <a href="privacy.html">Privacy and cookies</a><a href="terms.html">Test drive and order terms</a>
+    <span class="foot-social">Follow us: <a href="#social-note">Instagram</a> <a href="#social-note">YouTube</a></span>
+  </div>
+  <div class="wrap foot-in">
+    <div>
+      <p class="small" id="social-note">Sample site. Orrin and the Tessel GT are made up for a design reference library: the car, figures, prices, studios, phone numbers and people are invented, and Orrin has no real Instagram or YouTube account (those links lead here). The drawings are our own code. Forms on this site send nothing.</p>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Bold on purpose: four library pieces carry the product, plain sections carry the facts.</p>
+      <ul>
+        <li>Opening: idea adapted from the <a href="/demos/clip-path-reveal.html">Clip-path reveal</a> (a line that opens the view), itself from an idea shown in a <a href="https://www.instagram.com/reel/DgS-GIaSB0z/" rel="noopener noreferrer">reel by charles.unemployed</a> (no site named)</li>
+        <li><a href="/demos/finish-roll.html">Finish roll</a> for "Configure", from an idea seen on <a href="https://www.duten.com/en/" rel="noopener noreferrer">Duten</a></li>
+        <li><a href="/demos/exploded-view.html">Exploded view</a> for "Engineering", from an idea seen on <a href="https://www.standardequipment.ca/" rel="noopener noreferrer">Standard Equipment</a></li>
+        <li><a href="/demos/focus-ladder.html">Focus ladder</a> for "Gallery", from an idea seen on <a href="https://www.snohetta.com/" rel="noopener noreferrer">Snøhetta</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="car.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

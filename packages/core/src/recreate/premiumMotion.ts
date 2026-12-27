@@ -184,7 +184,7 @@ export function premiumMotionIndex() {
 export const MOTION_CONTEXT: Record<'calm' | 'bold', string[]> = {
   calm: ['law', 'lawyer', 'legal', 'attorney', 'solicitor', 'notary', 'accountant', 'accounting', 'tax', 'finance', 'financial', 'bank', 'banking', 'insurance',
     'insurer', 'clinic', 'doctor', 'dentist', 'dental', 'medical', 'hospital', 'healthcare', 'pharmacy', 'government', 'council', 'public service', 'corporate',
-    'b2b', 'enterprise', 'consulting', 'consultancy', 'nonprofit', 'charity', 'minimal', 'calm', 'serious', 'trust', 'trustworthy', 'professional', 'quiet', 'sober'],
+    'b2b', 'enterprise', 'consulting', 'consultancy', 'nonprofit', 'charity', 'minimal', 'calm', 'serious', 'trust', 'trustworthy', 'professional', 'quiet', 'sober', 'yoga', 'pilates', 'meditation', 'wellness', 'spa', 'physio', 'physiotherapy'],
   bold: ['pub', 'bar', 'club', 'nightclub', 'nightlife', 'night out', 'festival', 'party', 'music', 'gig', 'concert', 'dj', 'rave', 'game', 'gaming', 'esports',
     'launch', 'bold', 'wild', 'glamorous', 'glam', 'loud', 'spectacle', 'neon'],
 };

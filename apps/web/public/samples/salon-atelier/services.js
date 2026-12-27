@@ -173,7 +173,7 @@
   });
 
   addEventListener('resize', placeBar);
-  function fromHash() { var i = SLUG.indexOf(location.hash.slice(1)); return i < 0 ? 0 : i; }
+  function fromHash() { var want = location.hash.slice(1) || new URLSearchParams(location.search).get('tab') || ''; var i = SLUG.indexOf(want); return i < 0 ? 0 : i; }
   addEventListener('hashchange', function () { open(fromHash(), false); });
   tab = -1; open(fromHash(), false);
   plate.classList.remove('lift');

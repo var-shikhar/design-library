@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a table &middot; The Lamplighter (sample site)</title>
+<meta name="description" content="Book a table at The Lamplighter, a made-up pub in a sample site: party size, day, time and where to sit. This form sends nothing.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Book a table &middot; The Lamplighter (sample site)">
+<meta property="og:description" content="Book a table at The Lamplighter, a made-up pub in a sample site: party size, day, time and where to sit. This form sends nothing.">
+<meta name="theme-color" content="#120d0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120d0b'/%3E%3Cpath d='M16 4v3M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11zM12 28h8' fill='none' stroke='%23ffb547' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="sample-bar">Sample site &middot; The Lamplighter is a made-up pub, built to show which library designs suit a pub.</p>
+<header class="hdr">
+  <a class="logo" href="index.html">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4"/><path d="M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11z"/><path d="M12 28h8"/><path d="M14 16l2 3 2-3"/></svg>
+    <span>The Lamplighter</span>
+  </a>
+  <nav id="nav" aria-label="Main"><a href="whats-on.html">What&rsquo;s on</a><a href="menu.html">Food &amp; drink</a><a href="hire.html">Private hire</a><a href="visit.html">Find us</a></nav>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="btn btn-glow" href="book.html" aria-current="page"><span class="lg">Book a table</span><span class="sm" aria-hidden="true">Book</span></a>
+</header>
+
+<main id="main">
+  <section class="phead">
+    <div class="wrap">
+      <p class="eyebrow">Book a table</p>
+      <h1>Keep a table <em>by the fire.</em></h1>
+      <p class="lede">Choose how many, the day, the time and where you&rsquo;d like to sit. We confirm by text within the hour while we&rsquo;re open. Walk-ins are always welcome too.</p>
+      
+    </div>
+  </section>
+
+  <section class="booking-sec" aria-label="Booking">
+    <div class="wrap booking">
+      <div class="bsteps">
+        <fieldset class="step"><legend><span>01</span>How many of you?</legend>
+          <div class="choices" id="bSize" role="radiogroup" aria-label="Party size"></div>
+          <p class="hint" id="sizeNote">Groups of 13 or more: <a class="link" href="hire.html">hire a room</a> instead.</p>
+        </fieldset>
+        <fieldset class="step"><legend><span>02</span>Which day?</legend>
+          <p class="hint">The next three weeks. Each day shows what&rsquo;s on that night.</p>
+          <div class="days" id="bDays" role="radiogroup" aria-label="Day"></div>
+        </fieldset>
+        <fieldset class="step"><legend><span>03</span>What time?</legend>
+          <div class="times" id="bTimes" role="radiogroup" aria-label="Time"><p class="empty">Choose a day first.</p></div>
+        </fieldset>
+        <fieldset class="step"><legend><span>04</span>Where would you like to sit?</legend>
+          <div class="choices" id="bArea" role="radiogroup" aria-label="Area"></div>
+          <p class="hint" id="areaNote"></p>
+        </fieldset>
+        <fieldset class="step"><legend><span>05</span>Your details</legend>
+          <div class="two">
+            <div class="field" id="fbName"><label for="bName">Name</label><input id="bName" autocomplete="name"><span class="err" aria-live="polite"></span></div>
+            <div class="field" id="fbPhone"><label for="bPhone">Mobile <small>(we confirm by text)</small></label><input id="bPhone" type="tel" autocomplete="tel"><span class="err" aria-live="polite"></span></div>
+          </div>
+          <div class="field" id="fbEmail"><label for="bEmail">Email <small>(optional)</small></label><input id="bEmail" type="email" autocomplete="email"><span class="err" aria-live="polite"></span></div>
+          <div class="field"><label for="bNotes">Anything we should know? <small>(optional)</small></label><textarea id="bNotes" placeholder="A birthday, a high chair, step-free seating, a dog"></textarea></div>
+        </fieldset>
+      </div>
+      <aside class="summary" aria-labelledby="bsum-h">
+        <h2 id="bsum-h">Your table</h2>
+        <dl>
+          <dt>People</dt><dd id="oSize">&mdash;</dd>
+          <dt>Day</dt><dd id="oDay">&mdash;</dd>
+          <dt>Time</dt><dd id="oTime">&mdash;</dd>
+          <dt>Sitting</dt><dd id="oArea">&mdash;</dd>
+          <dt>That night</dt><dd id="oEvent">&mdash;</dd>
+          <dt>Table is yours</dt><dd id="oLen">&mdash;</dd>
+        </dl>
+        <p class="deposit" id="oDeposit" hidden></p>
+        <button class="btn btn-glow" type="button" id="bGo">Request this table</button>
+        <p class="small" id="bNote">Free to book. Tell us by 16:00 on the day if plans change.</p>
+        <p class="small">By booking you agree to our <a class="link" href="terms.html#tables">booking terms</a>. How we use your details: <a class="link" href="privacy.html">privacy</a>.</p>
+        <div class="done" id="bDone" role="status" tabindex="-1"><h3>Table requested (sample)</h3><p id="bDoneText"></p></div>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-cols">
+    <div class="foot-brand">
+      <p class="logo foot-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4"/><path d="M11 21c-3-2-5-5-5-9a10 10 0 0 1 20 0c0 4-2 7-5 9v3H11z"/><path d="M12 28h8"/><path d="M14 16l2 3 2-3"/></svg><span>The Lamplighter</span></p>
+      <p>3 Foundry Yard, Northgate<br>on the corner of Mill Road</p>
+      <p><a href="tel:+441632960733">01632 960 733</a><br><a href="mailto:hello@lamplighter.example">hello@lamplighter.example</a></p>
+      <p><a class="btn btn-glow" href="book.html">Book a table</a></p>
+    </div>
+    <div>
+      <h2 class="label foot-h">Opening hours</h2>
+      <p class="small">Bar: Mon&ndash;Wed 12:00&ndash;23:00, Thu&ndash;Sat 12:00&ndash;00:30, Sun 12:00&ndash;22:30<br>Kitchen: Mon&ndash;Sat 12:00&ndash;21:00, Sun 12:00&ndash;18:00</p>
+    </div>
+    <div>
+      <h2 class="label foot-h">Pages</h2>
+      <ul class="foot-links"><li><a href="index.html">Home</a></li><li><a href="whats-on.html">What&rsquo;s on</a></li><li><a href="menu.html">Food &amp; drink</a></li><li><a href="hire.html">Private hire</a></li><li><a href="visit.html">Find us</a></li><li><a href="book.html" aria-current="page">Book a table</a></li></ul>
+    </div>
+    <div>
+      <h2 class="label foot-h" id="nl-h">The week, every Monday</h2>
+      <p class="small">This week&rsquo;s gigs and quiz themes by email. No offers, one click to stop.</p>
+      <div class="nl" role="group" aria-labelledby="nl-h">
+        <label class="sr" for="nlEmail">Your email</label>
+        <input id="nlEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        <button class="btn btn-line small" type="button" id="nlGo">Sign up</button>
+      </div>
+      <p class="nl-status" id="nlStatus" role="status"></p>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <a href="privacy.html">Privacy and cookies</a><a href="terms.html">Booking terms and house rules</a>
+    <span class="foot-social">Follow us: <a href="#social-note">Instagram</a> <a href="#social-note">Facebook</a></span>
+  </div>
+  <div class="wrap foot-grid">
+    <div>
+      <p class="small" id="social-note">Sample site. The Lamplighter, its bands, events, menu, prices, address, phone and map are made up, and it has no real Instagram or Facebook account (those links lead here). Every drawing is made in code. Forms on this site send nothing.</p>
+    </div>
+    <div class="credits">
+      <h2 class="label">Design credits</h2>
+      <ul>
+        <li><a href="/demos/dot-matrix-reveal.html">Dot matrix reveal</a> (hero sign) · idea from the reel "10 portfolio components that hit different" by charles.unemployed (<a href="https://www.instagram.com/reel/Dgdf7OCBXHL/" rel="noopener">reel</a>)</li>
+        <li><a href="/demos/mixtape-meter.html">Mixtape meter</a> (what's on) · idea from <a href="https://www.cassettemusic.com/" rel="noopener">Cassette</a></li>
+        <li><a href="/demos/layer-the-park.html">Layer the park</a> (the room) · idea from <a href="https://www.imreallyatrex.com/jam" rel="noopener">ImReallyATRex</a></li>
+        <li><a href="/demos/sing-along-subtitles.html">Sing-along subtitles</a> (quiz &amp; mic) · idea from <a href="https://www.malaproject.com/" rel="noopener">MÁLÀ Project</a></li>
+      </ul>
+      <p class="small">Our own versions of those ideas, from the design library's Premium pieces.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script src="forms.js"></script>
+</body>
+</html>

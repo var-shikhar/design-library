@@ -19,10 +19,10 @@
   "sections": [
     {
       "name": "Header",
-      "purpose": "Name, the four main links and Book a table always in reach.",
+      "purpose": "Name, page links with the current page marked, and one main action (Book a table) on every page.",
       "piece": null,
       "patterns": [],
-      "how": "Plain sticky bar; a booking button never needs motion."
+      "how": "Sticky bar with the leaf logo, five links (Menu, Story, The room, Groups & gifts, Visit) and a Book a table button; on phones a Menu button opens the links as a list. The current page is underlined in terracotta."
     },
     {
       "name": "Hero",
@@ -71,20 +71,48 @@
       "how": "Plain table of hours, an address block and a still drawn map: facts must be instant, so no motion."
     },
     {
-      "name": "Book a table",
-      "purpose": "Request a table in a few taps.",
+      "name": "Home: book a table (quick picker)",
+      "purpose": "Start a booking from the home page: guests, day and the times open that day, then hand over to the booking page.",
       "piece": null,
       "patterns": [
         "instant-answer"
       ],
-      "how": "Plain form (guests stepper, date, time chips, name); a live summary line repeats the choice and warns about the closed day. A sample, so nothing is sent."
+      "how": "Plain form: a guests stepper, a date and time chips drawn for the chosen day (Monday closed, lunch on Saturday and Sunday). \"Continue to your details\" checks the date and opens book.html with the choice in the address; nothing is sent."
+    },
+    {
+      "name": "Menu page: the full menu",
+      "purpose": "Every dish with its price and allergens, the Sunday set lunch and the drinks list, readable at a glance.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain printed list in the restaurant's serif with dotted leaders, a jump bar to each section, chef's picks marked, V and VG tags and allergen letters after each dish; an allergen key and an honest note on traces at the end. No motion: the home page's leader menu does the show."
+    },
+    {
+      "name": "Booking page: three steps and a confirmation",
+      "purpose": "Choose when, give details, check, confirm: what a real table booking needs.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain form in three steps with a numbered step bar and a sticky 'Your table' summary: 1 guests, date and the times open that day; 2 name, email, mobile, occasion, allergies and access, and a tick for the booking terms; 3 a review with 'Change something'. Confirm shows a reference, what happens next and that this is a sample, so nothing was sent."
+    },
+    {
+      "name": "Groups & gifts page",
+      "purpose": "The long table, the whole room and gift vouchers, with prices, and an enquiry form.",
+      "piece": null,
+      "patterns": [],
+      "how": "Three plain cards (guests, price, what is included), then an enquiry form (kind, date, guests, name, email, notes) that checks its fields and confirms that nothing was sent."
+    },
+    {
+      "name": "Privacy, booking terms and 404",
+      "purpose": "The legal pages a restaurant that takes bookings needs, and a friendly page for broken links.",
+      "piece": null,
+      "patterns": [],
+      "how": "Short plain-language pages marked as sample text; the 404 page offers home, the menu and booking."
     },
     {
       "name": "Footer",
-      "purpose": "Address, the sample notice and the design credits.",
+      "purpose": "Address, phone, email, hours, every page and the legal pages, design credits and the sample notice, the same on every page.",
       "piece": null,
       "patterns": [],
-      "how": "Plain dark footer; credits link each piece to its library page and name the site its idea came from."
+      "how": "Plain dark footer in four columns (contact, hours, links, credits) and one fine-print line saying everything is made up and forms send nothing."
     }
   ],
   "avoid": [
@@ -92,7 +120,8 @@
     "Moving or scroll-jacked menu text: dishes and prices must read at a glance",
     "Hiding hours, address or booking behind play or animation",
     "Cold tech or neon palettes and auto-playing hero carousels",
-    "Sound or video that starts by itself"
+    "Sound or video that starts by itself",
+    "Leaving the full menu, allergens or the booking terms only on an interactive card; give them a plain page too"
   ],
   "pieces_used": [
     "still-life-light",
@@ -101,6 +130,38 @@
     "focus-ladder"
   ],
   "field": "restaurant",
-  "variant": "Warm single page, moderate motion",
-  "choose_when": "A neighbourhood restaurant where the food, the menu and booking matter most."
+  "variant": "Warm multi-page, moderate motion",
+  "choose_when": "A neighbourhood restaurant where the food, the menu and booking matter most: a lit, playful home page, then plain pages for the full menu, a three-step booking, groups and gift vouchers.",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "purpose": "The lit table, this week's menu card, the chef's story, the room, hours and finding us, and a quick booking picker."
+    },
+    {
+      "file": "menu.html",
+      "title": "Menu",
+      "purpose": "The full weekly menu with prices and allergens, Sunday long lunch and drinks."
+    },
+    {
+      "file": "book.html",
+      "title": "Book a table",
+      "purpose": "A three-step booking (when, your details, check) ending in a confirmation."
+    },
+    {
+      "file": "private-dining.html",
+      "title": "Groups & gifts",
+      "purpose": "The long table, whole-room hire and gift vouchers, with an enquiry form."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy & cookies",
+      "purpose": "What a booking collects, how long it is kept, and cookies."
+    },
+    {
+      "file": "terms.html",
+      "title": "Booking terms",
+      "purpose": "Booking, changing and cancelling, group deposits and voucher terms."
+    }
+  ]
 }

@@ -21,7 +21,7 @@
       "purpose": "The studio's name and four words of navigation, with Start a project always in reach.",
       "piece": null,
       "patterns": [],
-      "how": "Plain sticky bar; Start a project is set in ink while the other links are grey, so the main action reads first without a loud button. On phones a Menu button opens a full-width list."
+      "how": "Plain sticky bar; Start a project is set in ink while the other links are grey, so the main action reads first without a loud button. On phones a Menu button opens a full-width list. Five links: Work (the ladder on the home page), Projects (the case-study page), Practice, Fees, Start a project; the current page is marked."
     },
     {
       "name": "Opening",
@@ -37,7 +37,7 @@
       "patterns": [
         "one-in-focus"
       ],
-      "how": "Altered from the library piece: the plates stand on one ground line with a ruler under it, like buildings in a street elevation, instead of hanging from a common top; the focus plate spans exactly columns 4 to 9 so its caption lines up with the page grid; plates are line drawings (elevations and one interior perspective) on tinted paper instead of painted photos; plates keep a small gap between them. No wheel capture, no drag and no fixed stage: the focus moves only on a click, the arrow buttons, the arrow keys or the numbered index list added below for scanning, and the slide is a short resize that is off for reduced motion."
+      "how": "Altered from the library piece: the plates stand on one ground line with a ruler under it, like buildings in a street elevation, instead of hanging from a common top; the focus plate spans exactly columns 4 to 9 so its caption lines up with the page grid; plates are line drawings (elevations and one interior perspective) on tinted paper instead of painted photos; plates keep a small gap between them. No wheel capture, no drag and no fixed stage: the focus moves only on a click, the arrow buttons, the arrow keys or the numbered index list added below for scanning, and the slide is a short resize that is off for reduced motion. The caption links to that project's write-up, and a link under the index opens all seven."
     },
     {
       "name": "Practice",
@@ -61,7 +61,23 @@
         "chapter-by-chapter",
         "instant-answer"
       ],
-      "how": "Altered from the library piece: the four stages run across the page above the note instead of beside it, and its duration bar became a drawing's scale bar counted in weeks, with an oxide bar marking the lit stage's span; the note is split into two columns so stages and note fit one screen; plain radio chips replace the budget slider; no drawing-paper grid, no title block and no springy tick (the done stage just gains a check). Every field still names its stage and lights it when used, and clicking a stage moves to its field. A small drawn site plan and the address close the section instead of a map embed."
+      "how": "Altered from the library piece: the four stages run across the page above the note instead of beside it, and its duration bar became a drawing's scale bar counted in weeks, with an oxide bar marking the lit stage's span; the note is split into two columns so stages and note fit one screen; plain radio chips replace the budget slider; no drawing-paper grid, no title block and no springy tick (the done stage just gains a check). Every field still names its stage and lights it when used, and clicking a stage moves to its field. A small drawn site plan and the address close the section instead of a map embed. Name and an email or phone are checked; sending shows the note as the studio will read it, who will reply and how, and that this sample sent nothing, with a way to write another."
+    },
+    {
+      "name": "Projects: seven case studies and an archive",
+      "purpose": "Let a visitor read each project properly: who it was for, the brief, what was done, materials, cost and team, then scan more work.",
+      "piece": null,
+      "patterns": [
+        "chapter-by-chapter"
+      ],
+      "how": "Plain on purpose: a jump list of the seven, then one article per project on the twelve-column grid, the drawing held in place beside the text on desktop and a ruled fact list under it; an archive table of ten more projects; a closing line with the Start a project button. Nothing moves."
+    },
+    {
+      "name": "Privacy, terms and not found",
+      "purpose": "Say how notes and project files are used, that the site sets no cookies, how the appointment, fees, cancelling, copyright and complaints work, and help anyone on a wrong link.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain reading pages on the same grid: a ruled contents list in the first three columns, short sections in the middle, one sample notice; the 404 lists the five places most people want."
     },
     {
       "name": "Footer",
@@ -70,7 +86,7 @@
       "patterns": [
         "handle-it"
       ],
-      "how": "Altered from the library piece: no painted scene, enamel plate, toast or rowing animation. The plan-square mark sits in a plain ink footer; right-clicking or long-pressing it, or the visible Open the press kit button, opens a plain paper menu to copy the mark as SVG, download it, or copy the four studio colours as CSS. The result is said in a status line and the code is shown so it can be selected when copying is blocked."
+      "how": "Altered from the library piece: no painted scene, enamel plate, toast or rowing animation. The plan-square mark sits in a plain ink footer; right-clicking or long-pressing it, or the visible Open the press kit button, opens a plain paper menu to copy the mark as SVG, download it, or copy the four studio colours as CSS. The result is said in a status line and the code is shown so it can be selected when copying is blocked. Around it: address, phone, email and hours; the site and legal links (privacy, terms, visiting) and an Instagram link that leads to the sample note."
     }
   ],
   "avoid": [
@@ -87,6 +103,28 @@
     "press-kit-mark"
   ],
   "field": "architecture",
-  "variant": "Still editorial single page",
-  "choose_when": "A studio that should feel premium with almost no motion."
+  "variant": "Still editorial, home page plus case studies",
+  "choose_when": "A studio that should feel premium with almost no motion: one editorial home page, with a page of written-up projects for visitors who want the detail.",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "purpose": "The studio in one editorial page: the opening drawing, seven projects one at a time, the practice and team, fees, and the note with what happens next."
+    },
+    {
+      "file": "projects.html",
+      "title": "Projects",
+      "purpose": "Seven projects written up in full (client, brief, what we did, materials, facts and drawing), an archive of ten more and a way to start a project."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy and cookies",
+      "purpose": "What the studio collects when you write or appoint it, why, how long it keeps it, your rights, and why the site sets no cookies."
+    },
+    {
+      "file": "terms.html",
+      "title": "Terms of appointment",
+      "purpose": "The first conversation, the feasibility study, full service, paying, cancelling, drawings and copyright, insurance, ending and complaints."
+    }
+  ]
 }

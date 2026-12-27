@@ -1,27 +1,24 @@
-// Booking: a plain form. The summary line repeats the choice as you make it. This is a sample: nothing is sent.
+// Home page booking: a quick picker for guests, day and time. The rest (details, a summary and the confirmation)
+// is on book.html, which this hands the choice to in its address. A sample: nothing is sent.
 (function () {
-  var form = document.getElementById('form'), out = document.getElementById('guests'), sum = document.getElementById('summary');
-  var date = document.getElementById('date'), name = document.getElementById('name'), done = document.getElementById('done');
-  var guests = 2;
-  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  var today = new Date(); date.min = iso(today);
-  function nice(v) { if (!v) return ''; var d = new Date(v + 'T12:00:00'); return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  var S = window.SORREL, $ = function (id) { return document.getElementById(id); };
+  var go = $('toDetails'); if (!go) return;
+  var out = $('guests'), sum = $('summary'), date = $('date'), times = $('times'), guests = 2;
+  date.min = S.iso(new Date());
+  function time() { var t = document.querySelector('#times input:checked'); return t ? t.value : ''; }
   function update() {
-    var t = form.querySelector('input[name=time]:checked');
-    var s = 'A table for ' + guests + (date.value ? ' on ' + nice(date.value) : '') + (t ? ' at ' + t.value : '') + '.';
-    if (date.value && new Date(date.value + 'T12:00:00').getDay() === 1) s = 'We\'re closed on Mondays. Pick another night?';
-    sum.textContent = s;
+    var s = S.slots(date.value);
+    sum.textContent = s.open ? 'A table for ' + guests + (date.value ? ' on ' + S.nice(date.value) : '') + (time() ? ' at ' + time() : '') + '.' : 'We\'re closed on Mondays. Pick another night?';
   }
   function setG(n) { guests = Math.max(1, Math.min(8, n)); out.textContent = guests; update(); }
-  document.getElementById('gMinus').addEventListener('click', function () { setG(guests - 1); });
-  document.getElementById('gPlus').addEventListener('click', function () { setG(guests + 1); });
-  form.addEventListener('change', update); form.addEventListener('input', update);
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!date.value) { done.hidden = false; done.textContent = 'Please pick a date.'; date.focus(); return; }
-    if (!name.value.trim()) { done.hidden = false; done.textContent = 'Please add a name for the booking.'; name.focus(); return; }
-    done.hidden = false;
-    done.textContent = 'Thank you, ' + name.value.trim() + '. This is a sample site, so nothing was sent; a real booking would be confirmed by email.';
+  $('gMinus').addEventListener('click', function () { setG(guests - 1); });
+  $('gPlus').addEventListener('click', function () { setG(guests + 1); });
+  date.addEventListener('change', function () { S.drawTimes(times, date.value, time()); S.err('date-err', '', date); update(); });
+  times.addEventListener('change', update);
+  S.drawTimes(times, '', '19:30'); update();
+  go.addEventListener('click', function () {
+    if (!date.value) { S.err('date-err', 'Please pick a date.', date); date.focus(); return; }
+    if (!S.slots(date.value).open) { S.err('date-err', 'We are closed on Mondays; pick another day.', date); date.focus(); return; }
+    location.href = 'book.html?g=' + guests + '&d=' + encodeURIComponent(date.value) + '&t=' + encodeURIComponent(time());
   });
-  update();
 })();

@@ -74,17 +74,24 @@
     },
     {
       "name": "Contact",
-      "purpose": "Book the free 30-minute call.",
+      "purpose": "Book the free 30-minute call in three steps and know how to reach or visit the office.",
       "piece": null,
       "patterns": [],
-      "how": "Plain labelled form (name, email, phone, matter, a few lines, best time) beside the address and hours. A sample: nothing is sent."
+      "how": "Plain labelled form beside the address, hours, phone, email, how to get there and access notes. Phone, video or office, one of the next five working days and a part of the day are plain radio buttons; the button opens a summary to check or change, then a confirmation that says what happens next and how to move the call. Inline messages for a missing name, a bad email or no day. A sample: nothing is sent."
+    },
+    {
+      "name": "Privacy, terms and not found",
+      "purpose": "Say how a call request is used, that the site sets no cookies, how fees, cancelling and complaints work, and help anyone on a wrong link.",
+      "piece": null,
+      "patterns": [],
+      "how": "Three plain reading pages in the same paper, serif and green: a short page head, a ruled contents list beside short sections, one sample notice; the 404 page lists the five places most people want. Nothing moves."
     },
     {
       "name": "Footer",
-      "purpose": "Firm details, a clear sample notice and the design credits.",
+      "purpose": "Firm details, the sections and legal links, a clear sample notice and the design credits.",
       "piece": null,
       "patterns": [],
-      "how": "Plain dark footer; credits link to each library piece and the site its idea came from."
+      "how": "Plain dark footer in four columns: address, phone, email and hours; links to each section; privacy, terms, complaints, visiting and a LinkedIn link that leads to the sample note; credits link to each library piece and the site its idea came from."
     }
   ],
   "avoid": [
@@ -102,5 +109,22 @@
   ],
   "field": "law",
   "variant": "Calm single page",
-  "choose_when": "A small firm with fixed fees that wants everything on one quiet page."
+  "choose_when": "A small firm with fixed fees that wants everything on one quiet page (plus the privacy and terms pages every firm needs).",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "purpose": "The whole firm on one quiet page: promise, five areas, four steps, the full price list, the team, client quotes and the three-step call booking."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy and cookies",
+      "purpose": "What the firm collects when you ask for a call or instruct it, why, how long it keeps it, your rights, and why the site sets no cookies."
+    },
+    {
+      "file": "terms.html",
+      "title": "Terms of business",
+      "purpose": "The free first call, fees and paying, buying a home, cancelling, ending the work and the complaints steps."
+    }
+  ]
 }

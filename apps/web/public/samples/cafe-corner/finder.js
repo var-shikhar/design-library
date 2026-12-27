@@ -182,7 +182,15 @@
   });
   q.addEventListener('input', function () { chips.forEach(function (x) { if (x.textContent !== q.value) x.setAttribute('aria-pressed', 'false'); }); });
   sizeEl.addEventListener('change', price);
-  function added(name, size) { bag++; bagline.textContent = 'Added ' + size + ' of ' + name + '. Your bag: ' + bag + (bag === 1 ? ' item' : ' items') + ' (a sample shop, so there is no checkout).'; }
+  // hands the bag to bag.js (the checkout under the list); the line here only confirms what was added
+  function added(name, size) {
+    bag++;
+    var b = BEANS.filter(function (x) { return x.n === name; })[0], p = b ? b.p[size === '1 kg' ? 1 : 0] : 0;
+    if (window.FennickBag) window.FennickBag.add(name, size, p);
+    bagline.innerHTML = '';
+    bagline.appendChild(document.createTextNode('Added ' + size + ' of ' + name + '. '));
+    var a = document.createElement('a'); a.href = '#bag'; a.textContent = 'Go to your bag'; bagline.appendChild(a);
+  }
   addEl.addEventListener('click', function () { if (cur) added(cur.n, sizeEl.value === '1' ? '1 kg' : '250 g'); });
   [].forEach.call(document.querySelectorAll('[data-add]'), function (b) {
     b.addEventListener('click', function () { added(b.getAttribute('data-add'), '250 g'); b.textContent = 'Added ✓'; });

@@ -18,7 +18,9 @@
   var nav = document.getElementById('nav'), menuBtn = document.querySelector('.menu-btn');
   menuBtn.addEventListener('click', function () { var o = nav.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o ? 'true' : 'false'); menuBtn.textContent = o ? 'Close' : 'Menu'; });
   nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = 'Menu'; } });
-  var navLinks = [].slice.call(nav.querySelectorAll('a')), navTargets = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  // The header now links to pages; only in-page links (if any) take part in the scroll marking.
+  var navLinks = [].slice.call(nav.querySelectorAll('a[href^="#"]')), navTargets = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = 'Menu'; menuBtn.focus(); } });
 
   // ---------- 1. Opening: idea adapted from the Clip-path reveal ----------
   // The reference opens a hairline into a window while three words slide apart. Here the order is the owner's: the
@@ -201,7 +203,8 @@
     var span = document.createElement('span'); span.textContent = f.m; span.className = 'below';
     matName.innerHTML = ''; matName.appendChild(span); void span.offsetWidth; span.className = '';
     setSpecs(f); finName.textContent = f.n; finNo.textContent = '0' + (i + 1);
-    cfgLink.textContent = 'Test drive one in ' + f.m.split(',')[0].split(' ')[0];
+    cfgLink.textContent = 'Test drive one in ' + f.m.split(',')[0].split(' ')[0]; cfgLink.href = 'test-drive.html?paint=' + f.k;
+    var dg = document.getElementById('driveGo'); if (dg) dg.href = 'test-drive.html?paint=' + f.k;
     [].forEach.call(sw.querySelectorAll('button'), function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
     var pick = document.querySelector('#paintPick input[value="' + f.k + '"]'); if (pick) pick.checked = true;
     lB.innerHTML = TESSEL.svg(uid('c'), f);
@@ -378,16 +381,7 @@
   });
   addEventListener('pointerup', function () { if (dx === null) return; dx = null; galRow.classList.remove('drag'); gTarget = Math.round(gTarget); gKick(); setTimeout(function () { moved = false; }, 0); });
 
-  // ---------- 5. Test drive form (a sample; nothing is sent) ----------
-  var pickEl = document.getElementById('paintPick');
-  pickEl.innerHTML = P.map(function (f, i) { return '<label><input type="radio" name="paint" value="' + f.k + '"' + (i === 0 ? ' checked' : '') + '><i style="background:' + f.sw + '"></i>' + esc(f.m.split(',')[0]) + '</label>'; }).join('');
-  var form = document.getElementById('form'), status = document.getElementById('formStatus');
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = form.elements.name.value.trim(), email = form.elements.email.value.trim();
-    if (!name || !/^\S+@\S+\.\S+$/.test(email)) { status.textContent = 'Please add your name and a valid email.'; (name ? form.elements.email : form.elements.name).focus(); return; }
-    status.textContent = 'Thanks, ' + name + '. This is a sample site, so no booking was made.';
-  });
+  // ---------- 5. Test drive: the booking itself is on test-drive.html (the paint chosen above travels with the link) ----------
 
   // ---------- scroll and resize ----------
   function onScroll() {

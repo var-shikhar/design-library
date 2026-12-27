@@ -140,22 +140,56 @@ test('the design skill: Markdown with the numbered steps and the critique checkl
   assert.match(String(res.headers['content-type']), /^text\/markdown/);
   const md = res.body;
   assert.match(md, /^# Design like a designer/);
-  for (let i = 1; i <= 9; i++) assert.match(md, new RegExp(`^## ${i}\\. `, 'm'), `step ${i}`);
-  for (const want of ['## 8. Critique before you finish', 'This site is for', 'calm', 'moderate', 'bold', 'Quiet. Quick. Electric.', 'Why altering beats copying', 'AI slop', 'prefers-reduced-motion',
+  for (let i = 1; i <= 10; i++) assert.match(md, new RegExp(`^## ${i}\\. `, 'm'), `step ${i}`);
+  for (const want of ['## 8. Make it complete', '## 9. Critique before you finish', 'href="#"', '404', 'http://lib.test/api/v1/premium/site-checklist', 'Hair and beauty salon', 'Link check:', 'This site is for', 'calm', 'moderate', 'bold', 'Quiet. Quick. Electric.', 'Why altering beats copying', 'AI slop', 'prefers-reduced-motion',
     '4.5:1', 'credit_line', 'http://lib.test/api/v1/premium/section-guide', 'http://lib.test/api/v1/premium/catalogue', 'http://lib.test/api/v1/premium/samples']) assert.ok(md.includes(want), want);
   // The critique is a numbered checklist of at least ten lines.
-  const critique = md.slice(md.indexOf('## 8.'), md.indexOf('## 9.'));
+  const critique = md.slice(md.indexOf('## 9.'), md.indexOf('## 10.'));
   assert.ok((critique.match(/^\d+\. \*\*/gm) ?? []).length >= 10);
   const skill = await app.inject({ method: 'GET', url: '/api/v1/premium/design-skill?format=skill', headers: { host: 'lib.test' } });
   assert.equal(skill.statusCode, 200);
   assert.match(skill.body, /^---\nname: design-library-designer\ndescription: ".+"\n---\n/);
-  assert.ok(skill.body.includes('## 8. Critique before you finish'));
+  assert.ok(skill.body.includes('## 9. Critique before you finish'));
+  // The completeness step comes before the critique, and the critique checks it.
+  assert.ok(md.indexOf('## 8. Make it complete') < md.indexOf('## 9. Critique'));
+  assert.match(critique, /\*\*Complete:\*\*/);
   const alias = await app.inject({ method: 'GET', url: '/design-skill.md', headers: { host: 'lib.test' } });
   assert.equal(alias.statusCode, 200);
   assert.equal(alias.body, md);
   const guide = await app.inject({ method: 'GET', url: '/api/v1/premium/section-guide', headers: { host: 'lib.test' } });
   assert.equal(guide.statusCode, 200);
   for (const want of ['DEMO.vscroll', '## Shared files', 'http://lib.test/demos/base.css', 'http://lib.test/demos/fonts/']) assert.ok(guide.body.includes(want), want);
+});
+
+test('the site checklist: Markdown with every field, one field with ?field=, JSON with ?format=json, 404 for an unknown field', async () => {
+  const res = await app.inject({ method: 'GET', url: '/api/v1/premium/site-checklist', headers: { host: 'lib.test' } });
+  assert.equal(res.statusCode, 200);
+  assert.match(String(res.headers['content-type']), /^text\/markdown/);
+  assert.match(res.body, /^# What a complete site needs/);
+  for (const want of ['## Every site', '## How to check', '## By field', 'href="#"', '404 page', 'privacy and cookies', 'meta description', 'skip link', 'Link check:', 'Form run:', 'http://lib.test/api/v1/premium/site-checklist?field=']) assert.ok(res.body.includes(want), want);
+  for (const id of ['salon', 'restaurant', 'pub', 'law', 'medical', 'architecture', 'events', 'automotive', 'hotel', 'gym', 'accountant', 'school', 'shop']) assert.ok(res.body.includes(`(\`${id}\`)`), id);
+
+  const salon = await app.inject({ method: 'GET', url: '/api/v1/premium/site-checklist?field=salon', headers: { host: 'lib.test' } });
+  assert.equal(salon.statusCode, 200);
+  assert.ok(salon.body.includes('## This field') && salon.body.includes('### Hair and beauty salon (`salon`)') && salon.body.includes('patch test'));
+  assert.ok(!salon.body.includes('## By field') && !salon.body.includes('(`law`)'), 'only the salon list');
+  assert.ok(salon.body.includes('## Every site'), 'the general list stays');
+  // A business word finds its field.
+  const dental = await app.inject({ method: 'GET', url: '/api/v1/premium/site-checklist?field=dental%20clinic', headers: { host: 'lib.test' } });
+  assert.ok(dental.body.includes('(`medical`)'));
+
+  const json = (await app.inject({ method: 'GET', url: '/api/v1/premium/site-checklist?format=json' })).json();
+  assert.ok(json.general.length >= 6 && json.checks.length >= 4);
+  assert.equal(json.total, json.fields.length);
+  assert.ok(json.fields.length >= 13);
+  const one = (await app.inject({ method: 'GET', url: '/api/v1/premium/site-checklist?field=cafe&format=json' })).json();
+  assert.equal(one.field.id, 'restaurant');
+  assert.ok(one.field.pages.some((p: string) => /Menu/.test(p)) && one.field.essentials.some((e: string) => /allergen/.test(e)));
+  assert.equal(one.fields, undefined);
+
+  const unknown = await app.inject({ method: 'GET', url: '/api/v1/premium/site-checklist?field=spaceship' });
+  assert.equal(unknown.statusCode, 404);
+  assert.ok(unknown.json().fields.some((f: any) => f.id === 'salon'));
 });
 
 test('a context bundle links the shared text instead of repeating it, and carries a credit line', async () => {

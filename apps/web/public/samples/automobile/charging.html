@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Range and charging &middot; Orrin Tessel GT (sample site)</title>
+<meta name="description" content="Real-world range in summer and winter, charging times at home and on the road, and the battery warranty of the made-up Tessel GT.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Range and charging &middot; Orrin Tessel GT (sample site)">
+<meta property="og:description" content="Real-world range in summer and winter, charging times at home and on the road, and the battery warranty of the made-up Tessel GT.">
+<meta name="theme-color" content="#0c0d0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0d0f'/%3E%3Cpath d='M4 22 L12 10 H28 L20 22 Z' fill='none' stroke='%23ecebe6' stroke-width='2'/%3E%3Cpath d='M11 22 L19 10' stroke='%23ff5b1f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="sub">
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Orrin and the Tessel GT are made up, shown in a design library. Prices and figures are invented.</p>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="logo" href="index.html" aria-label="Orrin, home">
+      <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg>
+      <span>ORRIN</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">The car</a><a href="build.html">Build and price</a><a href="charging.html" aria-current="page">Range and charging</a><a href="ownership.html">Ownership</a><a href="studios.html">Studios</a>
+      <a class="nav-cta" href="test-drive.html">Book a test drive</a>
+    </nav>
+    <a class="btn btn-acc bar-cta" href="test-drive.html">Book a test drive</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="phead">
+    <div class="wrap phead-in">
+      <div>
+        <p class="eyebrow">Range and charging</p>
+        <h1>610 km, and <em>18 minutes back.</em></h1>
+        <p class="lede">What the range means in summer and winter, how fast it charges where, and what charging at home involves.</p>
+        <div class="actions"><a class="btn btn-acc" href="test-drive.html">Book a test drive</a><a class="btn btn-line" href="#calc">Charge time calculator</a></div>
+      </div>
+      
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="real-h">
+    <div class="wrap">
+      <h2 id="real-h" class="sec-h">Range, <em>honestly.</em></h2>
+      <p class="lede">The official figure is 610 km in mixed driving. Cold, speed and heating all take some away; here is what owners can expect.</p>
+      <table class="rtable"><caption class="vh">Expected range by conditions</caption><thead><tr><th scope="col">Conditions</th><th scope="col">Summer, 20&deg;C</th><th scope="col">Winter, 0&deg;C</th></tr></thead><tbody>
+        <tr><th scope="row">City and towns</th><td><span class="bar-r" style="--v:.98"></span>690 km</td><td><span class="bar-r" style="--v:.78"></span>540 km</td></tr>
+        <tr><th scope="row">Mixed driving</th><td><span class="bar-r" style="--v:.88"></span>610 km</td><td><span class="bar-r" style="--v:.68"></span>470 km</td></tr>
+        <tr><th scope="row">Motorway, 110 km/h</th><td><span class="bar-r" style="--v:.72"></span>500 km</td><td><span class="bar-r" style="--v:.55"></span>380 km</td></tr>
+        <tr><th scope="row">Motorway, 130 km/h</th><td><span class="bar-r" style="--v:.6"></span>420 km</td><td><span class="bar-r" style="--v:.46"></span>320 km</td></tr>
+      </tbody></table>
+      <p class="small">Figures for the Tessel GT on 21-inch Aero wheels with the heat pump on. Your range will vary with load, roads and driving style.</p>
+    </div>
+  </section>
+
+  <section class="band" id="calc" aria-labelledby="calc-h">
+    <div class="wrap calc-in">
+      <div>
+        <p class="eyebrow">Calculator</p>
+        <h2 id="calc-h" class="sec-h">How far does <em>a stop</em> get you?</h2>
+        <p class="lede">Choose a charger and how long you&rsquo;ll stop. The answer allows for the car charging more slowly as the battery fills.</p>
+      </div>
+      <div class="calc">
+        <fieldset class="opt"><legend>Charger</legend><div class="opts" id="cPower" role="radiogroup" aria-label="Charger"></div></fieldset>
+        <div class="field"><label for="cMin">Stop length: <b id="cMinOut">20 minutes</b></label><input type="range" id="cMin" min="5" max="120" step="5" value="20"></div>
+        <div class="field"><label for="cStart">Battery when you arrive: <b id="cStartOut">20%</b></label><input type="range" id="cStart" min="5" max="80" step="5" value="20"></div>
+        <output class="calc-out" id="cOut" for="cMin cStart" aria-live="polite"></output>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="home-h">
+    <div class="wrap">
+      <h2 id="home-h" class="sec-h">Where you&rsquo;ll <em>charge.</em></h2>
+      <div class="cards3">
+        <div class="pcard"><h3>At home</h3><p class="mono acc">22 kW AC &middot; overnight</p><p>Most owners charge at home and start every day full. We fit a wall charger for &pound;999, including a survey and up to 15 metres of cable, in about a fortnight.</p></div>
+        <div class="pcard"><h3>On the road</h3><p class="mono acc">Up to 350 kW DC</p><p>10 to 80% in 18 minutes on a fast charger. The car finds chargers on your route, warms the battery on the way, and plugs in and pays with no card or app.</p></div>
+        <div class="pcard"><h3>At work or in town</h3><p class="mono acc">7 to 22 kW AC</p><p>Top up while you park. An hour on a 22 kW post adds about 130 km, enough for most days.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="bat-h">
+    <div class="wrap two-col">
+      <div><p class="eyebrow">Battery</p><h2 id="bat-h" class="sec-h">Built to <em>last.</em></h2></div>
+      <div class="plain">
+        <p>104 kWh usable, in eighteen modules under the floor. Each module can be replaced on its own, so a fault never means a whole new battery.</p>
+        <ul class="ticks"><li>Warranty: 8 years or 160,000 km, whichever comes first.</li><li>We replace or repair the battery if it holds less than 70% of its capacity in that time.</li><li>At the end of the car&rsquo;s life, modules go on to store solar power before they&rsquo;re recycled.</li></ul>
+        <p><a class="link" href="ownership.html#warranty">Full warranty details</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="closer">
+    <div class="wrap closer-in">
+      <h2>See the range <em>for yourself.</em></h2>
+      <div class="actions"><a class="btn btn-acc" href="test-drive.html">Book a test drive</a><a class="btn btn-line" href="build.html">Build yours</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-cols">
+    <div>
+      <p class="logo"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 14 L14 2 H38 L26 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14 L24 2" stroke="#ff5b1f" stroke-width="2"/></svg><span>ORRIN</span></p>
+      <p class="small">The Tessel GT, an electric four-seat grand tourer, sold and serviced through three Orrin studios.</p>
+      <p><a class="btn btn-acc" href="test-drive.html">Book a test drive</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Talk to us</h2>
+      <p class="small"><a href="tel:+441632960512">01632 960 512</a><br><a href="mailto:hello@orrin.example">hello@orrin.example</a><br>Every day 9:00&ndash;19:00</p>
+      <p class="small">Roadside help, any hour:<br><a href="tel:+441632960599">01632 960 599</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Studios</h2>
+      <p class="small">Thames Wharf, London<br>Mill Yard, Manchester<br>Harbourside, Bristol</p>
+      <p class="small"><a href="studios.html">Addresses and hours</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">Pages</h2>
+      <ul class="foot-links"><li><a href="index.html">The car</a></li><li><a href="build.html">Build and price</a></li><li><a href="charging.html" aria-current="page">Range and charging</a></li><li><a href="ownership.html">Ownership</a></li><li><a href="studios.html">Studios</a></li><li><a href="test-drive.html">Book a test drive</a></li></ul>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <a href="privacy.html">Privacy and cookies</a><a href="terms.html">Test drive and order terms</a>
+    <span class="foot-social">Follow us: <a href="#social-note">Instagram</a> <a href="#social-note">YouTube</a></span>
+  </div>
+  <div class="wrap foot-in">
+    <div>
+      <p class="small" id="social-note">Sample site. Orrin and the Tessel GT are made up for a design reference library: the car, figures, prices, studios, phone numbers and people are invented, and Orrin has no real Instagram or YouTube account (those links lead here). The drawings are our own code. Forms on this site send nothing.</p>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Bold on purpose: four library pieces carry the product, plain sections carry the facts.</p>
+      <ul>
+        <li>Opening: idea adapted from the <a href="/demos/clip-path-reveal.html">Clip-path reveal</a> (a line that opens the view), itself from an idea shown in a <a href="https://www.instagram.com/reel/DgS-GIaSB0z/" rel="noopener noreferrer">reel by charles.unemployed</a> (no site named)</li>
+        <li><a href="/demos/finish-roll.html">Finish roll</a> for "Configure", from an idea seen on <a href="https://www.duten.com/en/" rel="noopener noreferrer">Duten</a></li>
+        <li><a href="/demos/exploded-view.html">Exploded view</a> for "Engineering", from an idea seen on <a href="https://www.standardequipment.ca/" rel="noopener noreferrer">Standard Equipment</a></li>
+        <li><a href="/demos/focus-ladder.html">Focus ladder</a> for "Gallery", from an idea seen on <a href="https://www.snohetta.com/" rel="noopener noreferrer">Snøhetta</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="car.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

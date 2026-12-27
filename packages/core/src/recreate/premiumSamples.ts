@@ -141,7 +141,8 @@ export const premiumSamplesDir = (): string => (current ?? usePremiumSamplesDir(
 export const premiumSampleById = (id: string): PremiumSample | undefined => (ID.test(id) ? premiumSamples().find((s) => s.id === id) : undefined);
 
 const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1).map((w) => (w.endsWith('ies') ? `${w.slice(0, -3)}y` : /[^s]s$/.test(w) ? w.slice(0, -1) : w));
-const SKIP = new Set(['an', 'the', 'and', 'for', 'of', 'a', 'website', 'site', 'web', 'page', 'sample', 'design', 'my', 'our']);
+// Generic place words ("yoga studio", "medical centre", "law firm") say nothing about the field, so they never decide a match.
+const SKIP = new Set(['an', 'the', 'and', 'for', 'of', 'a', 'website', 'site', 'web', 'page', 'sample', 'design', 'my', 'our', 'studio', 'centre', 'center', 'practice', 'firm', 'company', 'house', 'place', 'local', 'small']);
 
 /** How well a sample fits a few words about a business: industry counts most, then title, id and business. */
 export function sampleMatchScore(s: PremiumSample, query: string): number {
@@ -170,7 +171,7 @@ export function findPremiumSamples(industry?: string): PremiumSample[] {
 export interface RankedSample { sample: PremiumSample; score: number; fit: 'industry' | 'kin' | 'motion' | 'none'; reason: string }
 
 /** The motion level a kind of business usually wants, for when the brief's words set none. */
-const GROUP_LEVEL: Record<string, PremiumMotionLevel> = { law: 'calm', finance: 'calm', health: 'calm', public: 'calm', corporate: 'calm', nonprofit: 'calm', education: 'calm',
+const GROUP_LEVEL: Record<string, PremiumMotionLevel> = { law: 'calm', finance: 'calm', health: 'calm', public: 'calm', corporate: 'calm', nonprofit: 'calm', education: 'calm', wellness: 'calm',
   food: 'moderate', travel: 'moderate', retail: 'moderate', property: 'moderate', creative: 'moderate', tech: 'moderate',
   nightlife: 'bold', music: 'bold', games: 'bold', fashion: 'bold', launch: 'bold', auto: 'bold' };
 

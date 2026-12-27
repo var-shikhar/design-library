@@ -20,10 +20,10 @@
   "sections": [
     {
       "name": "Header",
-      "purpose": "The conference mark, four links and the ticket button.",
+      "purpose": "Name, links to the sections and pages with the current page marked, and one main action (Get a ticket).",
       "piece": null,
       "patterns": [],
-      "how": "Plain sticky bar with square-cornered buttons; a Menu button on phones; the current section is underlined."
+      "how": "Sticky bar: Speakers and Programme (sections of the home page), Tickets, Travel & stay, FAQ & contact, and a Get a ticket button; on phones a Menu button opens the list."
     },
     {
       "name": "Hero",
@@ -56,7 +56,7 @@
       "purpose": "Four tickets, who each is for and the price, with one button each.",
       "piece": null,
       "patterns": [],
-      "how": "Plain on purpose: a well-set table with a heavy top rule, ticket name, who it is for, a large price and an even Choose button; one line of what every ticket includes and the refund rule. On phones each row stacks. A sample: choosing only says so."
+      "how": "Plain table of four tickets with who each is for and the price; each Choose link opens the registration page with that ticket picked. Refunds, ticket terms and invoices are linked under the table."
     },
     {
       "name": "Venue",
@@ -69,11 +69,39 @@
       "how": "Changed for a conference: facts first on the left (address with a Copy button, doors, access) instead of three drawn vignettes; on the right a drawn street plan in the site's stone and ink with a card of distances under it (station, tram, car park, bike). Choosing a row opens the way to walk and draws that route to the hall's door in terracotta."
     },
     {
-      "name": "Footer",
-      "purpose": "Event details, a sample notice and the design credits.",
+      "name": "Tickets page: registration in three steps",
+      "purpose": "Choose a ticket and quantity, say who is coming and how to pay, check and confirm.",
       "piece": null,
       "patterns": [],
-      "how": "Plain dark footer; credits link to each library piece and the site its idea came from."
+      "how": "Plain form with a step bar and a sticky order total: 1 ticket cards and a quantity stepper (hidden for the Team ticket); 2 name, email, organisation (required for public-sector, team or invoice), job title, lunch, card or invoice (with an optional PO number) and access needs; 3 a review, a tick for the ticket terms and code of conduct, then a confirmation with a reference, what happens next and that nothing was booked or charged."
+    },
+    {
+      "name": "Travel & stay page",
+      "purpose": "How to get there by train, tram, bike and car, three hotels with a held rate, and access at the hall in detail.",
+      "piece": null,
+      "patterns": [],
+      "how": "Four plain columns for the ways to arrive (matching the home page's drawn plan), a hotel table with walking time and price, and a two-column access list."
+    },
+    {
+      "name": "FAQ & contact page",
+      "purpose": "Answer the questions people ask before booking, and let them write to the team.",
+      "piece": null,
+      "patterns": [],
+      "how": "Native details/summary questions (one opens from the address, e.g. #invoice), then a contact form with a topic list (tickets, access, speaking, partnering, press) that checks its fields and confirms that nothing was sent."
+    },
+    {
+      "name": "Code of conduct, privacy, ticket terms and 404",
+      "purpose": "The pages a professional event needs to be trusted, and a page for broken links.",
+      "piece": null,
+      "patterns": [],
+      "how": "Short plain-language pages marked as sample text; the code of conduct says how to report a problem on the day."
+    },
+    {
+      "name": "Footer",
+      "purpose": "Date, venue, email and phone, every page and the small print (code of conduct, ticket terms, privacy), design credits and the sample notice.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain dark footer in three parts plus one fine-print line, the same on every page."
     }
   ],
   "avoid": [
@@ -82,7 +110,8 @@
     "Parallel-track grids or a schedule that hides breaks; set the day as one readable column.",
     "Neon gradients, 3D or a video hero for a sober professional topic.",
     "A map embed that brings in another company's colours and cookies; a drawn plan and distances answer the question.",
-    "Anything that plays by itself, sound, or scroll hijacking."
+    "Anything that plays by itself, sound, or scroll hijacking.",
+    "A 'Choose' button that goes nowhere: every ticket choice should lead to a real registration step"
   ],
   "pieces_used": [
     "strands",
@@ -90,6 +119,43 @@
     "distance-card"
   ],
   "field": "events",
-  "variant": "Calm single page",
-  "choose_when": "A one-day professional conference where speakers, schedule and venue must read clearly."
+  "variant": "Calm multi-page",
+  "choose_when": "A one-day professional conference where speakers, schedule and venue must read clearly, with plain pages for registration, travel and hotels, FAQ and contact, and a code of conduct.",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "purpose": "Date and place, speakers by strand, the day's programme, tickets and the venue with walking routes."
+    },
+    {
+      "file": "tickets.html",
+      "title": "Tickets",
+      "purpose": "Registration in three steps (ticket, who is coming, check) with a confirmation."
+    },
+    {
+      "file": "travel.html",
+      "title": "Travel & stay",
+      "purpose": "Getting there, hotels with a held rate, and access at the hall."
+    },
+    {
+      "file": "faq.html",
+      "title": "FAQ & contact",
+      "purpose": "Frequent questions and a contact form."
+    },
+    {
+      "file": "code-of-conduct.html",
+      "title": "Code of conduct",
+      "purpose": "Expected behaviour and how to report a problem."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy & cookies",
+      "purpose": "What registration collects, photos, cookies."
+    },
+    {
+      "file": "terms.html",
+      "title": "Ticket terms",
+      "purpose": "Refunds, transfers, invoices and changes."
+    }
+  ]
 }

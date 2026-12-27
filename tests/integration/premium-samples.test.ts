@@ -118,6 +118,10 @@ test('GET /agents.md is a plain Markdown agent guide, and llms.txt is short and 
   assert.ok(read.indexOf('/design-skill') < read.indexOf('/catalogue') && read.indexOf('/catalogue') < read.indexOf('/samples'));
   const llms = (await noSamples.inject({ method: 'GET', url: '/llms.txt', headers: H })).body;
   assert.ok(llms.split('\n').length < 60, `llms.txt is ${llms.split('\n').length} lines`);
+  assert.ok(Buffer.byteLength(llms) < 8 * 1024, `llms.txt is ${Buffer.byteLength(llms)} bytes`);
+  // The site checklist is on the short map and in the agent guide.
+  assert.ok(llms.includes('http://lib.test/api/v1/premium/site-checklist') && llms.includes('site_checklist'));
+  assert.ok(r.body.includes('http://lib.test/api/v1/premium/site-checklist') && r.body.includes('site_checklist'));
   const skill = llms.indexOf('/api/v1/premium/design-skill'), cat = llms.indexOf('/api/v1/premium/catalogue'), sam = llms.indexOf('/api/v1/premium/samples'), guide = llms.indexOf('/agents.md');
   assert.ok(skill > 0 && skill < cat && cat < sam && sam < guide, 'design skill, catalogue, samples, then the agent guide');
 });
