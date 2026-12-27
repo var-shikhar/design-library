@@ -17,6 +17,13 @@
   "type": "Instrument Serif (soft, warm, a little literary) for headings, fees and names; Inter Tight for all reading text and labels. One calm blue for actions; apricot only in drawings and small marks.",
   "sections": [
     {
+      "name": "Every page: quiet motion layer",
+      "purpose": "Calm means restrained motion, not none: the plain parts and the policy pages answer scroll quietly too.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css beside the pieces: the fee groups and visit details settle a few pixels and their rules draw; privacy and terms settle section by section with a blue reading line and an index that marks the part being read; the 404 door leans a little toward the pointer. Anything on screen at load stays finished; reduced motion shows every end state."
+    },
+    {
       "name": "Header",
       "purpose": "The clinic's name, a clear menu and one booking button always in reach.",
       "piece": null,

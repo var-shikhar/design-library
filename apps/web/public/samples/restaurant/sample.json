@@ -18,6 +18,13 @@
   "type": "Fraunces (a warm serif, italic for accents) for headings, dish names and prices; Inter Tight for reading text; Space Grotesk only for small uppercase labels.",
   "sections": [
     {
+      "name": "Every page: motion layer",
+      "purpose": "Warm and restrained: the plain parts and inner pages answer scroll and pointer too.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css beside the pieces: the visit and booking columns settle on the home page; on the menu page each course settles dish by dish and its rules draw, private-dining offers rise and lift under a pointer or tap, the 404 drawing leans toward the pointer, reading pages carry a terracotta reading line. Anything on screen at load stays finished; reduced motion shows every end state."
+    },
+    {
       "name": "Header",
       "purpose": "Name, page links with the current page marked, and one main action (Book a table) on every page.",
       "piece": null,

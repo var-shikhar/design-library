@@ -20,6 +20,13 @@
   "type": "Syne 800 in capitals for headings and the sign, for a loud poster feel; Inter Tight for reading text; Space Grotesk for labels, times and counters.",
   "sections": [
     {
+      "name": "Every page: motion layer",
+      "purpose": "A short, restrained layer for the plain parts so the sign and the room stay the show.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css beside the pieces: on the home page the food and find-us sections settle; on the inner pages headings and cards come up a little, menu sections and listings settle, cards lift under a pointer or tap, the legal page has an amber reading line and contents that mark the part being read. Anything on screen at load stays finished; reduced motion shows every end state."
+    },
+    {
       "name": "Header (all pages)",
       "purpose": "Name, the four inner pages and Book a table always in reach; the current page is marked.",
       "piece": null,

@@ -16,6 +16,13 @@
   "type": "Fraunces (a warm, bookish serif) for headings and prices, Inter Tight for all reading text; one green accent.",
   "sections": [
     {
+      "name": "Every page: quiet motion layer",
+      "purpose": "Calm means restrained motion, not none: the plain parts and the policy pages answer scroll quietly too.",
+      "piece": null,
+      "patterns": [],
+      "how": "One shared motion.js and motion.css beside the pieces: the team and contact column settle a few pixels and their rules draw; privacy and terms settle section by section with a green reading line and contents that mark the part being read. Anything on screen at load stays finished; reduced motion shows every end state."
+    },
+    {
       "name": "Header",
       "purpose": "Clear menu, the firm's name and one booking button always in reach.",
       "piece": null,
@@ -61,7 +68,7 @@
       "purpose": "Show who handles the file, with roles and a line each.",
       "piece": null,
       "patterns": [],
-      "how": "Plain grid with drawn initials instead of stock photos; nothing moves."
+      "how": "Plain grid with drawn initials instead of stock photos; the people settle a few pixels and their rules draw once as you scroll to them, and nothing else moves."
     },
     {
       "name": "What clients say",
