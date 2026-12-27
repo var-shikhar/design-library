@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visit · Fennick Corner (sample site)</title>
+<meta name="description" content="Opening hours, the address and the walk from the tram, the station and the car park (a sample site).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note"><b>Sample site.</b> Fennick Corner is a made-up café, shown in a design reference library. Nothing here is for sale.</p>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#1e5a48"/><circle cx="17" cy="17" r="11" fill="#c58a52"/><path d="M17 8.6c4.2 2.9 4.2 13.9 0 16.8c-4.2-2.9-4.2-13.9 0-16.8z" fill="#f3e9d8"/><path d="M17 10.5v13" stroke="#c58a52" stroke-width="1.3" stroke-linecap="round"/></svg><span><b>Fennick Corner</b><small>Coffee &amp; bakery</small></span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="menu.html">Menu</a>
+      <a href="coffee.html">Our coffee</a>
+      <a href="shop.html">Shop beans</a>
+      <a href="catering.html">Catering & events</a>
+      <a href="visit.html" aria-current="page">Visit</a>
+      <a class="open-line js-open" href="visit.html"><i aria-hidden="true"></i><span>Open daily from 7:00</span></a>
+    </nav>
+    <a class="open js-open" id="open" href="visit.html"><i aria-hidden="true"></i><span>Open daily from 7:00</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="wrap visit-top" aria-labelledby="visit-h">
+  <div class="vt-words">
+    <p class="eyebrow">Visit</p>
+    <h1 class="d1" id="visit-h">On the corner of Fennick Street and Low Row.</h1>
+    <p class="lede">Look for the green awning across from Low Row Gardens. In summer the bench outside gets the sun until three.</p>
+    <div class="vigs" id="vigs">
+      <button class="vig" type="button" data-spot="bench" aria-pressed="false"><span class="pic" data-pic="bench"></span><span><b>The bench</b><span class="vs">Sun until three</span></span></button>
+      <button class="vig" type="button" data-spot="bikes" aria-pressed="false"><span class="pic" data-pic="bikes"></span><span><b>Bike hoops</b><span class="vs">Six, by the door</span></span></button>
+      <button class="vig" type="button" data-spot="park" aria-pressed="false"><span class="pic" data-pic="park"></span><span><b>Low Row Gardens</b><span class="vs">Cups to go, over the road</span></span></button>
+    </div>
+    <div class="addr-row">
+      <p class="addr" id="addr">2 Fennick Street, Brindle Hill</p>
+      <button class="copy" id="copy" type="button"><svg viewBox="0 0 13 13" aria-hidden="true"><rect x="4" y="4" width="7.5" height="7.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8.5 1.5H2.2a.7.7 0 0 0-.7.7v6.3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>Copy address</span></button>
+    </div>
+  </div>
+
+  <div class="vt-place" aria-label="How far everything is">
+    <div class="plan" id="plan" role="img" aria-label="A drawn plan of the streets around the café, with the walking route from where you start"></div>
+    <div class="dcard">
+      <div class="dc-h"><h2>Getting here</h2><span>Choose where you start</span></div>
+      <div id="routes" role="radiogroup" aria-label="Where you start"></div>
+      <div class="dc-f"><span class="label">Step-free</span><b>Level door on Low Row</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="hours-h">
+  <div class="visit-strip">
+    <div class="vs-a">
+      <p class="eyebrow">Opening hours</p>
+      <h2 id="hours-h">Open every day</h2>
+      <p class="small">Brunch until 14:00 (13:00 on Sundays). Closed 25–26 December and 1 January. We stop making coffee ten minutes before closing.</p>
+      <a class="btn btn-line" href="tel:+442079460218">Call 020 7946 0218</a>
+    </div>
+    <div class="vs-b">
+      <table class="hours" id="hours">
+        <caption class="vh">Opening hours</caption>
+        <tbody>
+          <tr data-d="1"><th scope="row">Monday</th><td>7:00 – 17:00</td></tr>
+          <tr data-d="2"><th scope="row">Tuesday</th><td>7:00 – 17:00</td></tr>
+          <tr data-d="3"><th scope="row">Wednesday</th><td>7:00 – 17:00</td></tr>
+          <tr data-d="4"><th scope="row">Thursday</th><td>7:00 – 17:00</td></tr>
+          <tr data-d="5"><th scope="row">Friday</th><td>7:00 – 17:00</td></tr>
+          <tr data-d="6"><th scope="row">Saturday</th><td>8:00 – 17:00</td></tr>
+          <tr data-d="0"><th scope="row">Sunday</th><td>8:30 – 15:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="inside-h">
+  <div class="sec-head">
+    <div>
+      <p class="eyebrow">Before you come</p>
+      <h2 id="inside-h">Inside, and what to expect</h2>
+    </div>
+  </div>
+  <div class="cols3">
+    <div>
+      <h3>Seats</h3>
+      <ul>
+        <li><b>28 inside:</b> one big table, a window bar and four small tables</li>
+        <li><b>Outside:</b> the bench, and two tables in summer</li>
+        <li><b>Busiest:</b> Saturday 10:00–12:30; quietest after 14:00</li>
+        <li><b>No bookings</b> for tables; groups of six or more, ring ahead</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Access &amp; families</h3>
+      <ul>
+        <li><b>Step-free</b> door on Low Row, 90 cm wide</li>
+        <li><b>Accessible toilet</b> with baby changing</li>
+        <li><b>Two high chairs</b>, and room for buggies by the window</li>
+        <li><b>Large-print menu</b> at the till</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Laptops, dogs, the rest</h3>
+      <ul>
+        <li><b>Laptops welcome</b> on weekdays, except 12:00–14:00</li>
+        <li><b>Wi-Fi:</b> free, the password is on your receipt</li>
+        <li><b>Dogs welcome</b>, with a water bowl by the door</li>
+        <li><b>Cards and phones</b> only; no cash since 2021</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="f-brand">
+      <b>Fennick Corner</b>
+      <p>Coffee bar and bakery, 2 Fennick Street, on the corner of Low Row, Brindle Hill.</p>
+      <p>Monday to Friday 7:00–17:00<br>Saturday 8:00–17:00<br>Sunday 8:30–15:00</p>
+    </div>
+    <div class="f-links">
+      <h2>On this site</h2>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="coffee.html">Our coffee</a></li>
+        <li><a href="shop.html">Shop beans</a></li>
+        <li><a href="catering.html">Catering & events</a></li>
+        <li><a href="visit.html">Visit</a></li>
+      </ul>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p>Three library pieces, each changed to fit a café; every other section is plain on purpose.</p>
+      <ul>
+        <li><a href="/demos/fortune-ring.html">Fortune ring</a> for "On the bar today" (home), from an idea seen on <a href="https://beepybella.world/" rel="noopener noreferrer">Beepy Bella</a>. Our own code and art, Design Library.</li>
+        <li><a href="/demos/window-match.html">Window match</a> for the bean finder (shop), from an idea seen on <a href="https://www.non.world/" rel="noopener noreferrer">NON</a>. Our own code and art, Design Library.</li>
+        <li><a href="/demos/distance-card.html">Distance card</a> for "Getting here" (visit), from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li>
+      </ul>
+    </div>
+    <p class="fine">A made-up café in a sample site for a design reference library. The name, people, farms, prices, address and events are invented; the forms send nothing.</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+<script src="route.js"></script>
+</body>
+</html>

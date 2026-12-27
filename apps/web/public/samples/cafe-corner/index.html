@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fennick Corner · coffee & bakery, Brindle Hill (sample site)</title>
+<meta name="description" content="A sample website for a made-up neighbourhood coffee bar and bakery: what is on the bar, what comes out of the oven when, and how to find us.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note"><b>Sample site.</b> Fennick Corner is a made-up café, shown in a design reference library. Nothing here is for sale.</p>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="index.html" aria-current="page"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#1e5a48"/><circle cx="17" cy="17" r="11" fill="#c58a52"/><path d="M17 8.6c4.2 2.9 4.2 13.9 0 16.8c-4.2-2.9-4.2-13.9 0-16.8z" fill="#f3e9d8"/><path d="M17 10.5v13" stroke="#c58a52" stroke-width="1.3" stroke-linecap="round"/></svg><span><b>Fennick Corner</b><small>Coffee &amp; bakery</small></span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="menu.html">Menu</a>
+      <a href="coffee.html">Our coffee</a>
+      <a href="shop.html">Shop beans</a>
+      <a href="catering.html">Catering & events</a>
+      <a href="visit.html">Visit</a>
+      <a class="open-line js-open" href="visit.html"><i aria-hidden="true"></i><span>Open daily from 7:00</span></a>
+    </nav>
+    <a class="open js-open" id="open" href="visit.html"><i aria-hidden="true"></i><span>Open daily from 7:00</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="wrap hero" aria-labelledby="hero-h">
+  <div class="hero-text">
+    <p class="eyebrow">Coffee bar &amp; bakery · Brindle Hill</p>
+    <h1 class="d1" id="hero-h"><span class="l">Bread out</span> <span class="l">by seven.</span> <span class="l">Coffee roasted</span> <span class="l">on Mondays.</span></h1>
+    <p class="lede">A neighbourhood café on the corner of Fennick Street. Sit at the big table, take a cortado to the park, or take a bag of beans home.</p>
+    <div class="hero-actions">
+      <a class="btn btn-solid" href="menu.html">See the menu</a>
+      <a class="btn btn-line" href="visit.html">Find us</a>
+    </div>
+    <dl class="today">
+      <div><dt>Today</dt><dd id="today-hours">Open from 7:00</dd></div>
+      <div><dt>Where</dt><dd>2 Fennick Street</dd></div>
+      <div><dt>Next out of the oven</dt><dd id="next-bake">Cardamom buns, 8:30</dd></div>
+    </dl>
+  </div>
+
+  <div class="ring-card" aria-labelledby="bar-h">
+    <div class="ring-top">
+      <h2 class="label" id="bar-h">On the bar today</h2>
+      <span class="label" id="bar-n">1 of 4</span>
+    </div>
+    <svg id="ring" viewBox="-500 -500 1000 1000" role="img" aria-label="A coffee seen from above, with its tasting notes written around the cup" tabindex="0"></svg>
+    <div class="ring-info" aria-live="polite">
+      <h3 id="bar-name">Fennick Blend</h3>
+      <span class="price" id="bar-price">£3.40</span>
+      <p class="meta" id="bar-meta">Brazil &amp; Colombia · as a flat white</p>
+    </div>
+    <div class="ring-ctl">
+      <button class="pour" id="pour" type="button">Pour the next one <i aria-hidden="true">↻</i></button>
+      <span class="label">Drag the ring to read</span>
+    </div>
+  </div>
+</section>
+
+<section class="oven sec" aria-labelledby="oven-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">From the oven</p>
+        <h2 id="oven-h">What comes out, and when</h2>
+      </div>
+      <p>Priya starts the ovens at five. Everything is baked here, in small batches through the morning, so the best time for a bun is half past eight.</p>
+    </div>
+    <ol class="oven-line" id="oven">
+      <li data-t="7:00"><time>7:00</time>
+        <svg class="art" viewBox="0 0 84 56" aria-hidden="true"><ellipse cx="42" cy="46" rx="34" ry="5" fill="#2a1f18" opacity=".12"/><path d="M8 38c0-16 15-27 34-27s34 11 34 27c0 6-6 8-34 8S8 44 8 38z" fill="#c98a45"/><path d="M14 36c2-12 14-20 28-20" fill="none" stroke="#9a5a26" stroke-width="3" stroke-linecap="round" opacity=".5"/><path d="M26 22c6 4 10 4 16 0M40 20c6 4 10 4 16 0M52 24c5 3 8 3 12 0" fill="none" stroke="#ead9bd" stroke-width="3.2" stroke-linecap="round"/></svg>
+        <h3>Sourdough &amp; seeded rye</h3><p>Loaves for the shelf and toast for brunch.</p></li>
+      <li data-t="7:30"><time>7:30</time>
+        <svg class="art" viewBox="0 0 84 56" aria-hidden="true"><ellipse cx="42" cy="47" rx="32" ry="4.5" fill="#2a1f18" opacity=".12"/><path d="M10 40c4-14 18-24 32-24s28 10 32 24c-6 2-10-2-14-4c-4 6-12 8-18 8s-14-2-18-8c-4 2-8 6-14 4z" fill="#d79a4f"/><path d="M28 21l6 21M42 16v28M56 21l-6 21" stroke="#9a5a26" stroke-width="2.6" stroke-linecap="round" opacity=".55"/><path d="M20 26c6-5 14-8 22-8" fill="none" stroke="#efc27a" stroke-width="3" stroke-linecap="round"/></svg>
+        <h3>Croissants</h3><p>Plain and pain au chocolat, laminated the day before.</p></li>
+      <li data-t="8:30"><time>8:30</time>
+        <svg class="art" viewBox="0 0 84 56" aria-hidden="true"><ellipse cx="42" cy="47" rx="26" ry="4.5" fill="#2a1f18" opacity=".12"/><circle cx="42" cy="30" r="20" fill="#c98a45"/><path d="M42 30c0-5 6-6 8-1s-3 10-9 9-10-7-7-13 12-8 17-3" fill="none" stroke="#9a5a26" stroke-width="3.2" stroke-linecap="round" opacity=".6"/><circle cx="33" cy="20" r="1.6" fill="#f3e9d8"/><circle cx="51" cy="40" r="1.6" fill="#f3e9d8"/><circle cx="54" cy="24" r="1.4" fill="#f3e9d8"/><circle cx="30" cy="37" r="1.4" fill="#f3e9d8"/></svg>
+        <h3>Cardamom buns</h3><p>Knotted by hand, brushed with syrup straight from the oven.</p></li>
+      <li data-t="11:00"><time>11:00</time>
+        <svg class="art" viewBox="0 0 84 56" aria-hidden="true"><ellipse cx="42" cy="48" rx="36" ry="4" fill="#2a1f18" opacity=".12"/><rect x="8" y="14" width="68" height="32" rx="7" fill="#e3a64e"/><g fill="#c98a45"><circle cx="20" cy="24" r="2.6"/><circle cx="34" cy="33" r="2.6"/><circle cx="48" cy="22" r="2.6"/><circle cx="62" cy="34" r="2.6"/><circle cx="24" cy="38" r="2.6"/><circle cx="56" cy="25" r="2"/></g><path d="M28 22l6 4M44 34l6-3M60 20l4 5" stroke="#4f6b36" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <h3>Focaccia &amp; sandwiches</h3><p>Rosemary and sea salt; filled for lunch until two.</p></li>
+      <li data-t="13:30"><time>13:30</time>
+        <svg class="art" viewBox="0 0 84 56" aria-hidden="true"><ellipse cx="42" cy="47" rx="28" ry="4" fill="#2a1f18" opacity=".12"/><circle cx="34" cy="30" r="17" fill="#c98a45"/><circle cx="54" cy="28" r="15" fill="#d79a4f"/><g fill="#5a3a24"><rect x="27" y="24" width="5" height="4" rx="1"/><rect x="38" y="33" width="5" height="4" rx="1"/><rect x="50" y="22" width="5" height="4" rx="1"/><rect x="58" y="31" width="4" height="4" rx="1"/><rect x="30" y="36" width="4" height="3" rx="1"/></g></svg>
+        <h3>Brown butter cookies</h3><p>For the afternoon slump. Dark chocolate and flaky salt.</p></li>
+    </ol>
+    <p class="oven-note">When a tray is gone, it is gone. Ring before ten and we will put a loaf aside for you: <a href="tel:+442079460218">020 7946 0218</a>.</p>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="glance-h">
+  <div class="sec-head">
+    <div>
+      <p class="eyebrow">The menu, at a glance</p>
+      <h2 id="glance-h">The things most people order</h2>
+    </div>
+    <p>Oat and soy milk cost nothing extra. Brunch is served until two, until one on Sundays.</p>
+  </div>
+  <div class="glance">
+    <div>
+      <h3>Coffee <span>small / large</span></h3>
+      <ul class="rows">
+        <li><span>Espresso<small>Fennick Blend, or the guest single origin</small></span><span class="price">£2.60</span></li>
+        <li><span>Flat white</span><span class="price">£3.40</span></li>
+        <li><span>Cortado</span><span class="price">£3.10</span></li>
+        <li><span>Cappuccino or latte</span><span class="price">£3.30 / £3.80</span></li>
+        <li><span>Batch filter<small>This week: Kiriga, Kenya</small></span><span class="price">£2.80 / £3.30</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>From the bakery <span>until it's gone</span></h3>
+      <ul class="rows">
+        <li><span>Croissant</span><span class="price">£2.70</span></li>
+        <li><span>Cardamom bun<small>Out at 8:30</small></span><span class="price">£3.20</span></li>
+        <li><span>Sourdough toast, butter &amp; jam</span><span class="price">£4.50</span></li>
+        <li><span>Mushrooms, chilli &amp; tahini on toast<small>Vegan</small></span><span class="price">£9.50</span></li>
+        <li><span>Brown butter cookie</span><span class="price">£2.40</span></li>
+      </ul>
+    </div>
+    <p class="glance-foot"><a class="more" href="menu.html">The full menu, with brunch and allergens</a></p>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="st-h">
+  <div class="statement">
+    <svg class="art" viewBox="0 0 420 320" aria-hidden="true">
+      <rect x="0" y="0" width="420" height="320" rx="24" fill="#efe6d6"/>
+      <ellipse cx="210" cy="292" rx="170" ry="10" fill="#2a1f18" opacity=".1"/>
+      <rect x="70" y="236" width="18" height="56" fill="#2a1f18"/><rect x="236" y="236" width="18" height="56" fill="#2a1f18"/>
+      <path d="M118 40h88l-14 46h-60z" fill="#6b5a4c"/><rect x="132" y="86" width="60" height="18" fill="#2a1f18"/>
+      <rect x="56" y="104" width="212" height="138" rx="22" fill="#1e5a48"/>
+      <circle cx="162" cy="173" r="48" fill="#154334"/><circle cx="162" cy="173" r="34" fill="#2a1f18"/>
+      <g fill="#c58a52"><ellipse cx="150" cy="186" rx="7" ry="4.6" transform="rotate(-20 150 186)"/><ellipse cx="166" cy="190" rx="7" ry="4.6" transform="rotate(15 166 190)"/><ellipse cx="178" cy="180" rx="7" ry="4.6" transform="rotate(-35 178 180)"/><ellipse cx="160" cy="176" rx="6.5" ry="4.3" transform="rotate(30 160 176)"/><ellipse cx="146" cy="172" rx="6" ry="4" transform="rotate(60 146 172)"/></g>
+      <rect x="82" y="124" width="26" height="10" rx="5" fill="#e3a64e"/><rect x="222" y="124" width="26" height="40" rx="6" fill="#f3e9d8"/>
+      <rect x="226" y="130" width="18" height="6" rx="3" fill="#2a1f18"/><rect x="226" y="142" width="12" height="6" rx="3" fill="#e3a64e"/>
+      <path d="M268 200h40v14h-40z" fill="#6b5a4c"/>
+      <ellipse cx="338" cy="236" rx="62" ry="16" fill="#6b5a4c"/><ellipse cx="338" cy="230" rx="62" ry="16" fill="#9a5a26"/>
+      <g fill="#5a3a24"><ellipse cx="316" cy="228" rx="6" ry="4"/><ellipse cx="332" cy="234" rx="6" ry="4"/><ellipse cx="348" cy="226" rx="6" ry="4"/><ellipse cx="362" cy="233" rx="6" ry="4"/><ellipse cx="340" cy="222" rx="6" ry="4"/><ellipse cx="322" cy="238" rx="5" ry="3.5"/><ellipse cx="356" cy="239" rx="5" ry="3.5"/></g>
+      <path d="M150 34c-6-10 6-16 0-26M172 34c-6-10 6-16 0-26" fill="none" stroke="#6b5a4c" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+    </svg>
+    <div class="st-text">
+      <h2 class="eyebrow" id="st-h">Our coffee</h2>
+      <blockquote>“We roast twelve kilos every Monday in the back room, so the beans in your cup are <em>never more than three weeks old.</em>”</blockquote>
+      <p class="who">Ines Marlow, who opened the café in 2016 and still does the Monday roast</p>
+      <a class="more" href="coffee.html">Where it comes from and how we roast it</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="band-h">
+  <div class="wrap band-in">
+    <div class="bt">
+      <p class="eyebrow">Take some home</p>
+      <h2 class="d2" id="band-h">Five coffees, roasted here, from £8.50 a bag.</h2>
+      <p>Tell us how you make coffee at home and we will pick the one for you, with the grind and a recipe. Collect it free from the counter, or we post it on Tuesday.</p>
+      <a class="btn btn-solid" href="shop.html">Find your beans</a>
+    </div>
+    <svg class="art" viewBox="0 0 300 320" aria-hidden="true">
+      <ellipse cx="150" cy="300" rx="110" ry="10" fill="#000" opacity=".25"/>
+      <path d="M78 52h144l14 236H64z" fill="#ead9bd"/><path d="M78 52h144l4 40H74z" fill="#d9c4a2"/>
+      <path d="M90 40h120l12 12H78z" fill="#c9b08a"/>
+      <rect x="92" y="128" width="116" height="116" rx="8" fill="#1e5a48"/>
+      <circle cx="150" cy="170" r="22" fill="#c58a52"/><path d="M150 152c8 5 8 31 0 36c-8-5-8-31 0-36z" fill="#f3e9d8"/>
+      <rect x="112" y="204" width="76" height="7" rx="3.5" fill="#f3e9d8"/><rect x="124" y="218" width="52" height="6" rx="3" fill="#e3a64e"/>
+      <g fill="#5a3a24"><ellipse cx="52" cy="292" rx="10" ry="7" transform="rotate(-20 52 292)"/><ellipse cx="248" cy="296" rx="10" ry="7" transform="rotate(25 248 296)"/><ellipse cx="268" cy="282" rx="9" ry="6" transform="rotate(-10 268 282)"/></g>
+      <g stroke="#2a1f18" stroke-width="2" opacity=".5"><path d="M48 290l8 4M244 293l8 5M264 280l8 3"/></g>
+    </svg>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="hours-h">
+  <div class="visit-strip">
+    <div class="vs-a">
+      <p class="eyebrow">Visit</p>
+      <h2 id="hours-h" class="vh">Opening hours and address</h2>
+      <p class="addr">2 Fennick Street, on the corner of Low Row</p>
+      <p class="small">Five minutes' walk from Brindle Hill tram stop. Step-free door on Low Row, 28 seats inside and a bench in the sun outside. Dogs welcome.</p>
+      <a class="btn btn-line" href="visit.html">How to get here</a>
+    </div>
+    <div class="vs-b">
+      <table class="hours" id="hours">
+        <caption class="vh">Opening hours</caption>
+        <tbody>
+          <tr data-d="1"><th scope="row">Monday</th><td>7:00 – 17:00</td></tr>
+          <tr data-d="2"><th scope="row">Tuesday</th><td>7:00 – 17:00</td></tr>
+          <tr data-d="3"><th scope="row">Wednesday</th><td>7:00 – 17:00</td></tr>
+          <tr data-d="4"><th scope="row">Thursday</th><td>7:00 – 17:00</td></tr>
+          <tr data-d="5"><th scope="row">Friday</th><td>7:00 – 17:00</td></tr>
+          <tr data-d="6"><th scope="row">Saturday</th><td>8:00 – 17:00</td></tr>
+          <tr data-d="0"><th scope="row">Sunday</th><td>8:30 – 15:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="f-brand">
+      <b>Fennick Corner</b>
+      <p>Coffee bar and bakery, 2 Fennick Street, on the corner of Low Row, Brindle Hill.</p>
+      <p>Monday to Friday 7:00–17:00<br>Saturday 8:00–17:00<br>Sunday 8:30–15:00</p>
+    </div>
+    <div class="f-links">
+      <h2>On this site</h2>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="coffee.html">Our coffee</a></li>
+        <li><a href="shop.html">Shop beans</a></li>
+        <li><a href="catering.html">Catering & events</a></li>
+        <li><a href="visit.html">Visit</a></li>
+      </ul>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p>Three library pieces, each changed to fit a café; every other section is plain on purpose.</p>
+      <ul>
+        <li><a href="/demos/fortune-ring.html">Fortune ring</a> for "On the bar today" (home), from an idea seen on <a href="https://beepybella.world/" rel="noopener noreferrer">Beepy Bella</a>. Our own code and art, Design Library.</li>
+        <li><a href="/demos/window-match.html">Window match</a> for the bean finder (shop), from an idea seen on <a href="https://www.non.world/" rel="noopener noreferrer">NON</a>. Our own code and art, Design Library.</li>
+        <li><a href="/demos/distance-card.html">Distance card</a> for "Getting here" (visit), from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li>
+      </ul>
+    </div>
+    <p class="fine">A made-up café in a sample site for a design reference library. The name, people, farms, prices, address and events are invented; the forms send nothing.</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+<script src="ring.js"></script>
+</body>
+</html>

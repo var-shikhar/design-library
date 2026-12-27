@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our coffee and bakery · Fennick Corner (sample site)</title>
+<meta name="description" content="Who grows the coffee, how it is roasted on Mondays, and how the bakery works (a sample site).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note"><b>Sample site.</b> Fennick Corner is a made-up café, shown in a design reference library. Nothing here is for sale.</p>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#1e5a48"/><circle cx="17" cy="17" r="11" fill="#c58a52"/><path d="M17 8.6c4.2 2.9 4.2 13.9 0 16.8c-4.2-2.9-4.2-13.9 0-16.8z" fill="#f3e9d8"/><path d="M17 10.5v13" stroke="#c58a52" stroke-width="1.3" stroke-linecap="round"/></svg><span><b>Fennick Corner</b><small>Coffee &amp; bakery</small></span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="menu.html">Menu</a>
+      <a href="coffee.html" aria-current="page">Our coffee</a>
+      <a href="shop.html">Shop beans</a>
+      <a href="catering.html">Catering & events</a>
+      <a href="visit.html">Visit</a>
+      <a class="open-line js-open" href="visit.html"><i aria-hidden="true"></i><span>Open daily from 7:00</span></a>
+    </nav>
+    <a class="open js-open" id="open" href="visit.html"><i aria-hidden="true"></i><span>Open daily from 7:00</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="wrap page-head" aria-labelledby="coffee-h">
+  <div class="ph-text">
+    <p class="eyebrow">Our coffee &amp; bakery</p>
+    <h1 class="d1" id="coffee-h">Four farms, one small roaster, an oven that starts at five.</h1>
+    <p class="lede">We buy green coffee from the same four farms every year, roast it on Mondays in the room behind the counter, and bake everything we sell. Here is how that works, and what it costs us to do it this way.</p>
+  </div>
+  <div class="ph-side">
+    <svg class="ph-art" viewBox="0 0 360 300" aria-hidden="true">
+      <rect width="360" height="300" rx="24" fill="#efe6d6"/>
+      <path d="M60 270C90 200 150 150 250 70" fill="none" stroke="#6b5a4c" stroke-width="7" stroke-linecap="round"/>
+      <path d="M120 186c-30-4-50-24-52-50c28 2 48 22 52 50z" fill="#1e5a48"/><path d="M164 142c4-30 26-48 52-50c-4 28-24 46-52 50z" fill="#2c6e58"/>
+      <path d="M210 104c-26-10-38-34-34-58c24 8 38 32 34 58z" fill="#1e5a48"/><path d="M96 230c-28 6-52-6-62-30c26-6 50 6 62 30z" fill="#2c6e58"/>
+      <g fill="#a8402f"><circle cx="146" cy="176" r="13"/><circle cx="166" cy="186" r="12"/><circle cx="150" cy="198" r="12"/><circle cx="196" cy="130" r="12"/><circle cx="214" cy="142" r="11"/></g>
+      <g fill="#c9573f"><circle cx="142" cy="172" r="4"/><circle cx="162" cy="182" r="3.5"/><circle cx="192" cy="126" r="3.5"/></g>
+      <g fill="#5a3a24"><ellipse cx="268" cy="236" rx="15" ry="10" transform="rotate(-25 268 236)"/><ellipse cx="300" cy="250" rx="15" ry="10" transform="rotate(15 300 250)"/><ellipse cx="282" cy="268" rx="14" ry="9" transform="rotate(-5 282 268)"/></g>
+      <g stroke="#efe6d6" stroke-width="2.2" stroke-linecap="round"><path d="M258 240c6-2 14-6 20-10M292 246c6 2 13 6 17 8M272 268c6 0 14-1 20-1"/></g>
+    </svg>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="farms-h">
+  <div class="sec-head">
+    <div>
+      <p class="eyebrow">Where it comes from</p>
+      <h2 id="farms-h">The four farms we buy from</h2>
+    </div>
+    <p>We pay each farm a set price agreed before the harvest, well above the market price, and we publish what we paid. Green coffee reaches us through one importer who visits every farm.</p>
+  </div>
+  <table class="table">
+    <caption class="vh">The farms Fennick Corner buys from</caption>
+    <thead><tr><th scope="col">Farm or station</th><th scope="col">Where</th><th scope="col">Process</th><th scope="col">We paid, per kilo</th><th scope="col">Buying since</th></tr></thead>
+    <tbody>
+      <tr><td>Sítio Três Pedras<small>The Rocha family</small></td><td data-k="Where">Sul de Minas, Brazil</td><td data-k="Process">Natural</td><td data-k="We paid" class="num">£6.10</td><td data-k="Since" class="num">2017</td></tr>
+      <tr><td>Finca Los Arcos<small>Marta Ixcoy and her sons</small></td><td data-k="Where">Huehuetenango, Guatemala</td><td data-k="Process">Honey</td><td data-k="We paid" class="num">£7.40</td><td data-k="Since" class="num">2018</td></tr>
+      <tr><td>Kiriga Factory<small>A cooperative of 600 smallholders</small></td><td data-k="Where">Nyeri, Kenya</td><td data-k="Process">Washed</td><td data-k="We paid" class="num">£8.90</td><td data-k="Since" class="num">2020</td></tr>
+      <tr><td>Dimtu Hill station<small>Run by Abebe Tola</small></td><td data-k="Where">Guji, Ethiopia</td><td data-k="Process">Natural</td><td data-k="We paid" class="num">£8.20</td><td data-k="Since" class="num">2022</td></tr>
+    </tbody>
+  </table>
+  <p class="small note-after">Our decaf comes from Colombia, decaffeinated with sugarcane rather than solvents, through the same importer.</p>
+</section>
+
+<section class="sec oven" aria-labelledby="week-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">The roasting week</p>
+        <h2 id="week-h">Monday in the back room</h2>
+      </div>
+      <p>A five-kilo roaster, one person, three batches before we open the doors. The window by the till looks straight onto it.</p>
+    </div>
+    <ol class="week">
+      <li><span class="day">Mon</span><h3>Roast, from 5:30</h3><p>Twelve kilos in three batches, each one written up by hand in the roast book.</p></li>
+      <li><span class="day">Tue</span><h3>Taste, and post</h3><p>We cup every batch at 10:00, then pack and post the online orders by noon.</p></li>
+      <li><span class="day">Wed–Thu</span><h3>Rest</h3><p>Fresh coffee needs a few days to settle before it tastes its best as espresso.</p></li>
+      <li><span class="day">Fri</span><h3>Into the hopper</h3><p>Monday's roast goes on the bar, and stays there for about two weeks.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="bake-h">
+  <div class="split">
+    <svg class="sp-art" viewBox="0 0 420 320" aria-hidden="true">
+      <rect width="420" height="320" rx="24" fill="#efe6d6"/>
+      <rect x="40" y="40" width="340" height="170" rx="18" fill="#2a1f18"/>
+      <rect x="64" y="66" width="292" height="118" rx="12" fill="#5a3a24"/>
+      <path d="M64 150h292v34H64z" fill="#e3a64e" opacity=".35"/>
+      <g><path d="M92 150c0-16 14-26 32-26s32 10 32 26c0 5-6 6-32 6s-32-1-32-6z" fill="#c98a45"/><path d="M106 138c6 4 10 4 16 0M120 134c6 4 10 4 16 0" fill="none" stroke="#ead9bd" stroke-width="3" stroke-linecap="round"/></g>
+      <g><path d="M176 150c0-16 14-26 32-26s32 10 32 26c0 5-6 6-32 6s-32-1-32-6z" fill="#b97c3c"/><path d="M190 138c6 4 10 4 16 0M204 134c6 4 10 4 16 0" fill="none" stroke="#ead9bd" stroke-width="3" stroke-linecap="round"/></g>
+      <g><path d="M260 150c0-16 14-26 32-26s32 10 32 26c0 5-6 6-32 6s-32-1-32-6z" fill="#c98a45"/><path d="M274 138c6 4 10 4 16 0M288 134c6 4 10 4 16 0" fill="none" stroke="#ead9bd" stroke-width="3" stroke-linecap="round"/></g>
+      <rect x="40" y="210" width="340" height="16" fill="#6b5a4c"/>
+      <rect x="70" y="250" width="280" height="8" rx="4" fill="#6b5a4c"/><path d="M90 258v34M330 258v34" stroke="#6b5a4c" stroke-width="6"/>
+      <path d="M100 250c0-14 12-22 28-22s28 8 28 22z" fill="#c98a45"/><path d="M168 250c0-14 12-22 28-22s28 8 28 22z" fill="#b97c3c"/><path d="M236 250c0-14 12-22 28-22s28 8 28 22z" fill="#c98a45"/>
+      <path d="M114 240c5 3 9 3 14 0M182 240c5 3 9 3 14 0M250 240c5 3 9 3 14 0" fill="none" stroke="#ead9bd" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="330" cy="40" r="10" fill="#e3a64e"/>
+    </svg>
+    <div class="sp-text">
+      <p class="eyebrow">The bakery</p>
+      <h2 id="bake-h">Priya bakes it all, from five in the morning</h2>
+      <p>Priya Raman ran the bread section of a hotel kitchen for nine years before she came to us. She keeps the sourdough starter alive on rye flour from Hatchet Mill, forty miles away, and bakes in small batches so something warm comes out every hour or two.</p>
+      <p>Anything left at closing goes to the community fridge on Low Row. Yesterday's croissants become almond croissants, and that is the only thing we bake twice.</p>
+      <div class="facts">
+        <div><b>36 h</b><span>from flour to sourdough</span></div>
+        <div><b>5:00</b><span>ovens on</span></div>
+        <div><b>0</b><span>bakes bought in</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="brew-h">
+  <div class="sec-head">
+    <div>
+      <p class="eyebrow">At home</p>
+      <h2 id="brew-h">Brew it like we do</h2>
+    </div>
+    <p>The two recipes we write on the back of every bag. Weigh the coffee and the water; it matters more than the kit.</p>
+  </div>
+  <div class="recipes">
+    <article class="recipe" aria-labelledby="r1">
+      <div><h3 id="r1">Pour-over</h3><p class="small">Any of our filter coffees; we use a V60.</p></div>
+      <svg class="art" viewBox="0 0 96 120" aria-hidden="true"><path d="M14 22h68L56 70H40z" fill="#f3e9d8"/><path d="M14 22h68l-4 8H18z" fill="#d9c4a2"/><path d="M30 34h36l-14 24h-8z" fill="#9a5a26"/><rect x="34" y="70" width="28" height="6" rx="2" fill="#d9c4a2"/><path d="M22 80h52v26a8 8 0 0 1-8 8H30a8 8 0 0 1-8-8z" fill="#1e5a48"/><path d="M26 92h44v14a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4z" fill="#6b3a1e"/><path d="M48 76v10" stroke="#6b3a1e" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <dl><div><dt>Coffee</dt><dd>15 g</dd></div><div><dt>Water</dt><dd>250 g</dd></div><div><dt>Heat</dt><dd>94 °C</dd></div><div><dt>Time</dt><dd>3:00</dd></div></dl>
+      <ol><li>Grind medium-fine, like table salt. Rinse the paper.</li><li>Pour 40 g of water, wait 40 seconds while it blooms.</li><li>Pour the rest in slow circles; it should finish dripping by three minutes.</li></ol>
+    </article>
+    <article class="recipe" aria-labelledby="r2">
+      <div><h3 id="r2">Cafetière</h3><p class="small">The forgiving one. Good for two, or one big mug.</p></div>
+      <svg class="art" viewBox="0 0 96 120" aria-hidden="true"><rect x="22" y="26" width="46" height="84" rx="6" fill="#f3e9d8" opacity=".9"/><rect x="26" y="52" width="38" height="54" rx="3" fill="#6b3a1e"/><rect x="26" y="48" width="38" height="6" fill="#c58a52"/><rect x="18" y="20" width="54" height="8" rx="3" fill="#2a1f18"/><rect x="43" y="6" width="4" height="16" fill="#2a1f18"/><circle cx="45" cy="6" r="5" fill="#2a1f18"/><path d="M68 40h8a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6h-8" fill="none" stroke="#2a1f18" stroke-width="5"/><rect x="20" y="108" width="50" height="6" rx="3" fill="#2a1f18"/></svg>
+      <dl><div><dt>Coffee</dt><dd>30 g</dd></div><div><dt>Water</dt><dd>500 g</dd></div><div><dt>Heat</dt><dd>94 °C</dd></div><div><dt>Time</dt><dd>4:00</dd></div></dl>
+      <ol><li>Grind coarse, like sea salt. Add the water and stir once.</li><li>Wait four minutes, then break the crust and skim the foam off.</li><li>Wait five more minutes, press just to the surface, and pour.</li></ol>
+    </article>
+  </div>
+</section>
+
+<section class="wrap sec-end" aria-label="Take some home">
+  <div class="cta-line">
+    <h2>Monday's roast, in a bag, from £8.50.</h2>
+    <a class="btn btn-solid" href="shop.html">Find your beans</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="f-brand">
+      <b>Fennick Corner</b>
+      <p>Coffee bar and bakery, 2 Fennick Street, on the corner of Low Row, Brindle Hill.</p>
+      <p>Monday to Friday 7:00–17:00<br>Saturday 8:00–17:00<br>Sunday 8:30–15:00</p>
+    </div>
+    <div class="f-links">
+      <h2>On this site</h2>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="coffee.html">Our coffee</a></li>
+        <li><a href="shop.html">Shop beans</a></li>
+        <li><a href="catering.html">Catering & events</a></li>
+        <li><a href="visit.html">Visit</a></li>
+      </ul>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p>Three library pieces, each changed to fit a café; every other section is plain on purpose.</p>
+      <ul>
+        <li><a href="/demos/fortune-ring.html">Fortune ring</a> for "On the bar today" (home), from an idea seen on <a href="https://beepybella.world/" rel="noopener noreferrer">Beepy Bella</a>. Our own code and art, Design Library.</li>
+        <li><a href="/demos/window-match.html">Window match</a> for the bean finder (shop), from an idea seen on <a href="https://www.non.world/" rel="noopener noreferrer">NON</a>. Our own code and art, Design Library.</li>
+        <li><a href="/demos/distance-card.html">Distance card</a> for "Getting here" (visit), from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li>
+      </ul>
+    </div>
+    <p class="fine">A made-up café in a sample site for a design reference library. The name, people, farms, prices, address and events are invented; the forms send nothing.</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+
+</body>
+</html>
