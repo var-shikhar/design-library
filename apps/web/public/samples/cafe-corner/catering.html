@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Catering & events · Fennick Corner (sample site)</title>
 <meta name="description" content="Breakfast boxes for offices, coffee classes and private evenings at Fennick Corner (a sample site).">
+<meta property="og:title" content="Catering & events · Fennick Corner (sample site)">
+<meta property="og:description" content="Breakfast boxes for offices, coffee classes and private evenings at Fennick Corner (a sample site).">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f8f3ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"%3E%3Ccircle cx="17" cy="17" r="16" fill="%231e5a48"/%3E%3Ccircle cx="17" cy="17" r="11" fill="%23c58a52"/%3E%3Cpath d="M17 8.6c4.2 2.9 4.2 13.9 0 16.8c-4.2-2.9-4.2-13.9 0-16.8z" fill="%23f3e9d8"/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -78,10 +83,10 @@
       <p>Classes are small, around the big table, with everything to taste and take home. Places are paid when we confirm them.</p>
     </div>
     <ol class="events">
-      <li class="event"><span class="date">14 Jan<small>Thu · 18:30</small></span><div><h3>Better coffee at home</h3><p>Grind size, ratios and water, tasted side by side on a V60, an AeroPress and a cafetière. You leave with a bag of beans.</p></div><div class="side"><span class="price">£25</span><small>8 places</small></div></li>
-      <li class="event"><span class="date">28 Jan<small>Thu · 18:30</small></span><div><h3>Latte art for beginners</h3><p>Two hours on our machine with a lot of milk. Hearts first, then tulips if the milk allows.</p></div><div class="side"><span class="price">£30</span><small>6 places</small></div></li>
-      <li class="event"><span class="date">6 Feb<small>Sat · 7:00</small></span><div><h3>A morning with the bakers</h3><p>Shape and bake a sourdough loaf and a tray of cardamom buns with Priya, before the doors open.</p></div><div class="side"><span class="price">£45</span><small>6 places</small></div></li>
-      <li class="event"><span class="date">Any<small>From 17:30</small></span><div><h3>Hire the café</h3><p>Up to 30 standing or 20 seated, with coffee, bakes and a small savoury menu. Bring your own speaker; we have a projector.</p></div><div class="side"><span class="price">from £250</span><small>3 hours</small></div></li>
+      <li class="event"><span class="date">14 Jan<small>Thu · 18:30</small></span><div><h3>Better coffee at home</h3><p>Grind size, ratios and water, tasted side by side on a V60, an AeroPress and a cafetière. You leave with a bag of beans.</p></div><div class="side"><span class="price">£25</span><small>8 places</small><button class="btn btn-line ev-book" type="button" data-kind="class" data-what="Better coffee at home, Thursday 14 January" data-date="2027-01-14">Book a place</button></div></li>
+      <li class="event"><span class="date">28 Jan<small>Thu · 18:30</small></span><div><h3>Latte art for beginners</h3><p>Two hours on our machine with a lot of milk. Hearts first, then tulips if the milk allows.</p></div><div class="side"><span class="price">£30</span><small>6 places</small><button class="btn btn-line ev-book" type="button" data-kind="class" data-what="Latte art for beginners, Thursday 28 January" data-date="2027-01-28">Book a place</button></div></li>
+      <li class="event"><span class="date">6 Feb<small>Sat · 7:00</small></span><div><h3>A morning with the bakers</h3><p>Shape and bake a sourdough loaf and a tray of cardamom buns with Priya, before the doors open.</p></div><div class="side"><span class="price">£45</span><small>6 places</small><button class="btn btn-line ev-book" type="button" data-kind="class" data-what="A morning with the bakers, Saturday 6 February" data-date="2027-02-06">Book a place</button></div></li>
+      <li class="event"><span class="date">Any<small>From 17:30</small></span><div><h3>Hire the café</h3><p>Up to 30 standing or 20 seated, with coffee, bakes and a small savoury menu. Bring your own speaker; we have a projector.</p></div><div class="side"><span class="price">from £250</span><small>3 hours</small><button class="btn btn-line ev-book" type="button" data-kind="hire" data-what="Hiring the café for an evening">Ask about a date</button></div></li>
     </ol>
   </div>
 </section>
@@ -118,7 +123,7 @@
         </div>
         <div>
           <label class="flabel" for="when">Which day?</label>
-          <input class="input" id="when" type="date">
+          <input class="input" id="when" type="date" aria-describedby="when-err"><p class="err" id="when-err"></p>
         </div>
       </div>
       <p class="estimate" id="estimate" aria-live="polite">For <b>12 people</b>, the Team breakfast box is <b>£92</b>, delivered free within two miles.</p>
@@ -132,7 +137,7 @@
       </div>
       <div class="send">
         <button class="btn btn-solid" id="send" type="button">Send my request</button>
-        <p>A sample site: nothing is sent.</p>
+        <p>A sample site: nothing is sent. See how we use your details in <a href="privacy.html">privacy</a> and our <a href="terms.html#catering">catering terms</a>.</p>
       </div>
       <div class="sent" id="sent" hidden></div>
     </form>
@@ -146,6 +151,7 @@
       <b>Fennick Corner</b>
       <p>Coffee bar and bakery, 2 Fennick Street, on the corner of Low Row, Brindle Hill.</p>
       <p>Monday to Friday 7:00–17:00<br>Saturday 8:00–17:00<br>Sunday 8:30–15:00</p>
+      <p><a href="tel:+442079460218">020 7946 0218</a><br><a href="mailto:hello@fennickcorner.example">hello@fennickcorner.example</a></p>
     </div>
     <div class="f-links">
       <h2>On this site</h2>
@@ -154,8 +160,14 @@
         <li><a href="menu.html">Menu</a></li>
         <li><a href="coffee.html">Our coffee</a></li>
         <li><a href="shop.html">Shop beans</a></li>
-        <li><a href="catering.html">Catering & events</a></li>
-        <li><a href="visit.html">Visit</a></li>
+        <li><a href="catering.html">Catering &amp; events</a></li>
+        <li><a href="visit.html">Visit &amp; contact</a></li>
+      </ul>
+      <h2 class="f-h2">The small print</h2>
+      <ul>
+        <li><a href="privacy.html">Privacy &amp; cookies</a></li>
+        <li><a href="terms.html">Orders, delivery &amp; returns</a></li>
+        <li><a href="privacy.html#social">Instagram</a> <small>(sample: no real account)</small></li>
       </ul>
     </div>
     <div class="credits">
@@ -167,7 +179,7 @@
         <li><a href="/demos/distance-card.html">Distance card</a> for "Getting here" (visit), from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li>
       </ul>
     </div>
-    <p class="fine">A made-up café in a sample site for a design reference library. The name, people, farms, prices, address and events are invented; the forms send nothing.</p>
+    <p class="fine">Sample site. A made-up café in a design reference library: the name, people, farms, prices, address, phone number, email and events are invented. Forms and the shop send nothing, take no payment and store nothing.</p>
   </div>
 </footer>
 <script src="main.js"></script>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tickets · Shade 27 (sample site)</title>
+<meta name="description" content="Register for Shade 27, a made-up one-day conference: choose a ticket, add who is coming, check and confirm. A sample, so nothing is sold.">
+<meta property="og:title" content="Tickets · Shade 27 (sample site)">
+<meta property="og:description" content="Register for Shade 27, a made-up one-day conference: choose a ticket, add who is coming, check and confirm. A sample, so nothing is sold.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#fafaf7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"%3E%3Crect width="28" height="28" rx="4" fill="%23fafaf7"/%3E%3Ccircle cx="20" cy="8" r="4.5" fill="%23a8461f"/%3E%3Cpath d="M3 25h22M7 25V12h7v13" fill="none" stroke="%231b1f23" stroke-width="2"/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Shade 27 is a made-up conference, shown in a design library. The speakers, talks and prices are invented and no tickets are sold.</p>
+
+<header class="bar" id="top">
+  <div class="wrap bar-in">
+    <a class="mark" href="index.html" aria-label="Shade 27, home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="20" cy="8" r="4.5" fill="var(--accent)"/><path d="M3 25h22M7 25V12h7v13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 25l9-9" stroke="currentColor" stroke-width="1" opacity=".45"/><path d="M14 21l5-5M14 17l3-3" stroke="currentColor" stroke-width="1" opacity=".45"/></svg>
+      <span>Shade <b>27</b></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html#speakers">Speakers</a>
+      <a href="index.html#programme">Programme</a>
+      <a href="tickets.html" aria-current="page">Tickets</a>
+      <a href="travel.html">Travel &amp; stay</a>
+      <a href="faq.html">FAQ &amp; contact</a>
+    </nav>
+    <a class="btn btn-solid bar-cta" href="tickets.html" aria-current="page">Get a ticket</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="page-head" aria-labelledby="ph-h">
+  <div class="wrap">
+    <p class="eyebrow">Tickets</p>
+    <h1 id="ph-h">Register for Shade 27.</h1>
+    <p class="lede">Three short steps: choose a ticket, tell us who is coming, then check and confirm. Every ticket includes all talks, lunch, coffee and tea, the drinks on the terrace and the recordings. Prices include VAT.</p>
+  </div>
+</section>
+<section class="wrap flow" aria-label="Registration">
+  <ol class="steps" id="steps">
+    <li aria-current="step"><span>1</span> Ticket</li><li><span>2</span> Who is coming</li><li><span>3</span> Check and confirm</li>
+  </ol>
+  <div class="flow-grid">
+    <form class="flow-form" id="reg" novalidate>
+      <fieldset class="step" id="s1">
+        <legend class="flabel">Choose a ticket</legend>
+        <div class="tk-opts">
+          <label class="tk-opt"><input type="radio" name="tk" value="standard" data-price="180" data-label="Standard" checked><span><b>Standard</b><small>Anyone, paid by you or your employer</small></span><em>£180</em></label>
+          <label class="tk-opt"><input type="radio" name="tk" value="public" data-price="120" data-label="Public sector and charity"><span><b>Public sector and charity</b><small>Staff of councils, health services, schools and charities</small></span><em>£120</em></label>
+          <label class="tk-opt"><input type="radio" name="tk" value="student" data-price="45" data-label="Student or unwaged"><span><b>Student or unwaged</b><small>Students and anyone between jobs; no proof needed</small></span><em>£45</em></label>
+          <label class="tk-opt"><input type="radio" name="tk" value="team" data-price="750" data-label="Team of five"><span><b>Team of five</b><small>Five people from one organisation, one invoice</small></span><em>£750</em></label>
+        </div>
+        <div class="field qty-field" id="qty-field">
+          <span class="flabel" id="q-l">How many tickets?</span>
+          <div class="qty" role="group" aria-labelledby="q-l">
+            <button type="button" id="q-minus" aria-label="One ticket fewer">−</button>
+            <output id="qty" aria-live="polite">1</output>
+            <button type="button" id="q-plus" aria-label="One ticket more">+</button>
+          </div>
+          <p class="hint">Up to four; for five or more from one place, the Team ticket is cheaper.</p>
+        </div>
+        <div class="step-act"><button class="btn btn-solid" type="button" id="next1">Next: who is coming</button></div>
+      </fieldset>
+
+      <fieldset class="step" id="s2" hidden>
+        <legend class="vh">Step 2 of 3: who is coming</legend>
+        <div class="two">
+          <div class="field"><label class="flabel" for="r-name">Your full name</label><input class="input" id="r-name" autocomplete="name" aria-describedby="r-name-err"><p class="err" id="r-name-err"></p></div>
+          <div class="field"><label class="flabel" for="r-email">Email</label><input class="input" id="r-email" type="email" autocomplete="email" aria-describedby="r-email-err"><p class="err" id="r-email-err"></p></div>
+        </div>
+        <div class="two">
+          <div class="field"><label class="flabel" for="r-org">Organisation <span class="opt">(for your badge)</span></label><input class="input" id="r-org" autocomplete="organization" aria-describedby="r-org-err"><p class="err" id="r-org-err"></p></div>
+          <div class="field"><label class="flabel" for="r-role">Job title <span class="opt">(optional)</span></label><input class="input" id="r-role" autocomplete="organization-title"></div>
+        </div>
+        <p class="hint" id="others-hint" hidden>We will email you a link to add the other names before 27 May.</p>
+        <div class="two">
+          <div class="field"><label class="flabel" for="r-diet">Lunch</label>
+            <select class="input" id="r-diet"><option>No preference</option><option>Vegetarian</option><option>Vegan</option><option>Gluten-free</option><option>Halal</option><option>Other (tell us below)</option></select></div>
+          <div class="field"><span class="flabel" id="pay-l">How will you pay?</span>
+            <div class="pay" role="radiogroup" aria-labelledby="pay-l">
+              <label><input type="radio" name="pay" value="card" checked><span>Card</span></label>
+              <label><input type="radio" name="pay" value="invoice"><span>Invoice my employer</span></label>
+            </div></div>
+        </div>
+        <div class="field" id="po-field" hidden><label class="flabel" for="r-po">Purchase order number <span class="opt">(optional)</span></label><input class="input" id="r-po"></div>
+        <div class="field"><label class="flabel" for="r-access">Access needs or anything else <span class="opt">(optional)</span></label>
+          <textarea class="input" id="r-access" rows="3" placeholder="For example: a seat near the hearing loop, step-free route, a quiet place to pray"></textarea></div>
+        <div class="step-act"><button class="btn btn-line" type="button" id="back2">Back</button><button class="btn btn-solid" type="button" id="next2">Next: check it</button></div>
+      </fieldset>
+
+      <fieldset class="step" id="s3" hidden>
+        <legend class="vh">Step 3 of 3: check and confirm</legend>
+        <dl class="review" id="review"></dl>
+        <label class="check"><input type="checkbox" id="r-terms" aria-describedby="r-terms-err"><span>I accept the <a href="terms.html">ticket terms</a> and the <a href="code-of-conduct.html">code of conduct</a>.</span></label>
+        <p class="err" id="r-terms-err"></p>
+        <p class="hint" id="pay-note">In a real registration, card payment would come next. This sample takes no payment.</p>
+        <div class="step-act"><button class="btn btn-line" type="button" id="back3">Change something</button><button class="btn btn-solid" type="button" id="confirm">Confirm registration</button></div>
+      </fieldset>
+
+      <div class="confirm" id="done" hidden tabindex="-1">
+        <p class="eyebrow">Registration received</p>
+        <h2>See you on 10 June.</h2>
+        <p class="ref">Reference <b id="ref">S27-0000</b></p>
+        <p id="done-sum"></p>
+        <ol class="next-steps">
+          <li id="done-pay">A real registration would send a receipt by email straight away.</li>
+          <li>Your e-ticket and badge name arrive one week before, with the full programme.</li>
+          <li>Can't come? Full refund up to 11 May; after that, pass the ticket to a colleague by email.</li>
+        </ol>
+        <p class="sample-tag"><b>This is a sample site: no ticket was booked, nothing was charged and nothing was sent.</b></p>
+        <div class="step-act"><a class="btn btn-line" href="travel.html">Plan your journey</a><a class="btn btn-solid" href="index.html#programme">Read the programme</a></div>
+      </div>
+    </form>
+    <aside class="flow-side" aria-label="Your order">
+      <p class="eyebrow">Your order</p>
+      <p class="sum-line" id="sum-line">1 × Standard</p>
+      <p class="sum-total" id="sum-total">£180</p>
+      <ul class="side-facts">
+        <li>All talks, lunch, coffee, the terrace drinks and the recordings</li>
+        <li>Full refund up to 30 days before</li>
+        <li>Step-free venue, hearing loop and a quiet room</li>
+      </ul>
+      <p class="hint">Questions about tickets? <a href="faq.html">FAQ and contact</a>.</p>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="mark foot-mark"><span>Shade <b>27</b></span></p>
+      <p>One day on designing cooler cities.<br>Thursday 10 June 2027, 9:15 to 18:30<br>Weavers’ Hall, 3 Dyer Street, Kestergate</p>
+      <p><a href="mailto:hello@shade27.example">hello@shade27.example</a><br><a href="tel:+441134960587">0113 496 0587</a> <span class="small">(weekdays 10:00–16:00)</span></p>
+    </div>
+    <div class="f-cols">
+      <div>
+        <h2>The day</h2>
+        <ul class="f-list">
+          <li><a href="index.html#speakers">Speakers</a></li>
+          <li><a href="index.html#programme">Programme</a></li>
+          <li><a href="tickets.html">Tickets</a></li>
+          <li><a href="travel.html">Travel &amp; stay</a></li>
+          <li><a href="faq.html">FAQ &amp; contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>The small print</h2>
+        <ul class="f-list">
+          <li><a href="code-of-conduct.html">Code of conduct</a></li>
+          <li><a href="terms.html">Ticket terms &amp; refunds</a></li>
+          <li><a href="privacy.html">Privacy &amp; cookies</a></li>
+          <li><a href="privacy.html#social">Newsletter &amp; social</a> <span class="small">(sample: no real accounts)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Calm on purpose: three library pieces, changed to fit a one-day conference, and plain sections everywhere else.</p>
+      <ul>
+        <li><a href="/demos/strands.html">Strands</a> for "Speakers", from an idea seen on <a href="https://leguesswho.com/lineup" rel="noopener noreferrer">Le Guess Who?</a></li>
+        <li><a href="/demos/day-spine.html">Day spine</a> for "Programme", from an idea seen on <a href="https://www.2026.typographics.com/schedule/" rel="noopener noreferrer">Typographics 2026</a></li>
+        <li><a href="/demos/distance-card.html">Distance card</a> for "Venue", from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a></li>
+      </ul>
+    </div>
+    <p class="small fine">Sample site. A made-up conference in a design reference library: the speakers, talks, prices, venue, hotels, phone number and email are invented. Forms send nothing, take no payment and store nothing.</p>
+  </div>
+</footer>
+<script src="site.js"></script>
+<script src="tickets.js"></script>
+</body>
+</html>

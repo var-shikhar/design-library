@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a table · Sorrel (sample site)</title>
+<meta name="description" content="Book a table at Sorrel, a made-up small-plates restaurant: choose a night and time, add your details, check and confirm. A sample, so nothing is booked.">
+<meta property="og:title" content="Book a table · Sorrel (sample site)">
+<meta property="og:description" content="Book a table at Sorrel, a made-up small-plates restaurant: choose a night and time, add your details, check and confirm. A sample, so nothing is booked.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f6efe3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" rx="8" fill="%232b2118"/%3E%3Cg fill="none" stroke="%23e8b84a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M16 28V13"/%3E%3Cpath d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z"/%3E%3Cpath d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z"/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-bar">Sample site · Sorrel is a made-up restaurant, built to show which library designs suit a restaurant. Nothing here can be booked.</p>
+<header class="hdr" id="hdr">
+  <a class="logo" href="index.html" aria-label="Sorrel, home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V13" /><path d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z" /><path d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z" /></svg>
+    <span>Sorrel</span>
+  </a>
+  <nav id="nav" aria-label="Main">
+    <a href="menu.html">Menu</a><a href="index.html#story">Story</a><a href="index.html#room">The room</a><a href="private-dining.html">Groups &amp; gifts</a><a href="index.html#visit">Visit</a>
+  </nav>
+  <a class="btn btn-solid" href="book.html" aria-current="page">Book a table</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+
+<main id="main">
+<section class="page-head" aria-labelledby="ph-h">
+  <div class="wrap">
+    <p class="eyebrow">Book a table</p>
+    <h1 id="ph-h">Pick a night, and we'll lay a place for you.</h1>
+    <p class="lede">Three short steps: when, who, then check it. Tables for one to eight; for nine or more, see <a href="private-dining.html">groups and private hire</a>.</p>
+  </div>
+</section>
+<section class="wrap flow" aria-label="Booking">
+  <ol class="steps" id="steps">
+    <li aria-current="step"><span>1</span> When</li>
+    <li><span>2</span> Your details</li>
+    <li><span>3</span> Check and confirm</li>
+  </ol>
+  <div class="flow-grid">
+    <form class="form" id="bk" novalidate>
+      <fieldset class="step" id="s1">
+        <legend class="vh">Step 1 of 3: when</legend>
+        <div class="field">
+          <span class="flabel" id="g-l">Guests</span>
+          <div class="stepper" role="group" aria-labelledby="g-l">
+            <button type="button" id="gMinus" aria-label="One guest fewer">−</button>
+            <output id="guests" aria-live="polite">2</output>
+            <button type="button" id="gPlus" aria-label="One guest more">+</button>
+          </div>
+          <p class="hint-s" id="g-hint">Nine or more? <a href="private-dining.html">The long table and private hire</a>.</p>
+        </div>
+        <div class="field">
+          <label class="flabel" for="date">Date</label>
+          <input type="date" id="date" name="date" required aria-describedby="date-err">
+          <p class="err" id="date-err"></p>
+        </div>
+        <fieldset class="field times" id="times">
+          <legend class="flabel">Time</legend>
+        </fieldset>
+        <p class="err" id="time-err"></p>
+        <div class="step-act"><button class="btn btn-solid big" type="button" id="next1">Next: your details</button></div>
+      </fieldset>
+
+      <fieldset class="step" id="s2" hidden>
+        <legend class="vh">Step 2 of 3: your details</legend>
+        <div class="field"><label class="flabel" for="name">Name for the booking</label><input type="text" id="name" autocomplete="name" required aria-describedby="name-err"><p class="err" id="name-err"></p></div>
+        <div class="two">
+          <div class="field"><label class="flabel" for="email">Email</label><input type="email" id="email" autocomplete="email" required aria-describedby="email-err"><p class="err" id="email-err"></p></div>
+          <div class="field"><label class="flabel" for="phone">Mobile, for a reminder text</label><input type="tel" id="phone" autocomplete="tel" required aria-describedby="phone-err"><p class="err" id="phone-err"></p></div>
+        </div>
+        <div class="field"><label class="flabel" for="occasion">Occasion <span class="opt">(optional)</span></label>
+          <select id="occasion"><option value="">None</option><option>Birthday</option><option>Anniversary</option><option>A date</option><option>Business</option></select></div>
+        <div class="field"><label class="flabel" for="notes">Allergies, access or anything else <span class="opt">(optional)</span></label>
+          <textarea id="notes" rows="3" placeholder="For example: one guest is coeliac; we have a pram"></textarea></div>
+        <label class="check"><input type="checkbox" id="agree" required aria-describedby="agree-err"><span>I have read the <a href="terms.html">booking and cancellation terms</a>.</span></label>
+        <p class="err" id="agree-err"></p>
+        <div class="step-act"><button class="btn btn-line" type="button" id="back2">Back</button><button class="btn btn-solid big" type="button" id="next2">Next: check it</button></div>
+      </fieldset>
+
+      <fieldset class="step" id="s3" hidden>
+        <legend class="vh">Step 3 of 3: check and confirm</legend>
+        <dl class="review" id="review"></dl>
+        <p class="note">You can change or cancel free of charge until 24 hours before. Tables are kept for two hours.</p>
+        <div class="step-act"><button class="btn btn-line" type="button" id="back3">Change something</button><button class="btn btn-solid big" type="button" id="confirm">Confirm this booking</button></div>
+      </fieldset>
+
+      <div class="confirm" id="done" hidden tabindex="-1">
+        <p class="eyebrow">Booking request received</p>
+        <h2 id="done-h">See you soon.</h2>
+        <p class="ref">Reference <b id="ref">SRL-0000</b></p>
+        <p id="done-sum"></p>
+        <ol class="next-steps">
+          <li>A real booking would be confirmed by email within a few minutes, with a link to change or cancel.</li>
+          <li>We would text a reminder the morning before.</li>
+          <li>Running late or need to cancel? Call <a href="tel:+441174960412">0117 496 0412</a>.</li>
+        </ol>
+        <p class="sample-tag"><b>This is a sample site, so nothing was sent and no table is held.</b></p>
+        <div class="step-act"><a class="btn btn-line" href="menu.html">Read the menu</a><a class="btn btn-solid" href="index.html">Back to the home page</a></div>
+      </div>
+    </form>
+    <aside class="flow-side" aria-label="Your booking so far">
+      <p class="label">Your table</p>
+      <p class="summary" id="summary" aria-live="polite">A table for 2.</p>
+      <ul class="side-facts">
+        <li>No deposit for tables of one to eight.</li>
+        <li>Counter seats are kept for walk-ins every night.</li>
+        <li>Step-free entrance and an accessible toilet.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="f-brand">
+      <p class="logo foot-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V13" /><path d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z" /><path d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z" /></svg><span>Sorrel</span></p>
+      <address>14 Quarry Street, Millbrook<br>Two minutes from Millbrook station</address>
+      <p><a href="tel:+441174960412">0117 496 0412</a><br><a href="mailto:table@sorrel-kitchen.example">table@sorrel-kitchen.example</a></p>
+    </div>
+    <div>
+      <h2 class="label">Opening hours</h2>
+      <ul class="f-list">
+        <li>Monday: closed</li>
+        <li>Tue – Thu: 17:30 – 22:00</li>
+        <li>Friday: 17:30 – 23:00</li>
+        <li>Saturday: 12:00 – 15:00, 17:30 – 23:00</li>
+        <li>Sunday: 12:00 – 17:00</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="label">On this site</h2>
+      <ul class="f-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="menu.html">Menu, drinks &amp; allergens</a></li>
+        <li><a href="book.html">Book a table</a></li>
+        <li><a href="private-dining.html">Groups &amp; gift vouchers</a></li>
+        <li><a href="index.html#visit">Finding us</a></li>
+        <li><a href="privacy.html">Privacy &amp; cookies</a></li>
+        <li><a href="terms.html">Booking &amp; cancellation terms</a></li>
+        <li><a href="privacy.html#social">Instagram</a> <span class="f-note">(sample: no real account)</span></li>
+      </ul>
+    </div>
+    <div class="credits">
+      <h2 class="label">Design credits</h2>
+      <ul>
+        <li><a href="/demos/still-life-light.html">Still life, lit by you</a> (hero) · idea from <a href="https://130studio.com/" rel="noopener">130 Studio</a></li>
+        <li><a href="/demos/leader-menu.html">Leader menu</a> (menu) · idea from <a href="https://www.lepetitbleucafe.com/" rel="noopener">Le Petit Bleu</a></li>
+        <li><a href="/demos/toss-stack.html">Toss stack</a> (story) · idea from <a href="https://madie.es/" rel="noopener">Madie</a></li>
+        <li><a href="/demos/focus-ladder.html">Focus ladder</a> (the room) · idea from <a href="https://www.snohetta.com/" rel="noopener">Snøhetta</a></li>
+      </ul>
+      <p class="small">Our own versions of those ideas, from the design library's Premium pieces. Every other section is plain on purpose.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="small fine">Sample site. Sorrel, its people, menu, prices, address, phone number, email and map are made up; every drawing is made in code. Forms on this site send nothing and nothing is stored.</p>
+  </div>
+</footer>
+<script src="site.js"></script>
+<script src="booking.js"></script>
+</body>
+</html>

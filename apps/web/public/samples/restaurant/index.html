@@ -1,27 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sorrel · small plates by the season (sample site)</title>
-<meta name="description" content="A sample restaurant site from the design library: a made-up neighbourhood small-plates restaurant.">
+<title>Sorrel · small plates by the season, Millbrook (sample site)</title>
+<meta name="description" content="A sample restaurant site from the design library: a made-up neighbourhood small-plates restaurant with a wood fire, a weekly menu and a long table.">
+<meta property="og:title" content="Sorrel · small plates by the season, Millbrook (sample site)">
+<meta property="og:description" content="A sample restaurant site from the design library: a made-up neighbourhood small-plates restaurant with a wood fire, a weekly menu and a long table.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f6efe3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" rx="8" fill="%232b2118"/%3E%3Cg fill="none" stroke="%23e8b84a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M16 28V13"/%3E%3Cpath d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z"/%3E%3Cpath d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z"/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#menu">Skip to the menu</a>
-<p class="sample-bar">Sample site · Sorrel is a made-up restaurant, built to show which library designs suit a restaurant.</p>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-bar">Sample site · Sorrel is a made-up restaurant, built to show which library designs suit a restaurant. Nothing here can be booked.</p>
 <header class="hdr" id="hdr">
-  <a class="logo" href="#top" aria-label="Sorrel, back to top">
+  <a class="logo" href="#top" aria-current="page" aria-label="Sorrel, home">
     <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V13" /><path d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z" /><path d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z" /></svg>
     <span>Sorrel</span>
   </a>
-  <nav aria-label="Main">
-    <a href="#menu">Menu</a><a href="#story">Story</a><a href="#room">The room</a><a href="#visit">Visit</a>
+  <nav id="nav" aria-label="Main">
+    <a href="menu.html">Menu</a><a href="#story">Story</a><a href="#room">The room</a><a href="private-dining.html">Groups &amp; gifts</a><a href="#visit">Visit</a>
   </nav>
-  <a class="btn btn-solid" href="#book">Book a table</a>
+  <a class="btn btn-solid" href="book.html">Book a table</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
 </header>
 
-<main>
+<main id="main">
   <!-- HERO · still-life-light: the pointer is the lamp over the table -->
   <section class="hero" id="top" aria-labelledby="hero-h">
     <canvas id="still" role="img" aria-label="A drawing of a table at dusk: a water jug, a round sourdough loaf, a block of butter, a pepper mill and a fig, lit by a lamp you can move."></canvas>
@@ -29,7 +35,7 @@
       <p class="eyebrow">Small plates · 14 Quarry Street</p>
       <h1 id="hero-h">Cooked by the season, <em>shared</em> by the table.</h1>
       <p class="lede">A neighbourhood kitchen with a wood fire, a short menu that changes most weeks, and a long table that fills up by eight.</p>
-      <div class="actions"><a class="btn btn-solid" href="#book">Book a table</a><a class="btn btn-line" href="#menu">See the menu</a></div>
+      <div class="actions"><a class="btn btn-solid" href="book.html">Book a table</a><a class="btn btn-line" href="#menu">See the menu</a></div>
     </div>
     <p class="hint" aria-hidden="true">Move to carry the lamp · tap a thing on the table</p>
   </section>
@@ -53,6 +59,9 @@
         <div class="plate" id="plate"><svg id="sketch" viewBox="0 0 400 400" aria-hidden="true"></svg></div>
         <p class="cap"><b id="capName">Beef tartare</b><span class="label" id="capMeta">Small plates</span></p>
       </aside>
+    </div>
+    <div class="wrap">
+      <p class="more-menu"><a class="btn btn-line" href="menu.html">The full menu, Sunday lunch, drinks and allergens</a></p>
     </div>
   </section>
 
@@ -140,19 +149,22 @@
           Two minutes from Millbrook station, opposite the market hall.<br>
           Step-free entrance and an accessible toilet.
         </address>
+        <p class="contact-line"><a href="tel:+441174960412">0117 496 0412</a> · <a href="mailto:table@sorrel-kitchen.example">table@sorrel-kitchen.example</a></p>
+        <p class="note">Bus 7 and 12 stop outside the market hall. No parking on Quarry Street; the Millbrook Yard car park is four minutes' walk.</p>
       </div>
     </div>
   </section>
 
-  <!-- BOOK · plain form with a live summary; a sample, so nothing is sent -->
+  <!-- BOOK · plain quick picker; the full booking (details, summary, confirmation) is on book.html -->
   <section class="book" id="book" aria-labelledby="book-h">
     <div class="wrap book-grid">
       <div>
         <p class="eyebrow">Book a table</p>
         <h2 id="book-h">Pick a night, and we'll lay a place for you.</h2>
-        <p class="lede">Tables for one to eight. For bigger groups, the long table can be yours on Sundays.</p>
+        <p class="lede">Tables for one to eight. For bigger groups, the long table can be yours on Sundays: <a href="private-dining.html">groups and private hire</a>.</p>
+        <p class="note">Tables are kept for two hours. Read the <a href="terms.html">booking and cancellation terms</a>.</p>
       </div>
-      <form class="form" id="form" novalidate>
+      <form class="form" id="quick" novalidate aria-labelledby="book-h">
         <div class="field">
           <span class="flabel" id="g-l">Guests</span>
           <div class="stepper" role="group" aria-labelledby="g-l">
@@ -163,23 +175,14 @@
         </div>
         <div class="field">
           <label class="flabel" for="date">Date</label>
-          <input type="date" id="date" name="date" required>
+          <input type="date" id="date" name="date" required aria-describedby="date-err">
+          <p class="err" id="date-err"></p>
         </div>
-        <fieldset class="field times">
+        <fieldset class="field times" id="times">
           <legend class="flabel">Time</legend>
-          <label><input type="radio" name="time" value="17:30"><span>17:30</span></label>
-          <label><input type="radio" name="time" value="18:30"><span>18:30</span></label>
-          <label><input type="radio" name="time" value="19:30" checked><span>19:30</span></label>
-          <label><input type="radio" name="time" value="20:30"><span>20:30</span></label>
-          <label><input type="radio" name="time" value="21:15"><span>21:15</span></label>
         </fieldset>
-        <div class="field">
-          <label class="flabel" for="name">Name</label>
-          <input type="text" id="name" name="name" autocomplete="name" required>
-        </div>
-        <p class="summary" id="summary" aria-live="polite">A table for 2 at 19:30.</p>
-        <button class="btn btn-solid big" type="submit">Request this table</button>
-        <p class="done" id="done" role="status" hidden></p>
+        <p class="summary" id="summary" aria-live="polite">A table for 2.</p>
+        <button class="btn btn-solid big" type="button" id="toDetails">Continue to your details</button>
       </form>
     </div>
   </section>
@@ -187,10 +190,33 @@
 
 <footer class="foot">
   <div class="wrap foot-grid">
-    <div>
+    <div class="f-brand">
       <p class="logo foot-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V13" /><path d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z" /><path d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z" /></svg><span>Sorrel</span></p>
-      <p>14 Quarry Street, Millbrook · Tue – Sun</p>
-      <p class="small">Sample site. Sorrel, its people, menu, address and map are made up; every drawing is made in code.</p>
+      <address>14 Quarry Street, Millbrook<br>Two minutes from Millbrook station</address>
+      <p><a href="tel:+441174960412">0117 496 0412</a><br><a href="mailto:table@sorrel-kitchen.example">table@sorrel-kitchen.example</a></p>
+    </div>
+    <div>
+      <h2 class="label">Opening hours</h2>
+      <ul class="f-list">
+        <li>Monday: closed</li>
+        <li>Tue – Thu: 17:30 – 22:00</li>
+        <li>Friday: 17:30 – 23:00</li>
+        <li>Saturday: 12:00 – 15:00, 17:30 – 23:00</li>
+        <li>Sunday: 12:00 – 17:00</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="label">On this site</h2>
+      <ul class="f-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="menu.html">Menu, drinks &amp; allergens</a></li>
+        <li><a href="book.html">Book a table</a></li>
+        <li><a href="private-dining.html">Groups &amp; gift vouchers</a></li>
+        <li><a href="index.html#visit">Finding us</a></li>
+        <li><a href="privacy.html">Privacy &amp; cookies</a></li>
+        <li><a href="terms.html">Booking &amp; cancellation terms</a></li>
+        <li><a href="privacy.html#social">Instagram</a> <span class="f-note">(sample: no real account)</span></li>
+      </ul>
     </div>
     <div class="credits">
       <h2 class="label">Design credits</h2>
@@ -200,12 +226,16 @@
         <li><a href="/demos/toss-stack.html">Toss stack</a> (story) · idea from <a href="https://madie.es/" rel="noopener">Madie</a></li>
         <li><a href="/demos/focus-ladder.html">Focus ladder</a> (the room) · idea from <a href="https://www.snohetta.com/" rel="noopener">Snøhetta</a></li>
       </ul>
-      <p class="small">Our own versions of those ideas, from the design library's Premium pieces.</p>
+      <p class="small">Our own versions of those ideas, from the design library's Premium pieces. Every other section is plain on purpose.</p>
     </div>
+  </div>
+  <div class="wrap">
+    <p class="small fine">Sample site. Sorrel, its people, menu, prices, address, phone number, email and map are made up; every drawing is made in code. Forms on this site send nothing and nothing is stored.</p>
   </div>
 </footer>
 
 <script src="util.js"></script>
+<script src="site.js"></script>
 <script src="still.js"></script>
 <script src="menu.js"></script>
 <script src="story.js"></script>

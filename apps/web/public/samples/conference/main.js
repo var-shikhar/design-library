@@ -13,7 +13,8 @@
   nav.addEventListener('click', function (e) {
     if (e.target.tagName === 'A') { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
   });
-  var navLinks = [].slice.call(nav.querySelectorAll('a'));
+  // only the links to sections of this page follow the scroll; links to other pages keep their own state
+  var navLinks = [].slice.call(nav.querySelectorAll('a[href^="#"]'));
   var secs = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
   function markNav() {
     var y = window.scrollY + window.innerHeight * 0.35, cur = -1;
@@ -183,15 +184,7 @@
     row.querySelector('.row-btn').focus({ preventScroll: true });
   });
 
-  // ---- tickets: a sample, so choosing a ticket only says so
-  var tkMsg = $('tkMsg'), TK0 = tkMsg.textContent;
-  [].forEach.call(document.querySelectorAll('.tk-btn'), function (b) {
-    b.addEventListener('click', function () {
-      var name = b.closest('tr').querySelector('th').textContent;
-      tkMsg.textContent = 'A sample: ' + name + ' tickets are not on sale. In a real site this button would open the checkout.';
-      setTimeout(function () { tkMsg.textContent = TK0; }, 6000);
-    });
-  });
+  // ---- tickets: each Choose link opens the registration page (tickets.html) with that ticket picked
 
   // =====================================================================================================
   // Venue: "Distance card", changed for a conference. A drawn plan with a card of distances under it. Choosing a
