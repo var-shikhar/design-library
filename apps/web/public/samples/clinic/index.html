@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hollis Lane Family Clinic · Wrenford (sample site)</title>
+<meta name="description" content="A sample website for a made-up family health clinic, built for a design reference library. Not a real clinic and not medical advice.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Hollis Lane Family Clinic is made up, shown in a design library. Nothing here is medical advice.</p>
+
+<header class="bar" id="top">
+  <div class="wrap bar-in">
+    <a class="logo" href="#top" aria-label="Hollis Lane Family Clinic, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 29V14a9 9 0 0 1 18 0v15" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 29h24" stroke="currentColor" stroke-width="1.6"/><circle cx="21" cy="22" r="1.3" fill="var(--warm)"/></svg>
+      <span>Hollis Lane <small>Family Clinic</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#fees">Treatments and fees</a>
+      <a href="#team">Our team</a>
+      <a href="#book">Book</a>
+      <a href="#questions">Questions</a>
+      <a href="#visit">Visit</a>
+    </nav>
+    <a class="btn btn-solid bar-cta" href="#book">Book an appointment</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-h">
+    <div class="hero-text">
+      <p class="eyebrow">Family doctors, nurses and physio · Wrenford</p>
+      <h1 id="hero-h"><span class="l">Unhurried care for</span> <em class="l">the whole family.</em></h1>
+      <p class="lede">Twenty-minute appointments, a doctor who remembers your last visit, and fees you can read before you come in. We see babies, grandparents and everyone in between.</p>
+      <div class="hero-actions">
+        <a class="btn btn-solid" href="#book">Book an appointment</a>
+        <a class="btn btn-line" href="#fees">See treatments and fees</a>
+      </div>
+    </div>
+    <figure class="door" aria-labelledby="door-cap">
+      <svg viewBox="0 0 320 380" role="img" aria-label="A drawing of the clinic's blue front door with a round window and a potted plant beside the step.">
+        <rect x="0" y="0" width="320" height="380" rx="160" ry="160" class="d-sky"/>
+        <path d="M40 380V170a120 120 0 0 1 240 0v210" class="d-wall"/>
+        <path d="M100 380V196a60 60 0 0 1 120 0v184" class="d-door"/>
+        <circle cx="160" cy="196" r="22" class="d-pane"/>
+        <path d="M160 174v44M138 196h44" class="d-line"/>
+        <path d="M118 262h84M118 312h84" class="d-line soft"/>
+        <circle cx="200" cy="292" r="4.5" class="d-knob"/>
+        <rect x="132" y="236" width="56" height="14" rx="2" class="d-plate"/>
+        <text x="160" y="246.5" text-anchor="middle" class="d-num">14</text>
+        <path d="M70 380h180" class="d-step"/>
+        <path d="M244 380l8-44h36l8 44z" class="d-pot"/>
+        <path d="M270 336c-4-26-22-34-30-58M270 336c2-30 16-40 14-66M270 336c8-18 26-22 34-40" class="d-leaf"/>
+        <ellipse cx="240" cy="278" rx="10" ry="5" transform="rotate(-50 240 278)" class="d-leaf-f"/>
+        <ellipse cx="284" cy="270" rx="10" ry="5" transform="rotate(70 284 270)" class="d-leaf-f"/>
+        <ellipse cx="304" cy="296" rx="9" ry="4.5" transform="rotate(-20 304 296)" class="d-leaf-f"/>
+      </svg>
+      <figcaption id="door-cap">14 Hollis Lane. The blue door, two minutes from the library.</figcaption>
+    </figure>
+    <ul class="facts" aria-label="At a glance">
+      <li><b>20 minutes</b><span>for every appointment, not ten</span></li>
+      <li><b>Same day</b><span>slots kept back every morning</span></li>
+      <li><b>Fees shown</b><span>before you book, paid after</span></li>
+    </ul>
+  </section>
+
+  <section class="fees" id="fees" aria-labelledby="fees-h">
+    <div class="wrap fees-in">
+      <div class="sec-head">
+        <p class="eyebrow">Treatments and fees</p>
+        <h2 id="fees-h">What we can help with, and what it costs.</h2>
+        <p class="sec-lede">No membership and no joining fee. You pay after your visit, by card or phone. If you are insured, we can bill most insurers directly.</p>
+      </div>
+      <table class="price">
+        <caption class="vh">Treatments and fees</caption>
+        <thead class="vh"><tr><th scope="col">Treatment</th><th scope="col">What it includes</th><th scope="col">Fee</th></tr></thead>
+        <tbody>
+          <tr class="grp"><th scope="rowgroup" colspan="3">Doctors</th></tr>
+          <tr><th scope="row">GP appointment</th><td>20 minutes in person, for one or two worries</td><td>£75</td></tr>
+          <tr><th scope="row">Longer appointment</th><td>40 minutes, when there is more to talk through</td><td>£130</td></tr>
+          <tr><th scope="row">Video appointment</th><td>15 minutes, weekday evenings until 21:00</td><td>£55</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="grp"><th scope="rowgroup" colspan="3">Children</th></tr>
+          <tr><th scope="row">Child appointment</th><td>Under 16s, always with a GP; a parent stays in the room</td><td>£60</td></tr>
+          <tr><th scope="row">Baby check at 6 to 8 weeks</th><td>30 minutes with a GP and a nurse together</td><td>£90</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="grp"><th scope="rowgroup" colspan="3">Nurses</th></tr>
+          <tr><th scope="row">Nurse appointment</th><td>Dressings, injections, blood pressure, blood tests</td><td>£40</td></tr>
+          <tr><th scope="row">Travel advice</th><td>A plan for your trip; vaccines are priced on the day</td><td>£35</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="grp"><th scope="rowgroup" colspan="3">Physiotherapy</th></tr>
+          <tr><th scope="row">First physio session</th><td>45 minutes: an assessment and a plan you can follow at home</td><td>£70</td></tr>
+          <tr><th scope="row">Follow-up session</th><td>30 minutes</td><td>£55</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="grp"><th scope="rowgroup" colspan="3">Health checks</th></tr>
+          <tr><th scope="row">Full health check</th><td>60 minutes with blood tests and a written summary</td><td>£190</td></tr>
+        </tbody>
+      </table>
+      <p class="fee-foot">Lab tests are quoted before we take them. Cancel up to two hours ahead at no charge.</p>
+    </div>
+  </section>
+
+  <section class="team wrap" id="team" aria-labelledby="team-h">
+    <div class="team-head">
+      <div class="sec-head">
+        <p class="eyebrow">Our team</p>
+        <h2 id="team-h">Eleven people, and you will see the same faces.</h2>
+      </div>
+      <p class="sec-lede">Choose a day to see who is in, or a role. Open a card to read a little more and book with that person.</p>
+    </div>
+    <div class="filters">
+      <div class="fgroup">
+        <span class="flabel" id="dayL">Who is in on</span>
+        <div class="chips" role="radiogroup" aria-labelledby="dayL" id="days"></div>
+      </div>
+      <div class="fgroup">
+        <span class="flabel" id="roleL">Role</span>
+        <div class="chips" role="radiogroup" aria-labelledby="roleL" id="roles"></div>
+      </div>
+      <p class="count" aria-live="polite"><b id="countN">11</b> of 11 shown</p>
+    </div>
+    <ul class="people" id="people"></ul>
+    <p class="none" id="none" hidden>Nobody matches that day and role. Try another day.</p>
+  </section>
+
+  <aside class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheetName" hidden>
+    <button class="sheet-x" type="button" id="sheetX" aria-label="Close">Close</button>
+    <p class="sheet-room" id="sheetRoom"></p>
+    <h3 id="sheetName"></h3>
+    <p class="sheet-role" id="sheetRole"></p>
+    <p class="sheet-bio" id="sheetBio"></p>
+    <dl class="sheet-dl">
+      <div><dt>In on</dt><dd id="sheetDays"></dd></div>
+      <div><dt>Often sees</dt><dd id="sheetBest"></dd></div>
+      <div><dt>Speaks</dt><dd id="sheetLang"></dd></div>
+    </dl>
+    <a class="btn btn-solid" href="#book" id="sheetBook">Book with this person</a>
+  </aside>
+
+  <section class="book" id="book" aria-labelledby="book-h">
+    <div class="wrap book-in">
+      <div class="book-steps">
+        <p class="eyebrow">Book</p>
+        <h2 id="book-h">Ask for an appointment. Here is what happens next.</h2>
+        <ol class="steps" id="steps">
+          <li class="step" data-s="0"><button class="sbtn" type="button"><span class="num"><span>1</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i></span><span class="st">Tell us who and what</span><span class="dur">1 minute</span><span class="sd">A few words is enough. Only the clinical team reads what you write.</span><span class="here"><span><span class="hn">You are here: who is the appointment for?</span></span></span></button></li>
+          <li class="step" data-s="1"><button class="sbtn" type="button"><span class="num"><span>2</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i></span><span class="st">Choose when suits you</span><span class="dur">30 seconds</span><span class="sd">Pick the days and the part of the day. We find the closest free time.</span><span class="here"><span><span class="hn">You are here: which days work for you?</span></span></span></button></li>
+          <li class="step" data-s="2"><button class="sbtn" type="button"><span class="num"><span>3</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i></span><span class="st">We text to confirm</span><span class="dur">Within an hour</span><span class="sd">In opening hours, with the time, the room and the fee. Reply to change it.</span><span class="here"><span><span class="hn">You are here: where should we send the text?</span></span></span></button></li>
+          <li class="step" data-s="3"><button class="sbtn" type="button"><span class="num"><span>4</span><i class="tick" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i></span><span class="st">Your visit</span><span class="dur">20 minutes</span><span class="sd">Come five minutes early. Rosa or Imran will meet you at the desk.</span><span class="here"><span><span class="hn">After the visit you pay at the desk, by card or phone.</span></span></span></button></li>
+        </ol>
+      </div>
+      <form class="slip" id="slip" novalidate aria-labelledby="slip-h">
+        <div class="slip-head"><h3 id="slip-h">Appointment request</h3><span>Takes about two minutes</span></div>
+        <fieldset class="f" data-s="0">
+          <legend class="fl">Who is it for? <span class="to">Step 1</span></legend>
+          <div class="chips" role="radiogroup" data-name="who">
+            <button type="button" class="chip" role="radio" aria-checked="true">Me</button>
+            <button type="button" class="chip" role="radio" aria-checked="false">My child</button>
+            <button type="button" class="chip" role="radio" aria-checked="false">Someone I care for</button>
+          </div>
+        </fieldset>
+        <div class="two">
+          <label class="f" data-s="0"><span class="fl">Kind of appointment <span class="to">Step 1</span></span>
+            <select id="kind">
+              <option value="gp">GP appointment, 20 min</option>
+              <option value="long">Longer appointment, 40 min</option>
+              <option value="video">Video appointment, 15 min</option>
+              <option value="child">Child appointment, 20 min</option>
+              <option value="nurse">Nurse appointment</option>
+              <option value="physio">First physio session, 45 min</option>
+              <option value="check">Full health check, 60 min</option>
+            </select>
+          </label>
+          <label class="f" data-s="0"><span class="fl">Who would you like? <span class="to">Step 1</span></span>
+            <select id="whom"><option value="">Whoever is free first</option></select>
+          </label>
+        </div>
+        <label class="f" data-s="0"><span class="fl">What is it about? <span class="opt">optional</span> <span class="to">Step 1</span></span>
+          <textarea id="about" rows="2" placeholder="For example: a cough that has lasted three weeks"></textarea>
+        </label>
+        <fieldset class="f" data-s="1">
+          <legend class="fl">Which days suit? <span class="to">Step 2</span></legend>
+          <div class="chips" data-name="days" id="dayPick">
+            <button type="button" class="chip" aria-pressed="false">Mon</button>
+            <button type="button" class="chip" aria-pressed="false">Tue</button>
+            <button type="button" class="chip" aria-pressed="false">Wed</button>
+            <button type="button" class="chip" aria-pressed="false">Thu</button>
+            <button type="button" class="chip" aria-pressed="false">Fri</button>
+            <button type="button" class="chip" aria-pressed="false">Sat</button>
+          </div>
+        </fieldset>
+        <fieldset class="f" data-s="1">
+          <legend class="fl">Part of the day <span class="to">Step 2</span></legend>
+          <div class="chips" role="radiogroup" data-name="part">
+            <button type="button" class="chip" role="radio" aria-checked="true">Any time</button>
+            <button type="button" class="chip" role="radio" aria-checked="false">Morning</button>
+            <button type="button" class="chip" role="radio" aria-checked="false">Afternoon</button>
+          </div>
+        </fieldset>
+        <div class="two">
+          <label class="f" data-s="2"><span class="fl">Your name <span class="to">Step 3</span></span><input id="name" type="text" autocomplete="name" required></label>
+          <label class="f" data-s="2"><span class="fl">Mobile, for the text <span class="to">Step 3</span></span><input id="tel" type="tel" autocomplete="tel" required></label>
+        </div>
+        <p class="sum" id="sum" aria-live="polite"></p>
+        <button class="send" type="submit" id="send"><span id="sendL">Send my request</span><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <p class="msg" id="msg" role="status">A sample: nothing is sent from this page.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="questions wrap" id="questions" aria-labelledby="q-h">
+    <div class="sec-head">
+      <p class="eyebrow">Questions</p>
+      <h2 id="q-h">The things people ask us first.</h2>
+      <p class="sec-lede">In the order people worry about them, not sorted by topic. One answer opens at a time.</p>
+    </div>
+    <div class="trail" id="trail">
+      <ol class="qs" id="qs"></ol>
+      <div class="trail-end">
+        <span class="end-dot" aria-hidden="true"></span>
+        <div><p class="end-t">Still unsure? Call the desk on 01632 960 218 <span class="opt">(a sample number)</span>, or</p>
+        <a class="btn btn-solid" href="#book">Book an appointment</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit" id="visit" aria-labelledby="visit-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Visit</p>
+        <h2 id="visit-h">14 Hollis Lane, Wrenford. The blue door.</h2>
+      </div>
+      <div class="visit-grid">
+        <div>
+          <h3>Getting here</h3>
+          <ul class="plain">
+            <li><b>Bus</b>Routes 7 and 12 stop outside the library, two minutes' walk.</li>
+            <li><b>Car</b>Two step-free bays at the door; more in Mill Street car park.</li>
+            <li><b>Bike</b>Stands by the door, under the porch.</li>
+            <li><b>Access</b>No steps at the front, a hearing loop at the desk and a quiet room if you need to wait away from others.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Opening hours</h3>
+          <dl class="hours">
+            <div><dt>Monday to Friday</dt><dd>8:00 to 18:30</dd></div>
+            <div><dt>Saturday</dt><dd>9:00 to 13:00</dd></div>
+            <div><dt>Sunday</dt><dd>Closed</dd></div>
+            <div><dt>Video calls</dt><dd>Weekdays until 21:00</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3>Call us</h3>
+          <p class="big-tel">01632 960 218</p>
+          <p class="mut">A sample number. The desk answers from 8:00.</p>
+          <p class="urgent">If it is an emergency, call the emergency services, not the clinic.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="logo foot-logo"><span>Hollis Lane <small>Family Clinic</small></span></p>
+      <p>Family doctors, nurses and physiotherapy, 14 Hollis Lane, Wrenford.</p>
+      <p class="small">A made-up clinic in a sample site for a design reference library. The names, fees, people and address are invented, and nothing here is medical advice.</p>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Calm on purpose: three library pieces, changed to fit a clinic, and plain sections everywhere else.</p>
+      <ul>
+        <li><a href="/demos/whos-in-which-room.html">Who's in which room</a> for "Our team", from an idea seen on <a href="https://www.dorepartnership.com/team" rel="noopener noreferrer">Dore Partnership</a></li>
+        <li><a href="/demos/what-happens-next.html">What happens next</a> for "Book", from an idea seen on <a href="https://secretgardenstresa.com/#reservation" rel="noopener noreferrer">Secret Garden Stresa</a></li>
+        <li><a href="/demos/trail-questions.html">Trail questions</a> for "Questions", from an idea seen on <a href="https://thecozyhollow.ca/#faq" rel="noopener noreferrer">The Cozy Hollow</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>

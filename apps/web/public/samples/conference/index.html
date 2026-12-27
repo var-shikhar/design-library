@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shade 27 · One day on designing cooler cities (sample site)</title>
+<meta name="description" content="A sample website for a made-up one-day conference on designing cities for hot summers, built for a design reference library.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Shade 27 is a made-up conference, shown in a design library. The speakers and talks are invented.</p>
+
+<header class="bar" id="top">
+  <div class="wrap bar-in">
+    <a class="mark" href="#top" aria-label="Shade 27, home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="20" cy="8" r="4.5" fill="var(--accent)"/><path d="M3 25h22M7 25V12h7v13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 25l9-9" stroke="currentColor" stroke-width="1" opacity=".45"/><path d="M14 21l5-5M14 17l3-3" stroke="currentColor" stroke-width="1" opacity=".45"/></svg>
+      <span>Shade <b>27</b></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#speakers">Speakers</a>
+      <a href="#programme">Programme</a>
+      <a href="#tickets">Tickets</a>
+      <a href="#venue">Venue</a>
+    </nav>
+    <a class="btn btn-solid bar-cta" href="#tickets">Get a ticket</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <p class="when"><span>Thursday 10 June 2027</span><span>Weavers’ Hall, Kestergate</span></p>
+        <h1 id="hero-h">One day on designing <span class="sun">cooler cities.</span></h1>
+        <p class="lede">Summers are getting hotter, and streets, homes and hospitals were not built for it. Sixteen architects, doctors, planners and engineers share what has worked, in one room, one talk at a time.</p>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="#tickets">Get a ticket, from £45</a>
+          <a class="btn btn-line" href="#programme">See the programme</a>
+        </div>
+      </div>
+      <figure class="section-art">
+        <svg viewBox="0 0 520 340" aria-hidden="true">
+          <defs>
+            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><path d="M0 0v7" stroke="var(--ink)" stroke-width="1" opacity=".38"/></pattern>
+          </defs>
+          <circle cx="474" cy="46" r="22" class="a-sun"/>
+          <path d="M474 12v-8M508 46h8M498 22l6-6M498 70l6 6M450 22l-6-6" class="a-ray"/>
+          <path d="M20 330h480" class="a-ground"/>
+          <path d="M30 330V250h60v80" class="a-bldg"/>
+          <path d="M46 266h28v20h-28z" class="a-win"/>
+          <path d="M362 330L362 120L150 330Z" fill="url(#hatch)"/>
+          <path d="M362 120L150 330" class="a-beam"/>
+          <path d="M226 330v-92" class="a-trunk"/>
+          <ellipse cx="226" cy="218" rx="50" ry="38" class="a-tree"/>
+          <circle cx="282" cy="282" r="7" class="a-fig"/><path d="M282 290v26M282 316l-7 14M282 316l7 14M282 298l-9 10M282 298l9 10" class="a-figl"/>
+          <path d="M362 330V120h118v210" class="a-bldg"/>
+          <path d="M384 150h28v34h-28zM430 150h28v34h-28zM384 210h28v34h-28zM430 210h28v34h-28zM384 270h28v34h-28zM430 270h28v34h-28z" class="a-win"/>
+          <path d="M362 168h-28l6 14h22z" class="a-awn"/>
+        </svg>
+        <figcaption>16:00 in mid June. Where the shade falls decides who can walk.</figcaption>
+      </figure>
+    </div>
+    <div class="wrap">
+      <ul class="facts" aria-label="At a glance">
+        <li><b>16</b><span>speakers across four strands</span></li>
+        <li><b>1 room</b><span>no clashing sessions to choose between</span></li>
+        <li><b>9:15 to 18:30</b><span>then drinks on the roof terrace</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="speakers" id="speakers" aria-labelledby="sp-h">
+    <div class="wrap sp-in">
+      <aside class="key" aria-labelledby="sp-h">
+        <p class="eyebrow">Speakers</p>
+        <h2 id="sp-h">Sixteen people, A to Z.</h2>
+        <p class="key-lede">Four strands run through the day. Point at one to see who is on it; choose it to show only them.</p>
+        <div class="strand-key" id="key" role="group" aria-label="Show one strand"></div>
+        <p class="sp-count" aria-live="polite"><b id="spN">16</b> <span id="spWord">speakers shown</span></p>
+      </aside>
+      <ol class="names" id="names"></ol>
+    </div>
+  </section>
+
+  <section class="programme" id="programme" aria-labelledby="pr-h">
+    <div class="wrap">
+      <div class="pr-head">
+        <p class="eyebrow">Programme</p>
+        <h2 id="pr-h">The day, from doors to drinks.</h2>
+        <p class="sec-lede">Talks are twenty-five minutes with time for two questions. Open a talk to read what it covers. All times are local.</p>
+      </div>
+      <div class="day" id="day"></div>
+    </div>
+  </section>
+
+  <section class="tickets" id="tickets" aria-labelledby="tk-h">
+    <div class="wrap">
+      <div class="tk-head">
+        <div>
+          <p class="eyebrow">Tickets</p>
+          <h2 id="tk-h">Four tickets, one day, the same seat.</h2>
+        </div>
+        <p class="sec-lede">Every ticket includes all talks, lunch, coffee and tea, the drinks on the terrace and the recordings afterwards. Prices include VAT.</p>
+      </div>
+      <table class="tk">
+        <caption class="vh">Ticket prices</caption>
+        <thead><tr><th scope="col">Ticket</th><th scope="col">Who it is for</th><th scope="col" class="r">Price</th><th scope="col"><span class="vh">Choose</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Standard</th><td>Anyone, paid by you or your employer</td><td class="r">£180</td><td class="c"><button type="button" class="btn btn-solid tk-btn">Choose<span class="vh"> Standard</span></button></td></tr>
+          <tr><th scope="row">Public sector and charity</th><td>Staff of councils, health services, schools and charities</td><td class="r">£120</td><td class="c"><button type="button" class="btn btn-line tk-btn">Choose<span class="vh"> Public sector and charity</span></button></td></tr>
+          <tr><th scope="row">Student or unwaged</th><td>Students and anyone between jobs; no proof needed</td><td class="r">£45</td><td class="c"><button type="button" class="btn btn-line tk-btn">Choose<span class="vh"> Student or unwaged</span></button></td></tr>
+          <tr><th scope="row">Team of five</th><td>Five people from one organisation, one invoice</td><td class="r">£750</td><td class="c"><button type="button" class="btn btn-line tk-btn">Choose<span class="vh"> Team of five</span></button></td></tr>
+        </tbody>
+      </table>
+      <p class="tk-foot" id="tkMsg" role="status">Full refund up to 30 days before; after that, pass your ticket to a colleague by email.</p>
+    </div>
+  </section>
+
+  <section class="venue" id="venue" aria-labelledby="vn-h">
+    <div class="wrap vn-in">
+      <div class="vn-text">
+        <p class="eyebrow">Venue</p>
+        <h2 id="vn-h">Ten minutes from the station, under the old weaving-shed roofs.</h2>
+        <p class="sec-lede">Weavers’ Hall is a converted mill with tall north-light roofs that keep it cool without air conditioning, which is partly why we chose it.</p>
+        <dl class="vn-facts">
+          <div><dt>Address</dt><dd><span id="addr">Weavers’ Hall, 3 Dyer Street, Kestergate</span> <button type="button" class="copy" id="copy">Copy</button></dd></div>
+          <div><dt>Doors</dt><dd>8:30, with coffee in the courtyard</dd></div>
+          <div><dt>Access</dt><dd>Step-free throughout, a hearing loop in the hall and a quiet room off the courtyard</dd></div>
+        </dl>
+      </div>
+      <div class="vn-card">
+        <svg class="plan" id="plan" viewBox="0 0 420 300" role="img" aria-label="A drawn plan of the streets between the station, the tram stop, the car park and Weavers’ Hall."></svg>
+        <ul class="dist" id="dist"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="mark foot-mark"><span>Shade <b>27</b></span></p>
+      <p>One day on designing cooler cities. Thursday 10 June 2027, Weavers’ Hall, Kestergate.</p>
+      <p class="small">A made-up conference in a sample site for a design reference library. The speakers, talks, prices and venue are invented.</p>
+    </div>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Calm on purpose: three library pieces, changed to fit a one-day conference, and plain sections everywhere else.</p>
+      <ul>
+        <li><a href="/demos/strands.html">Strands</a> for "Speakers", from an idea seen on <a href="https://leguesswho.com/lineup" rel="noopener noreferrer">Le Guess Who?</a></li>
+        <li><a href="/demos/day-spine.html">Day spine</a> for "Programme", from an idea seen on <a href="https://www.2026.typographics.com/schedule/" rel="noopener noreferrer">Typographics 2026</a></li>
+        <li><a href="/demos/distance-card.html">Distance card</a> for "Venue", from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>
