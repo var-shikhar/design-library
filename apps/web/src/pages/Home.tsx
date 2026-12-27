@@ -29,19 +29,17 @@ export function Home() {
 
       {!!lib?.samples.length && (
         <section aria-labelledby="sites">
-          <div className="head"><h2 id="sites">Whole sites, not only parts</h2><Link to="/sample-sites">All {lib.samples.length} sample sites</Link></div>
-          <p className="head-note">Made-up businesses, designed end to end from the pieces on the wall. Each opens as a working site.</p>
+          <div className="head"><h2 id="sites">Whole sites, not only parts</h2><p className="head-note">Made-up businesses, designed end to end from the pieces on the wall. Each opens as a working site.</p><Link to="/sample-sites">All {lib.samples.length} sample sites</Link></div>
           <div className="shelf">{pickSites(lib.samples).map((s) => <SitePrint key={s.id} s={s} />)}</div>
         </section>
       )}
 
       {lib && <PlanChest lib={lib} />}
 
-      <section aria-labelledby="shelf">
-        <div className="head"><h2 id="shelf">Live sites worth studying</h2><Link to="/discover">Open Discover</Link></div>
-        <p className="head-note">{shelf.data ? `${shelf.data.total.toLocaleString('en')} sites` : 'Sites'} by other people. We link to them and copy nothing.</p>
-        {links.length > 0 && <div className="contact contact-4">{links.map((c) => <LinkPrint key={c.id} c={c} />)}</div>}
-      </section>
+      {links.length > 0 && <section aria-labelledby="shelf">
+        <div className="head"><h2 id="shelf">Live sites worth studying</h2><p className="head-note">{shelf.data ? `${shelf.data.total.toLocaleString('en')} sites` : 'Sites'} by other people. We link to them and copy nothing.</p><Link to="/discover">Open Discover</Link></div>
+        <div className="contact contact-4">{links.map((c) => <LinkPrint key={c.id} c={c} />)}</div>
+      </section>}
 
       <section className="agents-line" aria-labelledby="agents">
         <h2 id="agents">Your coding agent can walk in too.</h2>

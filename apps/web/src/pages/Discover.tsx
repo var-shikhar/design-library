@@ -50,6 +50,7 @@ export function Discover() {
       {!q && <p className="tries">Try {IDEAS.map((i) => <button key={i} type="button" className="link" onClick={() => setQ(i)}>{i}</button>)}</p>}
       <p className="visually-hidden" role="status">{busy ? 'Searching' : q ? `${pieces.length} designs, ${links.data?.total ?? 0} live sites` : ''}</p>
       <ErrorBox error={ours.error ?? links.error ?? notes.error} />
+      {busy && !pieces.length && !whole.length && <p aria-hidden="true">Looking…</p>}
       {none && <p className="nothing">Nothing in the studio matches “{q}”. Try fewer or plainer words, or <Link to="/premium">walk along the wall</Link>.</p>}
       {pieces.length > 0 && (
         <section aria-labelledby="f-ours"><div className="head"><h2 id="f-ours">Designs of our own</h2><Link to={`/premium?q=${encodeURIComponent(q)}`}>{ours.data!.total > pieces.length ? `All ${ours.data!.total} on the wall` : 'See them on the wall'}</Link></div>

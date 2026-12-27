@@ -142,7 +142,7 @@
 .near { margin-top: 3.4rem; }
 .near h2, .head h2, .bench h2 { font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.05rem); font-weight: 640; letter-spacing: -.028em; margin: 0 0 1.1rem; }
 .nothing { padding: 2.4rem 0 3rem; font-size: 1.05rem; }
-.nothing h2 { font-size: 1.6rem; }
+.nothing h1, .nothing h2 { font-size: 1.6rem; letter-spacing: -.02em; }
 .nothing ul { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem; }
 .nothing button i { font-style: normal; color: var(--muted); margin-left: .3rem; }
 
@@ -156,9 +156,12 @@
 
 /* ---------- the front room ---------- */
 .home section { margin-top: clamp(3.6rem, 7vw, 6.4rem); }
-.head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; flex-wrap: wrap; }
-.head h2 { margin-bottom: .7rem; }
-.head-note { margin: 0 0 1.5rem; max-width: 62ch; color: var(--ink-2); }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 2rem; margin-bottom: 1.5rem; }
+.head h2 { margin-bottom: .5rem; grid-column: 1; }
+.head > :last-child { margin-bottom: 0; }
+.head > a { white-space: nowrap; grid-column: 2; }
+.head-note { grid-column: 1; margin: 0; max-width: 62ch; color: var(--ink-2); }
+@media (max-width: 760px) { .head { grid-template-columns: 1fr; justify-items: start; gap: .7rem; } .head h2 { margin-bottom: 0; } .head > a { grid-column: 1; } }
 .home .long { margin: clamp(.2rem, 1vw, 1rem) calc(50% - 50vw) 0; }
 .long { --s: clamp(8.4rem, 23vh, 13.4rem); --g: clamp(.9rem, 1.7vw, 1.7rem); --c: 3.5rem; }
 .long-run { display: flex; gap: var(--g); overflow-x: auto; scrollbar-width: none; padding: .4rem max(var(--side), calc(50vw - 780px + var(--side))) 1.4rem; cursor: grab; overscroll-behavior-x: contain; }

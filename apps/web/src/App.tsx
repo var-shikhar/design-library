@@ -124,7 +124,7 @@ export function App() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/workspace" element={<WorkspacePage />} />
           <Route path="/owner" element={<OwnerPanel />} />
-          <Route path="*" element={<p>This page does not exist. <Link to="/premium">Browse Premium</Link>.</p>} />
+          <Route path="*" element={<div className="nothing"><h1>Nothing is pinned at this address.</h1><p>The page may have moved. <Link to="/premium">Go to the wall</Link>, or <Link to="/explore">search the studio</Link>.</p></div>} />
         </Routes>
         </div>
       </main>

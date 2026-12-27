@@ -143,7 +143,7 @@ export function Print({ d, sizes = '(max-width: 760px) 94vw, 460px', eager = fal
     <figure className="print">
       <Link className="print-link" to={`/premium/${d.key}`} draggable={false} onClick={open}>
         <span className="print-sheet" ref={sheet} onPointerMove={scrub} onPointerLeave={() => setI(0)}>
-          <img src={frames[0]} srcSet={posterSet(d)} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" width={800} height={500} draggable={false} />
+          <img src={frames[0]} srcSet={posterSet(d)} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" width={800} height={500} draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
           {shown > 0 && <img className="print-still" src={frames[shown]} alt="" draggable={false} />}
           <span className="print-ticks" aria-hidden="true">{frames.map((f, n) => <i key={f} className={n === shown ? 'on' : ''} />)}</span>
         </span>
