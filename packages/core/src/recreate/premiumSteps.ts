@@ -631,6 +631,26 @@ export const PREMIUM_STEPS: Record<string, string[]> = {
     'Inside, three columns arrive in turn and the elevation profile draws itself to a hut whose window lights up.',
     'Press an arrow key to flow straight to the next stage, or the close button or Esc to return to the even grid.',
   ],
+  'day-spine': [
+    'A cropped giant word heads the page; below, each day hangs its name in a left spine beside a column of times and sessions.',
+    'Scroll: the day name stays pinned while its rows pass, until the next day pushes it up.',
+    'Drag the Pretend it\'s clock or press the arrow keys: a Now line moves, earlier rows step back and the session in progress is underlined.',
+    'Press Go to now to scroll to the line; each day\'s spine counts the sessions still to come.',
+    'Click a session to open two lines of detail in place, one at a time.',
+  ],
+  'strands': [
+    'Sixty names run A to Z beside a pinned key; names on a curated path carry a coloured edge and a faint wash.',
+    'Point at a path in the key: everyone not on it dims, so the path shows through the alphabet.',
+    'Press a day: rows that leave fold shut, the rest close up and the counts follow.',
+    'Click a path to keep it as a filter, or a letter in the A to Z index to jump there.',
+    'Click a row to open its time, venue and one line of detail.',
+  ],
+  'whos-in-which-room': [
+    'One serif sentence, three room tiles with head counts, role chips and a plain counter sit over a grid of drawn portraits.',
+    'Choose a room or a role: people who leave fade, the rest glide into place and the counter rolls.',
+    'Point at a card: it lifts and shows the languages the person speaks and what they are best for.',
+    'Click a card: a side sheet slides in with a short bio, details and a demo booking button.',
+  ],
 };
 
 /** How many still frames each piece has. */

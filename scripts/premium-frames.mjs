@@ -508,6 +508,21 @@ const SPECS = {
     async () => { await wait(2200); },
     async (p) => { await p.keyboard.press('ArrowRight'); await wait(2300); },
   ] },
+  'day-spine': { first: 1500, acts: [
+    async (p) => { const b = await p.locator('#t').boundingBox(); const y = b.y + b.height / 2; await drag(p, [b.x + b.width * .085, y], [b.x + b.width * .3, y], 14); await wait(500); },
+    async (p) => { await p.locator('#go').click(); await wait(1300); },
+    async (p) => { await p.locator('.r.now .it').first().click(); await wait(700); },
+  ] },
+  'strands': { first: 1500, acts: [
+    async (p) => { const c = await centre(p, '#legend [data-s=night]'); await path(p, [c], 10); await wait(600); },
+    async (p) => { const c = await centre(p, '#days [data-d=S]'); await path(p, [c], 8); await p.mouse.click(c[0], c[1]); await wait(900); },
+    async (p) => { await p.locator('#legend [data-s=trans]').click(); await wait(700); await p.locator('#list .first .ent').first().click(); await wait(700); },
+  ] },
+  'whos-in-which-room': { first: 1500, acts: [
+    async (p) => { await p.locator('#rooms [data-k=mill]').click(); await wait(900); },
+    async (p) => { const c = await centre(p, '.p:not(.hide) .card', 1); await path(p, [c], 10); await wait(600); },
+    async (p) => { const c = await centre(p, '.p:not(.hide) .card', 1); await p.mouse.click(c[0], c[1]); await wait(800); },
+  ] },
 };
 
 /** A default sequence from the trigger, for pieces added later without a spec. */

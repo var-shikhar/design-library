@@ -142,6 +142,9 @@ export const PREMIUM_TYPE_OF: Record<string, string[]> = {
   'six-slips': ['product-showcase', 'card', 'toggle'],
   'fold-index': ['list', 'card', 'product-showcase'],
   'six-stages': ['menu', 'hero-scene', 'story'],
+  'day-spine': ['list', 'form-input'],
+  'strands': ['list', 'form-input'],
+  'whos-in-which-room': ['card', 'list'],
 };
 
 /** A piece's types, main first; [] for a key that has none yet. */

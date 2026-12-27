@@ -40,14 +40,13 @@ test('section synonyms find the canonical section, phrases first, single words e
   assert.ok(staff.total >= 3 && staff.every((d) => d.section_ids.includes('team')));
 });
 
-test('"timetable" asks for the schedule section; none exists yet, so total is 0 with a suggestion', () => {
+test('"timetable" asks for the schedule section and answers with a schedule piece first', () => {
   const r = searchPremium('timetable');
   assert.deepEqual(r.sections_asked, ['schedule']);
-  assert.equal(premiumSectionIndex().find((s) => s.id === 'schedule')!.count, 0);
-  assert.equal(r.total, 0, show(r));
-  assert.ok(r.every((d) => d.weak), 'anything shown is a weak match');
-  assert.ok(r.suggest && r.suggest.sections.some((s) => s.id === 'event'), JSON.stringify(r.suggest));
-  assert.match(r.more, /No piece has a schedule section yet/);
+  assert.ok(premiumSectionIndex().find((s) => s.id === 'schedule')!.count >= 1);
+  assert.ok(r.total >= 1, show(r));
+  assert.equal(r[0]!.key, 'day-spine', show(r));
+  assert.ok(r.filter((d) => !d.weak).every((d) => d.section_ids.includes('schedule')), show(r));
 });
 
 test('"music festival" counts only event-fit pieces, all bold or moderate (was 83 of 98)', () => {
@@ -133,7 +132,7 @@ test('the catalogue and the agent guide list the canonical sections and explain 
   const c = premiumCatalogueJson();
   assert.equal(c.by_section.length, PREMIUM_SECTIONS.length);
   assert.ok(c.by_section.every((s) => typeof s.id === 'string' && typeof s.count === 'number'));
-  assert.equal(c.by_section.find((s) => s.id === 'schedule')!.count, 0);
+  assert.ok(c.by_section.find((s) => s.id === 'schedule')!.count >= 1);
   assert.ok(c.by_section_raw.length > 50);
   const md = premiumCatalogueMarkdown();
   for (const want of ['## By section', '`how-it-works`', 'weak: true', 'suggest']) assert.ok(md.includes(want), want);

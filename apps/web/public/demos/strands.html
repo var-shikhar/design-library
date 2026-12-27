@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strands · Premium demo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:var(--v-bg,#f7f3ea);--fg:var(--v-fg,#24211c);--acc:var(--v-acc,#2c5d63);--mut:var(--v-muted,#8a8275);--soft:color-mix(in srgb,var(--fg) 60%,var(--bg));--faint:color-mix(in srgb,var(--fg) 11%,transparent);--pad:clamp(18px,4vw,64px);--barh:56px}
+body{background:var(--bg);color:var(--fg);overflow:hidden}
+.sc{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.bar{position:sticky;top:0;z-index:30;height:var(--barh);display:flex;align-items:center;gap:clamp(14px,2.4vw,36px);padding:0 var(--pad);background:var(--bg);border-bottom:1px solid var(--faint)}
+.logo{display:inline-flex;align-items:center;gap:10px;font:600 18px/1 Fraunces,serif;letter-spacing:-.02em;white-space:nowrap}
+.logo svg{width:28px;height:18px;color:var(--acc)}
+.nav{display:flex;gap:clamp(14px,2vw,28px);font:500 13px/1 'Inter Tight',sans-serif;color:var(--soft)}
+.nav span:nth-child(2){color:var(--fg)}
+.sp{flex:1}
+.dates{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
+/* two columns: a pinned key on the left, the long list on the right */
+.wrap{display:grid;grid-template-columns:minmax(260px,.82fr) minmax(0,1.18fr);gap:clamp(24px,4.4vw,80px);padding:0 var(--pad)}
+.key{position:sticky;top:var(--barh);align-self:start;height:calc(100vh - var(--barh));display:flex;flex-direction:column;padding:clamp(24px,5vh,54px) 0 clamp(54px,9vh,80px);min-height:0}
+.eyebrow{font:500 11px/1.4 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+h1{margin:clamp(10px,1.8vh,18px) 0 0;font:500 clamp(40px,min(4.9vw,9.5vh),80px)/.94 Fraunces,serif;letter-spacing:-.04em}
+h1 em{font-style:italic;font-weight:400;color:var(--acc)}
+.lede{margin:clamp(12px,2vh,18px) 0 0;max-width:27em;font:400 clamp(14px,1.1vw,16px)/1.5 'Inter Tight',sans-serif;color:var(--soft)}
+.lab{display:block;margin:clamp(16px,3.2vh,30px) 0 10px;font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.days{display:inline-flex;border:1px solid var(--faint);border-radius:999px;padding:3px}
+.days button{appearance:none;border:0;background:none;color:inherit;cursor:pointer;padding:8px 15px;border-radius:999px;font:500 13px/1 'Inter Tight',sans-serif;transition:background .2s,color .2s}
+.days button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.days button:focus-visible,.legend button:focus-visible,.reset:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.legend button{appearance:none;width:100%;border:0;background:none;color:inherit;cursor:pointer;display:grid;grid-template-columns:4px minmax(0,1fr) auto;align-items:center;gap:12px;padding:7px 10px 7px 0;border-radius:4px;text-align:left;font:400 clamp(15px,1.25vw,18px)/1.15 Fraunces,serif;letter-spacing:-.01em;transition:background .2s,opacity .2s}
+.legend i{height:22px;border-radius:2px;background:var(--h)}
+.legend small{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.08em;color:var(--soft);font-variant-numeric:tabular-nums}
+.legend em{font-style:italic;font-size:.82em;color:var(--soft);margin-left:6px}
+.legend button:hover,.legend button:focus-visible{background:color-mix(in srgb,var(--h) 10%,transparent)}
+.legend button[aria-pressed=true]{background:color-mix(in srgb,var(--h) 16%,transparent)}
+.legend button[aria-pressed=true] i{box-shadow:0 0 0 2px color-mix(in srgb,var(--h) 30%,transparent)}
+.legend.has-on button[aria-pressed=false]{opacity:.55}
+.count{display:flex;align-items:baseline;gap:14px;margin-top:auto;padding-top:clamp(14px,2.6vh,24px);border-top:1px solid var(--faint)}
+.count b{font:500 clamp(30px,3vw,44px)/1 Fraunces,serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.count span{font:500 11px/1.3 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.reset{appearance:none;border:0;background:none;padding:0;margin-left:auto;color:var(--fg);cursor:pointer;font:500 13px/1 'Inter Tight',sans-serif;border-bottom:1px solid currentColor;visibility:hidden}
+.reset.on{visibility:visible}
+/* the list */
+.listcol{position:relative;padding:clamp(18px,3.4vh,34px) 34px 140px 0}
+.list{list-style:none;margin:0;padding:0}
+.r{position:relative;display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s cubic-bezier(.4,0,.2,1),opacity .24s ease}
+.r>div{position:relative;min-height:0;overflow:hidden;padding-left:52px}
+.r.gone{grid-template-rows:0fr;opacity:0}
+.r.dim .ent{opacity:.3}
+.ent{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:0 16px;width:100%;padding:12px 14px 12px 18px;border:0;border-top:1px solid var(--faint);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:opacity .2s,background .2s}
+.ent::before{content:'';position:absolute;left:0;top:-1px;bottom:0;width:0;background:var(--h);transition:width .2s}
+.r.in .ent::before{width:5px}
+.r.in .ent{background:linear-gradient(90deg,color-mix(in srgb,var(--h) 13%,transparent),color-mix(in srgb,var(--h) 4%,transparent) 70%)}
+.ent:hover{background-color:color-mix(in srgb,var(--fg) 3%,transparent)}
+.ent:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.lt{position:absolute;left:0;top:13px;font:italic 400 34px/1 'Instrument Serif',serif;color:var(--soft);visibility:hidden}
+.r.first .lt{visibility:visible}
+.bk{width:20px;height:32px;display:block}
+.nm{display:block;font:400 clamp(19px,1.65vw,24px)/1.12 Fraunces,serif;letter-spacing:-.02em}
+.nm i{font-style:italic;font-weight:300}
+.nm b{font-weight:600}
+.sub{display:block;margin-top:4px;font:500 10.5px/1.2 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.r.in .sub .st{color:color-mix(in srgb,var(--h) 72%,var(--fg))}
+.dy{font:500 11px/1 'Space Grotesk',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease}
+.more>p{min-height:0;overflow:hidden;margin:0;padding:0 14px 0 54px;font:400 14px/1.5 'Inter Tight',sans-serif;color:var(--soft)}
+.more b{font-weight:600;color:var(--fg)}
+.r.open .more{grid-template-rows:1fr}
+.r.open .more>p{padding-bottom:14px}
+/* A to Z down the right edge */
+.az{position:absolute;right:0;top:0;bottom:0;width:22px}
+.az ol{position:sticky;top:calc(var(--barh) + 14px);list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:center}
+.az li{display:block;line-height:0}.az button{appearance:none;display:block;border:0;background:none;padding:0;width:22px;height:calc((100vh - var(--barh) - 70px) / 26);max-height:23px;color:var(--fg);cursor:pointer;font:500 10.5px/1 'Space Grotesk',monospace;letter-spacing:.04em;border-radius:3px;transition:color .2s,background .2s}
+.az button:disabled{color:color-mix(in srgb,var(--fg) 22%,transparent);cursor:default}
+.az button.cur{background:var(--fg);color:var(--bg)}
+.az button:not(:disabled):hover{background:var(--faint)}
+.az button:focus-visible{outline:2px solid var(--acc)}
+.empty{display:none;padding:40px 0 0 70px;font:italic 400 20px/1.4 Fraunces,serif;color:var(--soft)}
+.empty.on{display:block}
+.chrome{color:inherit;opacity:.55;z-index:40}
+.chrome .row:first-child{visibility:hidden}
+.chrome .row:last-child span:nth-child(2){visibility:hidden}
+@media (max-width:1100px){.nav{display:none}}
+@media (max-height:640px){.lede{display:none}.legend button{padding:5px 10px 5px 0}.lab{margin:14px 0 8px}h1{font-size:clamp(36px,4.4vw,56px)}.key{padding-bottom:50px}}
+@media (max-width:760px){
+  :root{--barh:50px}
+  .wrap{grid-template-columns:1fr;gap:0}
+  .key{position:relative;top:0;height:auto;padding-bottom:10px}
+  .count{margin-top:22px}
+  .listcol{padding-right:0}
+  .az{display:none}
+  .r>div{padding-left:30px}
+  .ent{gap:0 12px;padding-left:12px}
+  .lt{font-size:26px}
+  .more>p{padding-left:44px}
+  .dy{font-size:10px}
+  .dates{display:none}
+}
+@media (prefers-reduced-motion:reduce){.r,.more,.ent,.legend button,.days button{transition:none}}
+</style>
+</head>
+<body data-credit-site="Le Guess Who?" data-credit-url="https://leguesswho.com/lineup" data-hint="Pick a day, or point at a path" data-tone="light" data-v-ownbg>
+<div class="sc" id="sc">
+  <header class="bar">
+    <span class="logo"><svg viewBox="0 0 28 18" aria-hidden="true"><path d="M1 6c3-3 6-3 9 0s6 3 9 0 6-3 8-1M1 13c3-3 6-3 9 0s6 3 9 0 6-3 8-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-v="brand">Riverside Reads</span></span>
+    <nav class="nav"><span>Programme</span><span>Line-up</span><span>Venues</span><span>Tickets</span></nav>
+    <span class="sp"></span>
+    <span class="dates">Fri 9 – Sun 11 October</span>
+  </header>
+  <div class="wrap">
+    <aside class="key" aria-label="Filter the line-up">
+      <span class="eyebrow">Autumn line-up · A to Z</span>
+      <h1>Sixty voices, <em>five paths.</em></h1>
+      <p class="lede">Everyone on the weekend, in one alphabet. The colours are paths through it: follow one and you will hear a strand from start to finish.</p>
+      <span class="lab" id="dl">Day</span>
+      <div class="days" id="days" role="group" aria-labelledby="dl"></div>
+      <span class="lab" id="sl">Paths</span>
+      <ul class="legend" id="legend" aria-labelledby="sl"></ul>
+      <div class="count" aria-live="polite"><b id="n">60</b><span id="nt">of 60 names</span><button class="reset" id="reset" type="button">Show everyone</button></div>
+    </aside>
+    <div class="listcol">
+      <ol class="list" id="list" aria-label="Line-up, A to Z"></ol>
+      <p class="empty" id="empty">Nobody on this path that day. Try another day.</p>
+      <nav class="az" aria-label="Jump to a letter"><ol id="az"></ol></nav>
+    </div>
+  </div>
+</div>
+<div class="chrome mono">
+  <div class="row"><span>.</span></div>
+  <div class="row"><span>(100) Strands</span><span>.</span><span>Our own code</span></div>
+</div>
+<script src="base.js"></script>
+<script src="js/strands.js"></script>
+</body>
+</html>
