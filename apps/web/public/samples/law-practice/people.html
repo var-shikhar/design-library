@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our people · Linden Row Employment Law (sample site)</title>
+<meta name="description" content="Who acts for employees and who acts for employers at Linden Row. A sample website for a made-up employment law firm, built for a design reference library. Not a real firm and not legal advice.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Linden Row is a made-up firm, shown in a design library. Nothing here is legal advice.</p>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="index.html" aria-label="Linden Row Employment Law, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span class="logo-name"><b>Linden Row</b><small>Employment law</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="advice.html">What we advise on</a>
+      <a href="people.html" aria-current="page">People</a>
+      <a href="fees.html">Fees</a>
+      <a href="insights.html">Insights</a>
+      <a href="contact.html">Contact</a>
+      <a class="btn btn-solid nav-cta" href="contact.html">Book a free call</a>
+    </nav>
+    <a class="btn btn-solid bar-cta" href="contact.html">Book a free call</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap open page-open" aria-labelledby="ppl-h">
+    <p class="label"><b>&sect;</b>Our people</p>
+    <div>
+      <h1 id="ppl-h">Nine people, <span class="serif-i">two teams,</span> one office.</h1>
+      <p class="lede">One team acts for employees and one for employers, with three of us working across both. Whoever takes your first call usually runs your matter to the end.</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="who-h">
+    <div class="wrap sec-grid">
+      <p class="label"><b>01</b>Who acts for whom</p>
+      <div>
+        <h2 id="who-h">Choose your side to see who would look after you.</h2>
+        <div class="rooms" role="group" aria-label="Filter by side">
+          <button type="button" class="room" data-side="employees" aria-pressed="false"><b>Acting for employees</b><span>Dismissal, settlements, claims</span><i>6</i></button>
+          <button type="button" class="room" data-side="employers" aria-pressed="false"><b>Acting for employers</b><span>Contracts, staff issues, claims</span><i>6</i></button>
+          <button type="button" class="room" data-side="all" aria-pressed="true"><b>Everyone</b><span>The whole office</span><i>9</i></button>
+        </div>
+        <div class="filters" role="group" aria-label="Filter by role">
+          <button type="button" class="chip" data-role="all" aria-pressed="true">All roles</button>
+          <button type="button" class="chip" data-role="partner" aria-pressed="false">Partners</button>
+          <button type="button" class="chip" data-role="solicitor" aria-pressed="false">Solicitors</button>
+          <button type="button" class="chip" data-role="support" aria-pressed="false">Support</button>
+          <p class="count"><button type="button" class="reset" hidden>Reset</button><span><output id="count" aria-live="polite">9 of 9</output> people</span></p>
+        </div>
+        <ul class="people" id="people">
+        <li class="person" data-side="employees" data-role="partner" data-id="ruth-adeyemi">
+          <button type="button" aria-haspopup="dialog" aria-label="Ruth Adeyemi, Partner, founder. More about Ruth">
+            <span class="mono-tile" aria-hidden="true"><span>RA</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <h3>Ruth Adeyemi</h3>
+            <span class="role">Partner, founder</span>
+            <span class="tag">For employees</span>
+          </button>
+          <div class="bio" hidden data-best="Settlement agreements, discrimination" data-langs="English, Yoruba">Founded Linden Row in 2011 after ten years at a large city firm. Runs the employee team and has negotiated more than a thousand settlement agreements.</div>
+        </li>
+        <li class="person" data-side="employers" data-role="partner" data-id="tom-callard">
+          <button type="button" aria-haspopup="dialog" aria-label="Tom Callard, Partner. More about Tom">
+            <span class="mono-tile" aria-hidden="true"><span>TC</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <h3>Tom Callard</h3>
+            <span class="role">Partner</span>
+            <span class="tag">For employers</span>
+          </button>
+          <div class="bio" hidden data-best="Restructures, tribunal defence" data-langs="English">Spent six years as in-house counsel at a regional logistics firm before joining in 2015. Advises owner-managed businesses of five to two hundred and fifty staff.</div>
+        </li>
+        <li class="person" data-side="employees" data-role="solicitor" data-id="priya-nair">
+          <button type="button" aria-haspopup="dialog" aria-label="Priya Nair, Senior associate. More about Priya">
+            <span class="mono-tile" aria-hidden="true"><span>PN</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <h3>Priya Nair</h3>
+            <span class="role">Senior associate</span>
+            <span class="tag">For employees</span>
+          </button>
+          <div class="bio" hidden data-best="Whistleblowing, pregnancy and maternity" data-langs="English, Malayalam, Hindi">Qualified in 2016. Known for turning a long, painful story into a clear one-page timeline on the first call.</div>
+        </li>
+        <li class="person" data-side="employers" data-role="solicitor" data-id="daniel-morrow">
+          <button type="button" aria-haspopup="dialog" aria-label="Daniel Morrow, Senior associate. More about Daniel">
+            <span class="mono-tile" aria-hidden="true"><span>DM</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <h3>Daniel Morrow</h3>
+            <span class="role">Senior associate</span>
+            <span class="tag">For employers</span>
+          </button>
+          <div class="bio" hidden data-best="Contracts, handbooks, restrictive covenants" data-langs="English, French">Writes the firm&rsquo;s contracts and handbooks, and the training that goes with them. Believes a good handbook fits on twenty pages.</div>
+        </li>
+        <li class="person" data-side="both" data-role="solicitor" data-id="hana-kowalska">
+          <button type="button" aria-haspopup="dialog" aria-label="Hana Kowalska, Solicitor. More about Hana">
+            <span class="mono-tile" aria-hidden="true"><span>HK</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <h3>Hana Kowalska</h3>
+            <span class="role">Solicitor</span>
+            <span class="tag">Both teams</span>
+          </button>
+          <div class="bio" hidden data-best="Settlement agreements, redundancy" data-langs="English, Polish">Works with both teams on settlement agreements and redundancies, never on both sides of the same matter.</div>
+        </li>
+        <li class="person" data-side="employees" data-role="solicitor" data-id="aisling-doyle">
+          <button type="button" aria-haspopup="dialog" aria-label="Aisling Doyle, Solicitor. More about Aisling">
+            <span class="mono-tile" aria-hidden="true"><span>AD</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <h3>Aisling Doyle</h3>
+            <span class="role">Solicitor</span>
+            <span class="tag">For employees</span>
+          </button>
+          <div class="bio" hidden data-best="Unfair dismissal, tribunal claims" data-langs="English, Irish">Took a career break from teaching to retrain in law. Runs claims from early conciliation through to the hearing.</div>
+        </li>
+        <li class="person" data-side="employers" data-role="solicitor" data-id="joe-benn">
+          <button type="button" aria-haspopup="dialog" aria-label="Joe Benn, Solicitor. More about Joe">
+            <span class="mono-tile" aria-hidden="true"><span>JB</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <h3>Joe Benn</h3>
+            <span class="role">Solicitor</span>
+            <span class="tag">For employers</span>
+          </button>
+          <div class="bio" hidden data-best="HR advice line, absence" data-langs="English">Answers most of the HR advice line calls, usually within the hour, and keeps the template letters current.</div>
+        </li>
+        <li class="person" data-side="both" data-role="support" data-id="sam-okafor">
+          <button type="button" aria-haspopup="dialog" aria-label="Sam Okafor, Paralegal. More about Sam">
+            <span class="mono-tile" aria-hidden="true"><span>SO</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <h3>Sam Okafor</h3>
+            <span class="role">Paralegal</span>
+            <span class="tag">Both teams</span>
+          </button>
+          <div class="bio" hidden data-best="Early conciliation, hearing bundles" data-langs="English">Prepares documents and bundles for both teams, and keeps every deadline in the diary twice.</div>
+        </li>
+        <li class="person" data-side="both" data-role="support" data-id="mel-hart">
+          <button type="button" aria-haspopup="dialog" aria-label="Mel Hart, Practice manager. More about Mel">
+            <span class="mono-tile" aria-hidden="true"><span>MH</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <h3>Mel Hart</h3>
+            <span class="role">Practice manager</span>
+            <span class="tag">Both teams</span>
+          </button>
+          <div class="bio" hidden data-best="First calls, fees, the diary" data-langs="English, British Sign Language">Usually the first voice you hear. Books free calls, sends fee letters and can arrange a BSL interpreter for any meeting.</div>
+        </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-h">
+    <div class="sheet-in">
+      <button type="button" class="sheet-close">Close</button>
+      <span class="mono-tile" aria-hidden="true"><span id="sheet-ini"></span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+      <div><p class="label" id="sheet-side"></p><h2 id="sheet-h"></h2><p class="small" id="sheet-role"></p></div>
+      <p id="sheet-bio"></p>
+      <dl><dt>Best for</dt><dd id="sheet-best"></dd><dt>Languages</dt><dd id="sheet-langs"></dd></dl>
+      <a class="btn btn-solid" id="sheet-book" href="contact.html">Book a free call</a>
+    </div>
+  </dialog>
+
+  <section class="sec" aria-labelledby="work-h">
+    <div class="wrap sec-grid">
+      <p class="label"><b>02</b>How we work</p>
+      <div>
+        <h2 id="work-h">Four promises we make to every client.</h2>
+        <div class="how-grid">
+          <div><h3>Never both sides</h3><p>We check every new matter for a conflict before the first call. If we act for your employer, we will say so and suggest another firm.</p></div>
+          <div><h3>One named solicitor</h3><p>You get a direct line and an email address. A deputy who knows your file covers holidays.</p></div>
+          <div><h3>A reply within one working day</h3><p>Even if the reply is &ldquo;we are working on it, here is when you will hear more&rdquo;.</p></div>
+          <div><h3>Meetings that suit you</h3><p>By phone, by video, or at Linden Row with step-free access. A BSL interpreter or a translator on request, at no charge.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="close" aria-labelledby="close-h">
+  <div class="wrap close-in">
+    <p class="label"><b>&rarr;</b>Next step</p>
+    <div>
+      <h2 id="close-h">Talk it through before you sign or decide anything.</h2>
+      <p>Twenty minutes with a solicitor, free, by phone or video. We will tell you where you stand, what it would cost, and whether you need us at all.</p>
+    </div>
+    <a class="btn btn-solid" href="contact.html">Book a free call</a>
+  </div>
+</section>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.5 6.5C12 3.6 5.6 4.8 4.6 10.6c-.9 5.3 3.4 11 11.9 16.9C25 21.6 28.6 15.8 27.4 10.6 26.2 5.1 19.6 3.9 15.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 6.5c.4 6.8.6 13.6 1 21M15.8 12.5l-5-2.6M16 17l-6.2-2.2M16.1 12.6l5-2.8M16.3 17.2l6-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M15.5 6.5c-.6-1.8-1.8-3.2-3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="logo-name"><b>Linden Row</b><small>Employment law</small></span></p>
+      <p>14 Linden Row, Ashmere AS1 4LR<br><a href="contact.html">0161 555 0144</a> &middot; Monday to Friday, 8.30 to 6</p>
+      <p class="small">A made-up firm in a sample site for a design reference library. The names, people, fees, quotes and address are invented, and nothing here is legal advice.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <h2>Pages</h2>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="advice.html">What we advise on</a></li>
+        <li><a href="people.html">People</a></li>
+        <li><a href="fees.html">Fees</a></li>
+        <li><a href="insights.html">Insights</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="credits">
+      <h2>Design credits</h2>
+      <p class="small">Calm on purpose: three library pieces, changed to fit an employment law firm, and plain sections everywhere else.</p>
+      <ul>
+        <li><a href="/demos/whos-in-which-room.html">Who's in which room</a> for &ldquo;People: who acts for whom&rdquo;, from an idea seen on <a href="https://www.dorepartnership.com/team" rel="noopener noreferrer">Dore Partnership</a>. Our own code and art.</li>
+        <li><a href="/demos/front-page.html">Front page</a> for &ldquo;Insights: the Briefing sheet&rdquo;, from an idea seen on <a href="https://www.almond.studio/" rel="noopener noreferrer">Studio Almond</a>. Our own code and art.</li>
+        <li><a href="/demos/distance-card.html">Distance card</a> for &ldquo;Contact: visiting us&rdquo;, from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art.</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>
