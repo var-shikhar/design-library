@@ -30,27 +30,34 @@
 </header>
 
 <main id="main">
-  <!-- Hero: Clip-path reveal. A hairline of the car's world opens to full screen as the words slide apart. -->
+  <!-- Hero: idea adapted from the Clip-path reveal. Three words start clubbed together, drift apart with distance, an
+       ember line draws across the gap, the camera pushes into the line until it opens into the car's world, and the
+       car drives in and settles. All of it follows the section's own scroll. -->
   <section class="hero" id="hero" aria-labelledby="hero-h">
-    <div class="hero-stage">
-      <span class="k k1 mono" aria-hidden="true">(Model year 2027)</span>
-      <span class="k k2 mono" aria-hidden="true">Orrin — Tessel GT</span>
-      <span class="k k3 mono" aria-hidden="true">Scroll to open</span>
-      <p class="hw" id="w1" aria-hidden="true">Quiet.</p>
-      <p class="hw" id="w2" aria-hidden="true">Quick.</p>
-      <p class="hw" id="w3" aria-hidden="true">Electric.</p>
+    <div class="hero-stage" id="stage">
+      <div class="paper" id="paper" aria-hidden="true">
+        <span class="k k1 mono">(Model year 2027)</span>
+        <span class="k k2 mono">Orrin — Tessel GT</span>
+        <p class="hw" id="w1">Quiet.</p>
+        <p class="hw" id="w2">Quick.</p>
+        <p class="hw" id="w3">Electric.</p>
+        <span class="cue mono" id="cue">Scroll</span>
+      </div>
       <div class="win" id="win">
-        <canvas id="art" aria-hidden="true"></canvas>
-        <svg class="hero-car" id="heroCar" viewBox="0 0 1000 340" role="img" aria-label="The Tessel GT in Ember orange, side view"></svg>
+        <div class="world" id="world" aria-hidden="true">
+          <canvas id="art"></canvas>
+          <svg class="hero-car" id="heroCar" viewBox="0 0 1000 340" role="img" aria-label="The Tessel GT in Ember orange, side view"></svg>
+        </div>
         <div class="inner" id="inner">
           <p class="mono">Orrin Tessel GT · from £89,400</p>
           <h1 id="hero-h">An electric grand tourer, <em>built to be driven.</em></h1>
-          <div class="inner-actions">
+          <div class="inner-actions" id="innerActions">
             <a class="btn btn-acc" href="#drive">Book a test drive</a>
             <a class="btn btn-line" href="#configure">Choose your colour</a>
           </div>
         </div>
       </div>
+      <div class="ln" id="ln" aria-hidden="true"><i id="lnCore"></i><span class="la mono" id="la">00.0 s</span><span class="lb mono" id="lb">3.4 s · 0–100 km/h</span></div>
     </div>
   </section>
 
@@ -184,7 +191,7 @@
       <h2>Design credits</h2>
       <p class="small">Bold on purpose: four library pieces carry the product, plain sections carry the facts.</p>
       <ul>
-        <li><a href="/demos/clip-path-reveal.html">Clip-path reveal</a> for the opening, from an idea shown in a <a href="https://www.instagram.com/reel/DgS-GIaSB0z/" rel="noopener noreferrer">reel by charles.unemployed</a> (no site named)</li>
+        <li>Opening: idea adapted from the <a href="/demos/clip-path-reveal.html">Clip-path reveal</a> (a line that opens the view), itself from an idea shown in a <a href="https://www.instagram.com/reel/DgS-GIaSB0z/" rel="noopener noreferrer">reel by charles.unemployed</a> (no site named)</li>
         <li><a href="/demos/finish-roll.html">Finish roll</a> for "Configure", from an idea seen on <a href="https://www.duten.com/en/" rel="noopener noreferrer">Duten</a></li>
         <li><a href="/demos/exploded-view.html">Exploded view</a> for "Engineering", from an idea seen on <a href="https://www.standardequipment.ca/" rel="noopener noreferrer">Standard Equipment</a></li>
         <li><a href="/demos/focus-ladder.html">Focus ladder</a> for "Gallery", from an idea seen on <a href="https://www.snohetta.com/" rel="noopener noreferrer">Snøhetta</a></li>

@@ -1,5 +1,5 @@
 // Orrin Tessel GT (sample site). Bold on purpose: the car is the message, so four library pieces carry it, each
-// rebuilt as a section of one normal scrolling page: Clip-path reveal (opening), Finish roll (paint configurator),
+// rebuilt as a section of one normal scrolling page: an opening adapted from Clip-path reveal, Finish roll (paint configurator),
 // Exploded view (engineering) and Focus ladder (gallery). Every motion answers the visitor's own scroll, pointer,
 // drag, click or keys, and settles when they stop; reduced-motion visitors get the finished states. Our own code.
 (function () {
@@ -20,55 +20,124 @@
   nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = 'Menu'; } });
   var navLinks = [].slice.call(nav.querySelectorAll('a')), navTargets = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
 
-  // ---------- 1. Opening: Clip-path reveal ----------
-  // Three big words frame a hairline window. The section's own scroll opens the window to full screen (its edge is
-  // the line; no divider object), slides the words apart, drives the car in and lights the ribbons behind it.
-  var hero = document.getElementById('hero'), stage = hero.querySelector('.hero-stage'), win = document.getElementById('win');
-  var art = document.getElementById('art'), g = art.getContext('2d'), heroCar = document.getElementById('heroCar'), inner = document.getElementById('inner');
-  var w1 = document.getElementById('w1'), w2 = document.getElementById('w2'), w3 = document.getElementById('w3');
-  heroCar.innerHTML = TESSEL.svg(uid('h'), P[0]);
-  var hW = 0, hH = 0, dpr = 1, hCur = reduce ? 1 : 0, hTarget = hCur;
+  // ---------- 1. Opening: idea adapted from the Clip-path reveal ----------
+  // The reference opens a hairline into a window while three words slide apart. Here the order is the owner's: the
+  // words start clubbed together (tension), drift apart and recede with distance (release), an ember line draws
+  // across the empty middle, the camera pushes into the line until it opens into the car's world, and the car drives
+  // in from the right, nose first, and settles with a small brake dip. Then the headline and the buttons. Every value
+  // below is a function of the section's own scroll progress p (0..1); nothing plays by itself.
+  var hero = document.getElementById('hero'), stage = document.getElementById('stage'), paper = document.getElementById('paper');
+  var win = document.getElementById('win'), world = document.getElementById('world'), art = document.getElementById('art'), g = art.getContext('2d');
+  var heroCar = document.getElementById('heroCar'), inner = document.getElementById('inner'), cue = document.getElementById('cue');
+  var lnCore = document.getElementById('lnCore'), la = document.getElementById('la'), lb = document.getElementById('lb');
+  var words = [document.getElementById('w1'), document.getElementById('w2'), document.getElementById('w3')];
+  var hid = uid('h');
+  heroCar.innerHTML = '<defs><linearGradient id="' + hid + 'trail" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ff5b1f" stop-opacity=".9"/><stop offset="1" stop-color="#ff5b1f" stop-opacity="0"/></linearGradient>' +
+    '<radialGradient id="' + hid + 'sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="' + hid + 'lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4e8" stop-opacity=".22"/><stop offset="1" stop-color="#fff4e8" stop-opacity="0"/></radialGradient></defs>' +
+    '<rect id="hcTrail" x="930" y="300" width="0" height="4" rx="2" fill="url(#' + hid + 'trail)"/>' +
+    '<ellipse id="hcLamp" cx="-30" cy="316" rx="150" ry="9" fill="url(#' + hid + 'lamp)"/>' +
+    '<ellipse cx="500" cy="320" rx="470" ry="16" fill="url(#' + hid + 'sh)"/>' +
+    '<g id="hcBody">' + TESSEL.svg(hid, P[0], { shadow: false, wheels: false }) + '</g>' +
+    '<g id="hcW1">' + TESSEL.wheel(210, 268, P[0], hid) + '</g><g id="hcW2">' + TESSEL.wheel(790, 268, P[0], hid) + '</g>';
+  var hcBody = document.getElementById('hcBody'), hcW1 = document.getElementById('hcW1'), hcW2 = document.getElementById('hcW2');
+  var hcTrail = document.getElementById('hcTrail'), hcLamp = document.getElementById('hcLamp');
+  var hW = 0, hH = 0, dpr = 1, hCur = reduce ? 1 : 0, hTarget = hCur, WM = [], L = null, LS0 = -.05, LS1 = .02;
+  var INK = [18, 19, 21], FAR = [[176, 172, 163], [146, 142, 134], [82, 80, 75]]; // far words fade toward the paper
+  function seg(p, a, b) { return clamp((p - a) / (b - a)); }
+  function outCubic(x) { return 1 - Math.pow(1 - x, 3); }
+  function mix(a, b, t) { return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' + Math.round(a[1] + (b[1] - a[1]) * t) + ',' + Math.round(a[2] + (b[2] - a[2]) * t) + ')'; }
+  function heroLayout() {
+    words.forEach(function (w, i) { w.style.transform = 'none'; w.style.fontSize = '100px'; w.style.letterSpacing = LS0 + 'em'; WM[i] = { w: w.offsetWidth, h: w.offsetHeight, n: w.textContent.length }; });
+    var pad = Math.max(18, Math.min(56, hW * .04)), wide = hW > 760, c = [], s = [], f, i;
+    if (wide) {
+      // clubbed: one tight row across the middle, the words almost touching
+      var gap = 14, row100 = WM[0].w + WM[1].w + WM[2].w;
+      f = Math.min((hW * .82 - 2 * gap) / row100 * 100, hH * .19);
+      var x = hW / 2 - (row100 * f / 100 + 2 * gap) / 2;
+      for (i = 0; i < 3; i++) { var ww = WM[i].w * f / 100; c.push({ x: x + ww / 2, y: hH / 2 }); x += ww + gap; }
+    } else {
+      // clubbed on a phone: three lines stacked so tight they nearly overlap
+      f = Math.min((hW - 2 * pad) / Math.max(WM[0].w, WM[1].w, WM[2].w) * 100, hH * .13);
+      var step = WM[0].h * f / 100 * .8;
+      for (i = 0; i < 3; i++) c.push({ x: hW / 2, y: hH / 2 + (i - 1) * step });
+    }
+    // apart: two small far words above the middle, the nearest one below it; the middle band stays empty for the line
+    var sc = wide ? [.5, .62, .86] : [.44, .52, .8];
+    function wAt(i, k) { return k * (WM[i].w * f / 100 + WM[i].n * (LS1 - LS0) * f); }
+    var top = wAt(0, sc[0]) + wAt(1, sc[1]), room = hW - 2 * pad - 24;
+    if (top > room) { sc[0] *= room / top; sc[1] *= room / top; }
+    if (wAt(2, sc[2]) > hW - 2 * pad) sc[2] *= (hW - 2 * pad) / wAt(2, sc[2]);
+    s.push({ x: pad + wAt(0, sc[0]) / 2, y: hH * (wide ? .23 : .22), k: sc[0], blur: 1.4 });
+    s.push({ x: hW - pad - wAt(1, sc[1]) / 2, y: hH * (wide ? .32 : .3), k: sc[1], blur: .7 });
+    s.push({ x: hW / 2, y: hH * (wide ? .75 : .74), k: sc[2], blur: 0 });
+    words.forEach(function (w) { w.style.fontSize = f.toFixed(2) + 'px'; });
+    L = { f: f, c: c, s: s };
+  }
   function heroSize() {
     hW = stage.clientWidth; hH = stage.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2);
     art.width = Math.round(hW * dpr); art.height = Math.round(hH * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    heroLayout(); paintArt();
   }
-  function paintArt(p) {
-    var bg = g.createLinearGradient(0, 0, 0, hH); bg.addColorStop(0, '#07080a'); bg.addColorStop(.62, '#121418'); bg.addColorStop(1, '#050506');
-    g.globalCompositeOperation = 'source-over'; g.fillStyle = bg; g.fillRect(0, 0, hW, hH);
-    var fl = g.createRadialGradient(hW / 2, hH * .7, 10, hW / 2, hH * .7, hW * .6); fl.addColorStop(0, 'rgba(255,91,31,.18)'); fl.addColorStop(1, 'rgba(255,91,31,0)');
-    g.fillStyle = fl; g.fillRect(0, 0, hW, hH);
-    // light ribbons: their phase follows scroll, so they only move while the visitor scrolls
-    g.globalCompositeOperation = 'lighter';
-    for (var k = 0; k < 6; k++) {
-      g.beginPath();
-      for (var x = -40; x <= hW + 40; x += 16) {
-        var y = hH * (.22 + k * .045) + Math.sin(x * .0032 + p * 5 + k * .9) * hH * .06 + Math.sin(x * .009 - p * 7 + k * 2) * hH * .02;
-        x === -40 ? g.moveTo(x, y) : g.lineTo(x, y);
-      }
-      var gr = g.createLinearGradient(0, 0, hW, 0); gr.addColorStop(0, 'rgba(255,91,31,0)'); gr.addColorStop(.5, 'rgba(255,' + (90 + k * 18) + ',' + (30 + k * 10) + ',' + (.22 + k * .03) + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-      g.strokeStyle = gr; g.lineWidth = 3 + k * 5; g.stroke();
+  // the car's world: a dark studio with the ember line kept on as its horizon and a floor that runs to it
+  function paintArt() {
+    var hz = hH / 2, bg = g.createLinearGradient(0, 0, 0, hH);
+    bg.addColorStop(0, '#050607'); bg.addColorStop(.5, '#16181c'); bg.addColorStop(.52, '#0e0f12'); bg.addColorStop(1, '#060708');
+    g.fillStyle = bg; g.fillRect(0, 0, hW, hH);
+    g.save(); g.translate(hW / 2, hz); g.scale(1, .16);
+    var gl = g.createRadialGradient(0, 0, 0, 0, 0, hW * .62); gl.addColorStop(0, 'rgba(255,91,31,.26)'); gl.addColorStop(1, 'rgba(255,91,31,0)');
+    g.fillStyle = gl; g.fillRect(-hW, -hH * 4, hW * 2, hH * 8); g.restore();
+    for (var k = 1; k <= 16; k++) { var t = k / 16, y = hz + (hH - hz) * t * t; g.fillStyle = 'rgba(236,235,230,' + (.02 + t * .05).toFixed(3) + ')'; g.fillRect(0, y, hW, 1); }
+    g.lineWidth = 1;
+    for (var j = -14; j <= 14; j++) {
+      var fade = g.createLinearGradient(0, hz, 0, hH); fade.addColorStop(0, 'rgba(236,235,230,0)'); fade.addColorStop(1, 'rgba(236,235,230,.07)');
+      g.strokeStyle = fade; g.beginPath(); g.moveTo(hW / 2 + j * 6, hz); g.lineTo(hW / 2 + j * hW * .14, hH); g.stroke();
     }
-    g.globalCompositeOperation = 'source-over';
-    // the studio floor line
-    g.fillStyle = 'rgba(236,235,230,.06)'; g.fillRect(0, hH * .56, hW, 1);
+    var hl = g.createLinearGradient(0, 0, hW, 0); hl.addColorStop(0, 'rgba(255,91,31,0)'); hl.addColorStop(.5, 'rgba(255,140,90,.9)'); hl.addColorStop(1, 'rgba(255,91,31,0)');
+    g.fillStyle = hl; g.fillRect(0, hz - .5, hW, 1.2);
   }
   function drawHero() {
-    var p = hCur, e = ease(p);
-    var wpx = 1.5 + e * (hW - 1.5), ix = (hW - wpx) / 2, iy = 18 * (1 - e), rad = Math.min(18, wpx / 2) * (1 - e);
-    win.style.clipPath = 'inset(' + iy.toFixed(2) + '% ' + ix.toFixed(2) + 'px ' + iy.toFixed(2) + '% ' + ix.toFixed(2) + 'px round ' + rad.toFixed(2) + 'px)';
-    var spread = e * hW * .6;
-    w1.style.transform = 'translate(' + (-spread).toFixed(1) + 'px,' + (-e * 40).toFixed(1) + 'px)';
-    w2.style.transform = 'translate(' + spread.toFixed(1) + 'px,0)';
-    w3.style.transform = 'translate(' + (-spread * .8).toFixed(1) + 'px,' + (e * 40).toFixed(1) + 'px)';
-    [w1, w2, w3].forEach(function (w) { w.style.opacity = Math.max(0, 1 - e * 1.1).toFixed(3); });
-    heroCar.style.transform = 'translate(calc(-50% + ' + ((1 - e) * -18).toFixed(2) + 'vw),-50%) scale(' + (1.25 - e * .25).toFixed(3) + ')';
-    var ip = clamp((p - .72) / .28);
-    inner.style.opacity = ip.toFixed(3); inner.style.transform = 'translateY(' + ((1 - ip) * 26).toFixed(1) + 'px)';
-    inner.style.visibility = ip > 0 ? 'visible' : 'hidden';
-    paintArt(p);
+    if (!L) return;
+    var p = hCur;
+    var sp = ease(seg(p, .04, .3)), lp = outCubic(seg(p, .27, .39)), zp = ease(seg(p, .44, .62)), cp = seg(p, .58, .78), hp = ease(seg(p, .8, .91));
+    // 1-2. clubbed -> apart: position, size, letter-spacing, colour and blur all open up together
+    var ls = LS0 + (LS1 - LS0) * sp;
+    words.forEach(function (w, i) {
+      var a = L.c[i], b = L.s[i], k = 1 + (b.k - 1) * sp;
+      var cx = a.x + (b.x - a.x) * sp, cy = a.y + (b.y - a.y) * sp;
+      var ww = WM[i].w * L.f / 100 + WM[i].n * (ls - LS0) * L.f, hh = WM[i].h * L.f / 100;
+      w.style.letterSpacing = ls.toFixed(4) + 'em';
+      w.style.transform = 'translate(' + (cx - ww / 2).toFixed(1) + 'px,' + (cy - hh / 2).toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
+      w.style.color = mix(INK, FAR[i], sp);
+      var bl = b.blur * sp + zp * 10;
+      w.style.filter = bl > .05 ? 'blur(' + bl.toFixed(2) + 'px)' : 'none';
+      w.style.opacity = (1 - clamp(zp * 1.5)).toFixed(3);
+    });
+    cue.style.opacity = (1 - seg(p, 0, .05)).toFixed(3);
+    // 3. the ember line draws out from the middle to both edges, with a timing strip on it
+    lnCore.style.transform = 'scaleX(' + lp.toFixed(4) + ')';
+    var lab = seg(lp, .6, 1) * (1 - seg(p, .43, .46)); // a short beat to read it before the push-in
+    la.style.opacity = lab.toFixed(3); lb.style.opacity = lab.toFixed(3);
+    lnCore.style.opacity = (1 - seg(zp, .2, .7)).toFixed(3);
+    // 4. the camera pushes into the line: the paper rushes past, the line opens into the car's world
+    paper.style.transform = 'scale(' + (1 + zp * 1.7).toFixed(4) + ')';
+    var iy = hH / 2 * (1 - zp);
+    win.style.clipPath = 'inset(' + iy.toFixed(1) + 'px 0 ' + iy.toFixed(1) + 'px 0)';
+    world.style.transform = 'scale(' + (1.14 - .14 * zp).toFixed(4) + ')'; // the far world settles into focus as the band opens
+    // 5. the car drives in from the right, nose first, slows down, then dips on its brakes and settles
+    var cw = heroCar.clientWidth || 1, u = 1000 / cw, travel = Math.pow(1 - cp, 3), D = (hW / 2 + cw / 2) * 1.15 + 60, x = travel * D;
+    var dip = Math.sin(seg(cp, .8, 1) * Math.PI), rot = -(x * u / 53) * 180 / Math.PI;
+    hcBody.setAttribute('transform', 'rotate(' + (-.6 * dip).toFixed(3) + ' 210 268) translate(0 ' + (2 * dip).toFixed(2) + ')');
+    hcW1.setAttribute('transform', 'rotate(' + (-rot).toFixed(2) + ' 210 268)'); hcW2.setAttribute('transform', 'rotate(' + (-rot).toFixed(2) + ' 790 268)');
+    var tw = 900 * (1 - cp) * (1 - cp) * (cp > 0 ? 1 : 0); hcTrail.setAttribute('width', (tw < 8 ? 0 : tw).toFixed(1));
+    hcLamp.setAttribute('opacity', (.4 + .6 * seg(cp, .6, 1)).toFixed(3));
+    // 6. hand-off: the car rises a little and steps back to make room, then the headline and buttons arrive
+    heroCar.style.transform = 'translate(calc(-50% + ' + x.toFixed(1) + 'px),calc(-50% - ' + (hp * hH * .045).toFixed(1) + 'px)) scale(' + (1 - hp * .1).toFixed(4) + ')';
+    inner.style.opacity = hp.toFixed(3); inner.style.transform = 'translateY(' + ((1 - hp) * 28).toFixed(1) + 'px)';
+    inner.classList.toggle('on', hp > .6);
   }
   var heroKick = settle(function () {
-    hCur += (hTarget - hCur) * .14; if (Math.abs(hTarget - hCur) < .0006) hCur = hTarget;
+    hCur += (hTarget - hCur) * .14; if (Math.abs(hTarget - hCur) < .0005) hCur = hTarget;
     drawHero(); return hCur !== hTarget;
   });
   function heroScroll() {
@@ -76,6 +145,11 @@
     var r = hero.getBoundingClientRect(), run = hero.offsetHeight - stage.clientHeight;
     hTarget = clamp((BAR - r.top) / run); heroKick();
   }
+  // a keyboard visitor who tabs into the hidden buttons is taken to the end of the opening, where they show
+  inner.addEventListener('focusin', function () {
+    if (reduce || hCur > .95) return;
+    scrollTo(0, hero.getBoundingClientRect().top + scrollY + hero.offsetHeight - stage.clientHeight - BAR);
+  });
 
   // ---------- 2. Configure: Finish roll ----------
   // One car stands in a hairline spec box in front of a giant paint name. Pick a paint (swatch, or arrow keys while
