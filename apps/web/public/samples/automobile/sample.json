@@ -2,8 +2,8 @@
   "id": "automobile",
   "title": "Orrin Tessel GT, electric grand tourer",
   "industry": "Automotive (car brand, product launch)",
-  "business": "A made-up car brand, Orrin, launching one electric four-seat coupe, the Tessel GT, sold through three studios that also run test drives.",
-  "visitor_goal": "Feel the car, explore its paints, build and numbers, and book a test drive.",
+  "business": "A made-up car brand, Orrin, launching one electric four-seat coupe, the Tessel GT, sold and serviced through three studios that also run test drives.",
+  "visitor_goal": "Feel the car, explore its paints, build and numbers, price a build, understand range and ownership, and book a test drive.",
   "motion_level": "bold",
   "why_this_level": "The product is a physical object people want to see and almost touch, and the brand sells speed and craft, so the page itself should feel engineered. Each bold piece shows something real about the car (its shape, paints, parts, looks), while the facts and the booking stay plain so they read at once.",
   "palette": [
@@ -16,11 +16,11 @@
   "type": "Syne extra-bold (wide, engineered) for display and big numbers, Inter Tight for reading text, Space Grotesk in small caps for spec labels.",
   "sections": [
     {
-      "name": "Header",
-      "purpose": "Brand mark, section links and the test-drive button always in reach.",
+      "name": "Header (all pages)",
+      "purpose": "Brand mark, the five pages and the test-drive button always in reach; the current page is marked.",
       "piece": null,
       "patterns": [],
-      "how": "Plain sticky dark bar; Menu button on phones; the current section is marked as you scroll."
+      "how": "Plain sticky dark bar: The car, Build and price, Range and charging, Ownership and Studios, with the current page underlined in ember, and one ember Book a test drive button. Below 920px a Menu button opens the links (Book a test drive included) as a full-width list; Escape closes it. Every page has a favicon, Open Graph tags and a skip link."
     },
     {
       "name": "Opening",
@@ -39,14 +39,14 @@
         "instant-answer",
         "living-headline"
       ],
-      "how": "The car stands in a hairline spec box in front of a giant paint name. A swatch click (or arrow keys on the rail) re-letters the giant name one letter at a time while a bright line sweeps along the body and wipes on the new paint; wheels and cabin specs change below and the test-drive form picks the same paint. The pointer slides a soft light along the body. The original's wheel capture was removed."
+      "how": "The car stands in a hairline spec box in front of a giant paint name. A swatch click (or arrow keys on the rail) re-letters the giant name one letter at a time while a bright line sweeps along the body and wipes on the new paint; wheels and cabin specs change below and the test-drive form picks the same paint. The pointer slides a soft light along the body. The original's wheel capture was removed. The Test drive one in <paint> link carries the paint to the booking page."
     },
     {
       "name": "Specs",
       "purpose": "Give the numbers people compare: acceleration, range, charging, power.",
       "piece": null,
       "patterns": [],
-      "how": "Plain on purpose: four big figures and a short table, nothing moving, so the numbers can be read and compared at once."
+      "how": "Plain on purpose: four big figures and a short table, nothing moving, so the numbers can be read and compared at once. Price and warranty rows were added, with links to Range and charging and Build and price."
     },
     {
       "name": "Engineering",
@@ -70,17 +70,65 @@
     },
     {
       "name": "Test drive",
-      "purpose": "Book a test drive at a studio.",
+      "purpose": "Invite a test drive and show the studios, then hand over to the booking page.",
       "piece": null,
       "patterns": [],
-      "how": "Plain form (name, email, studio, day, paint) beside the three studios. A sample: nothing is sent."
+      "how": "Plain: the headline and three studios (each linking to its studio entry) beside a card with three numbered steps and Book a test drive, which carries the paint chosen in Configure to the booking page, plus Build and price yours. The full booking lives on its own page."
     },
     {
-      "name": "Footer",
-      "purpose": "Sample notice and design credits.",
+      "name": "Build and price page",
+      "purpose": "Let a visitor build a car and see the price change with every choice, then test drive that spec or reserve it.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain choices under a sticky drawing of the car that repaints with the chosen paint: version cards, paint chips with swatches and prices, wheels, cabin and option toggles (the Launch Edition marks what it includes). A sticky summary lists every line and the total with VAT, the delivery month and a build code; Test drive this spec carries the paint, and Reserve for £1,000 opens a short form that checks name and email and then explains that payment would follow on a secure page; this sample has no payment step. A buy, finance or lease panel follows."
+    },
+    {
+      "name": "Range and charging page",
+      "purpose": "Answer range anxiety honestly and show how fast it charges where.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain: a summer and winter range table with ember bars, a charge-stop calculator (charger chips, stop length and arrival battery sliders) that answers in km added and battery when you leave, allowing for the charging curve, three cards for home, road and work charging, and the battery warranty."
+    },
+    {
+      "name": "Ownership page",
+      "purpose": "Show what comes with every car and the steps from test drive to delivery, and answer owners' questions.",
       "piece": null,
       "patterns": [],
-      "how": "Plain footer; credits link to each library piece and where its idea came from."
+      "how": "Plain: four cards (warranty, servicing, updates, roadside help with its number), a four-step ember-ruled flow, and a disclosure list for delivery, trade-in, insurance, towing, servicing and changing your mind."
+    },
+    {
+      "name": "Studios page",
+      "purpose": "Give each studio's address, hours, travel and access, and take questions.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain: one ruled card per studio (a three-letter mark, address, phone, email, hours, getting there, access, Book a test drive here, which preselects that studio), then a question form (name, email, topic, nearest studio, optional phone, question) with a sample confirmation."
+    },
+    {
+      "name": "Test drive page",
+      "purpose": "Book a free test drive: where to start, day, time and paint.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain stepped form: a studio or your home (which asks for a postcode), the next two weeks with closed days struck through, free hourly times, paint chips, then name, email and mobile with the licence rule. A sticky summary draws the car in the chosen paint; Request my test drive checks every field and then says what would happen, that this sample booked nothing. It reads ?paint= and ?studio= from links on other pages."
+    },
+    {
+      "name": "Privacy, terms and 404",
+      "purpose": "The legal pages a brand taking test drives, reservations and orders needs, and a way back from a broken link.",
+      "piece": null,
+      "patterns": [],
+      "how": "Privacy and cookies (including what the car itself records) and test drive and order terms (drives, reservations, orders, prices, home charger installation), each with a sticky contents list and a sample-text note. The 404 page shows the car parked at an angle with Wrong turn and links to every page."
+    },
+    {
+      "name": "Footer (all pages)",
+      "purpose": "Contact, studios, every page, legal links, the sample notice and design credits.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain footer in four columns (brand with Book a test drive, phone, email, hours and the roadside number, the three studios, page links), a legal row (privacy and cookies, test drive and order terms, social links that lead to the sample note), then the sample notice and credits linking each library piece and where its idea came from."
     }
   ],
   "avoid": [
@@ -98,6 +146,48 @@
     "focus-ladder"
   ],
   "field": "automotive",
-  "variant": "Bold product launch",
-  "choose_when": "One car or product launch where the object is the message."
+  "variant": "Bold launch page with full inner pages",
+  "choose_when": "One car or product launch where the object is the message, and the site also needs build and price, range, ownership, locations and a test-drive booking.",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "The car",
+      "purpose": "The launch page: the opening reveal, paints, specs, the exploded view, the gallery and the test-drive invitation."
+    },
+    {
+      "file": "build.html",
+      "title": "Build and price",
+      "purpose": "Choose version, paint, wheels, cabin and options with a live drawing and a running total; test drive that spec or reserve it."
+    },
+    {
+      "file": "charging.html",
+      "title": "Range and charging",
+      "purpose": "Real-world range in summer and winter, a charge-stop calculator, where to charge and the battery warranty."
+    },
+    {
+      "file": "ownership.html",
+      "title": "Ownership",
+      "purpose": "Warranty, servicing, updates, roadside help, the steps to delivery and owners' questions."
+    },
+    {
+      "file": "studios.html",
+      "title": "Studios",
+      "purpose": "Three studios with address, hours, travel and access, and a form to ask a product specialist."
+    },
+    {
+      "file": "test-drive.html",
+      "title": "Book a test drive",
+      "purpose": "Book a free test drive from a studio or your home: day, time, paint and details, with a summary."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy and cookies",
+      "purpose": "What Orrin keeps for test drives, reservations and orders, what the car records, and that the site sets no cookies."
+    },
+    {
+      "file": "terms.html",
+      "title": "Test drive and order terms",
+      "purpose": "Test drives, reservations, orders, prices and home charger installation, in plain words."
+    }
+  ]
 }
