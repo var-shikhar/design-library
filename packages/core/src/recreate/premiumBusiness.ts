@@ -27,6 +27,7 @@ export const BUSINESS_GROUPS: Record<string, string[]> = {
   creative: ['studio', 'agency', 'designer', 'photographer', 'photography', 'architecture', 'architect', 'interiors', 'artist'],
   tech: ['tech', 'ai', 'software', 'app', 'developer', 'startup'],
   property: ['real estate', 'property', 'realtor'],
+  wellness: ['yoga', 'pilates', 'gym', 'fitness', 'wellness', 'spa', 'meditation', 'massage', 'salon', 'hair', 'barber', 'nails'],
 };
 
 /**
@@ -40,12 +41,12 @@ export const BUSINESS_NEIGHBOURS: Record<string, string[]> = {
   food: ['nightlife', 'travel', 'retail'],
   travel: ['food', 'property'],
   retail: ['fashion', 'food'],
-  fashion: ['retail', 'creative', 'launch'],
+  fashion: ['retail', 'wellness', 'creative', 'launch'],
   auto: ['launch', 'tech', 'retail'],
   launch: ['auto', 'tech', 'fashion'],
   law: ['finance', 'corporate', 'public'],
   finance: ['law', 'corporate'],
-  health: ['public', 'nonprofit'],
+  health: ['wellness', 'public', 'nonprofit'],
   public: ['law', 'nonprofit', 'health'],
   corporate: ['finance', 'law', 'tech'],
   nonprofit: ['public', 'health'],
@@ -53,6 +54,7 @@ export const BUSINESS_NEIGHBOURS: Record<string, string[]> = {
   creative: ['fashion', 'music'],
   tech: ['corporate', 'launch'],
   property: ['travel', 'finance'],
+  wellness: ['health', 'fashion', 'food'],
 };
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
