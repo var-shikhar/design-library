@@ -222,7 +222,7 @@ export function BrandMark() {
     <span className="brand-mark" aria-hidden="true">
       <svg viewBox="0 0 16 16" fill="none">
         <rect x="2" y="3" width="12" height="2" rx="1" fill="currentColor" />
-        <rect x="2" y="7" width="8" height="2" rx="1" fill="#ff4f1a" />
+        <rect x="2" y="7" width="8" height="2" rx="1" fill="var(--mark)" />
         <rect x="2" y="11" width="10" height="2" rx="1" fill="currentColor" opacity=".55" />
       </svg>
     </span>
@@ -234,12 +234,11 @@ export function SearchIcon() {
 }
 
 /** Page header: a small label, the title, the intro, and an optional big number on the right. */
-export function PageHead({ eyebrow, title, lead, count, countLabel }: { eyebrow: string; title: ReactNode; lead?: ReactNode; count?: number | string | null; countLabel?: string }) {
+export function PageHead({ title, lead, count, countLabel, level = 1 }: { eyebrow?: string; level?: 1 | 2; title: ReactNode; lead?: ReactNode; count?: number | string | null; countLabel?: string }) {
   return (
     <header className="page-head">
       <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
+        {level === 2 ? <h2>{title}</h2> : <h1>{title}</h1>}
         {lead && <p className="lead">{lead}</p>}
       </div>
       {count !== undefined && count !== null && (
@@ -366,10 +365,12 @@ export function ThemeToggle() {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
     if (!calm && doc.startViewTransition) {
+      root.classList.add('theme-turn');
       const r = e.currentTarget.getBoundingClientRect();
       root.style.setProperty('--vt-x', `${Math.round(r.left + r.width / 2)}px`);
       root.style.setProperty('--vt-y', `${Math.round(r.top + r.height / 2)}px`);
-      doc.startViewTransition(apply);
+      const turn = doc.startViewTransition(apply) as { finished?: Promise<unknown> };
+      void turn.finished?.finally(() => root.classList.remove('theme-turn'));
     } else if (!calm) {
       root.classList.add('theme-fading');
       apply();

@@ -96,6 +96,9 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   await app.register(multipart, { limits: { fileSize: UPLOAD_MAX_BYTES, files: 1, fields: 10 } });
   const perMinute = opts.rateLimit ?? 300;
   const limiter = new RateLimiter(perMinute, perMinute / 60);
+  // The portal's own files (pages, pictures, scripts) have a larger allowance of their own: one look along the
+  // Premium wall loads a few hundred small pictures, and must not use up what the same visitor has for the API.
+  const fileLimiter = new RateLimiter(perMinute * 10, perMinute / 6);
   const loginLimiter = new RateLimiter(opts.loginRateLimit ?? 10, (opts.loginRateLimit ?? 10) / 60);
   const secureCookies = rt.config.publicBaseUrl.startsWith('https://');
   const ctxOf = (req: FastifyRequest): Ctx => rt.ctx(req.actor);
@@ -166,7 +169,8 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
       }
     }
     const key = req.actor.kind === 'anonymous' ? `ip:${req.ip}` : `actor:${req.actor.id}`;
-    if (!limiter.take(key)) throw new DilError('rate_limited', 'Too many requests; wait a moment and try again', 429);
+    const isPortalFile = req.method === 'GET' && !/^\/(api|media|mcp)(\/|$|\?)/.test(req.url) && /\.(webp|jpe?g|png|svg|woff2|js|css)(\?|$)/.test(req.url);
+    if (!(isPortalFile ? fileLimiter : limiter).take(key)) throw new DilError('rate_limited', 'Too many requests; wait a moment and try again', 429);
     // The portal's own files are public (they hold no data); its data still comes through the API.
     const isPublicPath = req.url.startsWith('/api/v1/auth/') || req.url === '/api/v1/health' || req.url.startsWith('/api/v1/plans')
       || !/^\/(api|media|mcp)(\/|$)/.test(req.url);
@@ -660,7 +664,14 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
   // The built web portal (apps/web/dist), when present. Unknown non-API paths fall back to index.html.
   const webDist = opts.webDist ?? fileURLToPath(new URL('../../web/dist/', import.meta.url));
   if (existsSync(`${webDist}/index.html`)) {
-    await app.register(fastifyStatic, { root: webDist, prefix: '/', wildcard: false, index: false });
+    await app.register(fastifyStatic, {
+      root: webDist, prefix: '/', wildcard: false, index: false, cacheControl: false,
+      // Built files carry a hash in their name, so they never change. Prints change only when a design does.
+      setHeaders: (reply, path) => {
+        const rel = path.slice(webDist.length).replace(/^\/+/, '');
+        reply.header('Cache-Control', rel.startsWith('assets/') ? 'public, max-age=31536000, immutable' : rel.startsWith('prints/') ? 'public, max-age=86400' : 'public, max-age=0');
+      },
+    });
     indexHtml = await readFile(`${webDist}/index.html`);
     app.get('/', sendIndex);
   }

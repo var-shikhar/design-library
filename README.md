@@ -67,7 +67,7 @@ runner or website cloner. Nothing imported is executed for anyone, and pictures 
 | API | `apps/api` | Fastify REST API under `/api/v1`, media under `/media`, MCP over HTTP at `/mcp`, and the portal |
 | Worker | `apps/worker` | Runs import, analysis and component jobs from a PostgreSQL-backed queue |
 | MCP (stdio) | `apps/mcp` | The same nine tools for agents that start a local process |
-| Portal | `apps/web` | React + Vite: Home, Premium, Discover, Design patterns, Interactions, Anti-patterns, Design worlds, Search, Item detail, Design tokens, Import centre, Curation studio, For AI agents, Administration, Workspace, Owner, sign-in and sign-up pages, About and Plans |
+| Portal | `apps/web` | React + Vite, designed as a studio wall ([docs/studio.md](docs/studio.md)): Home, Premium, a page per piece, Sample sites, Discover, Design ideas, Interactions, Anti-patterns, Design worlds, Search, Item detail, Design tokens, Import centre, Curation studio, For AI agents, Administration, Workspace, Owner, sign-in and sign-up pages, About and Plans |
 | Premium demos | `apps/web/public/demos` | 36 self-contained motion pages served at `/demos/*`, with a shared helper (`base.js`), vendored GSAP and Lenis, and open-licence fonts |
 | CLI | `apps/cli` | Migrate, seed, import, run the worker once, create users and API keys |
 | Taxonomy | `knowledge/taxonomy` | 16 design worlds and the term lists, editable without code changes |

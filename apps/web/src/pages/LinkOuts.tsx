@@ -1,27 +1,34 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, atLeast } from '../api.ts';
 import { useSession } from '../session.tsx';
-import { ErrorBox, SearchIcon, Status, useDebounced, useNearEnd } from '../ui.tsx';
+import { ErrorBox, Status, useNearEnd } from '../ui.tsx';
+import { Blank, Out, WordSearch } from '../studio.tsx';
 
 interface LinkPreview { image: string | null; embed: string | null; frameable: boolean; checked_at?: string; note?: string }
-interface LinkCard { id: string; name: string; url: string; site: string; author: string | null; description: string; tags: string[]; credit: string | null; found_on?: { name: string; url: string } | null; preview?: LinkPreview; style?: { line: string } | null; status?: string }
+export interface LinkCard { id: string; name: string; url: string; site: string; author: string | null; description: string; tags: string[]; credit: string | null; found_on?: { name: string; url: string } | null; preview?: LinkPreview; style?: { line: string } | null; status?: string }
 const PAGE = 60;
 
 const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : null);
 
+/** The kinds of site and the looks a visitor can ask for, as the words the style notes use. */
+const KINDS = [['online shop', 'online shops'], ['SaaS product', 'SaaS products'], ['agency or studio', 'agencies and studios'], ['portfolio', 'portfolios'], ['creative', 'creative projects'], ['finance product', 'finance products'], ['app', 'apps']] as const;
+const LOOKS = [['light theme', 'with a light theme'], ['dark theme', 'with a dark theme'], ['serif type', 'set in serif type'], ['editorial', 'with an editorial feel'], ['photo-led', 'led by photos'], ['3D', 'made in 3D']] as const;
+
 /**
- * Discover: good UI on other sites that we may not copy. Each card is our own short note and a link to
- * the original; nothing of theirs (code, previews, pictures or their wording) is shown here.
+ * Discover: good UI on other sites that we may not copy. Each print shows the site's own share picture from its own
+ * server, a line in our words and a link to the original; nothing of theirs is kept here.
  */
 export function LinkOuts() {
   const { user } = useSession();
   const curator = atLeast(user, 'curator');
   const [params, setParams] = useSearchParams();
-  const motion = params.get('motion') === '1';
-  const [query, setQuery] = useState('');
-  const q = useDebounced(query.trim());
-  const res = useDiscoverList(q, curator, motion);
+  const get = (k: string) => params.get(k) ?? '';
+  const set = (patch: Record<string, string>) => { const n = new URLSearchParams(params); for (const [k, v] of Object.entries(patch)) if (v) n.set(k, v); else n.delete(k); setParams(n, { replace: true }); };
+  const motion = get('motion') === '1';
+  const [kind, look, tag, words] = [get('kind'), get('look'), get('tag'), get('q')];
+  const q = [kind, look, words].filter(Boolean).join(' ');
+  const res = useDiscoverList(q, curator, motion, tag);
   const items = res.data?.items ?? [];
   const total = res.data?.total ?? items.length;
   const hasMore = items.length > 0 && total > items.length;
@@ -54,22 +61,20 @@ export function LinkOuts() {
     } finally { setApproving(null); await res.reload(); }
   };
   return (
-    <div className="linkouts">
-      <header className="gallery-head">
-        <p className="eyebrow">Discover</p>
-        <h1>Good UI from around the web</h1>
-        <p className="lead">Work by other people that we may not copy. Each card has a short note in our words and a link to the original on its own site. To use it, follow its own licence there.</p>
-        <form className="searchbar" role="search" onSubmit={(e) => e.preventDefault()}>
-          <SearchIcon />
-          <input type="search" placeholder="Search by name, site, author or style" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search Discover" />
-        </form>
-        <div className="gallery-filters" role="group" aria-label="Filters">
-          <button type="button" className={motion ? 'chip on' : 'chip'} aria-pressed={motion}
-            onClick={() => { const n = new URLSearchParams(params); if (motion) n.delete('motion'); else n.set('motion', '1'); setParams(n, { replace: true }); }}>
-            With motion
-          </button>
-        </div>
-        <p className="muted small">Pictures and live views load from the creator's own site; we keep no copy. Want something you can copy? <Link to="/premium">Premium</Link> has motion pieces of our own, each with its credit.</p>
+    <div className="studio discover">
+      <header className="ask">
+        <h1 className="ask-line">Discover: real sites by other people, to study on their own pages.</h1>
+        <p className="brief">
+          Show me{' '}
+          <Blank text={KINDS.find(([id]) => id === kind)?.[1] ?? 'any site'} filled={!!kind} title="What kind of site?" any="Any kind" onClear={() => set({ kind: '' })}
+            groups={[{ value: kind, options: KINDS.map(([id, label]) => ({ id, label: cap(label) })), onPick: (id) => set({ kind: id }) }]} />,{' '}
+          <Blank text={LOOKS.find(([id]) => id === look)?.[1] ?? 'any look'} filled={!!look} title="What should they look like?" any="Any look" onClear={() => set({ look: '' })}
+            groups={[{ value: look, options: LOOKS.map(([id, label]) => ({ id, label: cap(label) })), onPick: (id) => set({ look: id }) }]} />,{' '}
+          <Blank text={motion ? 'really moving' : 'any motion'} filled={motion} title="Should they move?" any="Either is fine" onClear={() => set({ motion: '' })}
+            groups={[{ value: motion ? '1' : '', options: [{ id: '1', label: 'Really moving', hint: '3D, page transitions, smooth scrolling' }], onPick: (id) => set({ motion: id }) }]} />
+          <span className="brief-stop">.</span>
+        </p>
+        <WordSearch value={words} onChange={(v) => set({ q: v })} label="Search Discover by name, site, maker or style" placeholder="Or search by name, maker or style" />
         {curator && (
           <p className="lcard-tools">
             <button type="button" className="secondary" onClick={checkAll} disabled={!!checking}>{checking ?? 'Check previews for new links'}</button>{' '}
@@ -78,12 +83,16 @@ export function LinkOuts() {
         )}
       </header>
       <ErrorBox error={res.error} />
-      {res.loading && !res.data ? <div className="lgrid" role="status" aria-label="Loading">{Array.from({ length: 6 }, (_, i) => <div key={i} className="sk sk-block" />)}</div>
+      <div className="wall-bar">
+        <p aria-live="polite">{res.data ? <span><b>{total.toLocaleString('en')}</b> {total === 1 ? 'site' : 'sites'}</span> : 'Looking…'}{(q || motion || tag) && <button type="button" className="link" onClick={() => setParams(new URLSearchParams(), { replace: true })}>Start over</button>}</p>
+        <button type="button" className="link" aria-pressed={tag === 'showcase-reel'} onClick={() => set({ tag: tag ? '' : 'showcase-reel' })}>{tag ? 'All sites' : 'Only the showcase reel'}</button>
+      </div>
+      {res.loading && !res.data ? <div className="contact contact-3" role="status" aria-label="Loading">{Array.from({ length: 6 }, (_, i) => <div key={i} className="print"><span className="print-sheet print-empty" /></div>)}</div>
         : items.length ? (
-          <ul className="lgrid">
-            {items.map((c) => <LinkCardView key={c.id} c={c} curator={curator} onLive={setLive} onChecked={res.reload} />)}
+          <ul className="contact contact-3">
+            {items.map((c) => <li key={c.id}><LinkPrint c={c} onLive={setLive} admin={curator ? <LinkAdmin c={c} onChecked={res.reload} /> : undefined} /></li>)}
           </ul>
-        ) :<p className="empty">{q ? `Nothing in Discover matches “${q}”.` : 'Nothing in Discover yet.'}</p>}
+        ) : <p className="nothing">No site fits that yet. Try fewer words, or start over.</p>}
       {hasMore && (
         <div className="lmore" ref={endRef}>
           {res.loading ? <span className="muted small" role="status">Loading more… ({items.length} of {total})</span>
@@ -100,7 +109,7 @@ export function LinkOuts() {
  * Discover's cards, a page at a time. Scrolling near the end adds the next page; a reload keeps as many
  * cards as are shown (in requests of up to 200, the API's limit), so a curator's place is kept.
  */
-function useDiscoverList(q: string, curator: boolean, motion = false) {
+function useDiscoverList(q: string, curator: boolean, motion = false, tag = '') {
   const [data, setData] = useState<{ items: LinkCard[]; total: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -113,7 +122,7 @@ function useDiscoverList(q: string, curator: boolean, motion = false) {
       let total = 0;
       for (let off = from; off < from + count; off += 200) {
         const limit = Math.min(200, from + count - off);
-        const r = await api<{ items: LinkCard[]; total: number }>('/discover', { query: { query: q || undefined, include_unapproved: curator || undefined, motion: motion || undefined, limit, offset: off } });
+        const r = await api<{ items: LinkCard[]; total: number }>('/discover', { query: { query: q || undefined, include_unapproved: curator || undefined, motion: motion || undefined, tag: tag || undefined, limit, offset: off } });
         if (id !== run.current) return;
         got = got.concat(r.items);
         total = r.total;
@@ -129,7 +138,7 @@ function useDiscoverList(q: string, curator: boolean, motion = false) {
       if (id === run.current) setError(e as Error);
     }
     if (id === run.current) setLoading(false);
-  }, [q, curator, motion]);
+  }, [q, curator, motion, tag]);
   useEffect(() => { setData(null); void load(0, PAGE, true); }, [load]);
   const shown = data?.items.length ?? 0;
   const more = useCallback(() => {
@@ -142,50 +151,55 @@ function useDiscoverList(q: string, curator: boolean, motion = false) {
 const who = (c: LinkCard) => c.author || c.site;
 const canShowLive = (c: LinkCard) => !!(c.preview?.embed || (c.preview?.frameable && /^https:\/\//.test(c.url)));
 
-function LinkCardView({ c, curator, onLive, onChecked }: { c: LinkCard; curator: boolean; onLive: (c: LinkCard) => void; onChecked: () => void }) {
+const cap = (t: string) => t[0]!.toUpperCase() + t.slice(1);
+/** The style note in a few words: "Online shop, dark theme, serif type". The font names and the rest stay in the full line. */
+function short(c: LinkCard): string {
+  const line = c.style?.line;
+  if (!line) return c.description.startsWith('A website featured on') ? '' : c.description;
+  const bits = line.split(' · ').filter((b) => !/^(no style details|few style details|built with|mood|(short|medium|long) page|image-led)/i.test(b)).map((b) => b.replace(/ \(.*\)$/, ''));
+  return bits.slice(0, 3).join(', ');
+}
+
+/** Another site on the wall. The picture opens the site itself; "Look inside" shows it live here when the site allows that. */
+export function LinkPrint({ c, onLive, admin }: { c: LinkCard; onLive?: (c: LinkCard) => void; admin?: React.ReactNode }) {
   const href = safeUrl(c.url);
   const [imgOk, setImgOk] = useState(true);
-  const [busy, setBusy] = useState(false);
   const img = c.preview?.image && /^https?:\/\//.test(c.preview.image) && imgOk ? c.preview.image : null;
-  const check = async () => { setBusy(true); try { await api(`/discover/${encodeURIComponent(c.id)}/preview`, { method: 'POST', body: {} }); onChecked(); } finally { setBusy(false); } };
-  const approve = async () => { setBusy(true); try { await api(`/reviews/${encodeURIComponent(c.id)}/approve`, { method: 'POST', body: {} }); onChecked(); } finally { setBusy(false); } };
+  const note = short(c);
+  const picture = (
+    <span className="print-sheet print-share">
+      {img
+        ? <img src={img} alt="" loading="lazy" referrerPolicy="no-referrer" decoding="async" onError={() => setImgOk(false)} draggable={false} />
+        : <span className="print-word">{c.name}</span>}
+    </span>
+  );
   return (
-    <li className="lcard">
-      <div className="lcard-shot">
-        {img
-          ? <img src={img} alt={`${c.name}, as shown on ${c.site}`} loading="lazy" referrerPolicy="no-referrer" decoding="async" onError={() => setImgOk(false)} />
-          : c.preview?.embed
-            ? <iframe className="lcard-embed" src={c.preview.embed} title={`${c.name} on ${c.site}`} loading="lazy" referrerPolicy="no-referrer"
-                sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" />
-            : <div className="lcard-noshot"><span>{c.site}</span></div>}
-        {canShowLive(c) && <button type="button" className="tile-btn lcard-live" onClick={() => onLive(c)}>See it live</button>}
-      </div>
-      <div className="lcard-top">
-        <span className="lcard-site">{c.site}</span>
-        {c.status && <Status value={c.status} />}
-      </div>
-      <h2 className="lcard-name">{c.name}</h2>
-      {c.author && <p className="lcard-by">by {c.author}</p>}
-      {c.found_on && safeUrl(c.found_on.url) && (
-        <p className="lcard-found muted small">Found on <a href={c.found_on.url} target="_blank" rel="noreferrer noopener nofollow">{c.found_on.name} <span aria-hidden="true">↗</span></a></p>
-      )}
-      <p className="lcard-text">{c.style?.line ?? c.description}</p>
-      {href && (
-        <div className="lcard-cta">
-          {c.found_on
-            ? <span className="muted small">A reference only: see the design on its own site.</span>
-            : <span className="muted small">Like this? Get it from {who(c)}.</span>}
-          <a className="button lcard-link" href={href} target="_blank" rel="noreferrer noopener nofollow">{c.found_on ? 'Visit' : 'Get it on'} {c.site} <span aria-hidden="true">↗</span></a>
-        </div>
-      )}
-      {curator && (
-        <p className="muted small lcard-admin">
-          {c.preview?.checked_at ? (c.preview.note ?? (img ? 'Share image found.' : 'No share image.')) + (c.preview.frameable ? ' Live view allowed.' : '') : 'Preview not checked yet.'}{' '}
-          <button type="button" className="link" onClick={check} disabled={busy}>{busy ? 'Working…' : 'Check again'}</button>
-          {c.status === 'pending_review' && <>{' · '}<button type="button" className="link" onClick={approve} disabled={busy}>Approve</button></>}
-        </p>
-      )}
-    </li>
+    <figure className="print print-link-out">
+      {href ? <a className="print-link" href={href} target="_blank" rel="noreferrer noopener nofollow">{picture}<span className="print-name">{c.name}<Out /></span></a> : <span className="print-link">{picture}<span className="print-name">{c.name}</span></span>}
+      <figcaption>
+        <span>{c.author ? `${c.author}, ` : ''}{c.site}</span>
+        {note && <span className="print-note" title={c.style?.line}>{note}</span>}
+        <span className="print-more">
+          {onLive && canShowLive(c) && <button type="button" className="link" onClick={() => onLive(c)} aria-label={`Look inside ${c.name}`}>Look inside</button>}
+          {c.found_on && safeUrl(c.found_on.url) && <span>Found on <a href={c.found_on.url} target="_blank" rel="noreferrer noopener nofollow">{c.found_on.name}<Out /></a></span>}
+        </span>
+        {admin}
+      </figcaption>
+    </figure>
+  );
+}
+
+function LinkAdmin({ c, onChecked }: { c: LinkCard; onChecked: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const run = async (path: string) => { setBusy(true); try { await api(path, { method: 'POST', body: {} }); onChecked(); } finally { setBusy(false); } };
+  const id = encodeURIComponent(c.id);
+  return (
+    <span className="lcard-admin">
+      {c.status && <Status value={c.status} />}{' '}
+      {c.preview?.checked_at ? (c.preview.note ?? (c.preview.image ? 'Share image found.' : 'No share image.')) + (c.preview.frameable ? ' Live view allowed.' : '') : 'Preview not checked yet.'}{' '}
+      <button type="button" className="link" onClick={() => run(`/discover/${id}/preview`)} disabled={busy}>{busy ? 'Working…' : 'Check again'}</button>
+      {c.status === 'pending_review' && <>{' · '}<button type="button" className="link" onClick={() => run(`/reviews/${id}/approve`)} disabled={busy}>Approve</button></>}
+    </span>
   );
 }
 
