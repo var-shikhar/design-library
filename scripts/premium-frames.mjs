@@ -8,6 +8,8 @@
 //   node scripts/premium-frames.mjs                 # every piece in PREMIUM_DEMOS
 //   node scripts/premium-frames.mjs key-one key-two # only these pieces (e.g. new ones)
 // Options by environment: FRAMES_BASE (default http://127.0.0.1:8767), CHROMIUM (default /tmp/chromium).
+// FRAMES_NOGL=1 draws without a graphics chip: many times faster, for every piece that uses no WebGL.
+// FRAMES_RAW=<folder> saves large clean PNGs there instead (no hint or credit pill), for scripts/studio-prints.py.
 //
 // A piece without an entry in SPECS below gets a default input sequence from its trigger in PREMIUM_GUIDE.
 // After each piece it prints how much the frames differ; "no visible change" means the sequence needs tuning.
@@ -24,6 +26,8 @@ const CHROMIUM = process.env.CHROMIUM || '/tmp/chromium';
 const W = 960, H = 600;            // the viewport each piece is driven in
 const OUT_W = 640, OUT_H = 400;    // the saved picture, scaled down
 const MAX_BYTES = 40 * 1024;
+const RAW = process.env.FRAMES_RAW || '';
+const RAW_SCALE = Number(process.env.FRAMES_SCALE) || 5 / 3; // 960 px wide pages saved 1600 px wide
 
 const { PREMIUM_DEMOS, PREMIUM_GUIDE } = await import('../packages/core/src/recreate/premiumDemos.ts');
 
@@ -578,21 +582,24 @@ const keys = wanted.length ? wanted : PREMIUM_DEMOS.map((d) => d.key);
 const known = new Set(PREMIUM_DEMOS.map((d) => d.key));
 for (const k of keys) if (!known.has(k)) { console.error(`unknown piece: ${k}`); process.exit(2); }
 
-mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+mkdirSync(RAW || OUT, { recursive: true });
+const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true, args: ['--no-sandbox', ...(process.env.FRAMES_NOGL ? ['--disable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] });
 const tool = await (await browser.newContext()).newPage();
 const flat = [];
 for (const key of keys) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: RAW ? RAW_SCALE : 1, reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
   const spec = SPECS[key] ?? defaultSpec(PREMIUM_GUIDE[key]?.trigger?.[0] ?? 'cursor');
   try {
     await page.goto(`${BASE}/demos/${key}.html`, { waitUntil: 'load' });
+    if (RAW) await page.addStyleTag({ content: '.demo-hint,.demo-credit{display:none!important}' });
     await wait(spec.first ?? 1500);
     const urls = [];
     for (let n = 1; n <= 4; n++) {
       if (n > 1) await spec.acts[n - 2](page);
-      const url = await encode(tool, await page.screenshot({ type: 'png', timeout: 120000 }));
+      const png = await page.screenshot({ type: 'png', timeout: 120000 });
+      const url = await encode(tool, png);
+      if (RAW) { writeFileSync(join(RAW, `${key}-${n}.png`), png); urls.push(url); continue; }
       writeFileSync(join(OUT, `${key}-${n}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
       urls.push(url);
     }

@@ -5,6 +5,7 @@ import { SessionProvider } from './session.tsx';
 import { App } from './App.tsx';
 import { applySavedTheme } from './ui.tsx';
 import './styles.css';
+import './studio.css';
 
 applySavedTheme();
 

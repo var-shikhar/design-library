@@ -1,71 +1,115 @@
-import { Link } from 'react-router-dom';
+import { useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.ts';
 import { ErrorBox, useLoad } from '../ui.tsx';
+import { askTo, Brief, Out, posterOf, Print, SitePrint, useLibrary, WordSearch, type Ask, type Library, type Piece, type Sample } from '../studio.tsx';
+import { LinkPrint, type LinkCard } from './LinkOuts.tsx';
 
-interface Piece {
-  key: string; title: string; summary: string; interaction: string; url: string;
-  credit?: { site?: { name: string; url: string }; reel?: { url: string; by?: string } };
-}
+const EMPTY: Ask = { q: '', section: '', type: '', motion: '', pattern: '', site: '' };
 
 /**
- * The front page: the two parts of the library people use. Premium (motion pieces of our own) and
- * Discover (live sites we link to). The component gallery was retired on 24 Dec 2026 at the owner's request.
+ * The studio's front room. The brief is the first thing to touch, the long wall the first thing to see; then whole
+ * sites, a plan chest that opens by the part of the page, and the shelf of live sites.
  */
 export function Home() {
-  const premium = useLoad(() => api<{ items: Piece[]; total: { pieces: number; looks: number } }>('/premium'), []);
-  const discover = useLoad(() => api<{ total: number }>('/discover', { query: { limit: 1 } }), []);
-  const picks = (premium.data?.items ?? []).filter((p) => p.credit?.site).slice(0, 6);
+  const { data: lib, error } = useLibrary();
+  const nav = useNavigate();
+  const go = (a: Ask) => nav(`/premium?${askTo(a)}`);
+  const shelf = useLoad(() => api<{ total: number; items: LinkCard[] }>('/discover', { query: { limit: 40 } }), []);
+  const links = (shelf.data?.items ?? []).filter((c) => c.preview?.image).slice(0, 4);
   return (
-    <div className="home">
-      <section className="home-hero home-hero-compact">
-        <h1>UI that does not look like everyone else's.</h1>
-        <p className="lead">Motion pieces of our own to study and copy, and a gallery of live sites to learn from. People browse them here; AI agents read the same library through an API and an MCP server.</p>
-        <div className="buttons">
-          <Link className="button" to="/premium">Open Premium</Link>
-          <Link className="button secondary" to="/discover">Open Discover</Link>
-        </div>
-        {premium.data && (
-          <p className="hero-stats">
-            <b>{premium.data.total.pieces}</b> motion pieces <span>·</span> <b>{premium.data.total.looks}</b> designs
-            {discover.data ? <> <span>·</span> <b>{discover.data.total.toLocaleString('en')}</b> live sites in Discover</> : null}
-          </p>
-        )}
-      </section>
+    <div className="studio home">
+      <header className="ask">
+        <h1 className="ask-line">A wall of web designs to study, take apart and build from.</h1>
+        <Brief lib={lib} ask={EMPTY} onAsk={go} />
+        <WordSearch value="" onChange={(q) => go({ ...EMPTY, q })} label="Search the designs in your own words" placeholder="Or say it in your own words" />
+      </header>
+      <ErrorBox error={error} />
+      <LongWall lib={lib} />
 
-      <ErrorBox error={premium.error} />
-      {picks.length > 0 && (
-        <section className="home-block" aria-labelledby="picks">
-          <div className="block-head"><h2 id="picks">From Premium</h2><Link to="/premium">All pieces →</Link></div>
-          <ul className="home-pm">
-            {picks.map((p) => (
-              <li key={p.key}>
-                <h3>{p.title}</h3>
-                <p className="muted small">{p.summary}</p>
-                <p className="small"><span className="chip">{p.interaction}</span></p>
-                <p className="small muted">Idea from <a href={p.credit!.site!.url} target="_blank" rel="noopener noreferrer">{p.credit!.site!.name} ↗</a></p>
-                <p className="small"><a href={p.url}>Open full screen ↗</a></p>
-              </li>
-            ))}
-          </ul>
+      {!!lib?.samples.length && (
+        <section aria-labelledby="sites">
+          <div className="head"><h2 id="sites">Whole sites, not only parts</h2><Link to="/sample-sites">All {lib.samples.length} sample sites</Link></div>
+          <p className="head-note">Made-up businesses, designed end to end from the pieces on the wall. Each opens as a working site.</p>
+          <div className="shelf">{pickSites(lib.samples).map((s) => <SitePrint key={s.id} s={s} />)}</div>
         </section>
       )}
 
-      <section className="how" aria-label="How it works">
-        <div><b>1. Pick a piece</b><span>Each one moves only when you scroll, point, click or drag it, and comes in seven looks.</span></div>
-        <div><b>2. Take the code</b><span>Every piece is one self-contained page. Copy it, or let your coding agent fetch it.</span></div>
-        <div><b>3. Keep the credit</b><span>Each piece names the site or reel its idea came from, with a link to see the original.</span></div>
+      {lib && <PlanChest lib={lib} />}
+
+      <section aria-labelledby="shelf">
+        <div className="head"><h2 id="shelf">Live sites worth studying</h2><Link to="/discover">Open Discover</Link></div>
+        <p className="head-note">{shelf.data ? `${shelf.data.total.toLocaleString('en')} sites` : 'Sites'} by other people. We link to them and copy nothing.</p>
+        {links.length > 0 && <div className="contact contact-4">{links.map((c) => <LinkPrint key={c.id} c={c} />)}</div>}
       </section>
 
-      <aside className="agent-band" aria-labelledby="agents-band">
-        <div>
-          <p className="eyebrow">For AI agents</p>
-          <h2 id="agents-band">Search by need, get only what you use.</h2>
-          <p className="muted">Agents call <code>search_premium</code> with a need such as "scroll effect for a project list" and get the best pieces with a guide and credit. <code>search_discover</code> finds live sites by style.</p>
-        </div>
-        <div className="buttons">
-          <Link className="button" to="/agents">For AI agents</Link>
-        </div>
-      </aside>
+      <section className="agents-line" aria-labelledby="agents">
+        <h2 id="agents">Your coding agent can walk in too.</h2>
+        <p>It reads the same wall over an API and an MCP server, starting with our design method, so it picks a fitting piece and changes it to suit your brief.</p>
+        <p><Link className="button" to="/agents">Connect an agent</Link></p>
+      </section>
     </div>
+  );
+}
+
+/** Three sites that look nothing alike, one per motion level where there is one. */
+function pickSites(all: Sample[]): Sample[] {
+  const want = ['salon-atelier', 'restaurant', 'law-practice', 'pub'];
+  const first = want.map((id) => all.find((s) => s.id === id)).filter((s): s is Sample => !!s);
+  return [...first, ...all.filter((s) => !want.includes(s.id))].slice(0, 4);
+}
+
+/** The long wall: prints at three sizes, two rows deep, that runs past the edge of the screen. Swipe, drag or use the arrows to walk along it. */
+function LongWall({ lib }: { lib: Library | null }) {
+  const run = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const items = lib?.items ?? [];
+  const columns = useMemo(() => {
+    const out: { kind: 'big' | 'duo' | 'mid'; items: Piece[] }[] = [];
+    const cycle = [['duo', 2], ['big', 1], ['duo', 2], ['mid', 1], ['duo', 2], ['big', 1], ['duo', 2], ['big', 1], ['duo', 2]] as const;
+    let at = 0;
+    for (const [kind, n] of [['big', 1] as const, ...cycle]) { const part = items.slice(at, at + n); if (part.length < n) break; out.push({ kind, items: part }); at += n; }
+    return out;
+  }, [items]);
+  const step = (dir: number) => run.current?.scrollBy({ left: dir * run.current.clientWidth * 0.7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  return (
+    <section className="long" aria-label="On the wall now">
+      <div className="long-run" ref={run} tabIndex={-1}
+        onPointerDown={(e) => { if (e.pointerType === 'mouse' && e.button === 0) drag.current = { x: e.clientX, left: run.current!.scrollLeft, moved: false }; }}
+        onPointerMove={(e) => { const g = drag.current; if (!g) return; const by = e.clientX - g.x; if (!g.moved && Math.abs(by) < 6) return; if (!g.moved) { g.moved = true; run.current!.classList.add('is-dragging'); run.current!.setPointerCapture(e.pointerId); } run.current!.scrollLeft = g.left - by; }}
+        onPointerUp={() => { if (drag.current?.moved) setTimeout(() => run.current?.classList.remove('is-dragging')); drag.current = drag.current?.moved ? drag.current : null; setTimeout(() => { drag.current = null; }); }}
+        onPointerCancel={() => { drag.current = null; run.current?.classList.remove('is-dragging'); }}
+        onClickCapture={(e) => { if (drag.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}>
+        {!columns.length && <div className="col col-big"><div className="print"><span className="print-sheet print-empty" /></div></div>}
+        {columns.map((c, n) => <div key={c.items[0]!.key} className={`col col-${c.kind}`}>{c.items.map((d) => <Print key={d.key} d={d} eager={n < 3} sizes={c.kind === 'big' ? '(max-width: 760px) 84vw, 860px' : '(max-width: 760px) 40vw, 400px'} />)}</div>)}
+        {lib && <Link className="long-end" to="/premium"><b>All {lib.total.pieces}</b><span>See the whole wall</span></Link>}
+      </div>
+      <div className="long-bar">
+        <Link to="/premium">{lib ? `See all ${lib.total.pieces} designs` : 'See all the designs'}</Link>
+        <span><button type="button" className="secondary" onClick={() => step(-1)} aria-label="Walk left along the wall">←</button><button type="button" className="secondary" onClick={() => step(1)} aria-label="Walk right along the wall">→</button></span>
+      </div>
+    </section>
+  );
+}
+
+/** The plan chest: every part of a page as a drawer. Pointing at one shows what is inside. */
+function PlanChest({ lib }: { lib: Library }) {
+  const drawers = lib.sections.filter((s) => s.count > 0);
+  const [open, setOpen] = useState('hero');
+  const inside = (id: string) => { const keys = lib.sections.find((s) => s.id === id)?.pieces ?? []; const list = lib.items.filter((d) => keys.includes(d.key)); return list; };
+  // A drawer's label print is the piece most made for it: the one filed under the fewest other parts.
+  const face = (id: string) => [...inside(id)].sort((a, b) => lib.sections.filter((s) => s.pieces.includes(a.key)).length - lib.sections.filter((s) => s.pieces.includes(b.key)).length)[0];
+  const top = face(open);
+  const name = drawers.find((s) => s.id === open);
+  return (
+    <section className="chest" aria-labelledby="chest">
+      <div className="head"><h2 id="chest">Go straight to the part you are making</h2></div>
+      <div className="chest-in">
+        <ul className="drawers">
+          {drawers.map((s) => <li key={s.id}><Link to={`/premium?section=${s.id}`} className={s.id === open ? 'on' : ''} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOpen(s.id); }} onFocus={() => setOpen(s.id)}>{s.name}<i>{s.count}</i></Link></li>)}
+        </ul>
+        {top && <Link className="chest-face" to={`/premium/${top.key}`} aria-label={`${top.title}, from ${name?.name}`} tabIndex={-1}><img src={posterOf(top)} alt="" width={1600} height={1000} loading="lazy" /><span>{name?.name}: {top.title}<Out /></span></Link>}
+      </div>
+    </section>
   );
 }

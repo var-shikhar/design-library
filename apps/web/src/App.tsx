@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useSession } from './session.tsx';
 import { atLeast } from './api.ts';
 import { SignUp, Verify, Reset, Invite, VerifyBanner } from './pages/Account.tsx';
@@ -10,7 +10,9 @@ import { Discover } from './pages/Discover.tsx';
 import { Home } from './pages/Home.tsx';
 import { LinkOuts } from './pages/LinkOuts.tsx';
 import { Premium } from './pages/Premium.tsx';
-import { KnowledgeList } from './pages/Knowledge.tsx';
+import { Piece } from './pages/Piece.tsx';
+import { Samples } from './pages/Samples.tsx';
+import { Ideas, KnowledgeList } from './pages/Knowledge.tsx';
 import { Worlds, WorldDetail } from './pages/Worlds.tsx';
 import { ItemDetail } from './pages/ItemDetail.tsx';
 import { Tokens, TokenDetail } from './pages/Tokens.tsx';
@@ -19,18 +21,31 @@ import { Curation } from './pages/Curation.tsx';
 import { AgentIntegration } from './pages/Agents.tsx';
 import { Admin } from './pages/Admin.tsx';
 import { SignIn, Setup } from './pages/SignIn.tsx';
-import { BrandMark, ThemeToggle, WakeBanner } from './ui.tsx';
+import { BrandMark, SearchIcon, ThemeToggle, WakeBanner } from './ui.tsx';
 
 /** The people's menu: just the library. Everything for agents and staff sits in the footer and the account menu. */
-const MAIN = [['/premium', 'Premium'], ['/discover', 'Discover'], ['/patterns', 'Patterns'], ['/explore', 'Search']] as const;
+const MAIN = [['/premium', 'Premium'], ['/sample-sites', 'Sample sites'], ['/discover', 'Discover'], ['/patterns', 'Ideas']] as const;
+
+/** Where each visited page was scrolled to, so going back to a wall lands where the visitor left it. */
+const places = new Map<string, number>();
+if (typeof history !== 'undefined') history.scrollRestoration = 'manual';
 
 export function App() {
   const { user, signOut, switchWorkspace } = useSession();
   const spaces = user?.workspaces ?? [];
   const nav = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
+  const kind = useNavigationType();
   const [open, setOpen] = useState(false);
-  useEffect(() => { setOpen(false); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [pathname]);
+  useLayoutEffect(() => {
+    setOpen(false);
+    window.scrollTo({ top: kind === 'POP' ? places.get(key) ?? 0 : 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const note = () => { places.set(key, window.scrollY); };
+    addEventListener('scroll', note, { passive: true });
+    return () => removeEventListener('scroll', note);
+  }, [key]);
   const staff = atLeast(user, 'agent');
   return (
     <div className="site">
@@ -41,7 +56,8 @@ export function App() {
           <button className="menu-toggle secondary" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>{open ? 'Close' : 'Menu'}</button>
           <div className="topbar-menu" id="site-menu">
             <nav aria-label="Library" className="topnav">
-              {MAIN.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+              {MAIN.map(([to, label]) => <NavLink key={to} to={to}><span>{label}</span></NavLink>)}
+              <NavLink to="/explore" className="nav-search"><SearchIcon /><span>Search</span></NavLink>
             </nav>
             <div className="topbar-side">
               <NavLink to="/agents" className="agent-link" title="How AI agents read this library over the API and MCP">For AI agents</NavLink>
@@ -83,7 +99,9 @@ export function App() {
           <Route path="/explore" element={<Discover />} />
           <Route path="/discover" element={<LinkOuts />} />
           <Route path="/premium" element={<Premium />} />
-          <Route path="/patterns" element={<KnowledgeList type="pattern" title="Design patterns" intro="Reusable arrangements of components that solve a common layout or flow problem." />} />
+          <Route path="/premium/:key" element={<Piece />} />
+          <Route path="/sample-sites" element={<Samples />} />
+          <Route path="/patterns" element={<Ideas />} />
           <Route path="/interactions" element={<KnowledgeList type="interaction" title="Interactions" intro="Interaction references described from visual evidence: what changes, when, and how fast. No code runs here." />} />
           <Route path="/anti-patterns" element={<KnowledgeList type="anti_pattern" title="Anti-patterns" intro="Things to avoid, with the reason and a better alternative." />} />
           <Route path="/worlds" element={<Worlds />} />
@@ -114,13 +132,15 @@ export function App() {
         <div className="foot-in">
           <div className="foot-brand">
             <Link to="/" className="brand"><BrandMark /><span>Design Library</span></Link>
-            <p className="muted">Motion pieces of our own and a gallery of live sites, for people and AI agents. Each piece names where its idea came from.</p>
+            <p className="muted">A studio wall of web designs for people and AI agents. Every design names where its idea came from.</p>
           </div>
           <nav aria-label="Library links">
             <div className="nav-label">Library</div>
             <Link to="/premium">Premium</Link>
+            <Link to="/sample-sites">Sample sites</Link>
             <Link to="/discover">Discover</Link>
-            <Link to="/patterns">Design patterns</Link>
+            <Link to="/patterns">Design ideas</Link>
+            <Link to="/explore">Search</Link>
             <Link to="/interactions">Interactions</Link>
             <Link to="/worlds">Design worlds</Link>
             <Link to="/tokens">Design tokens</Link>
@@ -141,6 +161,9 @@ export function App() {
           </nav>
         </div>
       </footer>
+      <nav className="dock" aria-label="Main">
+        {([...MAIN.slice(0, 3), ['/explore', 'Search']] as const).map(([to, label]) => <NavLink key={to} to={to}><span>{label}</span></NavLink>)}
+      </nav>
     </div>
   );
 }
