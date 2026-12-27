@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stylists · Oriel, hair and colour (sample site)</title>
+<meta name="description" content="The stylists at Oriel, a made-up salon in a sample site: who does what, at which level, and on which days.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="sample-bar">Sample site · Oriel is a made-up hair salon, built to show which library designs suit a salon.</p>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 26 32" aria-hidden="true"><path d="M2 31V13a11 11 0 0 1 22 0v18Z"/><path d="M13 31V9M2 21h22"/></svg><span>Oriel<small>Hair and colour</small></span></a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="services.html">Services and prices</a><a href="stylists.html" aria-current="page">Stylists</a><a href="colour.html">Colour book</a><a href="visit.html">Visit</a></nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <a class="btn btn-solid" href="book.html"><span class="wide-only">Book an appointment</span><span class="narrow-only">Book</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head">
+    <div class="wrap head-grid">
+      <div>
+        <span class="label">Stylists</span>
+        <h1>Seven stylists, <em>each</em> with a speciality.</h1>
+        <p class="lede">Book someone by name or by level. Not sure who? Choose what you&rsquo;d like below and we&rsquo;ll show who does it best.</p>
+      </div>
+      <aside><a class="link" href="services.html">Prices by level</a></aside>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0" aria-labelledby="team-h">
+    <div class="wrap">
+      <h2 id="team-h" class="vh">The team</h2>
+      <div class="filter" role="group" aria-label="Who is good with"><span class="label">Good with</span>
+        <button class="chip" type="button" aria-pressed="false" data-f="curls|coils|silk press">Curls and coils</button><button class="chip" type="button" aria-pressed="false" data-f="blonde">Blonde</button><button class="chip" type="button" aria-pressed="false" data-f="grey blending">Grey blending</button><button class="chip" type="button" aria-pressed="false" data-f="colour correction">Colour correction</button><button class="chip" type="button" aria-pressed="false" data-f="short hair|bobs">Short hair</button><button class="chip" type="button" aria-pressed="false" data-f="bridal|up-dos">Weddings</button><button class="chip" type="button" aria-pressed="false" data-f="first colour|gloss">First colour</button>
+      </div>
+      <p class="filter-out" id="filterOut" aria-live="polite">All seven stylists are shown.</p>
+      <ul class="team">
+        <li class="person" id="ines" data-tags="blonde|colour|long hair">
+          <div class="face"><canvas data-portrait="stylist:ines" role="img" aria-label="A drawing of Ines, with long, wavy caramel hair."></canvas></div>
+          <div class="who"><h2>Ines Calloway</h2><span class="label lvl">Creative director &middot; 19 years</span>
+            <div class="tags"><span class="tag">blonde</span><span class="tag">colour</span><span class="tag">long hair</span></div></div>
+          <p class="say">&ldquo;I paint colour where the light would land, so it still looks good in month four.&rdquo;</p>
+          <div class="go"><a class="btn btn-line" href="book.html?with=ines">Book with Ines</a><p class="days">Tue, Wed, Thu, Fri</p></div>
+        </li>
+        <li class="person" id="tomasz" data-tags="short hair|precision cuts|barbering">
+          <div class="face"><canvas data-portrait="stylist:tomasz" role="img" aria-label="A drawing of Tomasz, with a short, dark crop."></canvas></div>
+          <div class="who"><h2>Tomasz Rehn</h2><span class="label lvl">Director, cutting &middot; 16 years</span>
+            <div class="tags"><span class="tag">short hair</span><span class="tag">precision cuts</span><span class="tag">barbering</span></div></div>
+          <p class="say">&ldquo;A good short cut is built for the way your hair grows, not for the photo.&rdquo;</p>
+          <div class="go"><a class="btn btn-line" href="book.html?with=tomasz">Book with Tomasz</a><p class="days">Wed, Thu, Fri, Sat</p></div>
+        </li>
+        <li class="person" id="adaeze" data-tags="curls|coils|silk press">
+          <div class="face"><canvas data-portrait="stylist:adaeze" role="img" aria-label="A drawing of Adaeze, with full, dark coils."></canvas></div>
+          <div class="who"><h2>Adaeze Obi</h2><span class="label lvl">Senior, curls and texture &middot; 11 years</span>
+            <div class="tags"><span class="tag">curls</span><span class="tag">coils</span><span class="tag">silk press</span></div></div>
+          <p class="say">&ldquo;Curls are cut where they sit. I cut yours dry and we talk about your routine.&rdquo;</p>
+          <div class="go"><a class="btn btn-line" href="book.html?with=adaeze">Book with Adaeze</a><p class="days">Tue, Thu, Fri, Sat</p></div>
+        </li>
+        <li class="person" id="mireille" data-tags="grey blending|colour correction|colour">
+          <div class="face"><canvas data-portrait="stylist:mireille" role="img" aria-label="A drawing of Mireille, with a soft silver lob."></canvas></div>
+          <div class="who"><h2>Mireille Ford</h2><span class="label lvl">Senior, colour &middot; 13 years</span>
+            <div class="tags"><span class="tag">grey blending</span><span class="tag">colour correction</span><span class="tag">colour</span></div></div>
+          <p class="say">&ldquo;Going grey, or undoing a box dye, is a plan over a few visits. I write it down with you.&rdquo;</p>
+          <div class="go"><a class="btn btn-line" href="book.html?with=mireille">Book with Mireille</a><p class="days">Tue, Wed, Thu, Fri</p></div>
+        </li>
+        <li class="person" id="kit" data-tags="bobs|fringes|short hair">
+          <div class="face"><canvas data-portrait="stylist:kit" role="img" aria-label="A drawing of Kit, with a chestnut bob with a blunt fringe."></canvas></div>
+          <div class="who"><h2>Kit Halloran</h2><span class="label lvl">Senior, cutting &middot; 8 years</span>
+            <div class="tags"><span class="tag">bobs</span><span class="tag">fringes</span><span class="tag">short hair</span></div></div>
+          <p class="say">&ldquo;Bobs and fringes are all about the last millimetre. Bring a photo if you have one.&rdquo;</p>
+          <div class="go"><a class="btn btn-line" href="book.html?with=kit">Book with Kit</a><p class="days">Wed, Thu, Fri, Sat</p></div>
+        </li>
+        <li class="person" id="priya" data-tags="bridal|up-dos|long hair">
+          <div class="face"><canvas data-portrait="stylist:priya" role="img" aria-label="A drawing of Priya, with dark hair in a high bun."></canvas></div>
+          <div class="who"><h2>Priya Sandhu</h2><span class="label lvl">Stylist, occasions &middot; 5 years</span>
+            <div class="tags"><span class="tag">bridal</span><span class="tag">up-dos</span><span class="tag">long hair</span></div></div>
+          <p class="say">&ldquo;For weddings I do a trial, take notes and photos, and the morning goes to plan.&rdquo;</p>
+          <div class="go"><a class="btn btn-line" href="book.html?with=priya">Book with Priya</a><p class="days">Thu, Fri, Sat</p></div>
+        </li>
+        <li class="person" id="noor" data-tags="blow-dries|gloss|first colour|long hair">
+          <div class="face"><canvas data-portrait="stylist:noor" role="img" aria-label="A drawing of Noor, with long, straight dark-brown hair."></canvas></div>
+          <div class="who"><h2>Noor Haddad</h2><span class="label lvl">Stylist &middot; 3 years</span>
+            <div class="tags"><span class="tag">blow-dries</span><span class="tag">gloss</span><span class="tag">first colour</span><span class="tag">long hair</span></div></div>
+          <p class="say">&ldquo;If it&rsquo;s your first colour, start with a gloss. It washes out and you&rsquo;ll know.&rdquo;</p>
+          <div class="go"><a class="btn btn-line" href="book.html?with=noor">Book with Noor</a><p class="days">Tue, Wed, Thu, Fri, Sat</p></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="closer" aria-labelledby="closer-h">
+    <div class="wrap closer-in">
+      <h2 id="closer-h">Know who you want? <em>Book with them.</em></h2>
+      <div class="actions"><a class="btn btn-solid" href="book.html">Book an appointment</a><a class="link" href="book.html?s=consult">Or a free colour consultation</a></div>
+    </div>
+  </section>
+
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><svg viewBox="0 0 26 32" aria-hidden="true"><path d="M2 31V13a11 11 0 0 1 22 0v18Z"/><path d="M13 31V9M2 21h22"/></svg><span>Oriel<small>Hair and colour</small></span></a>
+      <p>A hair and colour salon of seven stylists in Bellfounder&rsquo;s Yard, off Market Street in Stannard.</p>
+    </div>
+    <div class="foot-col"><h2>Find us</h2><p>Bellfounder&rsquo;s Yard<br>22 Market Street<br>Stannard</p></div>
+    <div class="foot-col"><h2>Hours</h2><p>Tue, Wed, Fri 9&ndash;6<br>Thu 10&ndash;8<br>Sat 8.30&ndash;4<br>Sun, Mon closed</p></div>
+    <div class="foot-col"><h2>Contact</h2><p><a href="tel:+441632960418">01632 960 418</a><br><a href="mailto:hello@oriel.example">hello@oriel.example</a></p></div>
+    <div class="foot-col"><h2>Pages</h2><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services and prices</a></li><li><a href="stylists.html">Stylists</a></li><li><a href="colour.html">Colour book</a></li><li><a href="visit.html">Visit</a></li><li><a href="book.html">Book</a></li></ul></div>
+    <div class="credits"><h2>Design credits</h2><ul><li><a href="/demos/leader-menu.html">Leader menu</a> for the price list on Services and prices. Idea: <a href="https://www.lepetitbleucafe.com/" rel="noopener noreferrer">Le Petit Bleu</a>. Our own code and art, Design Library.</li><li><a href="/demos/colour-memory.html">Colour memory</a> for the colour book. Idea: <a href="https://afterglow.place/site/" rel="noopener noreferrer">Afterglow</a>. Our own code and art, Design Library.</li><li><a href="/demos/distance-card.html">Distance card</a> for getting here on Visit. Idea: <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li></ul></div>
+    <p class="sample-note">Oriel is a made-up salon in a sample site for a design reference library. The names, prices, people, reviews and address are invented. The pictures are our own drawings.</p>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="main.js"></script>
+<script src="stylists.js"></script>
+</body>
+</html>

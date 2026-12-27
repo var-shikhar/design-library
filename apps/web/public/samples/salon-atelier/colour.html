@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The colour book · Oriel, hair and colour (sample site)</title>
+<meta name="description" content="The colour book at Oriel, a made-up salon in a sample site: six colour looks shown as their colours first, then the hair.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="sample-bar">Sample site · Oriel is a made-up hair salon, built to show which library designs suit a salon.</p>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 26 32" aria-hidden="true"><path d="M2 31V13a11 11 0 0 1 22 0v18Z"/><path d="M13 31V9M2 21h22"/></svg><span>Oriel<small>Hair and colour</small></span></a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="services.html">Services and prices</a><a href="stylists.html">Stylists</a><a href="colour.html" aria-current="page">Colour book</a><a href="visit.html">Visit</a></nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <a class="btn btn-solid" href="book.html"><span class="wide-only">Book an appointment</span><span class="narrow-only">Book</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head compact">
+    <div class="wrap head-grid">
+      <div>
+        <span class="label">The colour book</span>
+        <h1>The colour first, <em>then</em> the hair.</h1>
+        <p class="lede">Six looks from the salon, each shown first as the colour of its hair from roots to ends. Press and hold the picture to see the hair; tap or click it for the next look.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0" aria-label="Colour looks">
+    <div class="wrap cbook">
+      <div class="stage-wrap">
+        <div class="stage" id="stage" role="img" aria-label="Colour bands for the chosen look. Hold to see the hair.">
+          <canvas id="portrait"></canvas>
+          <div class="bands" id="bands" aria-hidden="true"></div>
+        </div>
+        <div class="stage-tools">
+          <div class="strips" id="strips" role="group" aria-label="Choose a look"></div>
+          <div class="actions">
+            <button class="chip" type="button" id="prev" aria-label="Previous look">&larr;</button>
+            <button class="chip hold" type="button" id="hold" aria-pressed="false">Hold to see the hair</button>
+            <button class="chip" type="button" id="next" aria-label="Next look">&rarr;</button>
+          </div>
+        </div>
+      </div>
+      <aside class="look" id="look" aria-live="polite">
+        <span class="label" id="lNo">Look 01 of 06</span>
+        <h2 id="lName">Honey over brunette</h2>
+        <p id="lBy"></p>
+        <ul class="formula" id="lFormula"></ul>
+        <dl><dt>Time</dt><dd id="lTime"></dd><dt>From</dt><dd id="lFrom"></dd><dt>Upkeep</dt><dd id="lKeep"></dd></dl>
+        <a class="btn btn-solid" id="lBook" href="book.html">Book this colour</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec band" aria-labelledby="last-h">
+    <div class="wrap">
+      <div class="sec-head"><span class="label">Colour, plainly</span><h2 id="last-h">How long each colour lasts.</h2><p>A rough guide; your hair, your water and how often you wash all change it. We&rsquo;ll tell you yours at the consultation.</p></div>
+      <div class="indent"><div class="table-scroll">
+        <table class="upkeep">
+          <thead><tr><th scope="col">Colour</th><th scope="col">Looks fresh for</th><th scope="col">Refresh with</th><th scope="col">From</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Gloss or toner</th><td data-h="Looks fresh for">6 to 8 weeks</td><td data-h="Refresh with">Another gloss</td><td data-h="From">&pound;42</td></tr>
+            <tr><th scope="row">Root colour</th><td data-h="Looks fresh for">4 to 6 weeks</td><td data-h="Refresh with">Root colour</td><td data-h="From">&pound;64</td></tr>
+            <tr><th scope="row">Full head colour</th><td data-h="Looks fresh for">6 to 8 weeks</td><td data-h="Refresh with">Root colour and a gloss</td><td data-h="From">&pound;82</td></tr>
+            <tr><th scope="row">Hand-painted balayage</th><td data-h="Looks fresh for">4 to 5 months</td><td data-h="Refresh with">A gloss at 8 weeks</td><td data-h="From">&pound;140</td></tr>
+            <tr><th scope="row">Grey blending</th><td data-h="Looks fresh for">10 to 12 weeks</td><td data-h="Refresh with">Fine lowlights</td><td data-h="From">&pound;64</td></tr>
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="closer" aria-labelledby="closer-h">
+    <div class="wrap closer-in">
+      <h2 id="closer-h">Seen a colour you like? <em>Start with a chat.</em></h2>
+      <div class="actions"><a class="btn btn-solid" href="book.html">Book an appointment</a><a class="link" href="book.html?s=consult">Or a free colour consultation</a></div>
+    </div>
+  </section>
+
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><svg viewBox="0 0 26 32" aria-hidden="true"><path d="M2 31V13a11 11 0 0 1 22 0v18Z"/><path d="M13 31V9M2 21h22"/></svg><span>Oriel<small>Hair and colour</small></span></a>
+      <p>A hair and colour salon of seven stylists in Bellfounder&rsquo;s Yard, off Market Street in Stannard.</p>
+    </div>
+    <div class="foot-col"><h2>Find us</h2><p>Bellfounder&rsquo;s Yard<br>22 Market Street<br>Stannard</p></div>
+    <div class="foot-col"><h2>Hours</h2><p>Tue, Wed, Fri 9&ndash;6<br>Thu 10&ndash;8<br>Sat 8.30&ndash;4<br>Sun, Mon closed</p></div>
+    <div class="foot-col"><h2>Contact</h2><p><a href="tel:+441632960418">01632 960 418</a><br><a href="mailto:hello@oriel.example">hello@oriel.example</a></p></div>
+    <div class="foot-col"><h2>Pages</h2><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services and prices</a></li><li><a href="stylists.html">Stylists</a></li><li><a href="colour.html">Colour book</a></li><li><a href="visit.html">Visit</a></li><li><a href="book.html">Book</a></li></ul></div>
+    <div class="credits"><h2>Design credits</h2><ul><li><a href="/demos/leader-menu.html">Leader menu</a> for the price list on Services and prices. Idea: <a href="https://www.lepetitbleucafe.com/" rel="noopener noreferrer">Le Petit Bleu</a>. Our own code and art, Design Library.</li><li><a href="/demos/colour-memory.html">Colour memory</a> for the colour book. Idea: <a href="https://afterglow.place/site/" rel="noopener noreferrer">Afterglow</a>. Our own code and art, Design Library.</li><li><a href="/demos/distance-card.html">Distance card</a> for getting here on Visit. Idea: <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li></ul></div>
+    <p class="sample-note">Oriel is a made-up salon in a sample site for a design reference library. The names, prices, people, reviews and address are invented. The pictures are our own drawings.</p>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="main.js"></script>
+<script src="colour.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Services and prices · Oriel, hair and colour (sample site)</title>
+<meta name="description" content="Services and prices at Oriel, a made-up salon in a sample site: cutting, colour, curls, care and occasions, by stylist level.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="sample-bar">Sample site · Oriel is a made-up hair salon, built to show which library designs suit a salon.</p>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 26 32" aria-hidden="true"><path d="M2 31V13a11 11 0 0 1 22 0v18Z"/><path d="M13 31V9M2 21h22"/></svg><span>Oriel<small>Hair and colour</small></span></a>
+    <nav class="nav" id="nav" aria-label="Main"><a href="services.html" aria-current="page">Services and prices</a><a href="stylists.html">Stylists</a><a href="colour.html">Colour book</a><a href="visit.html">Visit</a></nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <a class="btn btn-solid" href="book.html"><span class="wide-only">Book an appointment</span><span class="narrow-only">Book</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head compact">
+    <div class="wrap head-grid">
+      <div>
+        <span class="label">Services and prices</span>
+        <h1>Prices you can see <em>before</em> you sit down.</h1>
+        <p class="lede">Every price includes the consultation, a wash and a finish. Prices depend on the stylist&rsquo;s level; choose one to see yours, and point at a service for what&rsquo;s included.</p>
+      </div>
+      <aside><p class="label">Patch test 48 hours before any colour &middot; free</p></aside>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0" aria-label="Price list">
+    <div class="wrap pricelist">
+      <div class="card">
+        <div class="card-top">
+          <div class="levels" role="group" aria-label="Show prices for"><span class="label" style="align-self:center;margin-right:8px">Prices for</span>
+            <button class="chip" type="button" data-lvl="stylist" aria-pressed="true">Stylist</button>
+            <button class="chip" type="button" data-lvl="senior" aria-pressed="false">Senior</button>
+            <button class="chip" type="button" data-lvl="director" aria-pressed="false">Director</button>
+          </div>
+          <span class="label" style="align-self:center">In &pound; &middot; from</span>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Services"><span class="tabbar" id="tabbar"></span></div>
+        <ul class="rows" id="rows" role="tabpanel" aria-live="polite"></ul>
+        <div class="card-foot"><span class="label">Longer or thicker hair may take more time</span><span class="label">No deposit, except weddings</span></div>
+      </div>
+      <aside class="side" aria-label="About the service you chose">
+        <div class="plate" id="plate"><svg id="sketch" viewBox="0 0 400 400" aria-hidden="true"></svg></div>
+        <h3 id="sName">Cut and finish</h3>
+        <div class="meta"><span class="label" id="sDur"></span><span class="label" id="sPrice"></span></div>
+        <p id="sDesc"></p>
+        <a class="btn btn-solid" id="sBook" href="book.html">Book this service</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec band" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-head"><span class="label">How prices work</span><h2 id="how-h">No surprises at the desk.</h2></div>
+      <div class="notes">
+        <div><h3>Three levels</h3>
+          <table class="lv-t"><tbody>
+            <tr><th scope="row">Stylist</th><td>two to five years on the floor</td></tr>
+            <tr><th scope="row">Senior</th><td>six years or more, and a speciality</td></tr>
+            <tr><th scope="row">Director</th><td>leads the team and the training</td></tr>
+          </tbody></table></div>
+        <div><h3>Colour, safely</h3><p>Any colour needs a patch test at least 48 hours before, even if you&rsquo;ve had colour elsewhere. It takes ten minutes and it&rsquo;s free. Book it as a colour consultation.</p></div>
+        <div><h3>Changing your plans</h3><p>Move or cancel up to 24 hours before at no cost. Later than that, or if you don&rsquo;t come, we ask for half the booked price. If you&rsquo;re running late, call and we&rsquo;ll fit what we can.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closer" aria-labelledby="closer-h">
+    <div class="wrap closer-in">
+      <h2 id="closer-h">Found your service? <em>Choose a time.</em></h2>
+      <div class="actions"><a class="btn btn-solid" href="book.html">Book an appointment</a><a class="link" href="book.html?s=consult">Or a free colour consultation</a></div>
+    </div>
+  </section>
+
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><svg viewBox="0 0 26 32" aria-hidden="true"><path d="M2 31V13a11 11 0 0 1 22 0v18Z"/><path d="M13 31V9M2 21h22"/></svg><span>Oriel<small>Hair and colour</small></span></a>
+      <p>A hair and colour salon of seven stylists in Bellfounder&rsquo;s Yard, off Market Street in Stannard.</p>
+    </div>
+    <div class="foot-col"><h2>Find us</h2><p>Bellfounder&rsquo;s Yard<br>22 Market Street<br>Stannard</p></div>
+    <div class="foot-col"><h2>Hours</h2><p>Tue, Wed, Fri 9&ndash;6<br>Thu 10&ndash;8<br>Sat 8.30&ndash;4<br>Sun, Mon closed</p></div>
+    <div class="foot-col"><h2>Contact</h2><p><a href="tel:+441632960418">01632 960 418</a><br><a href="mailto:hello@oriel.example">hello@oriel.example</a></p></div>
+    <div class="foot-col"><h2>Pages</h2><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services and prices</a></li><li><a href="stylists.html">Stylists</a></li><li><a href="colour.html">Colour book</a></li><li><a href="visit.html">Visit</a></li><li><a href="book.html">Book</a></li></ul></div>
+    <div class="credits"><h2>Design credits</h2><ul><li><a href="/demos/leader-menu.html">Leader menu</a> for the price list on Services and prices. Idea: <a href="https://www.lepetitbleucafe.com/" rel="noopener noreferrer">Le Petit Bleu</a>. Our own code and art, Design Library.</li><li><a href="/demos/colour-memory.html">Colour memory</a> for the colour book. Idea: <a href="https://afterglow.place/site/" rel="noopener noreferrer">Afterglow</a>. Our own code and art, Design Library.</li><li><a href="/demos/distance-card.html">Distance card</a> for getting here on Visit. Idea: <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li></ul></div>
+    <p class="sample-note">Oriel is a made-up salon in a sample site for a design reference library. The names, prices, people, reviews and address are invented. The pictures are our own drawings.</p>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="main.js"></script>
+<script src="services.js"></script>
+</body>
+</html>

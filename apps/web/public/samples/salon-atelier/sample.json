@@ -1,0 +1,175 @@
+{
+  "id": "salon-atelier",
+  "title": "Oriel, hair and colour",
+  "industry": "Hair and beauty salon (cut and colour)",
+  "business": "A made-up seven-stylist hair and colour salon in a converted bell foundry off Market Street in Stannard: cutting, colour (gloss to balayage, grey blending, corrections), curls and texture, care, and wedding and occasion hair, priced by stylist level.",
+  "visitor_goal": "Someone thinking about a new cut or colour wants to see what it costs at each level, choose a stylist they trust (or let the salon match them), see the kind of colour work done here, and book a time, or a free colour consultation first.",
+  "motion_level": "moderate",
+  "why_this_level": "A salon sells taste and care, so the site is warm and refined rather than loud: a big Instrument Serif with italic accents, an oat and espresso palette with one mulberry accent, arched frames and drawn portraits do most of the work. Motion appears in three moments only, each answering the visitor: the price list's rows and leaders when you change section or level, the colour book's blinds when you press and hold, and the walking route drawn on the plan when you choose a starting point. Everything else is still.",
+  "palette": [
+    "#f4ece4",
+    "#ebdfd3",
+    "#fbf6f1",
+    "#2a1c1b",
+    "#6a5550",
+    "#7a2c4b",
+    "#c18a4e",
+    "#231716"
+  ],
+  "type": "Instrument Serif for headings, names and prices, with its italic in mulberry for the one warm word in a heading; Inter Tight for reading text (17px, scale 1.333); Space Grotesk in small spaced capitals for labels, times and durations.",
+  "sections": [
+    {
+      "name": "Header (all pages)",
+      "purpose": "The salon's name, four pages and Book an appointment always in reach; the current page is marked.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain sticky bar with an arched-window mark (the oriel); the four links are muted and the current one is ink with a mulberry rule; one solid mulberry button for the main action, shortened to Book on narrow screens; a Menu button opens a full-width list on phones (Escape closes it)."
+    },
+    {
+      "name": "Home: opening",
+      "purpose": "Say what the salon is and how it works in five seconds, with the main action and the strongest picture.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain on purpose: a two-line headline with one italic word, a lede that states the ten-minute consultation, Book an appointment plus a text link to prices, three facts on a hairline, and a drawn back-view portrait of a balayage in an arched frame. Nothing moves."
+    },
+    {
+      "name": "Home: what we do",
+      "purpose": "The four kinds of work with a from-price each, linking to that tab of the price list.",
+      "piece": null,
+      "patterns": [],
+      "how": "A ruled contents list aligned to the heading's column (number, serif name, from-price, one sentence) instead of a row of icon cards."
+    },
+    {
+      "name": "Home: the consultation, stylists, reviews, colour book, find us",
+      "purpose": "Answer how it works, who will do it, can I trust them, what colour looks like here, and where it is, before the closing action.",
+      "piece": null,
+      "patterns": [],
+      "how": "All plain: a large serif promise beside three numbered steps; the seven first names set as one serif line of links; two reviews with a rating line; six arched colour swatches (roots to ends of each colour-book look) beside a short invitation; opening hours table and address. Alternating oat and paper bands keep the rhythm."
+    },
+    {
+      "name": "Services and prices: price list",
+      "purpose": "Show every service's price and length at the visitor's chosen level, and what is included, with a direct booking link.",
+      "piece": "leader-menu",
+      "patterns": [
+        "one-in-focus",
+        "instant-answer"
+      ],
+      "how": "Altered from the library piece: salon services in five tabs (Cutting, Colour, Curls, Care, Occasions) on a printed card with a double hairline; a level switch (Stylist, Senior, Director) re-sets every price with a short roll; each row shows its duration; the line drawing beside the card is the service's tool (scissors, comb, bowl and tint brush, foils, diffuser, dryer, treatment bottle, pins and a sprig) and draws itself, with what's included and a Book this service link carrying the service and level. Dropped: the dumplings, the stamped price ring, the corner knots and the page-wide wheel capture; tabs follow the ARIA tab pattern with arrow keys, and the URL hash opens a tab. On phones the panel becomes a sticky bar at the bottom with the name, price and Book button."
+    },
+    {
+      "name": "Services and prices: how prices work",
+      "purpose": "Explain the levels, the patch test and the cancellation rule so nothing surprises at the desk.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain: three short columns under ink rules, the levels as a small table."
+    },
+    {
+      "name": "Stylists: team and filter",
+      "purpose": "Help the visitor choose a stylist by name, level or what they want done, and book with that person.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain on purpose, with one small instant answer of our own: Good with chips (curls, blonde, grey blending, colour correction, short hair, weddings, first colour) keep matching stylists in full colour and mark their tags while the rest step back, and a live line names who fits. Each stylist is a ruled row: a faceless front-view drawn portrait in an arch, name, level and years, tags, one line in their own voice, working days and Book with <name>."
+    },
+    {
+      "name": "Colour book: looks",
+      "purpose": "Show the salon's colour work as colour first, then the hair, with the formula, stylist, time, price and a booking link.",
+      "piece": "colour-memory",
+      "patterns": [
+        "handle-it",
+        "chapter-by-chapter",
+        "pointer-as-tool"
+      ],
+      "how": "Altered from the library piece: the pictures are our own drawn hair portraits seen from behind (balayage waves, copper, silver lob, espresso bob, auburn coils, a blonde chignon), and the seven bands are sampled from the hair pixels only, so they read as the colour from roots to ends; each band shows its hex code and three name Roots, Mid-lengths and Ends. Press and hold the picture (or the Hold button, with Space or Enter) and the bands lift like blinds, top first, to show the hair and its name; a short click, the arrow buttons, arrow keys or the small arched strips go to another look. It sits in an arched frame in a normal page section with the caption beside it (formula with swatches, stylist, time, price, upkeep, Book this with <name>); the pointer swell is smaller; no wheel capture, no hidden keys, nothing plays by itself."
+    },
+    {
+      "name": "Colour book: how long colour lasts",
+      "purpose": "Set expectations about upkeep and cost before booking colour.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain table (colour, looks fresh for, refresh with, from); on phones each row becomes a short labelled list."
+    },
+    {
+      "name": "Book: stepped request",
+      "purpose": "Choose service, who, day and time, add contact details and send a request, with price and length always in view.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain on purpose: five numbered steps (a grouped service list, radio chips for any level or a named stylist who offers the service, the next fourteen days with closed days and the stylist's days off struck through, free times that fit before closing, and contact fields) beside a sticky summary with the from-price. It reads ?s=, ?with= and ?lvl= from links on other pages, shows the patch-test note for colour, says what is missing beside the field, and in this sample shows what would happen instead of sending."
+    },
+    {
+      "name": "Visit: getting here",
+      "purpose": "Make the place feel close and easy, then give the way from the station, bus stop or car park, the address and hours.",
+      "piece": "distance-card",
+      "patterns": [
+        "instant-answer",
+        "pointer-as-tool"
+      ],
+      "how": "Altered from the library piece: a market town instead of a museum quarter; a drawn plan in the salon's oat, ink and mulberry (Station Road, Market Street, the market cross, the arch into Bellfounder's Yard, the car park on Tanner Street) hangs above a card of three distances; choosing a row opens its walking steps and draws the dotted route from that point to the green door, and pointing at a row fills its pin. The vignettes became one paragraph, and the address has a Copy button that selects the text where copying is blocked. On phones minor street names hide and the rest grow so they stay readable."
+    },
+    {
+      "name": "Visit: before your visit",
+      "purpose": "Answer the worries people have first: patch test, lateness, cancelling, children, access, paying.",
+      "piece": null,
+      "patterns": [],
+      "how": "Plain disclosure list in serif questions; the first answer repeats the patch-test rule in the same words used on the price list."
+    },
+    {
+      "name": "Closing action and footer (all pages)",
+      "purpose": "End each page on the main action, then give contact details, hours, pages, design credits and the sample notice.",
+      "piece": null,
+      "patterns": [],
+      "how": "A large serif line with Book an appointment and Or a free colour consultation, then an espresso footer with address, hours, phone, email, page links, one credit line per piece used and the note that the business is made up."
+    }
+  ],
+  "avoid": [
+    "Stock photos of models and before/after sliders: they make every salon look the same; one drawing style (back views for colour, faceless front views for stylists) keeps the site its own and borrows nobody's face.",
+    "Motion on load or on scroll (reveals, parallax, auto-playing carousels): a salon should feel calm and cared for; motion only where the visitor acts.",
+    "Hiding prices behind 'from' with no level or asking people to call for a price; show the price at each level and the time it takes.",
+    "A second loud accent or gradients: oat, espresso and one mulberry accent keep the drawings and the colour work in charge.",
+    "A long account sign-up before booking: choose service, who, day and time, then name and mobile.",
+    "Leaving out the patch test or the cancellation rule; say them plainly on the price list, in booking and in the questions."
+  ],
+  "pieces_used": [
+    "leader-menu",
+    "colour-memory",
+    "distance-card"
+  ],
+  "field": "salon",
+  "variant": "Warm refined multi-page, moderate motion",
+  "choose_when": "A hair or beauty salon, barber-salon or colour studio that should feel warm and premium through type, colour and drawn pictures, with prices by stylist level, a team to choose from, a colour gallery and online booking; not for a loud, trend-led or nightlife-style salon brand.",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "purpose": "What the salon is, how a visit works, the four kinds of work with from-prices, the stylists, reviews, the colour book and where to find it; Book an appointment."
+    },
+    {
+      "file": "services.html",
+      "title": "Services and prices",
+      "purpose": "Every service with its price at each stylist level and its length, what's included, and how prices, patch tests and cancellations work."
+    },
+    {
+      "file": "stylists.html",
+      "title": "Stylists",
+      "purpose": "The seven stylists with level, years, specialities and working days, filtered by what you want done; Book with a named stylist."
+    },
+    {
+      "file": "colour.html",
+      "title": "Colour book",
+      "purpose": "Six colour looks shown first as their colours from roots to ends, then the hair on press and hold, with formula, stylist, time, price and upkeep."
+    },
+    {
+      "file": "book.html",
+      "title": "Book",
+      "purpose": "Request an appointment: service, who with, day, time and contact details, with price and length in view."
+    },
+    {
+      "file": "visit.html",
+      "title": "Visit",
+      "purpose": "How to get here from the station, bus stop or car park on a drawn plan, the address, hours, access and questions before your visit."
+    }
+  ]
+}
