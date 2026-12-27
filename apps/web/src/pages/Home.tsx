@@ -41,11 +41,11 @@ export function Home() {
         <div className="contact contact-4">{links.map((c) => <LinkPrint key={c.id} c={c} />)}</div>
       </section>}
 
-      <section className="agents-line" aria-labelledby="agents">
+      {(lib || error) && <section className="agents-line" aria-labelledby="agents">
         <h2 id="agents">Your coding agent can walk in too.</h2>
         <p>It reads the same wall over an API and an MCP server, starting with our design method, so it picks a fitting piece and changes it to suit your brief.</p>
         <p><Link className="button" to="/agents">Connect an agent</Link></p>
-      </section>
+      </section>}
     </div>
   );
 }

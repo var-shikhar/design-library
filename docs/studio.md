@@ -34,3 +34,7 @@ A new Premium piece shows up by itself, using its small stills from `public/fram
 FRAMES_RAW=/tmp/raw node scripts/premium-frames.mjs <key>
 python3 scripts/studio-prints.py /tmp/raw <key>     # needs Pillow; set its best still in BEST if it is not the second
 ```
+
+## Going back
+
+The site before the studio is commit `290bd8e`. The redesign went to main as the merge `39e5a2f`. To undo it, run `git revert -m 1 39e5a2f` (revert later portal commits first), or redeploy `290bd8e` on the host.

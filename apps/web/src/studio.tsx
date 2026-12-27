@@ -269,7 +269,7 @@ const SECTION_PHRASE: Record<string, string> = {
   menu: 'a menu', navigation: 'a navigation', testimonials: 'testimonials', contact: 'a contact section', form: 'a form', footer: 'a footer', faq: 'an FAQ', stats: 'a stats section', locations: 'a map or location section',
   schedule: 'a schedule', 'line-up': 'a line-up', event: 'an event section', transition: 'a transition', fun: 'something fun', gallery: 'a gallery',
 };
-export const sectionPhrase = (s?: Named) => (s ? SECTION_PHRASE[s.id] ?? `a ${s.name.toLowerCase()} section` : 'any section');
+export const sectionPhrase = (s?: Pick<Named, 'id' | 'name'>) => (s ? SECTION_PHRASE[s.id] ?? `a ${s.name.toLowerCase()} section` : 'any section');
 
 /** "I need a pricing section with calm motion for law firms." Each underlined part is a choice. */
 export function Brief({ lib, ask, base, onAsk }: { lib: Library | null; ask: Ask; base?: Piece[]; onAsk: (a: Ask) => void }) {
@@ -289,7 +289,7 @@ export function Brief({ lib, ask, base, onAsk }: { lib: Library | null; ask: Ask
       pattern: new Map(lib.patterns.map((p) => [p.id, noPattern.filter((d) => d.guide?.patterns?.includes(p.id)).length])),
     };
   }, [lib, items, ask]);
-  const what = section ? sectionPhrase(section) + (type ? ` (${type.name.toLowerCase()})` : '') : type ? type.name.toLowerCase() : 'any section';
+  const what = section ? sectionPhrase(section) + (type ? ` (${type.name.toLowerCase()})` : '') : type ? type.name.toLowerCase() : !lib && (ask.section || ask.type) ? sectionPhrase({ id: ask.section, name: (ask.section || ask.type).replace(/-/g, ' ') }) : 'any section';
   const opts = (list: Named[] = [], c?: Map<string, number>) => list.filter((x) => x.count > 0).map((x) => ({ id: x.id, label: x.name, count: c?.get(x.id) }));
   return (
     <p className="brief">
