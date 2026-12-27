@@ -133,6 +133,7 @@
       });
       $$('.rung').forEach(function (r) { r.classList.toggle('is-fit', r.getAttribute('data-who') === who); });
       var o = f[who], label = { sell: 'Selling', buy: 'Buying', both: 'Selling and buying' }[who];
+      var live = $('#calc-live'); if (live) live.textContent = money(o.fee + o.vat + o.dis);
       if (say && animate) say.textContent = label + ' at ' + money(f.p) + ' pounds: legal fee ' + money(o.fee) + ' plus VAT, total ' + money(o.fee + o.vat + o.dis) + ' pounds including costs we pay for you.';
     };
     calc.addEventListener('input', function () { update(!reduce); });

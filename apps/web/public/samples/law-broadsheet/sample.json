@@ -1,0 +1,225 @@
+{
+  "id": "law-broadsheet",
+  "title": "Ashcombe & Rye, solicitors: a law firm set like a quality broadsheet",
+  "industry": "Law firm (solicitors)",
+  "business": "Ashcombe & Rye, a made-up 14-person firm of solicitors with a town-centre office in Sallowfield and a smaller one in the market town of Elmstow: family and divorce, buying and selling homes, wills and probate, employment, and small-business contracts. Fixed fees and a free 30-minute first call. A sample.",
+  "visitor_goal": "This site is for someone who has never needed a solicitor and is worried at a big moment in life, to make them feel they are being spoken to plainly by people who will look after them, so they book a free first call.",
+  "motion_level": "calm",
+  "why_this_level": "People arrive anxious; motion must never compete with reading. Each page gets one quiet moment that answers the scroll or a tap (a legal clause re-written in plain English, a fee that works itself out, a list that closes up, the step you are on lighting up, a walking route drawn to the door) and one shared habit: as you finish a section, an editor's blue-black rule is drawn along its closing line, and contents lists fill their leader as you read. Nothing plays by itself; reduced motion shows every end state.",
+  "palette": [
+    "#f4efe4",
+    "#ebe4d4",
+    "#faf7f0",
+    "#1a1814",
+    "#5a554d",
+    "#1f3d63"
+  ],
+  "type": "Instrument Serif for headlines and the masthead (a condensed newspaper display face, italic for the ampersand and the drop-quote opening); Fraunces for all reading text with a drop capital on lead stories; Space Grotesk only for small capitals (kickers, labels, datelines). Scale 1.25 from 17.5px. One blue-black 'signing ink' accent on warm newsprint.",
+  "sections": [
+    {
+      "name": "Every page: masthead and sections bar",
+      "purpose": "The firm's name set as a newspaper title, the five practice areas as a dateline, six sections and one booking button, with the current page marked.",
+      "piece": null,
+      "patterns": [],
+      "how": "Front page gets the big masthead with two 'ears' (free first call, fixed fees) like a broadsheet's corner boxes; inner pages a smaller masthead. Double rule under the dateline. Under 900px a Menu button opens the list; a thumb bar keeps 'Book a free first call' and 'Call' in reach."
+    },
+    {
+      "name": "Front page: lead story",
+      "purpose": "The promise, the main action and the three questions every visitor has (what happens, what it costs, who looks after me).",
+      "piece": null,
+      "patterns": [],
+      "how": "Headline, italic deck, two buttons, then two ruled columns of body text with a drop capital; beside it an 'In this edition' index with dotted leaders to the five areas, numbered as sections."
+    },
+    {
+      "name": "Front page: three promises",
+      "purpose": "Proof right after the claim: 30 minutes free, a fixed fee in writing, a reply within a day.",
+      "piece": null,
+      "patterns": [],
+      "how": "A figures strip between rules, like a paper's 'in numbers' box. The 30 counts up as the strip scrolls into view (scroll-led, end state at once with reduced motion)."
+    },
+    {
+      "name": "Front page: plain English",
+      "purpose": "Show, not tell, that this firm writes for clients, not courts.",
+      "piece": "declassified",
+      "patterns": [
+        "scroll-scrubbed-reveal",
+        "pointer-as-tool"
+      ],
+      "how": "Kept the idea of text released phrase by phrase as you scroll. Changed: instead of black redaction bars lifting off an archive file, a typical engagement clause is corrected like a proof: each legal phrase is struck through in blue-black ink and its plain version is written after it in italic. Four phrases, not a whole page; a counter says how many are put plainly; tapping or pressing Enter on a phrase corrects it at once. Dropped the stamps, ticks, site plan and peeking cursor."
+    },
+    {
+      "name": "Front page: from the fee list",
+      "purpose": "Fees near the action, before anyone has to ask.",
+      "piece": null,
+      "patterns": [],
+      "how": "A plain ruled table of the five fees people ask about most, with the court fee or condition in small type under each line."
+    },
+    {
+      "name": "Front page: letters",
+      "purpose": "Reassurance in clients' own words, about cost and being kept informed.",
+      "piece": null,
+      "patterns": [],
+      "how": "Set as letters to the editor in three columns, each opening 'Dear Ashcombe & Rye,' in italic; anonymous and labelled as made up."
+    },
+    {
+      "name": "Front page: people and notices",
+      "purpose": "One name on your file; then the booking box, both offices and the 'not safe at home' notice.",
+      "piece": null,
+      "patterns": [],
+      "how": "A pull quote from the senior partner; a notices strip ruled like classified boxes, the booking notice widest, the safety notice reversed out in ink. Boxes lift a little on hover."
+    },
+    {
+      "name": "What we do: five chapters",
+      "purpose": "For each area: who it is for, what we help with, the fixed fee, how long it takes and what to bring to the call.",
+      "piece": null,
+      "patterns": [
+        "chapter-by-chapter"
+      ],
+      "how": "Large old-style section numerals, a byline of the people who do the work, a two-column body with a facts column; a sticky contents list marks the chapter you are reading and fills its dotted leader as you read through it. Each chapter ends with its own booking button."
+    },
+    {
+      "name": "People: the A to Z",
+      "purpose": "Who you would speak to, by area and by office, with admissions and roles.",
+      "piece": "strands",
+      "patterns": [
+        "instant-answer",
+        "one-in-focus"
+      ],
+      "how": "Kept the idea of one honest alphabetical list with a key that shows groups through it. Changed: fourteen solicitors instead of sixty festival names; groups are the five practice areas, shown as numbered boxes (the site's section numbers) rather than coloured edges and washes; day buttons became an office choice; pointing at an area in the key dims everyone else and clicking keeps it; a name opens for when they qualified and what they do. Dropped the book spines and the letter index rail; kept the large italic initials in the margin."
+    },
+    {
+      "name": "Fees: the moving-home calculator",
+      "purpose": "The question everyone moving asks first: what will it cost for my price?",
+      "piece": "price-ladder",
+      "patterns": [
+        "instant-answer",
+        "one-in-focus"
+      ],
+      "how": "Kept the idea of calm columns split by hairlines where one input rolls every price and the plan that fits is lifted. Changed: team size became the price of the home (slider) and selling / buying / both; mortgage and leasehold add their fixed supplements; each column shows legal fee, VAT, the costs we pay to others and the total, with digits that roll like a ledger; the column that fits is lifted and marked 'fits your move'. No monthly or yearly billing; the same figures the firm would put in its letter. On phones the price slider and the running total stay pinned at the top while you drag."
+    },
+    {
+      "name": "Fees: the full list",
+      "purpose": "Every other fee, printed in full, by area, plus how we bill.",
+      "piece": null,
+      "patterns": [],
+      "how": "Five ruled price lists with dotted leaders, like a paper's tariff column."
+    },
+    {
+      "name": "Guides: plain notes on the law",
+      "purpose": "Help for the week everything changes, written by the person who does the work.",
+      "piece": null,
+      "patterns": [],
+      "how": "One feature in three newspaper columns with a drop capital and a 'Don't, yet' box, then five shorter guides in a ruled grid, each with a byline and reading time; boxes lift on hover; a 'not legal advice' line under all."
+    },
+    {
+      "name": "Book: the free first call",
+      "purpose": "Book a 30-minute call in four short parts and know exactly what happens next.",
+      "piece": "what-happens-next",
+      "patterns": [
+        "chapter-by-chapter",
+        "instant-answer",
+        "one-in-focus"
+      ],
+      "how": "Kept the idea of four numbered steps beside the form, with each field tagged with the step it feeds. Changed: the steps are a law firm's (you tell us, we check we're free to act, your free call, a letter with the fixed fee) set in Instrument Serif numerals with blue-black hairlines on newsprint instead of a drawing sheet with terracotta; the form is split into four parts (matter, how and when, your details, check and book) with Back and Continue; days skip bank holidays and Elmstow's closed Mondays; the confirmation gives a reference, the call details, what happens next, the cancellation rule and an add-to-calendar file."
+    },
+    {
+      "name": "Contact: two offices",
+      "purpose": "Address, phone, email, hours, holidays, getting there and access for each office, and a short message form.",
+      "piece": null,
+      "patterns": [],
+      "how": "Two ruled columns with a drawn street plan each; the walking route from the station (or bus stop) to the door is drawn as you scroll past, and the door dot fills when it arrives. Access notes per office; message form with confidentiality note and an on-page confirmation."
+    },
+    {
+      "name": "Complaints, privacy, terms, accessibility, cookies",
+      "purpose": "The procedure, timings, the ombudsman and regulator; what we keep and why; booking and engagement terms. Accessibility (site and offices) and cookies (none set) each have their own short page.",
+      "piece": null,
+      "patterns": [],
+      "how": "Numbered sections with a sticky 'On this page' list that marks where you are; plain prose, no legalese."
+    },
+    {
+      "name": "Every page: footer",
+      "purpose": "Both offices' details and hours, the paper's sections, the small print, design credits, regulator line and 'not legal advice'.",
+      "piece": null,
+      "patterns": [],
+      "how": "Ink-black footer with the masthead repeated, four columns, credits for the four pieces and the regulator placeholder marked as a sample."
+    }
+  ],
+  "avoid": [
+    "Gavels, scales, columns, handshake photos or stock pictures of lawyers",
+    "Motion that plays by itself or delays reading; anything bold or playful",
+    "Legal wording in headings; fees hidden behind 'contact us'",
+    "Centring everything: one left edge per column, as a newspaper sets type",
+    "A second accent colour: the blue-black ink marks actions and the editor's rules only"
+  ],
+  "pieces_used": [
+    "declassified",
+    "price-ladder",
+    "strands",
+    "what-happens-next"
+  ],
+  "field": "law",
+  "variant": "Editorial broadsheet: masthead, ruled columns, numbered sections",
+  "choose_when": "A firm that wants to feel established and literate, with a lot to say (several practice areas, a full fee list, written guides) and the confidence to say it plainly; it reads like a well-set quality newspaper. Choose law-practice for a cleaner modern sans look with two-sided client groups, or law-firm for a small firm on one quiet page.",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Front page",
+      "purpose": "The promise, the three things people want to know, plain-English proof, five common fees, client letters and the booking notice."
+    },
+    {
+      "file": "practice.html",
+      "title": "What we do",
+      "purpose": "Five practice areas, each with who it is for, what we help with, the fixed fee, how long it takes and what to bring."
+    },
+    {
+      "file": "people.html",
+      "title": "People",
+      "purpose": "All fourteen people A to Z, filtered by area and office, with roles and admissions; how we work."
+    },
+    {
+      "file": "fees.html",
+      "title": "Fees",
+      "purpose": "The moving-home calculator and every other fixed fee by area, with VAT and costs paid to others; how we bill."
+    },
+    {
+      "file": "guides.html",
+      "title": "Guides",
+      "purpose": "Plain notes on the law for the first weeks of a separation, a purchase, a will, a death, a dismissal and a contract."
+    },
+    {
+      "file": "book.html",
+      "title": "Book a free first call",
+      "purpose": "Four short parts to book a free 30-minute call, ending in a confirmation with a reference and what happens next."
+    },
+    {
+      "file": "contact.html",
+      "title": "Contact",
+      "purpose": "Both offices: address, phone, email, hours, holidays, travel, parking, access; a short message form."
+    },
+    {
+      "file": "complaints.html",
+      "title": "Complaints",
+      "purpose": "How to complain, what happens and when, the Legal Ombudsman and the regulator."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy and cookies",
+      "purpose": "What personal information the firm keeps, why, for how long and your rights; links to the cookies page."
+    },
+    {
+      "file": "terms.html",
+      "title": "Terms of business",
+      "purpose": "The terms of the free first call (moving and cancelling) and of instructing the firm."
+    },
+    {
+      "file": "accessibility.html",
+      "title": "Accessibility",
+      "purpose": "How the site is built to be easy to use, access at both offices, help arranged free, and how to report a problem."
+    },
+    {
+      "file": "404.html",
+      "title": "Page not found",
+      "purpose": "A not-found page in the site's look with links to the main pages."
+    }
+  ]
+}

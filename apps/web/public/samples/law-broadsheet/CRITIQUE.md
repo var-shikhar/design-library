@@ -1,4 +1,4 @@
-# Ashcombe & Rye (law-entry-a): critique
+# Ashcombe & Rye (law-broadsheet): critique
 
 Purpose: someone worried, who has never needed a solicitor, feels spoken to plainly by people who will look after them, and books a free first call. Direction: an editorial broadsheet (masthead, ruled columns, numbered sections, newsprint and one blue-black ink).
 
@@ -33,3 +33,14 @@ Purpose: someone worried, who has never needed a solicitor, feels spoken to plai
 - Phone: masthead drops the dateline and the ears; the booking form comes before its steps so the action is first. Kept.
 - No photos on purpose: the art direction is typographic, plus drawn street plans; a real firm could add one set of portraits to People.
 - Still a risk of looking generic: the notices strip is the most "card-like" block; it stays ruled and boxed like a paper's classifieds rather than floating cards.
+
+## Judge's points and fixes (after the contest win)
+1. Consent line broke into columns on phones: the label text now sits in one wrapper, so it reads as one line at 390px.
+2. Masthead too tall on desktop: smaller title, tighter rules and padding; the headline starts about 370px down and the booking button is on the first screen at 1440x900.
+3. Small capitals hard to read: labels 13px in a darker ink (#38342d), "required" 12.5px, footer labels lighter on the ink footer.
+4. "Sir," in the client notes became "Dear Ashcombe & Rye,".
+5. The phone menu button says "Menu".
+6. Accessibility and Cookies have their own pages, linked from every footer.
+7. The moving-home calculator keeps the price slider and the running total pinned at the top on phones while you drag.
+8. Lighter wording: "In this edition" became "What we help with", "Letters" became "In their words", and the 404 page says "We can't find that page."
+Checks after the fixes: 13 pages reached, 681 links, both forms empty and filled at 1440 and 390, every page still without input, no sideways scroll, no console errors, reduced motion, typecheck and loader.
