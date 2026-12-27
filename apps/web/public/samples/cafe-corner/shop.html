@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shop beans · Fennick Corner (sample site)</title>
 <meta name="description" content="Tell us how you brew and we pick one of our five coffees for you (a sample site; nothing is sold).">
+<meta property="og:title" content="Shop beans · Fennick Corner (sample site)">
+<meta property="og:description" content="Tell us how you brew and we pick one of our five coffees for you (a sample site; nothing is sold).">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f8f3ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"%3E%3Ccircle cx="17" cy="17" r="16" fill="%231e5a48"/%3E%3Ccircle cx="17" cy="17" r="11" fill="%23c58a52"/%3E%3Cpath d="M17 8.6c4.2 2.9 4.2 13.9 0 16.8c-4.2-2.9-4.2-13.9 0-16.8z" fill="%23f3e9d8"/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -115,6 +120,80 @@
   </ul>
 </section>
 
+<section class="sec wrap" id="bag" aria-labelledby="bag-h">
+  <div class="sec-head">
+    <div>
+      <p class="eyebrow">Your bag</p>
+      <h2 id="bag-h">Check out</h2>
+    </div>
+    <p>Collect free from the counter from Tuesday 10:00, or we post on Tuesday. Postage £3.50, free over £30.</p>
+  </div>
+  <div class="checkout" id="checkout">
+    <ol class="co-steps" id="co-steps" aria-label="Checkout steps">
+      <li aria-current="step"><span>1</span> Bag</li><li><span>2</span> Delivery &amp; details</li><li><span>3</span> Check &amp; place order</li>
+    </ol>
+    <div class="co-grid">
+      <div class="co-main">
+        <div class="co-pane" id="co-1">
+          <p class="co-empty" id="co-empty">Your bag is empty. Use the finder above, or add a bag from the list.</p>
+          <ul class="co-lines" id="co-lines"></ul>
+          <fieldset class="fgroup co-ship">
+            <legend>How would you like it?</legend>
+            <label class="radio"><input type="radio" name="ship" value="collect" checked><span><b>Collect from the café</b> Free, from Tuesday 10:00</span></label>
+            <label class="radio"><input type="radio" name="ship" value="post"><span><b>Post it to me</b> £3.50, free over £30 · Royal Mail, sent Tuesday</span></label>
+          </fieldset>
+          <p class="err" id="co1-err"></p>
+          <button class="btn btn-solid" type="button" id="co-next1">Next: your details</button>
+        </div>
+        <form class="co-pane" id="co-2" novalidate hidden>
+          <div class="frow">
+            <div><label class="flabel" for="co-name">Full name</label><input class="input" id="co-name" autocomplete="name"><p class="err" id="co-name-err"></p></div>
+            <div><label class="flabel" for="co-email">Email, for the receipt</label><input class="input" id="co-email" type="email" autocomplete="email"><p class="err" id="co-email-err"></p></div>
+          </div>
+          <div id="co-addr" hidden>
+            <div class="fgroup"><label class="flabel" for="co-a1">Address</label><input class="input" id="co-a1" autocomplete="address-line1"><p class="err" id="co-a1-err"></p></div>
+            <div class="frow">
+              <div><label class="flabel" for="co-town">Town or city</label><input class="input" id="co-town" autocomplete="address-level2"><p class="err" id="co-town-err"></p></div>
+              <div><label class="flabel" for="co-pc">Postcode</label><input class="input" id="co-pc" autocomplete="postal-code"><p class="err" id="co-pc-err"></p></div>
+            </div>
+          </div>
+          <div class="fgroup"><label class="flabel" for="co-grind">Grind</label>
+            <select class="input" id="co-grind"><option>Whole bean</option><option>Espresso (fine)</option><option>Moka pot</option><option>AeroPress</option><option>Pour-over</option><option>Cafetière (coarse)</option></select></div>
+          <label class="tick"><input type="checkbox" id="co-terms"><span>I have read the <a href="terms.html">orders, delivery and returns terms</a>.</span></label>
+          <p class="err" id="co-terms-err"></p>
+          <div class="co-act"><button class="btn btn-line" type="button" id="co-back2">Back to the bag</button><button class="btn btn-solid" type="button" id="co-next2">Next: check the order</button></div>
+        </form>
+        <div class="co-pane" id="co-3" hidden>
+          <dl class="co-review" id="co-review"></dl>
+          <p class="small">In a real shop, payment by card or phone would come next. This sample shop takes no payment.</p>
+          <div class="co-act"><button class="btn btn-line" type="button" id="co-back3">Change something</button><button class="btn btn-solid" type="button" id="co-place">Place order</button></div>
+        </div>
+        <div class="co-pane co-done" id="co-done" hidden tabindex="-1">
+          <p class="eyebrow">Order received</p>
+          <h3>Thank you. Order <span id="co-ref">FC-0000</span></h3>
+          <p id="co-done-sum"></p>
+          <ol class="co-next">
+            <li>A real order would be confirmed by email straight away, with the roast date.</li>
+            <li id="co-next-ship">We would roast on Monday and have it ready on Tuesday.</li>
+            <li>Questions: <a href="tel:+442079460218">020 7946 0218</a> or <a href="mailto:hello@fennickcorner.example">hello@fennickcorner.example</a>.</li>
+          </ol>
+          <p class="sample-tag"><b>This is a sample shop: nothing was ordered, nothing was charged and nothing was sent.</b></p>
+          <a class="btn btn-line" href="index.html">Back to the home page</a>
+        </div>
+      </div>
+      <aside class="co-sum" aria-label="Order total">
+        <p class="label">Order total</p>
+        <dl>
+          <div><dt>Coffee</dt><dd id="co-sub">£0.00</dd></div>
+          <div><dt>Delivery</dt><dd id="co-ship">Free</dd></div>
+          <div class="tot"><dt>Total</dt><dd id="co-tot">£0.00</dd></div>
+        </dl>
+        <p class="small">Prices include VAT. Every bag is roasted the Monday before it leaves.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
 <section class="wrap sec-end" aria-labelledby="sub-h">
   <div class="sub">
     <div class="sb-t">
@@ -128,6 +207,7 @@
       <li><span>Collect from the café</span><b>Free, from Tuesday 10:00</b></li>
       <li><span>Grind</span><b>Whole bean or to order</b></li>
     </ul>
+    <button class="btn btn-solid sub-add" type="button" id="sub-add">Add a fortnightly Fennick Blend to my bag</button>
   </div>
 </section>
 </main>
@@ -138,6 +218,7 @@
       <b>Fennick Corner</b>
       <p>Coffee bar and bakery, 2 Fennick Street, on the corner of Low Row, Brindle Hill.</p>
       <p>Monday to Friday 7:00–17:00<br>Saturday 8:00–17:00<br>Sunday 8:30–15:00</p>
+      <p><a href="tel:+442079460218">020 7946 0218</a><br><a href="mailto:hello@fennickcorner.example">hello@fennickcorner.example</a></p>
     </div>
     <div class="f-links">
       <h2>On this site</h2>
@@ -146,8 +227,14 @@
         <li><a href="menu.html">Menu</a></li>
         <li><a href="coffee.html">Our coffee</a></li>
         <li><a href="shop.html">Shop beans</a></li>
-        <li><a href="catering.html">Catering & events</a></li>
-        <li><a href="visit.html">Visit</a></li>
+        <li><a href="catering.html">Catering &amp; events</a></li>
+        <li><a href="visit.html">Visit &amp; contact</a></li>
+      </ul>
+      <h2 class="f-h2">The small print</h2>
+      <ul>
+        <li><a href="privacy.html">Privacy &amp; cookies</a></li>
+        <li><a href="terms.html">Orders, delivery &amp; returns</a></li>
+        <li><a href="privacy.html#social">Instagram</a> <small>(sample: no real account)</small></li>
       </ul>
     </div>
     <div class="credits">
@@ -159,10 +246,11 @@
         <li><a href="/demos/distance-card.html">Distance card</a> for "Getting here" (visit), from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li>
       </ul>
     </div>
-    <p class="fine">A made-up café in a sample site for a design reference library. The name, people, farms, prices, address and events are invented; the forms send nothing.</p>
+    <p class="fine">Sample site. A made-up café in a design reference library: the name, people, farms, prices, address, phone number, email and events are invented. Forms and the shop send nothing, take no payment and store nothing.</p>
   </div>
 </footer>
 <script src="main.js"></script>
 <script src="finder.js"></script>
+<script src="bag.js"></script>
 </body>
 </html>

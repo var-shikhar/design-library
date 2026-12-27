@@ -102,7 +102,7 @@
         var f = Math.ceil(ppl / 10);
         t = 'For ' + p + ', ' + f + (f === 1 ? ' flask' : ' flasks') + ' of filter coffee with milk, oat milk and cups: <b>' + money(f * 22) + '</b>.';
       } else if (kind === 'class') {
-        if (ppl < 4) t = 'Group classes start at four people; for ' + p + ', join one of the dates above at <b>£25</b> each.';
+        if (ppl < 4) t = 'For ' + p + ', book places on one of the dates above, <b>£25 to £45</b> each; private group classes start at four people.';
         else if (ppl > 10) t = 'For ' + p + ', we split the group over two evenings: <b>' + money(ppl * 25) + '</b> in all, at £25 each.';
         else t = 'For ' + p + ', a private home-brewing class is <b>' + money(ppl * 25) + '</b>, with a bag of beans each.';
       } else {
@@ -124,6 +124,18 @@
       estimate();
     }
     pickKind(0);
+    var whenEl = $('when'), t0 = new Date(); whenEl.min = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0') + '-' + String(t0.getDate()).padStart(2, '0');
+    // "Book a place" on a class (or "Ask about a date" for hire) fills the form and moves to it
+    [].forEach.call(document.querySelectorAll('.ev-book'), function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-kind'), i = kinds.map(function (x) { return x.getAttribute('data-k'); }).indexOf(k);
+        if (i >= 0) pickKind(i);
+        if (k === 'class') setPpl(1);
+        if (b.getAttribute('data-date')) { $('when').value = b.getAttribute('data-date'); $('when-err').textContent = ''; $('when').removeAttribute('aria-invalid'); }
+        var n = $('notes'); n.value = 'About: ' + b.getAttribute('data-what') + (n.value && n.value.indexOf('About: ') !== 0 ? '\n' + n.value : '');
+        $('ask').scrollIntoView({ block: 'start' }); $('name').focus({ preventScroll: true });
+      });
+    });
     function setPpl(v) { ppl = Math.max(1, Math.min(60, v)); out.textContent = ppl; estimate(); }
     $('ppl-minus').addEventListener('click', function () { setPpl(ppl - (ppl > 20 ? 5 : 1)); });
     $('ppl-plus').addEventListener('click', function () { setPpl(ppl + (ppl >= 20 ? 5 : 1)); });
@@ -135,18 +147,34 @@
       nm.removeAttribute('aria-invalid'); em.removeAttribute('aria-invalid');
       if (!nm.value.trim()) { $('name-err').textContent = 'Please add your name.'; nm.setAttribute('aria-invalid', 'true'); ok = false; }
       if (!/^\S+@\S+\.\S+$/.test(em.value.trim())) { $('email-err').textContent = 'Please add an email we can reply to.'; em.setAttribute('aria-invalid', 'true'); ok = false; }
-      if (!ok) (nm.getAttribute('aria-invalid') ? nm : em).focus();
+      var wh = $('when'); $('when-err').textContent = ''; wh.removeAttribute('aria-invalid');
+      if (!wh.value) { $('when-err').textContent = 'Please pick a day; a rough date is fine.'; wh.setAttribute('aria-invalid', 'true'); ok = false; }
+      else if (wh.value < wh.min) { $('when-err').textContent = 'Please pick a day from today on.'; wh.setAttribute('aria-invalid', 'true'); ok = false; }
+      if (!ok) [nm, em, wh].filter(function (f) { return f.getAttribute('aria-invalid'); })[0].focus();
       return ok;
     }
     function send() {
       if (!check()) return;
       var label = kinds.filter(function (x) { return x.getAttribute('aria-checked') === 'true'; })[0].textContent;
+      var day = new Date($('when').value + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
       sent.hidden = false;
-      sent.textContent = 'Thank you, ' + $('name').value.trim().split(' ')[0] + '. Your request (' + label.toLowerCase() + ', ' + ppl + ' people) would now go to Ines, who replies within one working day. This is a sample site, so nothing was sent.';
+      sent.textContent = 'Thank you, ' + $('name').value.trim().split(' ')[0] + '. Your request (' + label.toLowerCase() + ', ' + ppl + (ppl === 1 ? ' person, ' : ' people, ') + day + ') would now go to Ines, who replies within one working day with a price. This is a sample site, so nothing was sent.';
       sent.setAttribute('tabindex', '-1'); sent.focus();
     }
     $('send').addEventListener('click', send);
     form.addEventListener('submit', function (e) { e.preventDefault(); send(); });
     form.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); send(); } });
   }
+
+  // ---- contact form (visit): checks three fields, then says what would happen
+  var cs = $('c-send');
+  if (cs) cs.addEventListener('click', function () {
+    var f = { 'c-name': $('c-name'), 'c-email': $('c-email'), 'c-msg': $('c-msg') }, bad = null;
+    var msgs = { 'c-name': f['c-name'].value.trim() ? '' : 'Please add your name.', 'c-email': /^\S+@\S+\.\S+$/.test(f['c-email'].value.trim()) ? '' : 'Please add an email we can reply to.', 'c-msg': f['c-msg'].value.trim() ? '' : 'Please write a message.' };
+    Object.keys(f).forEach(function (k) { $(k + '-err').textContent = msgs[k]; if (msgs[k]) { f[k].setAttribute('aria-invalid', 'true'); bad = bad || f[k]; } else f[k].removeAttribute('aria-invalid'); });
+    if (bad) { bad.focus(); return; }
+    var out = $('c-sent'); out.hidden = false; out.setAttribute('tabindex', '-1');
+    out.textContent = 'Thank you, ' + f['c-name'].value.trim().split(' ')[0] + '. Your message (' + $('c-topic').value.toLowerCase() + ') would now reach Ines, who answers within one working day. This is a sample site, so nothing was sent.';
+    out.focus();
+  });
 })();

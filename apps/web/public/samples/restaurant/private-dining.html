@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groups, private hire and gift vouchers · Sorrel (sample site)</title>
+<meta name="description" content="The long table for 9 to 16, the whole room for up to 32, and gift vouchers at Sorrel, a made-up restaurant. Ask about a date with the enquiry form.">
+<meta property="og:title" content="Groups, private hire and gift vouchers · Sorrel (sample site)">
+<meta property="og:description" content="The long table for 9 to 16, the whole room for up to 32, and gift vouchers at Sorrel, a made-up restaurant. Ask about a date with the enquiry form.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f6efe3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" rx="8" fill="%232b2118"/%3E%3Cg fill="none" stroke="%23e8b84a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M16 28V13"/%3E%3Cpath d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z"/%3E%3Cpath d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z"/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-bar">Sample site · Sorrel is a made-up restaurant, built to show which library designs suit a restaurant. Nothing here can be booked.</p>
+<header class="hdr" id="hdr">
+  <a class="logo" href="index.html" aria-label="Sorrel, home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V13" /><path d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z" /><path d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z" /></svg>
+    <span>Sorrel</span>
+  </a>
+  <nav id="nav" aria-label="Main">
+    <a href="menu.html">Menu</a><a href="index.html#story">Story</a><a href="index.html#room">The room</a><a href="private-dining.html" aria-current="page">Groups &amp; gifts</a><a href="index.html#visit">Visit</a>
+  </nav>
+  <a class="btn btn-solid" href="book.html">Book a table</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+
+<main id="main">
+<section class="page-head" aria-labelledby="ph-h">
+  <div class="wrap">
+    <p class="eyebrow">Groups &amp; gifts</p>
+    <h1 id="ph-h">The long table, the whole room, and dinner as a present.</h1>
+    <p class="lede">For birthdays, leaving dos and families who want everyone at one table. Tell us the date and how many, and Mara will send a menu and a price.</p>
+  </div>
+</section>
+<section class="wrap offers" aria-label="Ways to bring a group">
+  <article class="offer">
+    <p class="label">9 to 16 guests</p>
+    <h2>The long table</h2>
+    <p>Our oak table by the fire, kept for you for three hours. A sharing menu chosen with you a week ahead.</p>
+    <ul class="side-facts"><li>Sunday lunch, or Tuesday to Thursday evenings</li><li>Sharing menu from <b>£45</b> a head</li><li>Wine pairing <b>£28</b> a head, optional</li></ul>
+  </article>
+  <article class="offer">
+    <p class="label">17 to 32 guests</p>
+    <h2>The whole room</h2>
+    <p>Sorrel to yourselves, with the counter turned into a bar. Seated dinner for 32 or standing for 50.</p>
+    <ul class="side-facts"><li>Minimum spend <b>£1,200</b> Tuesday to Thursday</li><li><b>£1,800</b> on Friday and Saturday</li><li>Your own playlist; no amplified music after 22:30</li></ul>
+  </article>
+  <article class="offer" id="vouchers">
+    <p class="label">Gift vouchers</p>
+    <h2>Dinner as a present</h2>
+    <p>Vouchers for <b>£50</b>, <b>£75</b>, <b>£100</b>, or a dinner for two with a bottle of wine at <b>£120</b>. Valid for a year, on any night.</p>
+    <ul class="side-facts"><li>Buy one at the counter, or call <a href="tel:+441174960412">0117 496 0412</a></li><li>Posted free in a printed card, or emailed</li><li>Terms in the <a href="terms.html#vouchers">voucher terms</a></li></ul>
+  </article>
+</section>
+
+<section class="enq-sec" aria-labelledby="enq-h">
+  <div class="wrap book-grid">
+    <div>
+      <p class="eyebrow">Ask about a date</p>
+      <h2 id="enq-h">Tell us what you have in mind.</h2>
+      <p class="lede">We reply within two working days with a menu, a price and whether the date is free.</p>
+      <ol class="next-steps"><li>You send this form.</li><li>Mara replies with a menu and a price.</li><li>A 20% deposit holds the date; the rest is paid on the night.</li></ol>
+    </div>
+    <form class="form" id="enq" novalidate aria-labelledby="enq-h">
+      <fieldset class="field times" id="kind">
+        <legend class="flabel">What is it?</legend>
+        <label><input type="radio" name="kind" value="the long table" checked><span>Long table</span></label>
+        <label><input type="radio" name="kind" value="the whole room"><span>Whole room</span></label>
+        <label><input type="radio" name="kind" value="something else"><span>Not sure yet</span></label>
+      </fieldset>
+      <div class="two">
+        <div class="field"><label class="flabel" for="e-date">Date</label><input type="date" id="e-date" required aria-describedby="e-date-err"><p class="err" id="e-date-err"></p></div>
+        <div class="field"><label class="flabel" for="e-n">Guests</label><input type="number" id="e-n" min="9" max="50" value="12" required aria-describedby="e-n-err"><p class="err" id="e-n-err"></p></div>
+      </div>
+      <div class="field"><label class="flabel" for="e-name">Your name</label><input type="text" id="e-name" autocomplete="name" required aria-describedby="e-name-err"><p class="err" id="e-name-err"></p></div>
+      <div class="field"><label class="flabel" for="e-email">Email</label><input type="email" id="e-email" autocomplete="email" required aria-describedby="e-email-err"><p class="err" id="e-email-err"></p></div>
+      <div class="field"><label class="flabel" for="e-msg">Anything we should know <span class="opt">(optional)</span></label><textarea id="e-msg" rows="3" placeholder="The occasion, diets, a budget"></textarea></div>
+      <button class="btn btn-solid big" type="button" id="e-send">Send my enquiry</button>
+      <div class="done" id="e-done" role="status" hidden tabindex="-1"></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="f-brand">
+      <p class="logo foot-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V13" /><path d="M16 13C9 12 6 7 7 3c5 0 9 3 9 10Z" /><path d="M16 17c5-1 8-4 8-9-5 0-8 3-8 9Z" /></svg><span>Sorrel</span></p>
+      <address>14 Quarry Street, Millbrook<br>Two minutes from Millbrook station</address>
+      <p><a href="tel:+441174960412">0117 496 0412</a><br><a href="mailto:table@sorrel-kitchen.example">table@sorrel-kitchen.example</a></p>
+    </div>
+    <div>
+      <h2 class="label">Opening hours</h2>
+      <ul class="f-list">
+        <li>Monday: closed</li>
+        <li>Tue – Thu: 17:30 – 22:00</li>
+        <li>Friday: 17:30 – 23:00</li>
+        <li>Saturday: 12:00 – 15:00, 17:30 – 23:00</li>
+        <li>Sunday: 12:00 – 17:00</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="label">On this site</h2>
+      <ul class="f-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="menu.html">Menu, drinks &amp; allergens</a></li>
+        <li><a href="book.html">Book a table</a></li>
+        <li><a href="private-dining.html">Groups &amp; gift vouchers</a></li>
+        <li><a href="index.html#visit">Finding us</a></li>
+        <li><a href="privacy.html">Privacy &amp; cookies</a></li>
+        <li><a href="terms.html">Booking &amp; cancellation terms</a></li>
+        <li><a href="privacy.html#social">Instagram</a> <span class="f-note">(sample: no real account)</span></li>
+      </ul>
+    </div>
+    <div class="credits">
+      <h2 class="label">Design credits</h2>
+      <ul>
+        <li><a href="/demos/still-life-light.html">Still life, lit by you</a> (hero) · idea from <a href="https://130studio.com/" rel="noopener">130 Studio</a></li>
+        <li><a href="/demos/leader-menu.html">Leader menu</a> (menu) · idea from <a href="https://www.lepetitbleucafe.com/" rel="noopener">Le Petit Bleu</a></li>
+        <li><a href="/demos/toss-stack.html">Toss stack</a> (story) · idea from <a href="https://madie.es/" rel="noopener">Madie</a></li>
+        <li><a href="/demos/focus-ladder.html">Focus ladder</a> (the room) · idea from <a href="https://www.snohetta.com/" rel="noopener">Snøhetta</a></li>
+      </ul>
+      <p class="small">Our own versions of those ideas, from the design library's Premium pieces. Every other section is plain on purpose.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="small fine">Sample site. Sorrel, its people, menu, prices, address, phone number, email and map are made up; every drawing is made in code. Forms on this site send nothing and nothing is stored.</p>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

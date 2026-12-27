@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Visit · Fennick Corner (sample site)</title>
 <meta name="description" content="Opening hours, the address and the walk from the tram, the station and the car park (a sample site).">
+<meta property="og:title" content="Visit · Fennick Corner (sample site)">
+<meta property="og:description" content="Opening hours, the address and the walk from the tram, the station and the car park (a sample site).">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f8f3ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"%3E%3Ccircle cx="17" cy="17" r="16" fill="%231e5a48"/%3E%3Ccircle cx="17" cy="17" r="11" fill="%23c58a52"/%3E%3Cpath d="M17 8.6c4.2 2.9 4.2 13.9 0 16.8c-4.2-2.9-4.2-13.9 0-16.8z" fill="%23f3e9d8"/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -60,6 +65,7 @@
       <p class="eyebrow">Opening hours</p>
       <h2 id="hours-h">Open every day</h2>
       <p class="small">Brunch until 14:00 (13:00 on Sundays). Closed 25–26 December and 1 January. We stop making coffee ten minutes before closing.</p>
+      <p class="small">Email <a href="mailto:hello@fennickcorner.example">hello@fennickcorner.example</a></p>
       <a class="btn btn-line" href="tel:+442079460218">Call 020 7946 0218</a>
     </div>
     <div class="vs-b">
@@ -116,6 +122,28 @@
     </div>
   </div>
 </section>
+
+<section class="sec wrap" id="contact" aria-labelledby="contact-h">
+  <div class="enq">
+    <div class="eq-side">
+      <p class="eyebrow">Contact</p>
+      <h2 id="contact-h">Ask us anything</h2>
+      <p class="lede">Lost a scarf, want to stock our beans, or asking about a job? Write here, ring <a href="tel:+442079460218">020 7946 0218</a> or email <a href="mailto:hello@fennickcorner.example">hello@fennickcorner.example</a>.</p>
+      <p class="small">We answer within one working day. For catering, the <a href="catering.html#ask">quote form</a> is quicker.</p>
+    </div>
+    <form class="form" id="contact-form" novalidate aria-labelledby="contact-h">
+      <div class="frow">
+        <div><label class="flabel" for="c-name">Your name</label><input class="input" id="c-name" autocomplete="name"><p class="err" id="c-name-err"></p></div>
+        <div><label class="flabel" for="c-email">Email</label><input class="input" id="c-email" type="email" autocomplete="email"><p class="err" id="c-email-err"></p></div>
+      </div>
+      <div class="fgroup"><label class="flabel" for="c-topic">About</label>
+        <select class="input" id="c-topic"><option>A question</option><option>Lost property</option><option>Stocking our beans</option><option>Jobs</option><option>Something else</option></select></div>
+      <div class="fgroup"><label class="flabel" for="c-msg">Message</label><textarea class="input" id="c-msg"></textarea><p class="err" id="c-msg-err"></p></div>
+      <div class="send"><button class="btn btn-solid" id="c-send" type="button">Send message</button><p>A sample site: nothing is sent.</p></div>
+      <div class="sent" id="c-sent" hidden></div>
+    </form>
+  </div>
+</section>
 </main>
 
 <footer class="foot">
@@ -124,6 +152,7 @@
       <b>Fennick Corner</b>
       <p>Coffee bar and bakery, 2 Fennick Street, on the corner of Low Row, Brindle Hill.</p>
       <p>Monday to Friday 7:00–17:00<br>Saturday 8:00–17:00<br>Sunday 8:30–15:00</p>
+      <p><a href="tel:+442079460218">020 7946 0218</a><br><a href="mailto:hello@fennickcorner.example">hello@fennickcorner.example</a></p>
     </div>
     <div class="f-links">
       <h2>On this site</h2>
@@ -132,8 +161,14 @@
         <li><a href="menu.html">Menu</a></li>
         <li><a href="coffee.html">Our coffee</a></li>
         <li><a href="shop.html">Shop beans</a></li>
-        <li><a href="catering.html">Catering & events</a></li>
-        <li><a href="visit.html">Visit</a></li>
+        <li><a href="catering.html">Catering &amp; events</a></li>
+        <li><a href="visit.html">Visit &amp; contact</a></li>
+      </ul>
+      <h2 class="f-h2">The small print</h2>
+      <ul>
+        <li><a href="privacy.html">Privacy &amp; cookies</a></li>
+        <li><a href="terms.html">Orders, delivery &amp; returns</a></li>
+        <li><a href="privacy.html#social">Instagram</a> <small>(sample: no real account)</small></li>
       </ul>
     </div>
     <div class="credits">
@@ -145,7 +180,7 @@
         <li><a href="/demos/distance-card.html">Distance card</a> for "Getting here" (visit), from an idea seen on <a href="https://secretgardenstresa.com/#location" rel="noopener noreferrer">Secret Garden Stresa</a>. Our own code and art, Design Library.</li>
       </ul>
     </div>
-    <p class="fine">A made-up café in a sample site for a design reference library. The name, people, farms, prices, address and events are invented; the forms send nothing.</p>
+    <p class="fine">Sample site. A made-up café in a design reference library: the name, people, farms, prices, address, phone number, email and events are invented. Forms and the shop send nothing, take no payment and store nothing.</p>
   </div>
 </footer>
 <script src="main.js"></script>
