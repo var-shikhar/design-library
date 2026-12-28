@@ -9,6 +9,8 @@
 <meta property="og:title" content="Gift vouchers · Marlowe &amp; Finch (sample site)">
 <meta property="og:description" content="Buy a Marlowe &amp; Finch gift voucher (a made-up salon) for an amount or a service, by email or post. Sample site: nothing is charged.">
 <meta name="theme-color" content="#f7f6f2">
+<meta property="og:image" content="thumb.jpg">
+<link rel="canonical" href="vouchers.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -31,7 +33,7 @@
   <div class="bstep"><h2 class="bs-h"><span>1</span> Amount</h2><div class="err" id="e-amount"></div><div class="amts" role="radiogroup" aria-label="Amount">
   <label class="opt"><input type="radio" name="amount" value="40"><span>£40</span></label><label class="opt"><input type="radio" name="amount" value="60"><span>£60</span></label><label class="opt"><input type="radio" name="amount" value="100"><span>£100</span></label><label class="opt"><input type="radio" name="amount" value="150"><span>£150</span></label><label class="opt"><input type="radio" name="amount" value="other"><span>Other</span></label></div>
   <div class="f" id="other-f"><label for="va">Other amount, £20 to £300</label><input id="va" name="other" inputmode="numeric"></div></div>
-  <div class="bstep"><h2 class="bs-h"><span>2</span> Who is it for?</h2>
+  <div class="bstep"><h2 class="bs-h"><span>2</span> Who is it for?</h2><p class="small">Every field is needed unless it says optional.</p>
     <div class="f"><label for="vr">Their name</label><input id="vr" name="to"><p class="err" id="e-to"></p></div>
     <div class="f"><label for="vn">A note for the card (optional, 140 characters)</label><textarea id="vn" name="note" maxlength="140" rows="2"></textarea></div>
     <fieldset class="f"><legend>How should it arrive?</legend><label class="opt inl"><input type="radio" name="how" value="email" checked><span>Email to them</span></label><label class="opt inl"><input type="radio" name="how" value="post"><span>Posted card (+£2)</span></label></fieldset>
@@ -52,10 +54,10 @@
 </section>
 <footer class="ftr">
   <div class="ftr-grid">
-    <div><p class="ftr-logo">Marlowe &amp; Finch</p><p>14 Cordwainer Street, Elmsbury EL4 2JN</p><p><a href="tel:+441632960418">01632 960 418</a><br><a href="mailto:hello@marlowefinch.example">hello@marlowefinch.example</a></p><p><a href="visit.html#find">Directions, parking and access</a></p></div>
+    <div><p class="ftr-logo">Marlowe &amp; Finch</p><p><a href="https://www.openstreetmap.org/search?query=Cordwainer%20Street%20Elmsbury">14 Cordwainer Street, Elmsbury EL4 2JN</a> (map search)</p><p><a href="tel:+441632960418">01632 960 418</a><br><a href="mailto:hello@marlowefinch.example">hello@marlowefinch.example</a></p><p><a href="visit.html#find">Directions, parking and access</a></p></div>
     <div><p class="ftr-k">Open</p><p>Tue–Wed 9–6 · Thu 9–8<br>Fri 9–7 · Sat 8.30–5<br>Sun &amp; Mon closed<br>Barber chair Thu &amp; Sat</p></div>
     <div><p class="ftr-k">Pages</p><p><a href="index.html">Home</a><br><a href="services.html">Services &amp; prices</a><br><a href="stylists.html">Stylists</a><br><a href="lookbook.html">Lookbook</a><br><a href="book.html">Book</a><br><a href="vouchers.html">Gift vouchers</a><br><a href="visit.html">Visit &amp; contact</a></p></div>
-    <div><p class="ftr-k">The small print</p><p><a href="terms.html">Policies &amp; terms</a><br><a href="terms.html#patch">Patch tests</a><br><a href="terms.html#cancel">Cancelling</a><br><a href="privacy.html">Privacy &amp; cookies</a></p></div>
+    <div><p class="ftr-k">The small print</p><p><a href="terms.html">Policies &amp; terms</a><br><a href="terms.html#patch">Patch tests</a><br><a href="terms.html#cancel">Cancelling</a><br><a href="privacy.html">Privacy &amp; cookies</a><br><a href="visit.html#access">Accessibility</a></p></div>
   </div>
   <p class="credits">Design credits: the home page's rising stretched letters adapt <a href="/demos/oversize-claim.html">Oversize claim</a> (idea seen on <a href="https://www.lamannabakery.com/">Lamanna Bakery</a>); the stylists' single list with coloured edges adapts <a href="/demos/strands.html">Strands</a> (idea seen on <a href="https://leguesswho.com/lineup">Le Guess Who?</a>). Our own code, drawings and words.</p>
   <p class="credits">Sample site. Marlowe &amp; Finch, its people, address, phone and email are invented. No cookies, no tracking, nothing sent.</p>

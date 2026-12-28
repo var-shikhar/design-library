@@ -5,7 +5,7 @@
 :root{--paper:#f7f6f2;--ink:#111;--mute:#555;--line:#cfccc4;--acc:#ff3b1f;--acc-t:#c4260a;--disp:Syne,"Arial Narrow",sans-serif;--it:"Instrument Serif",Georgia,serif;--body:"Inter Tight",system-ui,sans-serif;--pad:clamp(18px,4vw,56px)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;overflow-x:clip}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body);overflow-x:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body)}
 a{color:inherit}
 img,svg{display:block;max-width:100%}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -68,7 +68,7 @@ em{font-family:var(--it);font-style:italic;font-weight:400;text-transform:none;l
 .change{height:300vh;position:relative;background:var(--ink);color:var(--paper)}
 .change-pin{position:sticky;top:60px;height:calc(100vh - 60px);display:grid;grid-template-rows:auto auto 1fr;padding:24px var(--pad);overflow:hidden;max-width:1440px;margin:0 auto}
 .change .kicker{color:#bbb}
-.stretch{margin:0;font:800 clamp(40px,10.6vw,170px)/.8 var(--disp);letter-spacing:-.05em;display:flex;justify-content:space-between;color:var(--paper)}
+.stretch{margin:.42em 0 .1em;font:800 clamp(40px,10.6vw,170px)/.8 var(--disp);letter-spacing:-.05em;display:flex;justify-content:space-between;color:var(--paper)}
 .stretch span{display:inline-block;transform:scaleY(1.4);transform-origin:bottom}
 .change-stage{display:grid;grid-template-columns:120px minmax(0,380px) 1fr;gap:var(--pad);align-items:center;min-height:0}
 .change .head path,.change .head circle{stroke:var(--paper)}
@@ -330,3 +330,6 @@ em{font-family:var(--it);font-style:italic;font-weight:400;text-transform:none;l
 .live .lean{transition:transform .4s ease-out}
 .live .tilt{transition:transform .3s ease-out}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.bk{display:inline-block;padding:12px 4px;min-height:44px}
+.nav a{min-height:44px;display:flex;align-items:center}
+.jump a{padding:10px 0}
