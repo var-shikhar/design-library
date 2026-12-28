@@ -25,3 +25,16 @@ Judged as a demanding senior designer at 1440x900 and 390x844, then fixed.
 - Forms: booking, vouchers, message: empty submit shows errors by fields and focuses the first; filled reaches a confirmation that repeats the details, says what happens next and that it is a sample. Met.
 - Head: title, description, lang, favicon, viewport, OG title/description/image, canonical, skip link, one h1. Met.
 - Phone: no sideways scroll at 390 on any page; Menu with Escape; reduced motion leaves nothing hidden. Met.
+
+## Judge's points and fixes
+
+The salon contest judge's points, in their order, and what changed (folder renamed salon-entry-a → salon-lookbook):
+
+1. **No policies page.** New `policies.html` (cancelling and moving, patch tests for colour, late arrival), moved out of terms; `terms.html` is now booking and voucher terms (children, bridal deposits, vouchers, aftercare, putting things right). Footer "Cancelling" and "Patch tests", the services notes and the booking form's rule link point to it; listed in sample.json pages.
+2. **Book button under the fold.** A vermilion "Book a stylist and a time" now sits in the cover's first view: under the issue line at 1440x900, under SEEN. at 390x844.
+3. **Phone "CHANGED" pin was a long black stretch.** On phones the pin is 200vh instead of 300vh, the drawing fills up to 46% of the screen height and the step text is larger, spread over the whole screen while each step plays.
+4. **Small labels.** On phones every small uppercase label (issue line, kickers, price-level labels, form legends, summary labels, footer headings) is 13px in full ink or full white; footer text and credits are white at 14px.
+5. **Booking on a phone.** Service chips are a two-column grid of equal, larger tiles (16px, 72px tall); unavailable days are dashed, not struck through, and say "closed" (salon closed) or "not in" (stylist off), in a 4-column day grid.
+6. **Stylists' heads read as copies.** Each of the eleven heads now has its own detail (fringe, nape curl, crop marks, earring, clips, top knot, glasses, side part, flick, headband, front curls), so no two are the same.
+
+Re-checked: link check from index (all 11 pages incl. policies, 0 bad), booking empty and filled to confirmation at 1440 and 390, voucher and message forms to confirmation, no console errors, no sideways scroll at 390, still on load (home and book at both widths), reduced motion leaves nothing hidden. thumb.jpg regenerated.
