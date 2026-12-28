@@ -1,5 +1,5 @@
 {
-  "id": "salon-entry-a",
+  "id": "salon-lookbook",
   "title": "Marlowe & Finch, hair (editorial lookbook)",
   "industry": "Hair salon (cut, colour, treatments, bridal, barber chair)",
   "business": "A made-up town-centre hair salon of nine stylists and two colourists at 14 Cordwainer Street, Elmsbury: cuts for women, men and children, colour (balayage, highlights, grey blending, correction), treatments, bridal and occasion hair, and a barber chair on Thursdays and Saturdays, priced by stylist level.",
@@ -111,7 +111,7 @@
       "purpose": "Cancellation, patch tests, late arrival, children, deposits, vouchers, privacy and cookies; a way back from a broken link.",
       "piece": null,
       "patterns": [],
-      "how": "Sticky contents beside short sections with a reading line; 404 reuses the cover with '404' and a fringe head."
+      "how": "Salon policies (cancelling, patch tests, late arrival) and booking and voucher terms on their own pages, each with sticky contents beside short sections and a reading line; 404 reuses the cover with '404' and a fringe head."
     }
   ],
   "avoid": [
@@ -126,8 +126,8 @@
     "strands"
   ],
   "field": "salon",
-  "variant": "Editorial fashion lookbook, bold motion",
-  "choose_when": "A fashion-led, trend-aware salon or colour studio that wants to read like a magazine's beauty pages: stark paper and ink with one sharp accent, huge display type and drawn heads, with a transformation story told by scroll; not for a cosy, warm or traditional salon (use the warm refined variant).",
+  "variant": "Editorial lookbook: magazine pages, huge type, drawn heads",
+  "choose_when": "Pick for a fashion-led, trend-aware salon or colour studio that should read like a magazine's beauty pages: stark paper and ink, one vermilion accent, huge stretched type, line-drawn heads and a bold scroll story. Pick salon-atelier for warm, calm, classic; salon-evening for dark, lamp-lit and intimate.",
   "pages": [
     {
       "file": "index.html",
@@ -165,9 +165,14 @@
       "purpose": "Address, map, hours, parking, access and a message form."
     },
     {
+      "file": "policies.html",
+      "title": "Salon policies",
+      "purpose": "Cancelling and moving, patch tests for colour, late arrival."
+    },
+    {
       "file": "terms.html",
-      "title": "Policies and terms",
-      "purpose": "Cancelling, patch tests, late arrival, children, bridal deposits, vouchers, putting things right."
+      "title": "Booking and voucher terms",
+      "purpose": "Children, bridal deposits, vouchers, aftercare, putting things right."
     },
     {
       "file": "privacy.html",
