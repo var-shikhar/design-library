@@ -108,7 +108,9 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
 
   app.decorateRequest('actor', null as unknown as Actor);
 
-  const DEMO_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts";
+  // allow-forms lets a sample's form fire its submit event (its own script shows the confirmation); form-action 'none'
+  // still stops any form from actually being sent anywhere.
+  const DEMO_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-forms";
   // Security headers for every answer. The API serves no HTML, so the policy can be strict.
   app.addHook('onSend', async (_req, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');

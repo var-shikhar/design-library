@@ -91,7 +91,8 @@ test('with the fixture, the samples list, one sample, the industry filter and th
   assert.equal(page.statusCode, 200);
   assert.match(String(page.headers['content-type']), /^text\/html/);
   assert.match(page.body, /Fixture &amp; Partners/);
-  assert.match(String(page.headers['content-security-policy']), /sandbox allow-scripts/);
+  assert.match(String(page.headers['content-security-policy']), /sandbox allow-scripts allow-forms/);
+  assert.match(String(page.headers['content-security-policy']), /form-action 'none'/); // forms fire their submit event but are never sent
   const bare = await withSamples.inject({ method: 'GET', url: '/samples/law-office' });
   assert.equal(bare.statusCode, 301);
   assert.equal(bare.headers.location, '/samples/law-office/');
