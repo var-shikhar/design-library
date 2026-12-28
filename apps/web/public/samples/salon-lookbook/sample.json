@@ -1,11 +1,11 @@
 {
   "id": "salon-lookbook",
-  "title": "Marlowe & Finch, hair (editorial lookbook)",
-  "industry": "Hair salon (cut, colour, treatments, bridal, barber chair)",
-  "business": "A made-up town-centre hair salon of nine stylists and two colourists at 14 Cordwainer Street, Elmsbury: cuts for women, men and children, colour (balayage, highlights, grey blending, correction), treatments, bridal and occasion hair, and a barber chair on Thursdays and Saturdays, priced by stylist level.",
-  "visitor_goal": "Someone considering a cut or a bigger change wants to feel the salon's taste, see what each service costs at each level, pick the person who is good at what they want, and book a service, stylist, day and time, or buy a gift voucher.",
+  "title": "Kanghi & Kainchi, hair (editorial lookbook, Noida)",
+  "industry": "Hair salon (cuts, colour, keratin smoothening, bridal and party hair, men’s cuts and beards)",
+  "business": "A made-up neighbourhood hair salon of eight on the first floor of Amaltas Market, Sector 51, Noida (Uttar Pradesh, India), opposite gate 2 of Amaltas Park and eight minutes’ walk from Sector 51 metro station: cuts for women, men and kids, colour (root touch-ups, global, highlights, balayage, grey blending, correction), keratin smoothening and treatments, a warm-oil champi, bridal and party hair with saree draping, priced in rupees by stylist level with GST included. Closed on Tuesdays.",
+  "visitor_goal": "Someone in the neighbourhood considering a cut, a first colour, monsoon smoothening or wedding-season hair wants to feel the salon’s taste and warmth, see what each service costs at each level in rupees, pick the person who is good at what they want, and book a service, stylist, day and time (or buy a gift voucher), knowing how to get there.",
   "motion_level": "bold",
-  "why_this_level": "A fashion-led salon sells transformation, so the site reads like a magazine's beauty pages and its motion tells one story: on the home page scrolling cuts a drawn head's hair from long to a bob while a ruler counts the centimetres and the word CHANGED rises letter by letter. Elsewhere motion stays editorial (headlines that spread as you scroll, line drawings that draw themselves and lean toward the pointer, a lookbook spread that runs sideways), and booking and prices stay calm and still.",
+  "why_this_level": "A fashion-led neighbourhood salon sells transformation, so the site reads like a magazine’s beauty pages and its motion tells one story: on the home page scrolling cuts a drawn head’s hair from waist length to a bob while a ruler counts the inches and the word CHANGED rises letter by letter. Elsewhere motion stays editorial (headlines that spread as you scroll, pictures that unveil as they arrive, prices that tick when you change the level, a lookbook spread that runs sideways with a note that follows the pointer), and booking stays calm.",
   "palette": [
     "#f7f6f2",
     "#111111",
@@ -126,28 +126,28 @@
     "strands"
   ],
   "field": "salon",
-  "variant": "Editorial lookbook: magazine pages, huge type, drawn heads",
-  "choose_when": "Pick for a fashion-led, trend-aware salon or colour studio that should read like a magazine's beauty pages: stark paper and ink, one vermilion accent, huge stretched type, line-drawn heads and a bold scroll story. Pick salon-atelier for warm, calm, classic; salon-evening for dark, lamp-lit and intimate.",
+  "variant": "Editorial lookbook: magazine pages, huge type, a lived-in Noida neighbourhood salon",
+  "choose_when": "Pick for a fashion-led but warm neighbourhood salon or colour studio that should read like a magazine’s beauty pages: paper grain and ink, one vermilion accent, huge stretched type, a founder’s voice, real local detail (landmarks, metro, hours, rupee prices by level, festival and wedding seasons) and a bold scroll story. Pick salon-atelier for warm, calm, classic; salon-evening for dark, lamp-lit and intimate.",
   "pages": [
     {
       "file": "index.html",
       "title": "Home",
-      "purpose": "The cover, the transformation feature, contents with from-prices, first-timer steps, the lookbook teaser; Book."
+      "purpose": "The cover, the transformation feature, the founder’s story, the menu with from-prices that tick by level, the first visit, this season, the lookbook teaser and reviews; Book."
     },
     {
       "file": "services.html",
       "title": "Services and prices",
-      "purpose": "Every service with time and price at three levels, with patch test, cancelling and late notes."
+      "purpose": "Every service with time and price in rupees at three levels, GST included, with patch test, cancelling and late notes."
     },
     {
       "file": "stylists.html",
       "title": "Stylists",
-      "purpose": "The eleven people filtered by what they are good with; Book with a named stylist."
+      "purpose": "The eight people filtered by what they are good with, with level, years and days; Book with a named stylist."
     },
     {
       "file": "lookbook.html",
       "title": "Lookbook",
-      "purpose": "Six drawn looks as a sideways spread with stylist, service, time, price and a booking link."
+      "purpose": "Six looks as a sideways spread with stylist, service, time, price, the stylist’s notes and a booking link."
     },
     {
       "file": "book.html",
@@ -157,27 +157,27 @@
     {
       "file": "vouchers.html",
       "title": "Gift vouchers",
-      "purpose": "Amount, recipient, note and delivery to a confirmation."
+      "purpose": "Amount in rupees, recipient, note and WhatsApp, email or printed card, to a confirmation."
     },
     {
       "file": "visit.html",
       "title": "Visit",
-      "purpose": "Address, map, hours, parking, access and a message form."
+      "purpose": "Address, landmark directions from the metro, hours, parking, lift and access, and a message form."
     },
     {
       "file": "policies.html",
       "title": "Salon policies",
-      "purpose": "Cancelling and moving, patch tests for colour, late arrival."
+      "purpose": "Cancelling and advances, patch tests for colour, henna, late arrival."
     },
     {
       "file": "terms.html",
       "title": "Booking and voucher terms",
-      "purpose": "Children, bridal deposits, vouchers, aftercare, putting things right."
+      "purpose": "Children, bridal advances, vouchers, payment and GST, aftercare, putting things right."
     },
     {
       "file": "privacy.html",
       "title": "Privacy and cookies",
-      "purpose": "What is kept, why, how long, no cookies, your rights."
+      "purpose": "What is kept, why, how long, no cookies, rights under India’s data protection law."
     }
   ]
 }

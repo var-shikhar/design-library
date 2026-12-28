@@ -9,10 +9,10 @@
   }
   f.addEventListener('submit', function (e) {
     e.preventDefault();
-    var c = f.contact.value.trim(), okC = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) || c.replace(/\D/g, '').length >= 10;
+    var c = f.contact.value.trim(), dg = c.replace(/[\s\-()]/g, '').replace(/^(\+91|0091|91(?=\d{10}$)|0(?=\d{10}$))/, ''), okC = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) || /^[6-9]\d{9}$/.test(dg);
     var bad = [];
     if (err('e-mn', f.name.value.trim().length < 2 ? 'Tell us your name.' : '', f.name)) bad.push(f.name);
-    if (err('e-mc', !okC ? 'Enter an email or a mobile with at least 10 digits.' : '', f.contact)) bad.push(f.contact);
+    if (err('e-mc', !okC ? 'Enter an email, or a 10-digit mobile number starting with 6, 7, 8 or 9.' : '', f.contact)) bad.push(f.contact);
     if (err('e-mm', f.msg.value.trim().length < 5 ? 'Write your question.' : '', f.msg)) bad.push(f.msg);
     if (bad.length) { bad[0].focus(); return; }
     var dl = document.getElementById('m-dl'); dl.innerHTML = '';
