@@ -47,6 +47,7 @@ em{font-family:var(--it);font-style:italic;font-weight:400;text-transform:none;l
 .head path,.head circle{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .head .hair{fill:var(--paper)}
 .head .hl{stroke-width:1.4}
+.head .vary{stroke-width:2}
 .head .bun{fill:var(--paper)}
 .head .blade{stroke:var(--acc);stroke-width:3;opacity:0}
 /* cover */
