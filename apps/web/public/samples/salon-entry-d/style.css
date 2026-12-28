@@ -207,3 +207,4 @@ hr.rule{border:0;height:1px;background:var(--brass2);margin:0 0 28px}
 .hero .mirror svg{transform:perspective(900px) rotateY(var(--tilt,0deg));transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 .mirror .light{background:radial-gradient(240px circle at var(--mx,62%) var(--my,30%),rgba(255,214,150,.42),transparent 62%)}
 @media (prefers-reduced-motion:reduce){.hero .mirror svg{transform:none}}
+@media(max-width:900px){#v-area .summary{order:-1;position:static}.summary{position:static}}
