@@ -1,0 +1,46 @@
+{
+  "id": "salon-entry-d",
+  "title": "Marlowe & Finch, the salon after dark",
+  "industry": "Hair salon (cut, colour, treatments, bridal, barber chair)",
+  "business": "A made-up hair salon of nine stylists and two colourists on Lantern Row in Ashwell Quay, open until nine four nights a week: cuts for women, men and children, colour (balayage, highlights, grey blending, correction), treatments, bridal and occasion hair, and a barber chair on Thursdays and Saturdays, priced by stylist level.",
+  "visitor_goal": "Someone after an evening appointment, a regular or a nervous first-timer, wants to see what a service costs at each level, choose who will do it, trust the salon's taste, and book a stylist, day and time, or buy a gift voucher.",
+  "motion_level": "bold",
+  "why_this_level": "A late-opening salon sells glamour and the moment of seeing yourself changed, so the site leans into an evening mood: deep aubergine, brass light, a drawn mirror. Motion carries one message, from arriving as you are to leaving seen: the reflection in the mirror turns from loose to glossy as you scroll the four steps of a visit, and the visitor's pointer or tap is the lamp that lights the mirror, the lookbook and the page heads. Prices, booking and forms stay calm and plain.",
+  "palette": ["#1d1424", "#271b30", "#150e1a", "#f3e9dc", "#cbbcae", "#dcae63", "#a97c3c", "#e6b7a6"],
+  "type": "Fraunces for headings, names and prices with its italic in brass for the one warm word; Inter Tight for reading text (17px); small spaced capitals in Inter Tight for labels.",
+  "sections": [
+    {"name": "Every page: motion layer", "purpose": "Give every page evening life that answers the visitor and never plays by itself.", "piece": null, "patterns": ["pointer-as-tool"], "how": "One motion.js: a brass light follows the pointer (or a tap) across every page head and closing band; sections and rows rise as they enter; brass rules draw; stylist cards and lookbook mirrors catch the light under the pointer; the voucher card tilts; the walking route on the map draws with scroll; the policy and privacy pages have a reading line and contents that mark the section being read. Anything in view at load is already finished; reduced motion shows every end state."},
+    {"name": "Home: opening mirror", "purpose": "Say what the salon is (open late, consult first) with the main action beside the signature picture.", "piece": "still-life-light", "patterns": ["pointer-as-tool"], "how": "Altered from the library piece: instead of a canvas still life of five objects with a wall lamp and rocking objects, one drawn SVG brass arched salon mirror with a client seen from behind; the pointer or a tap moves a warm screen-blended light over the glass and hair. No objects to click, no canvas, no shadows; it sits beside the headline as a normal section."},
+    {"name": "Home: an evening in the chair (signature)", "purpose": "Tell what a visit feels like, from arriving as you are to leaving seen, so a nervous first-timer trusts the process.", "piece": null, "patterns": ["chapter-by-chapter"], "how": "Our own: a sticky mirror beside four steps; as you scroll, a brass polishing line moves down the glass and the reflection changes from loose, flat hair to a glossy balayage, while the step being read lights its brass rule. Without JS or with reduced motion the finished reflection shows."},
+    {"name": "Home: five kinds of work, people, reviews, lookbook, first visit", "purpose": "Answer what they do, who does it, can I trust them, and how to start.", "piece": null, "patterns": [], "how": "Plain: a numbered ruled list with from-prices linking to each price group, a short levels explanation with two sample reviews in large italic serif, and a first-visit note with a free colour consultation link."},
+    {"name": "Services and prices: level switch and price tables", "purpose": "Every service's price and time at the chosen level, with a Book link per row.", "piece": null, "patterns": ["instant-answer"], "how": "Plain tables grouped by kind; a Stylist/Senior/Master switch re-sets every price with a short staggered roll and a live line; on phones each row becomes name, time, price and Book. Below, new clients, patch test, deposits and aftercare."},
+    {"name": "Stylists: good-with filter", "purpose": "Choose a person by what you want done and book with them.", "piece": null, "patterns": ["instant-answer"], "how": "Eleven cards with monogram oval mirrors (no faces), level, one line, tags, working days and Book with <name>; filter chips step the others back and a live line names who fits."},
+    {"name": "Lookbook: lit looks", "purpose": "Show taste and range as drawn work, each with stylist, time and price.", "piece": null, "patterns": ["pointer-as-tool"], "how": "Eight back-view hair drawings in arched brass mirror frames; the pointer light falls on each; caption with stylist, time, price and a booking link."},
+    {"name": "Book: four steps with live summary", "purpose": "Service, stylist, day and time, details, then a confirmation with reference, what happens next and the cancellation rule.", "piece": null, "patterns": ["instant-answer"], "how": "Plain form: grouped service select (with the free colour consultation), stylists who offer it, next 14 days with Mondays, days off and days too soon for a patch test struck out, free times that fit before closing, details and a rule checkbox; a sticky summary shows price, length and deposit; reads ?s= and ?with=."},
+    {"name": "Gift vouchers", "purpose": "Buy a voucher with a note and reach a confirmation.", "piece": null, "patterns": ["instant-answer"], "how": "Amount chips or your own amount, their name, email and note, your details; a live voucher card that tilts toward the pointer; confirmation with a code and what would happen next (no payment in a sample)."},
+    {"name": "Visit: drawn map, hours, message form, questions", "purpose": "Make it easy to arrive and to ask before booking.", "piece": null, "patterns": [], "how": "A drawn map of the quay, steps, car park and Lantern Row whose routes draw as you scroll; access, parking, hours with today marked; a message form to a confirmation; four common questions."},
+    {"name": "Policies, privacy, 404", "purpose": "Plain rules on cancelling, deposits, patch tests, late arrival, new clients, vouchers and booking terms; privacy; a way back.", "piece": null, "patterns": [], "how": "Contents list and reading line; boxed key rules; the 404 page shows an empty mirror that still catches your light."}
+  ],
+  "avoid": [
+    "Photos of models or before/after sliders: drawn back views and monograms keep the salon's own look and borrow nobody's face.",
+    "Neon or many accents: aubergine, cream and one brass accent keep the evening refined and readable.",
+    "Motion on load or scroll hijacking: the mirror changes only as you scroll the steps, and the light only follows your pointer or tap.",
+    "Hiding prices or the patch test and cancellation rules: they appear on prices, in booking and in policies in the same words."
+  ],
+  "pieces_used": ["still-life-light"],
+  "field": "salon",
+  "variant": "Evening luxe, dark aubergine and brass, bold motion",
+  "choose_when": "A salon, barber or beauty studio that opens late or wants a glamorous, after-dark, premium mood with a mirror-and-light story, while keeping prices and booking calm; not for a bright, family or daytime-cosy brand.",
+  "pages": [
+    {"file": "index.html", "title": "Home", "purpose": "What the salon is, the mirror story of a visit, the five kinds of work with from-prices, people, reviews, lookbook and first visit; Book an appointment."},
+    {"file": "services.html", "title": "Services and prices", "purpose": "Every service with time and price at Stylist, Senior or Master level, plus new-client, patch-test, deposit and aftercare notes."},
+    {"file": "team.html", "title": "Stylists", "purpose": "Nine stylists and two colourists with level, specialities and days, filtered by what you want; Book with a named stylist."},
+    {"file": "lookbook.html", "title": "Lookbook", "purpose": "Eight drawn looks lit by the visitor's pointer, with stylist, time and price."},
+    {"file": "book.html", "title": "Book", "purpose": "Service, stylist, day, time and details with a live summary, to a confirmation with reference and cancellation rule."},
+    {"file": "vouchers.html", "title": "Gift vouchers", "purpose": "Choose an amount, write a note, see the card, reach a confirmation."},
+    {"file": "visit.html", "title": "Visit and contact", "purpose": "Drawn map, directions, parking, access, hours, a message form and questions before a visit."},
+    {"file": "policies.html", "title": "Policies and booking terms", "purpose": "Cancelling and deposits, patch tests, late arrival, new clients, prices, vouchers and booking terms."},
+    {"file": "privacy.html", "title": "Privacy and cookies", "purpose": "What the salon keeps, why, for how long, and that the site sets no cookies."},
+    {"file": "404.html", "title": "Page not found", "purpose": "A friendly way back to booking, prices and stylists."}
+  ]
+}
