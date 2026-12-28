@@ -74,38 +74,43 @@
   function lockOf(rx, n) { var k = Math.floor((rx + 0.1) / 1.2 * n); return -0.1 + 1.2 * (k + 0.5 + (hash(k) - 0.5) * 0.4) / n; }
 
   /* ---------- the comb: a coarse displacement field over the stage, sprung back to rest ---------- */
-  var FW = 64, FH = 40, N = FW * FH;
+  var FW = 128, FH = 64, N = FW * FH;
   var fdx = new Float32Array(N), fdy = new Float32Array(N), fvx = new Float32Array(N), fvy = new Float32Array(N);
   var fbytes = new Uint8Array(N * 4);
-  var fieldLive = false, MAXD = 0.06;
+  var fieldLive = false, MAXD = 0.1;
+  function partAt(px, py, ux, uy, power) {
+    var rx = Math.max(46, W * 0.04), below = H * 0.3;
+    var i0 = Math.max(0, Math.floor((px - rx * 2.2) / W * FW)), i1 = Math.min(FW - 1, Math.ceil((px + rx * 2.2) / W * FW));
+    var j0 = Math.max(0, Math.floor((py - 40) / H * FH)), j1 = Math.min(FH - 1, Math.ceil((py + below * 3) / H * FH));
+    for (var j = j0; j <= j1; j++) {
+      var ey = (j + 0.5) / FH * H - py;
+      var wy = ey < 0 ? Math.exp(-(ey * ey) / 900) : Math.exp(-ey / below);
+      for (var i = i0; i <= i1; i++) {
+        var ex = (i + 0.5) / FW * W - px;
+        var wx = Math.exp(-(ex * ex) / (rx * rx));
+        var w = wx * wy, k = j * FW + i;
+        var side = ex === 0 ? 0 : ex > 0 ? 1 : -1;
+        /* the teeth hold strands aside where the comb is now (set, not pushed), so a clear parting opens;
+           once the comb has passed, the spring lets them fall back with a little sway */
+        var tgt = side * MAXD * wx * wy * (1 - Math.exp(-Math.abs(ex) / 5));
+        if (Math.abs(tgt) > Math.abs(fdx[k]) || (tgt > 0) !== (fdx[k] > 0)) { fdx[k] += (tgt - fdx[k]) * 0.55; fvx[k] *= 0.6; }
+        fvx[k] += ux * 0.18 * w * power;
+        fvy[k] += uy * 0.12 * w * power;
+      }
+    }
+  }
   function comb(x0, y0, x1, y1) {
     if (reduce || !W) return;
     var mx = x1 - x0, my = y1 - y0, dist = Math.sqrt(mx * mx + my * my);
     if (dist < 0.5) return;
     var steps = Math.min(24, Math.ceil(dist / 14)), ux = mx / dist, uy = my / dist;
-    var power = Math.min(1.4, 0.35 + dist / 40) / steps;
-    var rx = Math.max(40, W * 0.035), below = H * 0.24;
-    for (var s = 1; s <= steps; s++) {
-      var px = x0 + mx * s / steps, py = y0 + my * s / steps;
-      var i0 = Math.max(0, Math.floor((px - rx * 2.2) / W * FW)), i1 = Math.min(FW - 1, Math.ceil((px + rx * 2.2) / W * FW));
-      var j0 = Math.max(0, Math.floor((py - 40) / H * FH)), j1 = Math.min(FH - 1, Math.ceil((py + below * 3) / H * FH));
-      for (var j = j0; j <= j1; j++) {
-        var ey = (j + 0.5) / FH * H - py;
-        var wy = ey < 0 ? Math.exp(-(ey * ey) / 900) : Math.exp(-ey / below);
-        for (var i = i0; i <= i1; i++) {
-          var ex = (i + 0.5) / FW * W - px;
-          var wx = Math.exp(-(ex * ex) / (rx * rx));
-          var w = wx * wy * power, k = j * FW + i;
-          var side = ex === 0 ? 0 : ex > 0 ? 1 : -1;
-          fvx[k] += (side * 0.55 + ux * 0.45) * w;
-          fvy[k] += uy * 0.12 * w;
-        }
-      }
-    }
-    fieldLive = true;
+    var power = Math.min(1.4, 0.35 + dist / 40);
+    for (var s = 1; s <= steps; s++) partAt(x0 + mx * s / steps, y0 + my * s / steps, ux, uy, power / steps);
+    fieldLive = true; lastComb = performance.now();
   }
+  var lastComb = 0;
   function stepField(dt) {
-    var live = false, K = 58, C = 5.2;
+    var live = false, K = 62, C = 7.2;
     var n = Math.max(1, Math.ceil(dt / (1 / 60)));
     var h = dt / n;
     for (var r = 0; r < n; r++) {
@@ -177,7 +182,7 @@
     '  float yE=min(ry+1.35+0.2*a_s.z,tip); float y=ry+(yE-ry)*t; float dy=y-ry;',
     '  float ph=lx*14.0+h1(lx*91.7)*1.2; float own=pathX(rx,dy,ph+a_s.w*0.7); float lk=pathX(lx,dy,ph)+(rx-lx)*0.35;',
     '  float x=mix(own,lk,(a_q.y>0.5?0.15:0.45)*ss(0.25,1.1,dy));',
-    '  vec2 d=(texture2D(u_field,vec2(x,y)).rg-0.5)*2.0*0.06; float w=ss(0.0,0.3,dy);',
+    '  vec2 d=(texture2D(u_field,vec2(x,y)).rg-0.5)*2.0*0.1; float w=ss(0.0,0.3,dy);',
     '  return vec3(x+d.x*w,y+d.y*w,dy); }',
     'void main(){',
     '  float t=a_q.z, back=a_q.y;',
@@ -194,6 +199,7 @@
     '  float ph=a_s.y*14.0+h1(a_s.y*91.7)*1.2; float catchL=pow(max(0.0,cos(p.z*9.0+ph+a_s.w*0.7)),8.0)*ss(0.15,0.6,p.z);',
     '  float shade=(0.5+0.5*ss(0.0,0.22,p.z))*(0.82+0.18*cos(xr*1.4));',
     '  vec3 col=u_col*b*lockS*shade*(0.75+0.7*sheen)+u_spec*(spec*0.95+catchL*0.32*b*lockS)*(back>0.5?0.25:1.0);',
+    '  float comb=abs(texture2D(u_field,p.xy).r-0.5)*2.0; col+=u_spec*comb*(back>0.5?0.1:0.75)*b;',
     '  v_col=col; v_v=a_q.w; v_a=back>0.5?1.0:(0.86*(1.0-0.45*ss(0.88,1.0,t)));',
     '}'
   ].join('\n');
@@ -303,7 +309,7 @@
         if (Math.abs(p[1] - rg) < 0.035) ringPts.push(p);
       }
       c2.stroke();
-      if (!back && ringPts.length) {
+      if (false && !back && ringPts.length) {
         c2.strokeStyle = rgb([L.spec[0] * 255, L.spec[1] * 255, L.spec[2] * 255]);
         c2.globalAlpha = (0.25 + 0.6 * s[3]) * lockS * 0.8;
         c2.beginPath();
@@ -312,7 +318,17 @@
         c2.stroke();
       }
     }
+    /* gloss: light bands painted only where there is hair (source-atop), curved like a head */
     c2.globalAlpha = 1;
+    c2.globalCompositeOperation = 'source-atop';
+    var sp = 'rgba(' + Math.round(L.spec[0] * 255) + ',' + Math.round(L.spec[1] * 255) + ',' + Math.round(L.spec[2] * 255) + ',';
+    for (var bx = 0; bx < 24; bx++) {
+      var x0 = bx / 24, xr2 = (x0 + 1 / 48 - 0.5) * 2, ry2 = (ring + 0.075 * xr2 * xr2) * h;
+      var g = c2.createLinearGradient(0, ry2 - 0.06 * h, 0, ry2 + 0.16 * h);
+      g.addColorStop(0, sp + '0)'); g.addColorStop(0.27, sp + '0.55)'); g.addColorStop(0.4, sp + '0.12)'); g.addColorStop(1, sp + '0)');
+      c2.fillStyle = g; c2.fillRect(x0 * w, ry2 - 0.06 * h, w / 24 + 1, 0.22 * h);
+    }
+    c2.globalCompositeOperation = 'source-over';
   }
 
   /* ---------- snipped ends that fall when the cut moves up (2D overlay) ---------- */
@@ -410,6 +426,8 @@
     look = target; look.cut = cutNow;
     if (cutNow < prevCut - 0.0005) snip(prevCut, cutNow, look);
     var fl = fieldLive ? stepField(dt) : false; fieldLive = fl;
+    /* a comb that has just stopped still holds its parting for a moment */
+    if (px >= 0 && now - lastComb < 260) { partAt(px, py, 0, 0, 0); fieldLive = fl = true; }
     var bl = stepBits(dt);
     applyDOM(look, pq.p, pq.q);
     draw();
@@ -426,7 +444,7 @@
     if (use2D) dpr = Math.min(dpr, 1.25);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     if (fx) { fx.width = cv.width; fx.height = cv.height; }
-    var want = use2D ? (narrow ? [520, 200] : [1200, 420]) : (narrow ? [1300, 420] : [3200, 900]);
+    var want = use2D ? (narrow ? [560, 260] : [1300, 640]) : (narrow ? [1300, 420] : [3200, 900]);
     SEG = narrow ? 18 : 22;
     if (strands.length !== want[0] + want[1]) {
       strands = buildStrands(want[0], want[1]);
@@ -479,6 +497,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });
 
   /* test hook: numbers only, no behaviour */
-  window.__KK_HAIR = { mode: function () { return gl ? 'webgl' : use2D ? '2d' : 'none'; }, strands: function () { return strands.length; } };
+  window.__KK_HAIR = { mode: function () { return gl ? 'webgl' : use2D ? '2d' : 'none'; }, strands: function () { return strands.length; }, row: function (y) { var j = Math.min(FH - 1, Math.floor(y * FH)), o = []; for (var i = 0; i < FW; i += 2) o.push(Math.round(fdx[j * FW + i] * 1000)); return o.join(' '); }, busy: function () { var m = 0; for (var k = 0; k < N; k++) m = Math.max(m, Math.abs(fdx[k])); return { raf: !!raf, field: m, bits: bits.length, cut: cutNow, ring: ring, ringT: ringTarget }; } };
   root.classList.add('hair-ready');
 })();
