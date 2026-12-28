@@ -58,6 +58,7 @@
       b.textContent = DAYN[dow] + ' ' + d.getDate();
       var closed = !OPEN[dow] || !worksOn(st, dow) || (barberOnly() && dow !== 4 && dow !== 6);
       b.disabled = closed;
+      if (closed) { var why = document.createElement('small'); why.textContent = !OPEN[dow] ? 'closed' : 'not in'; b.appendChild(why); b.classList.add('shut'); }
       b.setAttribute('aria-label', d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (closed ? ', not available' : ''));
       b.setAttribute('aria-checked', String(state.day === iso && !closed));
       box.appendChild(b);

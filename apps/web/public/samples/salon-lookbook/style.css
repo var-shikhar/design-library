@@ -191,7 +191,8 @@ em{font-family:var(--it);font-style:italic;font-weight:400;text-transform:none;l
 .days,.times{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .days button,.times button{font:600 14px/1.2 var(--body);border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:9px 10px;min-width:64px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
 .days button[aria-checked=true],.times button[aria-checked=true]{background:var(--ink);color:var(--paper)}
-.days button:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed;background:transparent}
+.days button:disabled{cursor:not-allowed;background:transparent;color:var(--mute);border-style:dashed;border-color:var(--mute)}
+.days button small{display:block;font:700 12px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-top:2px}
 .days button:active,.times button:active{transform:scale(.95)}
 .times:empty::before{content:"Choose a day to see free times.";color:var(--mute);font-size:15px}
 .f{margin:0 0 16px;border:0;padding:0}
@@ -354,4 +355,15 @@ em{font-family:var(--it);font-style:italic;font-weight:400;text-transform:none;l
  .issue,.ptable thead th{color:var(--ink)}
  .change .kicker,.ftr-k{color:#fff}
  .ftr,.credits{font-size:14px;color:#fff}
+}
+
+/* phone booking: bigger service chips */
+@media (max-width:820px){
+ .sgrp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .sgrp .opt{margin:0;display:flex}
+ .sgrp .opt.off{display:none}
+ .sgrp .opt span{padding:14px 12px;font-size:16px;min-height:72px;width:100%}
+ .days{display:grid;grid-template-columns:repeat(4,1fr)}
+ .sgrp .opt small{font-size:14px}
+ .days button{min-width:0;padding:10px 6px;font-size:15px}
 }
