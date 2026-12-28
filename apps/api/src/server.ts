@@ -6,6 +6,7 @@ import { ANONYMOUS, LIBRARY, requireLibraryCurator, requireRole, type Actor, typ
 import { DilError, notFound } from '#core/errors.ts';
 import { one } from '#core/db/index.ts';
 import { RateLimiter } from '#core/security/net.ts';
+import { DEMO_CSP } from '#core/security/demoCsp.ts';
 import { UPLOAD_MAX_BYTES } from '#core/adapters/upload.ts';
 import * as auth from '#core/services/auth.ts';
 import * as retrieval from '#core/services/retrieval.ts';
@@ -108,9 +109,6 @@ export async function buildServer(rt: Runtime, opts: ServerOptions = {}): Promis
 
   app.decorateRequest('actor', null as unknown as Actor);
 
-  // allow-forms lets a sample's form fire its submit event (its own script shows the confirmation); form-action 'none'
-  // still stops any form from actually being sent anywhere.
-  const DEMO_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-forms";
   // Security headers for every answer. The API serves no HTML, so the policy can be strict.
   app.addHook('onSend', async (_req, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');
