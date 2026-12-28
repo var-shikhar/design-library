@@ -339,3 +339,5 @@ em{font-family:var(--it);font-style:italic;font-weight:400;text-transform:none;l
  .mbar b{font:800 22px/1 var(--disp)}
  .mbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 }
+.st-list{display:flex;flex-direction:column}
+.st.dim{opacity:.5;order:1}
