@@ -1,11 +1,11 @@
 {
   "id": "salon-lookbook",
-  "title": "Kanghi & Kainchi, hair (festival night, comb and scissors, Noida)",
+  "title": "Kanghi & Kainchi, hair (festive night, comb and scissors, Noida)",
   "industry": "Hair salon (cuts, colour, smoothening, bridal and party hair, men)",
   "business": "A made-up neighbourhood salon of eight on the first floor of Amaltas Market, Sector 51, Noida (UP, India), opposite park gate 2 and eight minutes from Sector 51 metro: cuts for women, men and kids, colour from root touch-ups to balayage, keratin smoothening, a warm-oil champi, bridal and party hair with saree draping, priced in rupees by level, GST included. Closed Tuesdays.",
   "visitor_goal": "Someone in the neighbourhood considering a cut, a first colour, monsoon smoothening or wedding-season hair wants to feel the salon’s taste and warmth, see what each service costs at each level in rupees, pick the person who is good at what they want, and book a service, stylist, day and time (or buy a gift voucher), knowing how to get there.",
   "motion_level": "bold",
-  "why_this_level": "A neighbourhood salon sells transformation, so the home page is one signature moment: a first screen filled edge to edge with thousands of glossy hair strands drawn by our own WebGL shader. Moving the pointer, or dragging a finger, combs through them; scrolling cuts them from waist length to a sharp bob while the colour moves through five salon shades, each landing with its name and rupee price, and the backdrop rises in festival colours until the name is revealed behind the hair. Nothing plays on its own. After the moment the home page is short and bold (colour blocks, layers that drift at different rates); the inner pages keep their calmer editorial motion and booking stays calm.",
+  "why_this_level": "A neighbourhood salon sells transformation, so the home page is one signature moment: a first screen filled edge to edge with thousands of glossy hair strands drawn by our own WebGL shader. Moving the pointer, or dragging a finger, combs through them; scrolling cuts them from waist length to a sharp bob while the colour moves through five salon shades, each landing with its name and rupee price, and the backdrop rises in festive colours until the name is revealed behind the hair. Nothing plays on its own. After the moment the home page is short and bold (colour blocks, layers that drift at different rates); the inner pages keep their calmer editorial motion and booking stays calm.",
   "palette": [
     "#170b33",
     "#0e0622",
@@ -48,7 +48,7 @@
       "purpose": "Say only what a visitor needs next: the five kinds of work with from-prices, how a first visit goes, three clients, hours, address and booking.",
       "piece": null,
       "patterns": [],
-      "how": "A cobalt block with an outlined marquee (Cut, Colour, Care, Bridal, Men) that slides with the scroll and five huge service rows that drift sideways at different rates and fill with festival colours on hover or focus; a marigold first-visit strip (three steps in big italic, patch test note); three short reviews in large italic at staggered depths on night; a rani-pink Book a chair block with hours and address. Sample reviews are labelled."
+      "how": "A cobalt block with an outlined marquee (Cut, Colour, Care, Bridal, Men) that slides with the scroll and five huge service rows that drift sideways at different rates and fill with festive colours on hover or focus; a marigold first-visit strip (three steps in big italic, patch test note); three short reviews in large italic at staggered depths on night; a rani-pink Book a chair block with hours and address. Sample reviews are labelled."
     },
     {
       "name": "Services: price list",
@@ -121,8 +121,8 @@
     "strands"
   ],
   "field": "salon",
-  "variant": "Festival night: one WebGL hair moment (comb and scissors), bold colour, little copy",
-  "choose_when": "Pick for a fashion-led salon that should make visitors say wow: a full-screen hair moment (comb with the pointer, scroll to cut and recolour) in night and festival colours (rani pink, marigold, cobalt, peacock), big stretched type and a short page. Pick salon-atelier for warm and classic; salon-evening for dark and intimate.",
+  "variant": "Festive night: one WebGL hair moment (comb and scissors), bold colour, little copy",
+  "choose_when": "Pick for a fashion-led salon that should make visitors say wow: a full-screen hair moment (comb with the pointer, scroll to cut and recolour) in night and festive colours (rani pink, marigold, cobalt, peacock), big stretched type and a short page. Pick salon-atelier for warm and classic; salon-evening for dark and intimate.",
   "pages": [
     {
       "file": "index.html",

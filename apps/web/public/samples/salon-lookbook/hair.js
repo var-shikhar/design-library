@@ -211,7 +211,6 @@
 
   var gl = null, prog = null, loc = {}, vbo = null, ibo = null, tex = null, chunks = [], SEG = 22, strands = [];
   function initGL() {
-    if (window.__KK_NO_WEBGL) return false;
     try { gl = cv.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) { gl = null; }
     if (!gl || gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 1) { gl = null; return false; }
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
