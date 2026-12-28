@@ -19,7 +19,7 @@
   }
 
   /* reveals: only things below the fold wait, and only once JS runs */
-  var revealEls = [].slice.call(document.querySelectorAll('[data-r], .head.draw'));
+  var revealEls = [].slice.call(document.querySelectorAll('[data-r], .head.draw, .slot'));
   document.querySelectorAll('.head.draw path').forEach(function (p) {
     try { p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 1); } catch (e) {}
   });
@@ -125,9 +125,42 @@
     var p = Math.min(1, Math.max(0, (62 - r.top) / Math.max(1, total)));
     track.style.transform = 'translate3d(' + (-p * (track.scrollWidth - window.innerWidth)).toFixed(1) + 'px,0,0)';
     bar.style.transform = 'scaleX(' + Math.max(0.02, p).toFixed(3) + ')';
-    lb.querySelectorAll('.head.wait').forEach(function (h) { if (h.getBoundingClientRect().left < window.innerWidth * 0.85) h.classList.remove('wait'); });
+    lb.querySelectorAll('.head.wait, .slot.wait').forEach(function (h) { if (h.getBoundingClientRect().left < window.innerWidth * 0.85) h.classList.remove('wait'); });
   }
   if (lb) { sizeLB(); if (bar) bar.style.transform = 'scaleX(0.02)'; window.addEventListener('resize', function () { sizeLB(); runLB(); }); }
+
+
+  /* LOOKBOOK: a round label follows the pointer over a picture; a click or a tap opens the stylist's notes */
+  var plates = [].slice.call(document.querySelectorAll('.plate'));
+  if (plates.length) {
+    var cur = document.createElement('div');
+    cur.className = 'lb-cursor'; cur.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cur);
+    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    plates.forEach(function (pl) {
+      var art = pl.querySelector('.plate-art'), btn = pl.querySelector('.plate-tap');
+      if (!art || !btn) return;
+      btn.addEventListener('click', function () {
+        var on = !pl.classList.contains('notes-on');
+        plates.forEach(function (o) { if (o !== pl) { o.classList.remove('notes-on'); var b = o.querySelector('.plate-tap'); if (b) b.setAttribute('aria-expanded', 'false'); } });
+        pl.classList.toggle('notes-on', on);
+        btn.setAttribute('aria-expanded', String(on));
+        label(pl);
+      });
+      if (!fine || reduce) return;
+      art.addEventListener('pointerenter', function () { label(pl); cur.classList.add('on'); });
+      art.addEventListener('pointerleave', function () { cur.classList.remove('on'); });
+      art.addEventListener('pointermove', function (e) { cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px'; if (!cur.classList.contains('on')) { label(pl); cur.classList.add('on'); } });
+    });
+    function label(pl) {
+      var a = pl.querySelector('.plate-art');
+      cur.innerHTML = '';
+      var b = document.createElement('b'); b.textContent = a.getAttribute('data-price');
+      cur.appendChild(b);
+      cur.appendChild(document.createTextNode(pl.classList.contains('notes-on') ? 'Close the notes' : a.getAttribute('data-who') + '\u2019s notes'));
+    }
+    window.addEventListener('scroll', function () { cur.classList.remove('on'); }, { passive: true });
+  }
 
   /* legal pages: reading line and contents */
   var line = document.querySelector('.readline span');
