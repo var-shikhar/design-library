@@ -52,6 +52,7 @@
   /* pointer lean on line drawings and the voucher card */
   var leaners = [].slice.call(document.querySelectorAll('.lean, .tilt'));
   function lean(x, y) {
+    root.classList.add('live');
     leaners.forEach(function (el) {
       var r = el.getBoundingClientRect();
       if (r.bottom < 0 || r.top > window.innerHeight) return;
@@ -124,6 +125,7 @@
     var p = Math.min(1, Math.max(0, (62 - r.top) / Math.max(1, total)));
     track.style.transform = 'translate3d(' + (-p * (track.scrollWidth - window.innerWidth)).toFixed(1) + 'px,0,0)';
     bar.style.transform = 'scaleX(' + Math.max(0.02, p).toFixed(3) + ')';
+    lb.querySelectorAll('.head.wait').forEach(function (h) { if (h.getBoundingClientRect().left < window.innerWidth * 0.85) h.classList.remove('wait'); });
   }
   if (lb) { sizeLB(); if (bar) bar.style.transform = 'scaleX(0.02)'; window.addEventListener('resize', function () { sizeLB(); runLB(); }); }
 
