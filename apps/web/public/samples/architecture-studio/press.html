@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Press kit · Kerne Hollis, architecture and interiors (sample site)</title>
+<meta name="description" content="The Kerne Hollis mark as an SVG file, the studio colours and how to use them. A sample website for a made-up studio, built for a design reference library.">
+<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2028%2028'><rect%20width='28'%20height='28'%20fill='%23f2f1ec'/><path%20d='M2%202h24v24H2z%20M14%202v9%20M2%2015h7'%20fill='none'%20stroke='%23151515'%20stroke-width='2'/><path%20d='M9%2015a5%205%200%200%201%205-4'%20fill='none'%20stroke='%239b3a22'%20stroke-width='1.4'/></svg>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kerne Hollis (sample)">
+<meta property="og:title" content="Press kit · Kerne Hollis, architecture and interiors (sample site)">
+<meta property="og:description" content="The Kerne Hollis mark as an SVG file, the studio colours and how to use them. A sample website for a made-up studio, built for a design reference library.">
+<meta name="theme-color" content="#f2f1ec">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="sample-note">Sample site: Kerne Hollis is a made-up practice, shown in a design library. The projects, fees and people are invented.</p>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="index.html" aria-label="Kerne Hollis, home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 2h24v24H2z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 2v9M2 15h7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 15a5 5 0 0 1 5-4" fill="none" stroke="currentColor" stroke-width=".9"/></svg>
+      <span>Kerne Hollis</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html#work">Work</a>
+      <a href="projects.html">Projects</a>
+      <a href="index.html#practice">Practice</a>
+      <a href="index.html#fees">Fees</a>
+      <a href="index.html#start">Start a project</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head wrap grid" aria-labelledby="pg-h">
+    <p class="sec-n"><span>&sect;</span> Press</p>
+    <h1 id="pg-h">Our mark and colours, for press and partners.</h1>
+    <p class="sec-lede">Everything you need to show the studio's name correctly: the mark as a file, our four colours, and a few plain rules.</p>
+  </section>
+  <div class="wrap grid doc">
+    <ol class="doc-toc" aria-label="On this page"><li><a href="#mark">The mark</a></li><li><a href="#colours">Colours</a></li><li><a href="#use">Using it</a></li></ol>
+    <div class="prose">
+      <p class="aside">Sample press kit for a made-up practice. The mark and colours are our own drawing for this sample.</p>
+      <h2 id="mark">The mark</h2>
+      <p><img src="kerne-hollis-mark.svg" width="160" height="160" alt="The Kerne Hollis mark: a square plan with one wall line and a door swing, in ink on paper"></p>
+      <p><a href="kerne-hollis-mark.svg">Open the mark as an SVG file</a>. To save it, right-click or long-press the picture above, or save the file once it opens. It scales to any size without losing sharpness.</p>
+      <h2 id="colours">Colours</h2>
+      <ul>
+        <li><b>Ink</b> #151515: the mark, text and lines</li>
+        <li><b>Paper</b> #f2f1ec: backgrounds</li>
+        <li><b>Oxide</b> #9b3a22: one accent, used sparingly</li>
+        <li><b>Stone</b> #dedbd2: panels and dividers</li>
+      </ul>
+      <pre class="kit-code" tabindex="0" aria-label="The colours as CSS">:root {
+  --kh-ink: #151515;
+  --kh-paper: #f2f1ec;
+  --kh-oxide: #9b3a22;
+  --kh-stone: #dedbd2;
+}</pre>
+      <h2 id="use">Using it</h2>
+      <ul>
+        <li>Keep clear space around the mark of at least a quarter of its width.</li>
+        <li>Use it in ink on paper, or in paper on ink. Please don't recolour, stretch or add effects.</li>
+        <li>Write the name as Kerne Hollis, two words, each with a capital.</li>
+        <li>For photographs of our projects, ask the studio first: each is credited to its photographer.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <button class="mark" id="mark" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kit" aria-label="Kerne Hollis mark: open the press kit">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 2h24v24H2z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 2v9M2 15h7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 15a5 5 0 0 1 5-4" fill="none" stroke="currentColor" stroke-width=".9"/></svg>
+      </button>
+      <p class="foot-name">Kerne Hollis</p>
+      <p class="foot-addr">Architecture and interiors<br>3 Rope Walk, Harwick HW2 1RW<br><a href="tel:+441632960731">01632 960 731</a><br><a href="mailto:studio@kernehollis.example">studio@kernehollis.example</a><br>Monday to Friday, 9:00 to 18:00</p>
+    </div>
+    <nav class="foot-nav foot-site" aria-label="Footer: the site">
+      <h2 class="foot-h">Studio</h2>
+      <ul><li><a href="index.html#work">Selected work</a></li><li><a href="projects.html">All projects</a></li><li><a href="index.html#practice">Practice</a></li><li><a href="index.html#fees">Fees</a></li><li><a href="index.html#start">Start a project</a></li></ul>
+    </nav>
+    <nav class="foot-nav foot-legal" aria-label="Footer: good to know">
+      <h2 class="foot-h">Good to know</h2>
+      <ul><li><a href="privacy.html">Privacy and cookies</a></li><li><a href="terms.html" aria-current="page">Terms of appointment</a></li><li><a href="index.html#visit">Visiting the studio</a></li><li><a href="privacy.html#social">Instagram <small class="foot-tag">sample</small></a></li></ul>
+    </nav>
+    <div class="foot-press">
+      <h2 class="foot-h">For press</h2>
+      <p>Right-click or long-press the mark, or use the button, to copy our mark and colours.</p>
+      <button class="kit-btn" id="kitBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kit">Open the press kit</button>
+      <div class="kit" id="kit" role="menu" aria-label="Press kit" hidden>
+        <button type="button" role="menuitem" data-act="svg">Copy the mark as SVG</button>
+        <a role="menuitem" href="press.html">Open the press kit page</a>
+        <button type="button" role="menuitem" data-act="css">Copy our colours as CSS</button>
+        <p class="kit-sw" aria-hidden="true"><i style="--c:#151515"></i><i style="--c:#f2f1ec"></i><i style="--c:#9b3a22"></i><i style="--c:#dedbd2"></i></p>
+      </div>
+      <p class="kit-status" id="kitStatus" role="status"></p>
+    </div>
+    <div class="credits">
+      <h2 class="foot-h">Design credits</h2>
+      <p class="small">Calm on purpose: three library pieces, altered, and plain sections everywhere else.</p>
+      <ul>
+        <li><a href="/demos/focus-ladder.html">Focus ladder</a> for "Work", from an idea seen on <a href="https://www.snohetta.com/" rel="noopener noreferrer">Snøhetta</a></li>
+        <li><a href="/demos/what-happens-next.html">What happens next</a> for "Start a project", from an idea seen on <a href="https://secretgardenstresa.com/#reservation" rel="noopener noreferrer">Secret Garden Stresa</a></li>
+        <li><a href="/demos/press-kit-mark.html">Press-kit mark</a> for the footer, from an idea seen on <a href="https://rightclicklogo.com/" rel="noopener noreferrer">Right-Click Logo</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="small foot-low">&copy; 2026 Kerne Hollis (a sample, not a real practice). The names, projects, fees and address are invented. All drawings are our own, made in code. On a real site: the practice&rsquo;s registration and insurer would be named here.</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>

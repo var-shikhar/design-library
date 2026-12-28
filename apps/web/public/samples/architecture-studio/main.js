@@ -251,8 +251,8 @@
   })();
 
   // ---------- FOOTER: Press-kit mark, altered ----------
-  // Right-click or long-press the mark (or use the button) for a plain paper menu: copy the mark as SVG, download
-  // it, or copy the studio colours as CSS. Changed from the library piece: no painted scene, no enamel plate, no
+  // Right-click or long-press the mark (or use the button) for a plain paper menu: copy the mark as SVG, open the
+  // press kit page (the live sandbox blocks downloads, so the file is offered there), or copy the studio colours as CSS. Changed from the library piece: no painted scene, no enamel plate, no
   // toast or rowing animation; the result is said in a status line and the code is shown to select if copying is
   // blocked. Elsewhere the browser's own menu stays.
   if ($('kit')) (function () {
@@ -305,12 +305,9 @@
     fallback();
   }
   items.forEach(function (b) {
+    if (b.tagName === 'A') return; // the press kit page link just opens the page
     b.addEventListener('click', function () {
       var act = b.dataset.act; closeKit(true);
-      if (act === 'dl') {
-        try { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([MARK], { type: 'image/svg+xml' })); a.download = 'kerne-hollis-mark.svg'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); } catch (err) { /* shown below either way */ }
-        kitStatus.textContent = 'Mark saved as kerne-hollis-mark.svg (if your browser allows downloads here). The code is below.'; showCode(MARK); return;
-      }
       var text = act === 'css' ? CSS : MARK, what = act === 'css' ? 'Our four colours' : 'The mark';
       copy(text, function (ok) { kitStatus.textContent = ok ? what + ' copied. The code is below too.' : 'Copying is blocked here; select the code below instead.'; showCode(text); });
     });

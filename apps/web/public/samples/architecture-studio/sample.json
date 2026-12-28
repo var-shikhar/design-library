@@ -132,6 +132,11 @@
       "file": "terms.html",
       "title": "Terms of appointment",
       "purpose": "The first conversation, the feasibility study, full service, paying, cancelling, drawings and copyright, insurance, ending and complaints."
+    },
+    {
+      "file": "press.html",
+      "title": "Press kit",
+      "purpose": "The mark as an SVG file, the four studio colours as CSS, and plain rules for using them."
     }
   ]
 }

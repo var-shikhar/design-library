@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="512" height="512">
+  <title>Kerne Hollis mark</title>
+  <rect width="28" height="28" fill="#f2f1ec"/>
+  <path d="M2 2h24v24H2z M14 2v9 M2 15h7" fill="none" stroke="#151515" stroke-width="1.6"/>
+  <path d="M9 15a5 5 0 0 1 5-4" fill="none" stroke="#151515" stroke-width=".9"/>
+</svg>
