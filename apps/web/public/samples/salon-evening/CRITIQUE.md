@@ -34,3 +34,14 @@
 
 ## Checks run
 Link checker (10 pages, 368 links, all 200, all #ids present), form runs (book, voucher, message: empty → errors by fields with focus on the first; filled → confirmation that matches the choices), motion run at 1440 and 390 (no reveal left hidden; reduced motion hides nothing), stillness (two shots 2 s apart identical on every page), no console errors, no outside requests, no sideways scroll, loader lists the sample with no errors, typecheck and 138 unit tests pass.
+
+## Judge's points and fixes
+
+The salon contest judge placed this entry second and asked for four fixes before it goes live as the second salon variant (renamed from salon-entry-d to salon-evening).
+
+1. **Contrast of dimmed and helper text.** Inactive scroll-story steps no longer fade by opacity: headings are #d9ccbe (11.3:1 on #1d1424) and body #b9aa9b (7.9:1). "Move or tap: the light is yours", booking hints, footer credits and the live lines are #d9ccbe (10.4 to 12.0:1 on the three dark grounds). Struck-out booking days and times keep full colour #b9aa9b (7.2:1 on the card) with a dashed border and a line through, instead of 35% opacity (was 2.3:1). Stylists stepped back by the filter keep 78% opacity plus grey and a dashed edge (above 6:1), not 32%.
+2. **Team portraits.** The monogram ovals are replaced by small lamp-lit brass arch portraits, drawn in our own SVG, one per stylist with different hair and skin: short crop, high bun, red bob with fringe, big curls, fade and beard, natural puff, black blunt bob, tousled crop, long waves, honey balayage, salt-and-pepper short with beard. Faceless, like the lookbook drawings.
+3. **Phone first screen.** At 390x844 the hero mirror now sits beside the intro text (124px wide) under the headline, so the signature piece shows without scrolling; buttons stay in the first screen.
+4. **Default level on prices.** A boxed line above the switch says prices are for a Senior stylist, the middle level shown first, Stylist lower, Master higher; every price column head reads "Price · Senior" and changes with the switch, and the live line says "(the default)" for Senior.
+
+Re-checked after the fixes: link check from the home page reaches all 10 pages, 368 links, 0 bad; booking empty (8 errors, focus to the first) and filled to confirmation at 1440 and 390; voucher and message forms to confirmation; no console errors or sideways scroll at 390; no movement between two shots 2 s apart after 1.5 s on every page; reduced motion hides nothing.
