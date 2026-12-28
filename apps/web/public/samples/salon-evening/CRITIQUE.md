@@ -1,4 +1,4 @@
-# Critique: Marlowe & Finch, the salon after dark (salon-entry-d)
+# Critique: Marlowe & Finch, the salon after dark (salon-evening)
 
 ## Salon checklist (premiumSiteChecklist.ts, field "salon")
 - [x] Home: index.html (promise, Book, mirror story, from-prices).
