@@ -15,7 +15,7 @@
 <defs>
 <linearGradient id="skinlook1" x1="0" x2="1" y1="0" y2=".3"><stop offset="0" stop-color="#80553a"/><stop offset=".75" stop-color="#c38c63"/><stop offset="1" stop-color="#e6b48d"/></linearGradient>
 <linearGradient id="hairlook1" x1="0" x2=".9" y1="1" y2="0"><stop offset="0" stop-color="#1a120d"/><stop offset=".7" stop-color="#3c271b"/><stop offset="1" stop-color="#3c271b"/></linearGradient>
-<linearGradient id="clothlook1" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#b8250b"/><stop offset=".7" stop-color="#ff3b1f"/><stop offset="1" stop-color="#ff6a4d"/></linearGradient>
+<linearGradient id="clothlook1" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#b8250b"/><stop offset=".7" stop-color="#ff2e7e"/><stop offset="1" stop-color="#ff6a4d"/></linearGradient>
 <radialGradient id="hsheenlook1" cx="72%" cy="22%" r="45%"><stop offset="0" stop-color="#c79a6c" stop-opacity=".55"/><stop offset="1" stop-color="#c79a6c" stop-opacity="0"/></radialGradient>
 <clipPath id="hclook1"><path d="M226 92 C160 86 124 132 126 196 C128 228 126 252 130 280 C152 292 178 290 194 280 C188 262 186 246 190 228 C200 196 232 162 266 168 C266 122 250 96 226 92 Z"/></clipPath>
 </defs>

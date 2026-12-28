@@ -107,7 +107,7 @@
 .mfoot{margin:22px 0 0;font-size:16px}
 
 .first{background:var(--mari);color:var(--night);padding:clamp(60px,8vw,110px) 0}
-.fh{font:800 clamp(56px,9.6vw,170px)/.8 var(--disp);text-transform:uppercase;letter-spacing:-.06em;margin:0 0 36px;transform:scaleY(1.2);transform-origin:0 100%}
+.fh{font:800 clamp(56px,9vw,160px)/.8 var(--disp);text-transform:uppercase;letter-spacing:-.06em;margin:0 0 36px;transform:scaleY(1.2);transform-origin:0 100%}
 .fsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--pad);border-top:3px solid var(--night)}
 .fsteps li{padding-top:18px}
 .fsteps b{display:block;font:800 clamp(56px,6vw,96px)/.9 var(--disp);color:transparent;-webkit-text-stroke:2px var(--night);letter-spacing:-.04em}
@@ -205,4 +205,14 @@
  .hair:not(.hair-live) .sh-n{font-size:11.5px;letter-spacing:0}
  .hair:not(.hair-live) .sh-n::before{content:none}
  .hair:not(.hair-live) .sh-p{font-size:12px}
+}
+@media (max-width:820px){
+ .svc a{grid-template-columns:34px minmax(0,1fr) auto;gap:6px 12px}
+ .svc-t{grid-column:2/4;grid-row:1}
+ .svc-d{grid-column:2/3;grid-row:2}
+ .svc-p{grid-column:3;grid-row:2;align-self:end}
+ .svc-p b{display:inline;font-size:24px;margin-left:4px}
+ .fsteps li{grid-template-columns:78px 1fr}
+ .fsteps b{font-size:34px}
+ .front em{margin-bottom:.4em}
 }

@@ -77,7 +77,7 @@
   var FW = 128, FH = 64, N = FW * FH;
   var fdx = new Float32Array(N), fdy = new Float32Array(N), fvx = new Float32Array(N), fvy = new Float32Array(N);
   var fbytes = new Uint8Array(N * 4);
-  var fieldLive = false, MAXD = 0.1;
+  var fieldLive = false, fieldDirty = false, MAXD = 0.1;
   function partAt(px, py, ux, uy, power) {
     var rx = Math.max(46, W * 0.04), below = H * 0.3;
     var i0 = Math.max(0, Math.floor((px - rx * 2.2) / W * FW)), i1 = Math.min(FW - 1, Math.ceil((px + rx * 2.2) / W * FW));
@@ -106,7 +106,7 @@
     var steps = Math.min(24, Math.ceil(dist / 14)), ux = mx / dist, uy = my / dist;
     var power = Math.min(1.4, 0.35 + dist / 40);
     for (var s = 1; s <= steps; s++) partAt(x0 + mx * s / steps, y0 + my * s / steps, ux, uy, power / steps);
-    fieldLive = true; lastComb = performance.now();
+    fieldLive = true; fieldDirty = true; lastComb = performance.now();
   }
   var lastComb = 0;
   function stepField(dt) {
@@ -273,8 +273,7 @@
     gl.uniform1f(loc.u_cut, L.cut); gl.uniform1f(loc.u_dpr, dpr); gl.uniform1f(loc.u_ring, ring);
     gl.uniform3fv(loc.u_col, L.col); gl.uniform3fv(loc.u_spec, L.spec);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
-    packField();
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, FW, FH, gl.RGBA, gl.UNSIGNED_BYTE, fbytes);
+    if (fieldDirty) { packField(); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, FW, FH, gl.RGBA, gl.UNSIGNED_BYTE, fbytes); fieldDirty = fieldLive; }
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
     chunks.forEach(function (ch) {
       var off = ch[0] * 32;
@@ -412,10 +411,14 @@
     if (gl) drawGL(look); else if (use2D) draw2D(look);
   }
 
-  var raf = 0, last = 0, visible = true;
+  var raf = 0, last = 0, visible = true, quality = 1, slow = 0;
   function frame(now) {
     raf = 0;
-    var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
+    var rawDt = now - last;
+    var dt = Math.min(0.05, Math.max(0.001, rawDt / 1000)); last = now;
+    /* a slow device gets fewer pixels: after a run of long frames, render the canvas smaller */
+    if (rawDt > 40 && rawDt < 400) slow++; else if (rawDt < 25) slow = 0;
+    if (slow > 12 && quality > 0.56) { quality *= 0.75; slow = 0; resize(); }
     var pq = progress();
     var target = lookAt(pq.p);
     var prevCut = cutNow;
@@ -428,6 +431,7 @@
     var fl = fieldLive ? stepField(dt) : false; fieldLive = fl;
     /* a comb that has just stopped still holds its parting for a moment */
     if (px >= 0 && now - lastComb < 260) { partAt(px, py, 0, 0, 0); fieldLive = fl = true; }
+    if (fl) fieldDirty = true;
     var bl = stepBits(dt);
     applyDOM(look, pq.p, pq.q);
     draw();
@@ -440,12 +444,12 @@
     narrow = window.innerWidth < 700;
     var r = stage.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
-    dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 1.75);
+    dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.25 : 1.75) * quality;
     if (use2D) dpr = Math.min(dpr, 1.25);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     if (fx) { fx.width = cv.width; fx.height = cv.height; }
-    var want = use2D ? (narrow ? [560, 260] : [1300, 640]) : (narrow ? [1300, 420] : [3200, 900]);
-    SEG = narrow ? 18 : 22;
+    var want = use2D ? (narrow ? [560, 260] : [1300, 640]) : (narrow ? [1100, 320] : [3200, 900]);
+    SEG = narrow ? 14 : 22;
     if (strands.length !== want[0] + want[1]) {
       strands = buildStrands(want[0], want[1]);
       if (gl) buildGeometry();

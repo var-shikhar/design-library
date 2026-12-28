@@ -15,7 +15,7 @@
 <defs>
 <linearGradient id="skinteamrohit" x1="0" x2="1" y1="0" y2=".3"><stop offset="0" stop-color="#6e4430"/><stop offset=".75" stop-color="#b07650"/><stop offset="1" stop-color="#d9a47c"/></linearGradient>
 <linearGradient id="hairteamrohit" x1="0" x2=".9" y1="1" y2="0"><stop offset="0" stop-color="#1a120d"/><stop offset=".7" stop-color="#3c271b"/><stop offset="1" stop-color="#3c271b"/></linearGradient>
-<linearGradient id="clothteamrohit" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#b8250b"/><stop offset=".7" stop-color="#ff3b1f"/><stop offset="1" stop-color="#ff3b1f"/></linearGradient>
+<linearGradient id="clothteamrohit" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#b8250b"/><stop offset=".7" stop-color="#ff2e7e"/><stop offset="1" stop-color="#ff2e7e"/></linearGradient>
 <radialGradient id="hsheenteamrohit" cx="72%" cy="22%" r="45%"><stop offset="0" stop-color="#c79a6c" stop-opacity=".55"/><stop offset="1" stop-color="#c79a6c" stop-opacity="0"/></radialGradient>
 <clipPath id="hcteamrohit"><path d="M228 100 C176 96 144 128 146 180 C148 200 152 214 158 230 C170 236 182 232 190 222 C190 206 194 194 202 184 C214 168 240 160 264 164 C262 126 250 104 228 100 Z"/></clipPath>
 </defs>
