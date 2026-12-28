@@ -26,7 +26,7 @@
 9. Contrast: cream #f3e9dc on #1d1424 ≈ 14:1, muted #cbbcae ≈ 9:1, brass #dcae63 ≈ 8.5:1, ink on brass buttons ≈ 9:1. Unread journey steps are dimmed to .62, still above 4.5:1.
 10. Consistency: one header, footer, stylesheet and motion.js; every page ends on Book (closing band) except task pages, whose own form is the action.
 11. Kept: lookbook drawings are simple flat shapes; richer hair rendering would help but time was short. Lookbook frames all start with the same default light spot until the pointer moves.
-12. Kept: the dashed car-park route turns solid while it draws (CSS dash animation overrides its dash pattern).
+12. The dashed car-park route turned solid while drawing; it now keeps its dashes and fades in after the station route has drawn halfway.
 13. Generic risk: the price tables and forms are deliberately plain; character comes from the mirror, brass light and type.
 14. Piece: still-life-light gave only the "pointer is the lamp" idea; no canvas, objects or shadows remain, so credit says idea only.
 15. A sample review guessed a pronoun for a stylist; reworded to "before we started".
