@@ -1,3 +1,31 @@
-# Critique: Marlowe & Finch (salon-entry-d)
+# Critique: Marlowe & Finch, the salon after dark (salon-entry-d)
 
-First pass; full critique follows.
+## Salon checklist (premiumSiteChecklist.ts, field "salon")
+- [x] Home: index.html (promise, Book, mirror story, from-prices).
+- [x] Services and prices: services.html, every service with time and price at Stylist/Senior/Master (barber flat), Book per row.
+- [x] Team with specialties: team.html, 11 people, tags, days, "Good with" filter, Book with <name>.
+- [x] Book (service → stylist → date/time → details → confirm): book.html, live summary with price, length, deposit; confirmation with reference, what happens next, cancellation rule.
+- [x] Gallery: lookbook.html, eight drawn looks with stylist, time and price.
+- [x] Visit/contact: visit.html, drawn map, directions, parking, access, hours (today marked), tel/mailto, message form to a confirmation.
+- [x] Policies (cancellation, late, patch test): policies.html, plus booking terms and vouchers; privacy.html; 404.html.
+- [x] Price from/to and duration: price tables and the level switch; from-prices on home.
+- [x] New client and consultation notes: home "First time?", services "New to us?", policies #new-clients, free colour consultation in booking.
+- [x] Deposit and cancellation window: 20% over £100, 48 hours; services, booking summary, confirmation, policies.
+- [x] Gift cards: vouchers.html to a confirmation with a code.
+- [x] Aftercare: services "Before you book" and home step four.
+
+## Critique (first look, then fixes)
+1. Signature: the scroll mirror carries "arrive as you are, leave seen"; first pass had a hard horizontal cut with no cue and a near-invisible "before" hair. Fixed: a brass polishing line rides the clip edge (measured from the hair's own box), the before hair is lighter with loose dashed strands.
+2. Booked colour could be chosen for tomorrow, breaking the 48-hour patch test. Fixed: colour services strike out the next two days and say why.
+3. Confirmations did not show: author `display:grid` beat the `hidden` attribute. Fixed with a global `[hidden]{display:none!important}`; confirmations now scroll into view below the sticky header.
+4. Reveals of content already on screen faded in after load (two shots differed). Fixed: in-view items get their end state with no transition.
+5. Price tables had different column widths per group. Fixed with a fixed layout on desktop; on phones each row is name, time, price, Book.
+6. 390px: the rule checkbox split its sentence into columns; fixed by wrapping the text. Stylist cards were tall; now the oval sits beside the name.
+7. Book and vouchers heads were too tall for task pages; shortened so the form starts sooner.
+8. Sample-note paragraph left a strip of margin above the header; removed.
+9. Contrast: cream #f3e9dc on #1d1424 ≈ 14:1, muted #cbbcae ≈ 9:1, brass #dcae63 ≈ 8.5:1, ink on brass buttons ≈ 9:1. Unread journey steps are dimmed to .62, still above 4.5:1.
+10. Consistency: one header, footer, stylesheet and motion.js; every page ends on Book (closing band) except task pages, whose own form is the action.
+11. Kept: lookbook drawings are simple flat shapes; richer hair rendering would help but time was short. Lookbook frames all start with the same default light spot until the pointer moves.
+12. Kept: the dashed car-park route turns solid while it draws (CSS dash animation overrides its dash pattern).
+13. Generic risk: the price tables and forms are deliberately plain; character comes from the mirror, brass light and type.
+14. Piece: still-life-light gave only the "pointer is the lamp" idea; no canvas, objects or shadows remain, so credit says idea only.
