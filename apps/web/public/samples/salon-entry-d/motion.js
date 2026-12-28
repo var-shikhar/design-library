@@ -30,7 +30,7 @@
     if(j&&!reduce){root.classList.add('js-journey');
       var after=j.querySelector('.reflect-after'),before=j.querySelector('.reflect-before'),steps=[].slice.call(d.querySelectorAll('.steps-j li')),list=d.querySelector('.steps-j'),pol=j.querySelector('.polish');
       function upd(){var r=list.getBoundingClientRect(),vh=window.innerHeight;var p=Math.min(1,Math.max(0,(vh*.55-r.top)/(r.height-vh*.25)));
-        after.style.clipPath='inset(0 0 '+((1-p)*100).toFixed(1)+'% 0)';before.style.opacity=(1-p*0.9).toFixed(2);if(pol){pol.setAttribute('y',(p*400-1.5).toFixed(0));pol.setAttribute('opacity',p>0.02&&p<0.98?'.85':'0')}
+        after.style.clipPath='inset(0 0 '+((1-p)*100).toFixed(1)+'% 0)';before.style.opacity=(1-p*0.9).toFixed(2);if(pol){var bb=after.getBBox();pol.setAttribute('y',(bb.y+p*bb.height-1.5).toFixed(1));pol.setAttribute('opacity',p>0.02&&p<0.98?'.85':'0')}
         var best=0,bd=1e9;steps.forEach(function(s,i){var sr=s.getBoundingClientRect();var dd=Math.abs(sr.top+sr.height/2-vh*.5);if(dd<bd){bd=dd;best=i}});
         steps.forEach(function(s,i){s.classList.toggle('on',i===best)})}
       window.addEventListener('scroll',function(){requestAnimationFrame(upd)},{passive:true});window.addEventListener('resize',upd);upd();}

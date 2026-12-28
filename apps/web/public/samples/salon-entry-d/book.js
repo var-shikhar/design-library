@@ -44,5 +44,5 @@ document.addEventListener('DOMContentLoaded',function(){
     if(!ok)return;var ref=MF.ref('MF');$('c-ref').textContent='Reference '+ref;
     $('c-sum').innerHTML='<b>'+MF.esc($('s-svc').textContent)+'</b> with '+MF.esc($('s-who').textContent)+' on '+MF.esc($('s-when').textContent)+' ('+MF.esc($('s-len').textContent)+', '+MF.esc($('s-price').textContent)+'). We will text '+MF.esc($('b-tel').value)+' and email '+MF.esc($('b-email').value)+'.';
     $('c-patch').hidden=!(SVC[state.svc][3]==='colour'&&state.svc!=='consult');
-    $('book-area').hidden=true;var c=$('book-confirm');c.classList.add('show');c.focus();window.scrollTo(0,c.getBoundingClientRect().top+scrollY-120)});
+    $('book-area').hidden=true;var c=$('book-confirm');c.classList.add('show');c.focus({preventScroll:true});window.scrollTo({top:c.getBoundingClientRect().top+scrollY-110,behavior:'instant'})});
 });

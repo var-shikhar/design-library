@@ -9,5 +9,5 @@ document.addEventListener('DOMContentLoaded',function(){
   var f=$('c-form');f.addEventListener('submit',function(e){e.preventDefault();
     var ok=MF.check(f,[{el:$('c-name'),ok:function(){return $('c-name').value.trim().length>1}},{el:$('c-email'),ok:function(){return MF.email($('c-email').value)}},{el:$('c-topic'),ok:function(){return!!$('c-topic').value}},{el:$('c-msg'),ok:function(){return $('c-msg').value.trim().length>=10}}]);
     if(!ok)return;$('cc-name').textContent=$('c-name').value.trim().split(' ')[0];$('cc-email').textContent=$('c-email').value;$('cc-sum').textContent='About: '+$('c-topic').value+'. “'+$('c-msg').value.trim().slice(0,160)+'”';
-    f.hidden=true;var c=$('c-confirm');c.classList.add('show');c.focus()});
+    f.hidden=true;var c=$('c-confirm');c.classList.add('show');c.focus({preventScroll:true});window.scrollTo({top:c.getBoundingClientRect().top+scrollY-110,behavior:'instant'})});
 });

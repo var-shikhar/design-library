@@ -11,5 +11,5 @@ document.addEventListener('DOMContentLoaded',function(){
       {el:$('v-from'),ok:function(){return $('v-from').value.trim().length>1}},{el:$('v-email'),ok:function(){return MF.email($('v-email').value)}}]);
     if(!ok)return;$('vc-ref').textContent='Voucher code '+MF.ref('GIFT');
     $('vc-sum').innerHTML='£'+amt()+' for <b>'+MF.esc($('v-to').value)+'</b> ('+MF.esc($('v-to-email').value)+'), from '+MF.esc($('v-from').value)+'. Receipt to '+MF.esc($('v-email').value)+'.';
-    $('v-area').hidden=true;var c=$('v-confirm');c.classList.add('show');c.focus()});
+    $('v-area').hidden=true;var c=$('v-confirm');c.classList.add('show');c.focus({preventScroll:true});window.scrollTo({top:c.getBoundingClientRect().top+scrollY-110,behavior:'instant'})});
 });
