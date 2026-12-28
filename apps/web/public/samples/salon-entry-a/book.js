@@ -96,6 +96,7 @@
     $('[data-k=dur]').textContent = s ? s.getAttribute('data-dur') : '–';
     var p = price(), txt = p == null ? '–' : '£' + p;
     if (pb.textContent !== txt) { pb.textContent = txt; pb.classList.remove('tick'); void pb.offsetWidth; pb.classList.add('tick'); }
+    var mb = $('#mbar'); if (mb) { mb.querySelector('b').textContent = txt; mb.querySelector('span').textContent = (s ? s.getAttribute('data-name') : 'Choose a service') + (state.day ? ' · ' + $('#days button[aria-checked=true]').textContent + (state.time ? ', ' + state.time : '') : ''); }
     $('#sum-n').classList.toggle('show', !!s && /balayage|highlights|grey|gloss|correction/.test(s.value));
     $('#s1').classList.toggle('done', !!s);
     $('#s2').classList.toggle('done', !!s);
