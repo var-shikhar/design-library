@@ -10,7 +10,7 @@
 
 <ellipse cx="640" cy="220" rx="300" ry="240" fill="#fff4dc" opacity="0.55" filter="url(#softfounder)"/>
 <g opacity="0.3" filter="url(#blurfounder)"><polygon points="470,90 790,40 800,520 520,600" fill="url(#jaalifounder)"/></g>
-<rect x="560" y="120" width="150" height="150" fill="#ff3b1f" opacity=".92"/>
+<rect x="560" y="120" width="150" height="150" fill="#ff2e7e" opacity=".92"/>
 <g transform="translate(90 50) scale(1.9)">
 <defs>
 <linearGradient id="skinfounder" x1="0" x2="1" y1="0" y2=".3"><stop offset="0" stop-color="#80553a"/><stop offset=".75" stop-color="#c38c63"/><stop offset="1" stop-color="#e6b48d"/></linearGradient>

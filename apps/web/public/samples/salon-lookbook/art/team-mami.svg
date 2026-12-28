@@ -15,7 +15,7 @@
 <defs>
 <linearGradient id="skinteammami" x1="0" x2="1" y1="0" y2=".3"><stop offset="0" stop-color="#8f6346"/><stop offset=".75" stop-color="#d2a17a"/><stop offset="1" stop-color="#efc49e"/></linearGradient>
 <linearGradient id="hairteammami" x1="0" x2=".9" y1="1" y2="0"><stop offset="0" stop-color="#1a120d"/><stop offset=".7" stop-color="#3c271b"/><stop offset="1" stop-color="#3c271b"/></linearGradient>
-<linearGradient id="clothteammami" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#b8250b"/><stop offset=".7" stop-color="#ff3b1f"/><stop offset="1" stop-color="#ff3b1f"/></linearGradient>
+<linearGradient id="clothteammami" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#b8250b"/><stop offset=".7" stop-color="#ff2e7e"/><stop offset="1" stop-color="#ff2e7e"/></linearGradient>
 <radialGradient id="hsheenteammami" cx="72%" cy="22%" r="45%"><stop offset="0" stop-color="#c79a6c" stop-opacity=".55"/><stop offset="1" stop-color="#c79a6c" stop-opacity="0"/></radialGradient>
 <clipPath id="hcteammami"><path d="M224 84 C140 70 100 130 110 200 C114 250 104 290 120 330 C150 344 190 338 206 318 C196 290 190 262 192 230 C200 196 236 160 272 168 C276 116 258 90 224 84 Z"/></clipPath>
 </defs>

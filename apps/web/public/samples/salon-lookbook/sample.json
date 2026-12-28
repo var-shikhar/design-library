@@ -1,59 +1,54 @@
 {
   "id": "salon-lookbook",
-  "title": "Kanghi & Kainchi, hair (editorial lookbook, Noida)",
+  "title": "Kanghi & Kainchi, hair (festive night, comb and scissors, Noida)",
   "industry": "Hair salon (cuts, colour, smoothening, bridal and party hair, men)",
   "business": "A made-up neighbourhood salon of eight on the first floor of Amaltas Market, Sector 51, Noida (UP, India), opposite park gate 2 and eight minutes from Sector 51 metro: cuts for women, men and kids, colour from root touch-ups to balayage, keratin smoothening, a warm-oil champi, bridal and party hair with saree draping, priced in rupees by level, GST included. Closed Tuesdays.",
   "visitor_goal": "Someone in the neighbourhood considering a cut, a first colour, monsoon smoothening or wedding-season hair wants to feel the salon’s taste and warmth, see what each service costs at each level in rupees, pick the person who is good at what they want, and book a service, stylist, day and time (or buy a gift voucher), knowing how to get there.",
   "motion_level": "bold",
-  "why_this_level": "A fashion-led neighbourhood salon sells transformation, so the site reads like a magazine’s beauty pages and its motion tells one story: on the home page scrolling cuts a drawn head’s hair from waist length to a bob while a ruler counts the inches and the word CHANGED rises letter by letter. Elsewhere motion stays editorial (headlines that spread as you scroll, pictures that unveil as they arrive, prices that tick when you change the level, a lookbook spread that runs sideways with a note that follows the pointer), and booking stays calm.",
+  "why_this_level": "A neighbourhood salon sells transformation, so the home page is one signature moment: a first screen filled edge to edge with thousands of glossy hair strands drawn by our own WebGL shader. Moving the pointer, or dragging a finger, combs through them; scrolling cuts them from waist length to a sharp bob while the colour moves through five salon shades, each landing with its name and rupee price, and the backdrop rises in festive colours until the name is revealed behind the hair. Nothing plays on its own. After the moment the home page is short and bold (colour blocks, layers that drift at different rates); the inner pages keep their calmer editorial motion and booking stays calm.",
   "palette": [
+    "#170b33",
+    "#0e0622",
+    "#fff1dc",
+    "#ff2e7e",
+    "#ffb21a",
+    "#2a3bff",
+    "#00a99d",
     "#f7f6f2",
     "#111111",
-    "#555555",
-    "#cfccc4",
-    "#ffffff",
-    "#ff3b1f",
-    "#c4260a",
-    "#b3855f"
+    "#c2105a"
   ],
-  "type": "Syne 800 capitals, stretched, for display words (HEARD., CHANGED, page titles); Fraunces (soft, 380) for everything people read; Fraunces small caps, widely tracked, for issue lines, kickers and labels; Instrument Serif italic for one soft phrase per screen and first names; Inter Tight for forms, tables, buttons and navigation.",
+  "type": "Syne 800 capitals, stretched, for display words (KANGHI & KAINCHI, the service names, page titles); Instrument Serif italic for one soft phrase per screen (Long story, Talk first, done slowly) and the reviews; Inter Tight for labels, buttons and forms; Fraunces stays for reading on the inner pages.",
   "sections": [
     {
       "name": "Every page: motion layer",
       "purpose": "Give every page editorial life that answers scroll, pointer or tap and never plays by itself.",
       "piece": null,
       "patterns": [],
-      "how": "One main.js: page titles split into words that drift apart as you scroll; blocks below the fold rise in turn; picture slots unveil from the bottom and settle from a slight zoom as they arrive; rupee prices tick from one figure to the next when you change the level (home menu, price list, booking summary); service rows draw a vermilion hairline with a small pair of scissors riding in; stylist portraits lift with a vermilion offset and their quote gets a marker stroke; link underlines draw on hover; the legal pages get a reading line and contents that mark the part being read; the visit map’s route runs as it scrolls in. A fixed paper grain (our own SVG noise) sits over everything. Anything in view at load is finished; reduced motion shows every end state; without JS nothing is hidden."
+      "how": "One main.js: page titles split into words that drift apart as you scroll; blocks below the fold rise in turn; picture slots unveil from the bottom and settle from a slight zoom as they arrive; rupee prices tick from one figure to the next when you change the level (home menu, price list, booking summary); service rows draw a rani pink hairline with a small pair of scissors riding in; stylist portraits lift with a rani pink offset and their quote gets a marker stroke; link underlines draw on hover; the legal pages get a reading line and contents that mark the part being read; the visit map’s route runs as it scrolls in. A fixed paper grain (our own SVG noise) sits over everything. Anything in view at load is finished; reduced motion shows every end state; without JS nothing is hidden."
     },
     {
       "name": "Header and footer (all pages)",
       "purpose": "Name, five pages and Book always in reach; contact, hours, legal pages and credits at the end.",
       "piece": null,
       "patterns": [],
-      "how": "A ruled masthead with a K&K block mark and a hairline double rule; the current page is underlined in vermilion; Menu on phones (Escape closes). A closing line set huge (Sit down, talk first, then we cut) before an ink footer with the Amaltas Market address and landmark, a clearly sample phone for calls and WhatsApp, email, hours (closed Tuesdays), every page, the small print, GST and payment note, design credits, the sample note and a quiet link to the earlier version."
+      "how": "A ruled masthead with a K&K block mark and a hairline double rule; the current page is underlined in rani pink; Menu on phones (Escape closes). A closing line set huge (Sit down, talk first, then we cut) before an ink footer with the Amaltas Market address and landmark, a clearly sample phone for calls and WhatsApp, email, hours (closed Tuesdays), every page, the small print, GST and payment note, design credits, the sample note and quiet links to the two earlier versions (v2, v1)."
     },
     {
-      "name": "Home: cover",
-      "purpose": "Feel the salon's taste and know what it is and how to book within five seconds.",
+      "name": "Home: comb and scissors (signature)",
+      "purpose": "Show transformation, the reason people come, in one moment a visitor plays with: comb the hair, scroll to cut and recolour it, see what each shade costs.",
       "piece": null,
-      "patterns": [],
-      "how": "A magazine cover: issue line in small caps over a double rule (No. 84, winter wedding season, Amaltas Market), an italic ‘Come in to be’ over a stretched HEARD. that overlaps the hero picture slot (a client in a salon cape by the arched mirror and the jaali window) with an ink offset and a vermilion square peeking out, then the promise, Book a stylist and a time, See every price and three facts. Still on load."
-    },
-    {
-      "name": "Home: the feature (signature)",
-      "purpose": "Show transformation, the reason people come, and that it starts with a talk.",
-      "piece": "oversize-claim",
       "patterns": [
         "chapter-by-chapter"
       ],
-      "how": "Altered from the library piece: instead of a juice bar’s TALLEST and a rising glass, the word CHANGED rises letter by letter as you scroll, the ruler counts inches of hair cut off (0 to 10) instead of height, and the drawn object is a line-art head whose waist-length hair is cut to a jaw-length bob by a vermilion blade line that travels up with the scroll; three captions (Before, The talk, After) mark in turn and speak in a client’s words. Dark ink section, sticky but no wheel capture; no bubbles or wobble."
+      "how": "Our own code. About 4,100 strands on desktop (1,400 on phones) drawn in one WebGL pass: each strand a tapered ribbon whose path, clumping into locks, waves and glossy halo are computed in the vertex shader. The pointer writes into a small displacement field (128 by 64) sampled by the shader; strands near the comb are held aside, combed strands catch more light, and a spring lets them fall back with a little sway. Scroll (pinned, no wheel capture) moves the blunt cut line from waist length to a bob through five shades (natural black, chestnut, honey, burgundy, copper), each with its name and from-price; snipped ends fall from the cut line and a drawn pair of scissors rides it while you scroll. The backdrop of the next shade rises from the bottom behind the hair, and the stretched name KANGHI & KAINCHI is revealed as the hair shortens; a foreground line, Long story, short., leaves fastest. Then the next section slides over the hair while it steps back and darkens. Canvas 2D fallback without WebGL; still bob with every shade and price listed under reduced motion; the loop sleeps when nothing moves, off screen and in a hidden tab; pixel ratio capped."
     },
     {
-      "name": "Home: story, menu, first visit, season, lookbook teaser, reviews",
-      "purpose": "Say why the salon exists in the founder’s voice, route to prices by kind of work, reassure nervous first-timers, tell what this season brings, tease the lookbook and let clients speak.",
+      "name": "Home: the short page after the moment",
+      "purpose": "Say only what a visitor needs next: the five kinds of work with from-prices, how a first visit goes, three clients, hours, address and booking.",
       "piece": null,
       "patterns": [],
-      "how": "Why the salon exists with the room’s picture slot and a figure caption, the founder’s signed note beside her portrait slot; an ‘On the menu’ list with a level switch whose from-prices tick; a first-visit spread for nervous clients (WhatsApp a photo first, fifteen minutes of talk, patch test, nothing without your yes, a quiet appointment) beside a picture slot of sectioning; an ink band for this season (winter weddings, New Year’s Eve); three lookbook pictures of different sizes; six sample reviews in clients’ voices, one set large in italic, labelled as samples."
+      "how": "A cobalt block with an outlined marquee (Cut, Colour, Care, Bridal, Men) that slides with the scroll and five huge service rows that drift sideways at different rates and fill with festive colours on hover or focus; a marigold first-visit strip (three steps in big italic, patch test note); three short reviews in large italic at staggered depths on night; a rani-pink Book a chair block with hours and address. Sample reviews are labelled."
     },
     {
       "name": "Services: price list",
@@ -62,7 +57,7 @@
       "patterns": [
         "instant-answer"
       ],
-      "how": "Plain tables in rupees with GST included under huge numbered section words and a thick rule that draws across; a sticky jump bar; a Highlight switch lifts one level’s column in vermilion and its prices tick up from the level before; each row gets a vermilion hairline and scissors on hover or focus; on phones each row becomes a labelled three-price row. Long-hair pricing, advance and consultation notes, a ‘What we use’ shelf with its picture slot, and patch test, cancelling and late arrival under ink rules."
+      "how": "Plain tables in rupees with GST included under huge numbered section words and a thick rule that draws across; a sticky jump bar; a Highlight switch lifts one level’s column in rani pink and its prices tick up from the level before; each row gets a rani pink hairline and scissors on hover or focus; on phones each row becomes a labelled three-price row. Long-hair pricing, advance and consultation notes, a ‘What we use’ shelf with its picture slot, and patch test, cancelling and late arrival under ink rules."
     },
     {
       "name": "Stylists: the masthead",
@@ -71,7 +66,7 @@
       "patterns": [
         "instant-answer"
       ],
-      "how": "Altered from the library piece: a festival’s sixty names became the salon’s eight people in one list in the order they joined, each row a hanging initial, a portrait slot, italic first name (with the name they go by) and stretched surname, role, years and days, one line in their voice and Book with <name>; colourists carry a vermilion left edge. The paths became ‘Good with’ chips (cuts, colour, grey blending, correction, curls, smoothening and care, bridal, men, kids) that keep matching people in ink at the top of the list while the rest grey out below, and a live count says how many fit. No pinned key column, no book spines, no alphabet."
+      "how": "Altered from the library piece: a festival’s sixty names became the salon’s eight people in one list in the order they joined, each row a hanging initial, a portrait slot, italic first name (with the name they go by) and stretched surname, role, years and days, one line in their voice and Book with <name>; colourists carry a rani pink left edge. The paths became ‘Good with’ chips (cuts, colour, grey blending, correction, curls, smoothening and care, bridal, men, kids) that keep matching people in ink at the top of the list while the rest grey out below, and a live count says how many fit. No pinned key column, no book spines, no alphabet."
     },
     {
       "name": "Lookbook: the spread",
@@ -80,7 +75,7 @@
       "patterns": [
         "chapter-by-chapter"
       ],
-      "how": "Six picture slots of finished looks (bob, curl, fade, honey balayage, sangeet knot with mogra, silver) in an asymmetric two-column spread with giant vermilion plate numbers overlapping each picture; vertical scroll runs the row sideways on desktop with a progress rule; a round vermilion label follows the pointer over a picture with the price and the stylist’s name, and a click or a tap opens the stylist’s notes (a real button, so keyboards and phones work); phones stack the plates. Each plate credits the stylist, service, time and rupee price and links to booking with both filled in."
+      "how": "Six picture slots of finished looks (bob, curl, fade, honey balayage, sangeet knot with mogra, silver) in an asymmetric two-column spread with giant rani pink plate numbers overlapping each picture; vertical scroll runs the row sideways on desktop with a progress rule; a round rani pink label follows the pointer over a picture with the price and the stylist’s name, and a click or a tap opens the stylist’s notes (a real button, so keyboards and phones work); phones stack the plates. Each plate credits the stylist, service, time and rupee price and links to booking with both filled in."
     },
     {
       "name": "Book: four steps",
@@ -117,23 +112,22 @@
   ],
   "avoid": [
     "Real people’s photographs before the salon has its own: picture slots hold our own illustrations, one file each, until real photographs of the same name replace them.",
-    "A second accent in the interface: paper, ink and one vermilion keep it a magazine page (the warm chai tone lives only inside the pictures).",
+    "A second accent in the interface: paper, ink and one rani pink keep it a magazine page (the warm chai tone lives only inside the pictures).",
     "Motion in the booking and price forms beyond feedback and the ticking price: those stay calm and readable.",
     "Auto-playing carousels or motion on load.",
     "Hiding prices, “starting from” surprises or asking people to call for a price."
   ],
   "pieces_used": [
-    "oversize-claim",
     "strands"
   ],
   "field": "salon",
-  "variant": "Editorial lookbook: magazine pages, huge type, a lived-in Noida neighbourhood salon",
-  "choose_when": "Pick for a fashion-led but warm neighbourhood salon that should read like a magazine’s beauty pages: paper grain, ink, one vermilion accent, huge stretched type, illustrated picture slots ready for photographs, a founder’s voice and real local detail (landmarks, metro, rupee prices by level, festival seasons). Pick salon-atelier for warm and classic; salon-evening for dark and intimate.",
+  "variant": "Festive night: one WebGL hair moment (comb and scissors), bold colour, little copy",
+  "choose_when": "Pick for a fashion-led salon that should make visitors say wow: a full-screen hair moment (comb with the pointer, scroll to cut and recolour) in night and festive colours (rani pink, marigold, cobalt, peacock), big stretched type and a short page. Pick salon-atelier for warm and classic; salon-evening for dark and intimate.",
   "pages": [
     {
       "file": "index.html",
       "title": "Home",
-      "purpose": "The cover, the transformation feature, the founder’s story, the menu with from-prices that tick by level, the first visit, this season, the lookbook teaser and reviews; Book."
+      "purpose": "Comb and cut the hair to feel the salon, see five shades and five kinds of work with prices, and book."
     },
     {
       "file": "services.html",
