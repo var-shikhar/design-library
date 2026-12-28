@@ -21,7 +21,7 @@
     var pending=null;
     function onMove(e){pending=e;if(onMove.f)return;onMove.f=requestAnimationFrame(function(){onMove.f=0;var ev=pending;
       lit.forEach(function(el){setPos(el,ev,'--lx','--ly')});
-      mirrors.forEach(function(el){setPos(el,ev,'--mx','--my')});
+      mirrors.forEach(function(el){setPos(el,ev,'--mx','--my');if(!reduce&&!el.hasAttribute('data-journey')){var r=el.getBoundingClientRect();var t=Math.max(-1,Math.min(1,(ev.clientX-(r.left+r.width/2))/(r.width*1.5)));el.style.setProperty('--tilt',(t*7).toFixed(2)+'deg')}});
       frames.forEach(function(el){var r=el.getBoundingClientRect();if(ev.clientY>r.top-200&&ev.clientY<r.bottom+200)setPos(el,ev,'--px','--py')});
     })}
     d.addEventListener('pointermove',onMove,{passive:true});d.addEventListener('pointerdown',onMove,{passive:true});

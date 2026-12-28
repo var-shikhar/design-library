@@ -29,3 +29,8 @@
 12. Kept: the dashed car-park route turns solid while it draws (CSS dash animation overrides its dash pattern).
 13. Generic risk: the price tables and forms are deliberately plain; character comes from the mirror, brass light and type.
 14. Piece: still-life-light gave only the "pointer is the lamp" idea; no canvas, objects or shadows remain, so credit says idea only.
+15. A sample review guessed a pronoun for a stylist; reworded to "before we started".
+16. The hero mirror light was faint; stronger, and the mirror now turns a few degrees toward the pointer (off with reduced motion). On phones the sticky journey mirror is smaller so the step text stays readable.
+
+## Checks run
+Link checker (10 pages, 368 links, all 200, all #ids present), form runs (book, voucher, message: empty → errors by fields with focus on the first; filled → confirmation that matches the choices), motion run at 1440 and 390 (no reveal left hidden; reduced motion hides nothing), stillness (two shots 2 s apart identical on every page), no console errors, no outside requests, no sideways scroll, loader lists the sample with no errors, typecheck and 138 unit tests pass.
