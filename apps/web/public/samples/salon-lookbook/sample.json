@@ -1,0 +1,183 @@
+{
+  "id": "salon-lookbook",
+  "title": "Marlowe & Finch, hair (editorial lookbook)",
+  "industry": "Hair salon (cut, colour, treatments, bridal, barber chair)",
+  "business": "A made-up town-centre hair salon of nine stylists and two colourists at 14 Cordwainer Street, Elmsbury: cuts for women, men and children, colour (balayage, highlights, grey blending, correction), treatments, bridal and occasion hair, and a barber chair on Thursdays and Saturdays, priced by stylist level.",
+  "visitor_goal": "Someone considering a cut or a bigger change wants to feel the salon's taste, see what each service costs at each level, pick the person who is good at what they want, and book a service, stylist, day and time, or buy a gift voucher.",
+  "motion_level": "bold",
+  "why_this_level": "A fashion-led salon sells transformation, so the site reads like a magazine's beauty pages and its motion tells one story: on the home page scrolling cuts a drawn head's hair from long to a bob while a ruler counts the centimetres and the word CHANGED rises letter by letter. Elsewhere motion stays editorial (headlines that spread as you scroll, line drawings that draw themselves and lean toward the pointer, a lookbook spread that runs sideways), and booking and prices stay calm and still.",
+  "palette": [
+    "#f7f6f2",
+    "#111111",
+    "#555555",
+    "#cfccc4",
+    "#ffffff",
+    "#ff3b1f",
+    "#c4260a"
+  ],
+  "type": "Syne 800 in capitals, stretched vertically for the display words (SEEN., CHANGED, page titles), Instrument Serif italic for one soft phrase per screen and stylists' first names, Inter Tight 17px for reading text and labels.",
+  "sections": [
+    {
+      "name": "Every page: motion layer",
+      "purpose": "Give every page editorial life that answers scroll, pointer or tap and never plays by itself.",
+      "piece": null,
+      "patterns": [],
+      "how": "One main.js: page titles split into words that drift apart as you scroll; blocks below the fold rise in turn; line drawings lean toward the pointer or a tap; lookbook heads draw their strokes on arrival; the legal pages get a vermilion reading line and contents that mark the part being read; the visit map's route brightens and runs as it scrolls in. Anything in view at load is finished; reduced motion shows every end state; without JS nothing is hidden."
+    },
+    {
+      "name": "Header and footer (all pages)",
+      "purpose": "Name, five pages and Book always in reach; contact, hours, legal pages and credits at the end.",
+      "piece": null,
+      "patterns": [],
+      "how": "A ruled masthead bar with an M&F block mark; the current page is underlined in vermilion; Menu on phones (Escape closes). A closing line set huge (Your next chapter starts in the chair) before an ink footer with address, phone, email, hours, every page, the small print, design credits and the sample note."
+    },
+    {
+      "name": "Home: cover",
+      "purpose": "Feel the salon's taste and know what it is and how to book within five seconds.",
+      "piece": null,
+      "patterns": [],
+      "how": "A magazine cover: issue line, an italic 'The art of being' over a stretched SEEN. that overlaps a large line-drawn head with a vermilion square, then a ruled strip with the promise, Book a stylist and a time, See every price and three facts. Still on load."
+    },
+    {
+      "name": "Home: the feature (signature)",
+      "purpose": "Show transformation, the reason people come, and that it starts with a talk.",
+      "piece": "oversize-claim",
+      "patterns": [
+        "chapter-by-chapter"
+      ],
+      "how": "Altered from the library piece: instead of a juice bar's TALLEST and a rising glass, the word CHANGED rises letter by letter as you scroll, the ruler counts centimetres of hair cut off (0 to 14) instead of height, and the drawn object is a line-art head whose long hair is cut to a jaw-length bob by a vermilion blade line that travels up with the scroll; three captions (Before, The talk, After) mark in turn. Dark ink section, sticky but no wheel capture; the giant word sits above the drawing rather than filling the screen, and no bubbles or wobble."
+    },
+    {
+      "name": "Home: contents, first-timers, lookbook teaser, quote",
+      "purpose": "Route to prices by kind of work, reassure first-timers, tease the lookbook and close with one voice.",
+      "piece": null,
+      "patterns": [],
+      "how": "An 'In this issue' contents list (number, huge word, one line, from-price) linking to each price section; an asymmetric spread with three numbered steps; three line-drawn heads of different sizes on a white band; one large italic quote."
+    },
+    {
+      "name": "Services: price list",
+      "purpose": "Every service with its time and its price at stylist, senior and director level, with a Book link.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Plain tables under huge numbered section words and a thick rule that draws across; a sticky jump bar; a Highlight switch lifts one level's column in vermilion, cell by cell; on phones each row becomes a labelled three-price row. Patch test, cancelling and late arrival under ink rules."
+    },
+    {
+      "name": "Stylists: the masthead",
+      "purpose": "Help a visitor find the right person by what they want done and book with them.",
+      "piece": "strands",
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Altered from the library piece: a festival's sixty names became the salon's eleven people in one list in the order they joined, each row a huge hanging initial, a small line-drawn head, italic first name with stretched surname, role and days, one line in their voice and Book with <name>; colourists carry a vermilion left edge. The paths became 'Good with' chips (cuts, colour, grey blending, correction, curls, bridal, men and barber, children) that keep matching people in ink with a black edge at the top of the list while the rest grey out below, and a live count says how many fit. No pinned key column, no book spines, no alphabet."
+    },
+    {
+      "name": "Lookbook: the spread",
+      "purpose": "Show the salon's work as a lookbook, with who did each look, time and price, and a booking link.",
+      "piece": null,
+      "patterns": [
+        "chapter-by-chapter"
+      ],
+      "how": "Six plates of our own line-drawn heads (bob, coil, crop, fringe, knot, silver length) in an asymmetric two-column spread with giant vermilion plate numbers; vertical scroll runs the row sideways on desktop with a progress rule, and each head draws its strokes as it arrives; phones stack the plates. Each plate credits the stylist, service, time and price and links to booking with both filled in."
+    },
+    {
+      "name": "Book: four steps",
+      "purpose": "Choose service, stylist, day and time, give details, see a summary with price and reach a confirmation.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Calm and still: grouped service chips, stylists filtered to those who do the service (barber services only Olu, Thu and Sat), the next 14 days with closed days and days off struck through, free times that fit before closing, details with checks by each field; a sticky summary prices the choice at the stylist's level and shows the patch-test note for colour. Confirmation repeats everything with a reference, what happens next and the cancellation rule. Reads ?s= and ?with= from links."
+    },
+    {
+      "name": "Gift vouchers",
+      "purpose": "Buy a voucher for an amount, with a note, by email or post, to a confirmation.",
+      "piece": null,
+      "patterns": [
+        "instant-answer"
+      ],
+      "how": "Three steps beside a live ink voucher card that tilts toward the pointer and shows the amount, name and note; total with postage; checks by field; confirmation with reference and next steps, saying a real site would take payment."
+    },
+    {
+      "name": "Visit: find us and ask",
+      "purpose": "Address, hours, map link, access, parking and a message form.",
+      "piece": null,
+      "patterns": [],
+      "how": "A drawn street plan with the walking route from the station, hours table whose rows settle in turn, parking and access notes, phone and email; a message form with checks and a confirmation."
+    },
+    {
+      "name": "Policies, privacy, 404",
+      "purpose": "Cancellation, patch tests, late arrival, children, deposits, vouchers, privacy and cookies; a way back from a broken link.",
+      "piece": null,
+      "patterns": [],
+      "how": "Salon policies (cancelling, patch tests, late arrival) and booking and voucher terms on their own pages, each with sticky contents beside short sections and a reading line; 404 reuses the cover with '404' and a fringe head."
+    }
+  ],
+  "avoid": [
+    "Photos of models and before/after sliders: one line-drawing style keeps the salon its own and borrows nobody's face.",
+    "A second accent or soft gradients: paper, ink and one vermilion keep it a magazine page.",
+    "Motion in the booking and price forms beyond feedback: those stay calm and readable.",
+    "Auto-playing carousels or motion on load.",
+    "Hiding prices or asking people to call for a price."
+  ],
+  "pieces_used": [
+    "oversize-claim",
+    "strands"
+  ],
+  "field": "salon",
+  "variant": "Editorial lookbook: magazine pages, huge type, drawn heads",
+  "choose_when": "Pick for a fashion-led, trend-aware salon or colour studio that should read like a magazine's beauty pages: stark paper and ink, one vermilion accent, huge stretched type, line-drawn heads and a bold scroll story. Pick salon-atelier for warm, calm, classic; salon-evening for dark, lamp-lit and intimate.",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "purpose": "The cover, the transformation feature, contents with from-prices, first-timer steps, the lookbook teaser; Book."
+    },
+    {
+      "file": "services.html",
+      "title": "Services and prices",
+      "purpose": "Every service with time and price at three levels, with patch test, cancelling and late notes."
+    },
+    {
+      "file": "stylists.html",
+      "title": "Stylists",
+      "purpose": "The eleven people filtered by what they are good with; Book with a named stylist."
+    },
+    {
+      "file": "lookbook.html",
+      "title": "Lookbook",
+      "purpose": "Six drawn looks as a sideways spread with stylist, service, time, price and a booking link."
+    },
+    {
+      "file": "book.html",
+      "title": "Book",
+      "purpose": "Service, stylist, day, time and details to a confirmation with reference and cancellation rule."
+    },
+    {
+      "file": "vouchers.html",
+      "title": "Gift vouchers",
+      "purpose": "Amount, recipient, note and delivery to a confirmation."
+    },
+    {
+      "file": "visit.html",
+      "title": "Visit",
+      "purpose": "Address, map, hours, parking, access and a message form."
+    },
+    {
+      "file": "policies.html",
+      "title": "Salon policies",
+      "purpose": "Cancelling and moving, patch tests for colour, late arrival."
+    },
+    {
+      "file": "terms.html",
+      "title": "Booking and voucher terms",
+      "purpose": "Children, bridal deposits, vouchers, aftercare, putting things right."
+    },
+    {
+      "file": "privacy.html",
+      "title": "Privacy and cookies",
+      "purpose": "What is kept, why, how long, no cookies, your rights."
+    }
+  ]
+}
